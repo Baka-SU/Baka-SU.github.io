@@ -149,13 +149,13 @@ index 5344364..cc612f0 100644
 
 ```diff [3.14-]
 diff --git a/fs/exec.c b/fs/exec.c
-index 7ea097f..591dc94
+index 0adbf5a8..b6d624e8 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1443,6 +1443,15 @@ static int exec_binprm(struct linux_binprm *bprm)
- 	return ret;
- }
-
+@@ -1519,6 +1519,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
+ 
+ EXPORT_SYMBOL(search_binary_handler);
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_execve_common(int *fd, const char **filename,
@@ -168,17 +168,27 @@ index 7ea097f..591dc94
  /*
   * sys_execve() executes a new program.
   */
-@@ -1455,6 +1464,9 @@ static int do_execve_common(const char *filename,
- 	struct files_struct *displaced;
- 	bool clear_in_exec;
+@@ -1534,6 +1543,10 @@ static int do_execve_common(const char *filename,
  	int retval;
+ 	const struct cred *cred = current_cred();
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execve((int *)AT_FDCWD, filename, &argv, &envp, 0);
++	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
 +#endif
-
++
  	/*
  	 * We move the actual failure in case of RLIMIT_NPROC excess from
-@@ -1569,6 +1581,9 @@ out_files:
+ 	 * set*uid() to execve() because too many poorly written programs
+@@ -1620,7 +1633,7 @@ static int do_execve_common(const char *filename,
+ 	free_bprm(bprm);
+ 	if (displaced)
+ 		put_files_struct(displaced);
+-	return retval;
++	goto out_ret;
+ 
+ out:
+ 	if (bprm->mm) {
+@@ -1646,6 +1659,9 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
@@ -187,7 +197,6 @@ index 7ea097f..591dc94
 +#endif
  	return retval;
  }
-
 ```
 
 :::
@@ -259,7 +268,7 @@ index 7ea097f..591dc94
 
 对于 3.14+ 弃置 hook，请在 `fs/exec.c` 中找到 `do_execve` 并进行 hook。如果需要支持 32 位 `su` 或 32-on-64，还需要在同一文件中 hook `compat_do_execve`。
 
-对于 3.14- 的内核，请使用 `ksu_handle_execve` 和 `ksu_handle_post_execve` 而不是 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并在 `fs/exec.c` 中 hook `do_execve` 和 `compat_do_execve`。
+对于 3.14- 的内核，请使用 `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common` 而不是 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并在 `fs/exec.c` 中 hook `do_execve_common`。
 
 如果旧版内核的 `do_execve_common` 使用 `struct filename` 而不是 `char filename`，请参照 3.14 及以上版本的 hook 方式。
 

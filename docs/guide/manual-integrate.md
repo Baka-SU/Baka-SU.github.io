@@ -149,47 +149,55 @@ index 5344364..cc612f0 100644
 
 ```diff [3.14-]
 diff --git a/fs/exec.c b/fs/exec.c
-old mode 100755
-new mode 100644
-index 7ea097f..591dc94
+index 0adbf5a8..b6d624e8 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1443,6 +1443,15 @@ static int exec_binprm(struct linux_binprm *bprm)
- 	return ret;
- }
-
+@@ -1519,6 +1519,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
+ 
+ EXPORT_SYMBOL(search_binary_handler);
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
-+extern int ksu_handle_execve(int *fd, const char *filename,
++extern int ksu_handle_execve_common(int *fd, const char **filename,
 +				void *argv, void *envp, int *flags);
 +__attribute__((hot))
-+extern int ksu_handle_post_execve(int *fd, const char *filename,
++extern int ksu_handle_post_execve_common(int *fd, const char **filename,
 +				void *argv, void *envp, int *flags, int *retval);
 +#endif
 +
  /*
   * sys_execve() executes a new program.
   */
-@@ -1455,6 +1464,9 @@ static int do_execve_common(const char *filename,
- 	struct files_struct *displaced;
- 	bool clear_in_exec;
+@@ -1534,6 +1543,10 @@ static int do_execve_common(const char *filename,
  	int retval;
+ 	const struct cred *cred = current_cred();
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execve((int *)AT_FDCWD, filename, &argv, &envp, 0);
++	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
 +#endif
-
++
  	/*
  	 * We move the actual failure in case of RLIMIT_NPROC excess from
-@@ -1569,6 +1581,9 @@ out_files:
+ 	 * set*uid() to execve() because too many poorly written programs
+@@ -1620,7 +1633,7 @@ static int do_execve_common(const char *filename,
+ 	free_bprm(bprm);
+ 	if (displaced)
+ 		put_files_struct(displaced);
+-	return retval;
++	goto out_ret;
+ 
+ out:
+ 	if (bprm->mm) {
+@@ -1646,6 +1659,9 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execve((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
 +#endif
  	return retval;
  }
-
+ 
 ```
 :::
 
@@ -260,7 +268,8 @@ For 3.14+ kernels, use `ksu_handle_execveat` and `ksu_handle_post_execveat` then
 
 For this deprecated hook, find `do_execve` in `fs/exec.c`. For 32-bit `su` and 32-on-64 support, also hook `compat_do_execve` in the same file.
 
-For 3.14- kernels, use `ksu_handle_execve` and `ksu_handle_post_execve` instead of `ksu_handle_execveat` and `ksu_handle_post_execveat`, and hook `do_execve` and `compat_do_execve` in `fs/exec.c`. Notice that `ksu_handle_post_execve` is called after `do_execve`/`compat_do_execve` and before `retval` is returned.
+For 3.14- kernels, use`ksu_handle_execve_common` and `ksu_handle_post_execve_common` instead of `ksu_handle_execveat` and `ksu_handle_post_execveat`, and hook `do_execve_common` in `fs/exec.c`. 
+
 
 If kernel's `do_execve_common` uses `struct filename` instead of `char filename`, refer to the 3.14+ hook pattern to that kernel's function signature.
 
