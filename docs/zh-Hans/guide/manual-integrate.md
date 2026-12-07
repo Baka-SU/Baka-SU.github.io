@@ -158,11 +158,11 @@ index 7ea097f..591dc94
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
-+extern int ksu_handle_execve(int *fd, const char *filename,
++extern int ksu_handle_execve_common(int *fd, const char **filename,
 +				void *argv, void *envp, int *flags);
 +__attribute__((hot))
-+extern int ksu_handle_post_execve(int *fd, const char *filename,
-+				void *argv, void *envp, int *flags, int *retval)
++extern int ksu_handle_post_execve_common(int *fd, const char **filename,
++				void *argv, void *envp, int *flags, int *retval);
 +#endif
 +
  /*
@@ -183,7 +183,7 @@ index 7ea097f..591dc94
  		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execve((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
 +#endif
  	return retval;
  }
