@@ -333,7 +333,7 @@
         "maintainer_link": "https://github.com/yominra",
         "kernel_name": "android_kernel_huawei_kirin710_BakaSU-Legacy-ReSukiSU",
         "kernel_link": "https://github.com/yominra/android_kernel_huawei_kirin710_BakaSU-Legacy-ReSukiSU",
-        "devices": "\u534e\u4e3aNova3i EMUI 9.1.0.241(C01E82R1P8) INE-TL00 kernel version 4.9.148"
+        "devices": "华为Nova3i EMUI 9.1.0.241(C01E82R1P8) INE-TL00 kernel version 4.9.148"
     },
     {
         "maintainer": "yeran155",
@@ -341,5 +341,12 @@
         "kernel_name": "kernel_oneplus6_bakasu",
         "kernel_link": "https://github.com/yeran155/kernel_oneplus6_bakasu",
         "devices": "OnePlus 6 4.19 kernel for AOSP-Like ROMs with BakaSU"
+    },
+    {
+        "maintainer": "sunnycfan",
+        "maintainer_link": "https://github.com/sunnycfan",
+        "kernel_name": "oneplus13-kernel-cn",
+        "kernel_link": "https://github.com/sunnycfan/oneplus13-kernel-cn",
+        "devices": "OnePlus 13 (PJZ110, SM8750) ColorOS 17 国行 6.6.118 — BakaSU 主线 / SukiSU-Nova / FinaSU"
     }
 ]
