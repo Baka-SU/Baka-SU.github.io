@@ -347,13 +347,13 @@
         "maintainer_link": "https://github.com/sunnycfan",
         "kernel_name": "oneplus13-kernel-cn",
         "kernel_link": "https://github.com/sunnycfan/oneplus13-kernel-cn",
-        "devices": "OnePlus 13 (PJZ110, SM8750) ColorOS 17 \u56fd\u884c 6.6.118 \u2014 BakaSU"
+        "devices": "OnePlus 13 (PJZ110, SM8750) ColorOS 17 China Mainland 6.6.118"
     },
     {
         "maintainer": "robot360-upload",
         "maintainer_link": "https://github.com/robot360-upload",
         "kernel_name": "android_kernel_samsung_sm6115",
         "kernel_link": "https://github.com/robot360-upload/android_kernel_samsung_sm6115",
-        "devices": "NON-GKI 4.19"
+        "devices": "Samsung Galaxy Tab A7 (SM6115 family)"
     }
 ]
