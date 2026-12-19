@@ -21,10 +21,10 @@ The hook in this part is adapted from [`backslashxx/KernelSU #5`](https://github
 ```diff [stat.c]
 --- a/fs/stat.c
 +++ b/fs/stat.c
-@@ -353,6 +353,10 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
+@@ -353,6 +353,17 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
  	return cp_new_stat(&stat, statbuf);
  }
-
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_stat(int *dfd, const char __user **filename_user,
@@ -39,60 +39,56 @@ The hook in this part is adapted from [`backslashxx/KernelSU #5`](https://github
  #if !defined(__ARCH_WANT_STAT64) || defined(__ARCH_WANT_SYS_NEWFSTATAT)
  SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
  		struct stat __user *, statbuf, int, flag)
-@@ -360,6 +364,9 @@ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
+@@ -360,6 +371,10 @@ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
  	struct kstat stat;
  	int error;
-
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_stat(&dfd, &filename, &flag);
 +#endif
++
  	error = vfs_fstatat(dfd, filename, &stat, flag);
  	if (error)
  		return error;
-@@ -504,6 +511,9 @@ SYSCALL_DEFINE4(fstatat64, int, dfd, const char __user *, filename,
- 	struct kstat stat;
- 	int error;
-
-+#ifdef CONFIG_KSU_MANUAL_HOOK // 32-bit su
-+	ksu_handle_stat(&dfd, &filename, &flag);
-+#endif
- 	error = vfs_fstatat(dfd, filename, &stat, flag);
- 	if (error)
- 		return error;
-
-@@ -364,X +364,XX @@
-SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
-{
-	struct kstat stat;
-	int error = vfs_fstat(fd, &stat);
-
-	if (!error)
-		error = cp_new_stat(&stat, statbuf);
-
+@@ -375,6 +390,10 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
+ 	if (!error)
+ 		error = cp_new_stat(&stat, statbuf);
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_newfstat_ret(&fd, &statbuf);
 +#endif
-	return error;
-
-
-@@ -490,X +497,X @@
-SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
-{
-	struct kstat stat;
-	int error = vfs_fstat(fd, &stat);
-
-	if (!error)
-		error = cp_new_stat64(&stat, statbuf);
-
++
+ 	return error;
+ }
+ 
+@@ -501,6 +520,10 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
+ 	if (!error)
+ 		error = cp_new_stat64(&stat, statbuf);
+ 
 +#ifdef CONFIG_KSU_MANUAL_HOOK // for 32-bit
 +	ksu_handle_fstat64_ret(&fd, &statbuf);
 +#endif
-	return error;
-}
++
+ 	return error;
+ }
+ 
+@@ -510,6 +533,10 @@ SYSCALL_DEFINE4(fstatat64, int, dfd, const char __user *, filename,
+ 	struct kstat stat;
+ 	int error;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK // 32-bit su
++	ksu_handle_stat(&dfd, &filename, &flag);
++#endif
++
+ 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	if (error)
+ 		return error;
+
 ```
 :::
 
-In this part, you should find `newfstatat` and `fstatat64` (if 32-bit su is supported) in `fs/stat.c` and hook them. You also need to hook `newfstat` and `fstat64` (if 32-bit su is supported) for the return value.
+In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and hook them. 
+For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the return value.
 
 ### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
 
@@ -101,11 +97,9 @@ For this hook, different kernel versions are inconsistent, so it is explained se
 ::: code-group
 
 ```diff [3.14+]
-diff --git a/fs/exec.c b/fs/exec.c
-index 5344364..cc612f0 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1703,6 +1703,15 @@ static int exec_binprm(struct linux_binprm *bprm)
+@@ -1725,6 +1725,15 @@ static int exec_binprm(struct linux_binprm *bprm)
  	return ret;
  }
  
@@ -121,30 +115,42 @@ index 5344364..cc612f0 100644
  /*
   * sys_execve() executes a new program.
   */
-@@ -1717,6 +1726,10 @@ static int do_execveat_common(int fd, struct filename *filename,
- 	struct files_struct *displaced;
- 	int retval;
- 
-+#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
-+#endif
-+
+@@ -1741,6 +1750,11 @@ static int __do_execve_file(int fd, struct filename *filename,
  	if (IS_ERR(filename))
  		return PTR_ERR(filename);
  
-@@ -1847,6 +1860,11 @@ out_files:
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	if (filename)
++		ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++#endif
++
+ 	/*
+ 	 * We move the actual failure in case of RLIMIT_NPROC excess from
+ 	 * set*uid() to execve() because too many poorly written programs
+@@ -1866,11 +1880,9 @@ static int __do_execve_file(int fd, struct filename *filename,
+ 	task_numa_free(current, false);
+ 	free_bprm(bprm);
+ 	kfree(pathbuf);
+-	if (filename)
+-		putname(filename);
+ 	if (displaced)
+ 		put_files_struct(displaced);
+-	return retval;
++	goto out_ret;
+ 
+ out:
+ 	if (bprm->mm) {
+@@ -1890,6 +1902,10 @@ static int __do_execve_file(int fd, struct filename *filename,
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
-+	
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++	if (filename)
++		ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
 +#endif
-+
- 	putname(filename);
+ 	if (filename)
+ 		putname(filename);
  	return retval;
- }
-
 ```
 
 ```diff [3.14-]
@@ -201,10 +207,7 @@ index 0adbf5a8..b6d624e8 100644
 ```
 :::
 
-
 For 3.14+ kernels, use `ksu_handle_execveat` and `ksu_handle_post_execveat` then hook `do_execveat_common` in `fs/exec.c`. Notice that `ksu_handle_post_execveat` is called after `do_execveat_common` and before `retval` is returned.
-
-For this deprecated hook, find `do_execve` in `fs/exec.c`. For 32-bit `su` and 32-on-64 support, also hook `compat_do_execve` in the same file.
 
 For 3.14- kernels, use`ksu_handle_execve_common` and `ksu_handle_post_execve_common` instead of `ksu_handle_execveat` and `ksu_handle_post_execveat`, and hook `do_execve_common` in `fs/exec.c`. 
 
