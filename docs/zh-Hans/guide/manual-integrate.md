@@ -201,69 +201,6 @@ index 0adbf5a8..b6d624e8 100644
 
 :::
 
-::: details 弃置 hook (3.14+)
-
-这个hook不推荐在Android 17 QPR2及以上的系统中使用！ 否则无法获取root！
-
-```diff [3.14+]
---- a/fs/exec.c
-+++ b/fs/exec.c
-@@ -1837,13 +1837,32 @@ static int do_execveat_common(int fd, struct filename *filename,
-   return retval;
- }
-
-+#ifdef CONFIG_KSU_MANUAL_HOOK
-+attribute((hot))
-+extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
-+        void *argv, void *envp, int *flags);
-+attribute((hot))
-+extern int ksu_handle_post_execveat(int *fd, struct filename **filename_ptr,
-+        void *argv, void *envp, int *flags, int *retval);
-+#endif
-+
-+
- int do_execve(struct filename *filename,
-   const char __user *const __user *__argv,
-   const char __user *const __user *__envp)
- {
-   struct user_arg_ptr argv = { .ptr.native = __argv };
-   struct user_arg_ptr envp = { .ptr.native = __envp };
-+#ifdef CONFIG_KSU_MANUAL_HOOK
-+  int retval;
-+  ksu_handle_execveat((int *)AT_FDCWD, &filename, &argv, &envp, 0);
-+  retval = do_execveat_common(AT_FDCWD, filename, argv, envp, 0);
-+
-+  ksu_handle_post_execveat((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
-+  return retval;
-+#else
-   return do_execveat_common(AT_FDCWD, filename, argv, envp, 0);
-+#endif
-+
- }
-
- int do_execveat(int fd, struct filename *filename,
-
-@@ -1870,7 +1888,17 @@ static int compat_do_execve(struct filename *filename,
-     .is_compat = true,
-     .ptr.compat = __envp,
-   };
-+#ifdef CONFIG_KSU_MANUAL_HOOK // 32-bit ksud and 32-on-64 support
-+  int retval;
-+  ksu_handle_execveat((int *)AT_FDCWD, &filename, &argv, &envp, 0);
-+
-+  retval = do_execveat_common(AT_FDCWD, filename, argv, envp, 0);
-+
-+  ksu_handle_post_execveat((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
-+  return retval;
-+#else
-   return do_execveat_common(AT_FDCWD, filename, argv, envp, 0);
-+#endif
- }
-
-```
-
-:::
-
 对于 3.14+ 的内核，请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并在 `fs/exec.c` 中 hook `do_execveat_common`。
 
 对于 3.14+ 弃置 hook，请在 `fs/exec.c` 中找到 `do_execve` 并进行 hook。如果需要支持 32 位 `su` 或 32-on-64，还需要在同一文件中 hook `compat_do_execve`。
