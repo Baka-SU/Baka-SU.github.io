@@ -93,13 +93,66 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
 
 ### execve hook <Badge type="danger" text="必加"/> {#execve-hooks}
 
-对于此 hook，不同版本内核不一致，此处单独说明
+execve 的 hook 位置随内核版本变化。请根据 `fs/exec.c` 中实际存在的函数和源码结构选择对应补丁。三个函数的 hook 方式相同：在执行开始前调用 `ksu_handle_*`，并在返回前调用对应的 post hook。
 
 ::: code-group
 
-```diff [3.14+]
+```diff [do_execve_common (≤ 3.13)]
 diff --git a/fs/exec.c b/fs/exec.c
-index 5344364..cc612f0 100644
+index 91d238f..e419562 100644
+--- a/fs/exec.c
++++ b/fs/exec.c
+@@ -1487,6 +1487,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
+ 
+ EXPORT_SYMBOL(search_binary_handler);
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++__attribute__((hot))
++extern int ksu_handle_execve_common(int *fd, const char **filename,
++				void *argv, void *envp, int *flags);
++__attribute__((hot))
++extern int ksu_handle_post_execve_common(int *fd, const char **filename,
++				void *argv, void *envp, int *flags, int *retval);
++#endif
++
+ /*
+  * sys_execve() executes a new program.
+  */
+@@ -1502,6 +1511,10 @@ static int do_execve_common(const char *filename,
+ 	int retval;
+ 	const struct cred *cred = current_cred();
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
++#endif
++
+ 	/*
+ 	 * We move the actual failure in case of RLIMIT_NPROC excess from
+ 	 * set*uid() to execve() because too many poorly written programs
+@@ -1588,7 +1601,7 @@ static int do_execve_common(const char *filename,
+ 	free_bprm(bprm);
+ 	if (displaced)
+ 		put_files_struct(displaced);
+-	return retval;
++	goto out_ret;
+ 
+ out:
+ 	if (bprm->mm) {
+@@ -1614,6 +1627,9 @@ out_files:
+ 	if (displaced)
+ 		reset_files_struct(displaced);
+ out_ret:
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++#endif
+ 	return retval;
+ }
+ 
+```
+
+```diff [__do_execve_file (4.18 – 5.8)]
+diff --git a/fs/exec.c b/fs/exec.c
+index fb9430f..df747b1 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
 @@ -1725,6 +1725,15 @@ static int exec_binprm(struct linux_binprm *bprm)
@@ -143,7 +196,7 @@ index 5344364..cc612f0 100644
  
  out:
  	if (bprm->mm) {
-@@ -1890,6 +1902,10 @@ static int __do_execve_file(int fd, struct filename *filename,
+@@ -1890,6 +1902,10 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
@@ -156,65 +209,153 @@ index 5344364..cc612f0 100644
  	return retval;
 ```
 
-```diff [3.14-]
+```diff [do_execveat_common (5.9 – 6.x)]
 diff --git a/fs/exec.c b/fs/exec.c
-index 0adbf5a8..b6d624e8 100644
+index 3f30113..85274e7 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1519,6 +1519,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
- 
- EXPORT_SYMBOL(search_binary_handler);
+@@ -1807,6 +1807,15 @@ out:
+ 	return retval;
+ }
  
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
-+extern int ksu_handle_execve_common(int *fd, const char **filename,
++extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
 +				void *argv, void *envp, int *flags);
 +__attribute__((hot))
-+extern int ksu_handle_post_execve_common(int *fd, const char **filename,
++extern int ksu_handle_post_execveat(int *fd, struct filename **filename_ptr,
 +				void *argv, void *envp, int *flags, int *retval);
 +#endif
 +
- /*
-  * sys_execve() executes a new program.
-  */
-@@ -1534,6 +1543,10 @@ static int do_execve_common(const char *filename,
- 	int retval;
- 	const struct cred *cred = current_cred();
+ static int do_execveat_common(int fd, struct filename *filename,
+ 			      struct user_arg_ptr argv,
+ 			      struct user_arg_ptr envp,
+@@ -1818,6 +1827,10 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	if (IS_ERR(filename))
+ 		return PTR_ERR(filename);
  
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
++	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
 +#endif
 +
  	/*
  	 * We move the actual failure in case of RLIMIT_NPROC excess from
  	 * set*uid() to execve() because too many poorly written programs
-@@ -1620,7 +1633,7 @@ static int do_execve_common(const char *filename,
+@@ -1888,6 +1901,9 @@ out_free:
  	free_bprm(bprm);
- 	if (displaced)
- 		put_files_struct(displaced);
--	return retval;
-+	goto out_ret;
  
- out:
- 	if (bprm->mm) {
-@@ -1646,6 +1659,9 @@ out_files:
- 	if (displaced)
- 		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
 +#endif
+ 	putname(filename);
  	return retval;
  }
 ```
 
+```diff [do_execveat_common (7.x+)]
+diff --git a/fs/exec.c b/fs/exec.c
+index 9ea3a77..8d172be 100644
+--- a/fs/exec.c
++++ b/fs/exec.c
+@@ -1775,6 +1775,15 @@ out:
+ 	return retval;
+ }
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++__attribute__((hot))
++extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
++				void *argv, void *envp, int *flags);
++__attribute__((hot))
++extern int ksu_handle_post_execveat(int *fd, struct filename **filename_ptr,
++				void *argv, void *envp, int *flags, int *retval);
++#endif
++
+ static int do_execveat_common(int fd, struct filename *filename,
+ 			      struct user_arg_ptr argv,
+ 			      struct user_arg_ptr envp,
+@@ -1796,36 +1805,42 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	 * further execve() calls fail. */
+ 	current->flags &= ~PF_NPROC_EXCEEDED;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++#endif
++
+ 	CLASS(bprm, bprm)(fd, filename, flags);
+-	if (IS_ERR(bprm))
+-		return PTR_ERR(bprm);
++	if (IS_ERR(bprm)) {
++		retval = PTR_ERR(bprm);
++		goto out_ret;
++	}
+ 
+ 	retval = count(argv, MAX_ARG_STRINGS);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 	bprm->argc = retval;
+ 
+ 	retval = count(envp, MAX_ARG_STRINGS);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 	bprm->envc = retval;
+ 
+ 	retval = bprm_stack_limits(bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 
+ 	retval = copy_string_kernel(bprm->filename, bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 	bprm->exec = bprm->p;
+ 
+ 	retval = copy_strings(bprm->envc, envp, bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 
+ 	retval = copy_strings(bprm->argc, argv, bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 
+ 	/*
+ 	 * When argv is empty, add an empty string ("") as argv[0] to
+@@ -1836,14 +1851,19 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	if (bprm->argc == 0) {
+ 		retval = copy_string_kernel("", bprm);
+ 		if (retval < 0)
+-			return retval;
++			goto out_ret;
+ 		bprm->argc = 1;
+ 
+ 		pr_warn_once("process '%s' launched '%s' with NULL argv: empty string added\n",
+ 			     current->comm, bprm->filename);
+ 	}
+ 
+-	return bprm_execve(bprm);
++	retval = bprm_execve(bprm);
++out_ret:
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++#endif
++	return retval;
+ }
+ 
+ int kernel_execve(const char *kernel_filename,
+```
+
 :::
 
-对于 3.14+ 的内核，请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并在 `fs/exec.c` 中 hook `__do_execve_file`。
-
-对于 3.14- 的内核，请使用 `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common` 而不是 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并在 `fs/exec.c` 中 hook `do_execve_common`。
-
-如果旧版内核的 `do_execve_common` 使用 `struct filename` 而不是 `char filename`，请参照 3.14 及以上版本的 hook 方式。
+- `do_execve_common`（≤ 3.13）：参数为 `const char *filename`，使用 `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common`。
+- `__do_execve_file`（4.18 – 5.8）：此区间实际执行 exec 的函数。`do_execveat_common` 只是调用它的封装，不要重复 hook。
+- `do_execveat_common`（5.9 – 6.x）：使用 `bprm_execve()` 和 `alloc_bprm()` 的实现，使用对应补丁。
+- `do_execveat_common`（7.x+）：使用 `CLASS(bprm, bprm)` 自动清理的实现。补丁将后续的 `return` 改为 `goto out_ret`，以确保 post hook 覆盖所有返回路径。
+- 过渡版本：3.14 – 3.18 的 `do_execve_common` 参数改为 `struct filename *`，3.19 – 4.17 的 `do_execveat_common` 仍是直接执行的实现；两者结构都与 `__do_execve_file` 相近（没有 `file` 参数），请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并参照 `__do_execve_file` 的补丁调整函数签名。3.14 – 3.18 还需自行提供 `fd = AT_FDCWD` 和 `flags = 0`。
 
 ### faccessat hook <Badge type="danger" text="必加"/> {#faccessat-hook}
 
@@ -517,17 +658,30 @@ index a3bef5bd..0b116d7c 100644
 
 ### write_op <Badge type="danger" text="必加"/>
 
-```diff
+::: code-group
+```diff [4.18-]
 --- a/security/selinux/selinuxfs.c
 +++ b/security/selinux/selinuxfs.c
 @@ -XXXX,X +XXXX,X @@
 -static ssize_t (*write_op[])(struct file *, char *, size_t) = {
 +ssize_t (*write_op[])(struct file *, char *, size_t) = {
-	[SEL_ACCESS] = sel_write_access,
-	[SEL_CREATE] = sel_write_create,
+ 	[SEL_ACCESS] = sel_write_access,
+ 	[SEL_CREATE] = sel_write_create,
 ```
 
-在 `security/selinux/selinuxfs.c` 中找到 `write_op` 的定义，并将其前面的 `static` 关键字去掉。
+```diff [4.19+]
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -XXXX,X +XXXX,X @@
+-static ssize_t (*const write_op[])(struct file *, char *, size_t) = {
++ssize_t (*const write_op[])(struct file *, char *, size_t) = {
+ 	[SEL_ACCESS] = sel_write_access,
+ 	[SEL_CREATE] = sel_write_create,
+```
+
+:::
+
+在 `security/selinux/selinuxfs.c` 中找到 `write_op` 的定义，并将其前面的 `static` 关键字去掉。4.19 起定义中带有 `const`，保留 `const`，只去掉 `static`。
 
 ### sel_handle_status_ops <Badge type="danger" text="必加"/>
 
@@ -537,57 +691,101 @@ index a3bef5bd..0b116d7c 100644
 @@ -XXXX,X +XXXX,X @@
 -static const struct file_operations sel_handle_status_ops = {
 +const struct file_operations sel_handle_status_ops = {
-	.open		= sel_open_handle_status,
-	.read		= sel_read_handle_status,
-	.mmap		= sel_mmap_handle_status,
+ 	.open		= sel_open_handle_status,
+ 	.read		= sel_read_handle_status,
+ 	.mmap		= sel_mmap_handle_status,
 ```
 
 在 `security/selinux/selinuxfs.c` 中找到 `sel_handle_status_ops` 的定义，并将其前面的 `static` 关键字去掉。
 
 ### security_dump_masked_av <Badge type="danger" text="必加"/>
 
-```diff
+::: code-group
+```diff [4.16-]
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static void security_dump_masked_av(struct context *scontext,
++void security_dump_masked_av(struct context *scontext,
+ 				    struct context *tcontext,
+ 				    u16 tclass,
+ 				    u32 permissions,
+ 				    const char *reason)
+ {
+ 	struct common_datum *common_dat;
+ 	struct class_datum *tclass_dat;
+```
+
+```diff [4.17+]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
 @@ -XXXX,X +XXXX,X @@
 -static void security_dump_masked_av(struct policydb *policydb,
 +void security_dump_masked_av(struct policydb *policydb,
-				    struct context *scontext,
-				    struct context *tcontext,
-				    u16 tclass,
-				    u32 permissions,
-				    const char *reason)
-{
-	struct common_datum *common_dat;
-	struct class_datum *tclass_dat;
+ 				    struct context *scontext,
+ 				    struct context *tcontext,
+ 				    u16 tclass,
+ 				    u32 permissions,
+ 				    const char *reason)
+ {
+ 	struct common_datum *common_dat;
+ 	struct class_datum *tclass_dat;
 ```
 
-在 `security/selinux/ss/services.c` 中找到 `security_dump_masked_av` 的定义，并将其前面的 `static` 关键字去掉。
+:::
+
+在 `security/selinux/ss/services.c` 中找到 `security_dump_masked_av` 的定义，并将其前面的 `static` 关键字去掉。4.17 起第一个参数是 `struct policydb *policydb`，4.16 及以前没有这个参数。
 
 ### context_struct_compute_av <Badge type="danger" text="必加"/>
 
-```diff
+::: code-group
+```diff [4.2-]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
 @@ -XXXX,X +XXXX,X @@
-/*
- * Compute access vectors and extended permissions based on a context
- * structure pair for the permissions in a particular class.
- */
--static void context_struct_compute_av(struct policydb *policydb,
-+void context_struct_compute_av(struct policydb *policydb,
-
-				      struct context *scontext,
-				      struct context *tcontext,
-				      u16 tclass,
-				      struct av_decision *avd,
-				      struct extended_perms *xperms)
-{
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd)
+ {
 ```
 
-在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的 `static` 关键字去掉。
+```diff [4.3 - 4.16]
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 					struct context *tcontext,
+ 					u16 tclass,
+ 					struct av_decision *avd,
+ 					struct extended_perms *xperms)
+ {
+```
+
+```diff [4.17+]
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct policydb *policydb,
++void context_struct_compute_av(struct policydb *policydb,
+ 				      struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd,
+ 				      struct extended_perms *xperms)
+ {
+```
+
+:::
+
+在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的 `static` 关键字去掉。4.3 起增加 `struct extended_perms *xperms` 参数，4.17 起增加 `struct policydb *policydb` 参数。
 
 ### inode_doinit_with_dentry <Badge type="danger" text="必加"/>
 
@@ -601,17 +799,6 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 ```
 
 在 `security/selinux/hooks.c` 中找到 `inode_doinit_with_dentry` 的定义，并将其前面的 `static` 关键字去掉。
-
-### selinux_inode_setxattr <Badge type="danger" text="必加"/>
-
-```diff
---- a/security/selinux/hooks.c
-+++ b/security/selinux/hooks.c
-@@ -XXXX,X +XXXX,X @@
--static int selinux_inode_setxattr(struct dentry *dentry, const char *name,
-+int selinux_inode_setxattr(struct dentry *dentry, const char *name,
-				  const void *value, size_t size, int flags)
-```
 
 ### latest_granting <Badge type="warning" text="4.17- 必加"/>
 
@@ -631,10 +818,28 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 在 `security/selinux/ss/services.c` 中找到 `latest_granting` 的定义，并将其前面的 `static` 关键字去掉。
 
+### sidtab <Badge type="warning" text="4.17- 按需添加"/>
+
+::: info
+在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改
+:::
+
+```diff
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static struct sidtab sidtab;
++struct sidtab sidtab;
+```
+
+在 `security/selinux/ss/services.c` 中找到 `sidtab` 的定义，并将其前面的 `static` 关键字去掉。
+
+如果没有找到该定义，请忽略这一部分。
+
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- 按需添加"/>
 
 ::: info
-在内核没有 `selinux_state` 结构体下，你需要对`selinux_status_page` 和 `selinux_status_lock`定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和 `selinux_status_lock` 定义进行修改
 :::
 
 ```diff
@@ -657,7 +862,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 ### policy_rwlock <Badge type="warning" text="4.17- 按需添加"/> {#policy-rwlock-export}
 
 ::: info
-在内核没有 `selinux_state` 结构体下，你需要对`policy_rwlock`定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改
 :::
 
 ```diff
@@ -668,13 +873,12 @@ index b818410d2418..ea2f3022744f 100644
 @@ -76,7 +76,7 @@ int selinux_policycap_netpeer;
  int selinux_policycap_openperm;
  int selinux_policycap_alwaysnetwork;
-
+ 
 -static DEFINE_RWLOCK(policy_rwlock);
 +DEFINE_RWLOCK(policy_rwlock);
-
+ 
  static struct sidtab sidtab;
  struct policydb policydb;
-
 ```
 
 在 `security/selinux/ss/services.c` 中找到 `policy_rwlock` 的定义，并将其前面的 `static` 关键字去掉。
@@ -684,7 +888,7 @@ index b818410d2418..ea2f3022744f 100644
 ### sel_mutex <Badge type="warning" text="4.17- 按需添加"/> {#sel-mutex-export}
 
 ::: info
-在内核没有 `selinux_state` 结构体下，你需要对`sel_mutex`定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改
 :::
 
 ```diff

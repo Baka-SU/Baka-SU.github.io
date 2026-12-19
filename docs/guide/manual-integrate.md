@@ -92,11 +92,66 @@ For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the return val
 
 ### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
 
-For this hook, different kernel versions are inconsistent, so it is explained separately here
+The hook location for execve varies between kernel versions. Choose the patch that matches the function and source structure actually present in `fs/exec.c`. All three functions use the same hook pattern: call the pre-hook before the exec starts, and call the matching post-hook before returning.
 
 ::: code-group
 
-```diff [3.14+]
+```diff [do_execve_common (≤ 3.13)]
+diff --git a/fs/exec.c b/fs/exec.c
+index 91d238f..e419562 100644
+--- a/fs/exec.c
++++ b/fs/exec.c
+@@ -1487,6 +1487,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
+ 
+ EXPORT_SYMBOL(search_binary_handler);
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++__attribute__((hot))
++extern int ksu_handle_execve_common(int *fd, const char **filename,
++				void *argv, void *envp, int *flags);
++__attribute__((hot))
++extern int ksu_handle_post_execve_common(int *fd, const char **filename,
++				void *argv, void *envp, int *flags, int *retval);
++#endif
++
+ /*
+  * sys_execve() executes a new program.
+  */
+@@ -1502,6 +1511,10 @@ static int do_execve_common(const char *filename,
+ 	int retval;
+ 	const struct cred *cred = current_cred();
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
++#endif
++
+ 	/*
+ 	 * We move the actual failure in case of RLIMIT_NPROC excess from
+ 	 * set*uid() to execve() because too many poorly written programs
+@@ -1588,7 +1601,7 @@ static int do_execve_common(const char *filename,
+ 	free_bprm(bprm);
+ 	if (displaced)
+ 		put_files_struct(displaced);
+-	return retval;
++	goto out_ret;
+ 
+ out:
+ 	if (bprm->mm) {
+@@ -1614,6 +1627,9 @@ out_files:
+ 	if (displaced)
+ 		reset_files_struct(displaced);
+ out_ret:
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++#endif
+ 	return retval;
+ }
+ 
+```
+
+```diff [__do_execve_file (4.18 – 5.8)]
+diff --git a/fs/exec.c b/fs/exec.c
+index fb9430f..df747b1 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
 @@ -1725,6 +1725,15 @@ static int exec_binprm(struct linux_binprm *bprm)
@@ -140,7 +195,7 @@ For this hook, different kernel versions are inconsistent, so it is explained se
  
  out:
  	if (bprm->mm) {
-@@ -1890,6 +1902,10 @@ static int __do_execve_file(int fd, struct filename *filename,
+@@ -1890,6 +1902,10 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
@@ -153,66 +208,153 @@ For this hook, different kernel versions are inconsistent, so it is explained se
  	return retval;
 ```
 
-```diff [3.14-]
+```diff [do_execveat_common (5.9 – 6.x)]
 diff --git a/fs/exec.c b/fs/exec.c
-index 0adbf5a8..b6d624e8 100644
+index 3f30113..85274e7 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1519,6 +1519,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
- 
- EXPORT_SYMBOL(search_binary_handler);
+@@ -1807,6 +1807,15 @@ out:
+ 	return retval;
+ }
  
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
-+extern int ksu_handle_execve_common(int *fd, const char **filename,
++extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
 +				void *argv, void *envp, int *flags);
 +__attribute__((hot))
-+extern int ksu_handle_post_execve_common(int *fd, const char **filename,
++extern int ksu_handle_post_execveat(int *fd, struct filename **filename_ptr,
 +				void *argv, void *envp, int *flags, int *retval);
 +#endif
 +
- /*
-  * sys_execve() executes a new program.
-  */
-@@ -1534,6 +1543,10 @@ static int do_execve_common(const char *filename,
- 	int retval;
- 	const struct cred *cred = current_cred();
+ static int do_execveat_common(int fd, struct filename *filename,
+ 			      struct user_arg_ptr argv,
+ 			      struct user_arg_ptr envp,
+@@ -1818,6 +1827,10 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	if (IS_ERR(filename))
+ 		return PTR_ERR(filename);
  
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
++	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
 +#endif
 +
  	/*
  	 * We move the actual failure in case of RLIMIT_NPROC excess from
  	 * set*uid() to execve() because too many poorly written programs
-@@ -1620,7 +1633,7 @@ static int do_execve_common(const char *filename,
+@@ -1888,6 +1901,9 @@ out_free:
  	free_bprm(bprm);
- 	if (displaced)
- 		put_files_struct(displaced);
--	return retval;
-+	goto out_ret;
  
- out:
- 	if (bprm->mm) {
-@@ -1646,6 +1659,9 @@ out_files:
- 	if (displaced)
- 		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
 +#endif
+ 	putname(filename);
+ 	return retval;
+ }
+```
+
+```diff [do_execveat_common (7.x+)]
+diff --git a/fs/exec.c b/fs/exec.c
+index 9ea3a77..8d172be 100644
+--- a/fs/exec.c
++++ b/fs/exec.c
+@@ -1775,6 +1775,15 @@ out:
  	return retval;
  }
  
++#ifdef CONFIG_KSU_MANUAL_HOOK
++__attribute__((hot))
++extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
++				void *argv, void *envp, int *flags);
++__attribute__((hot))
++extern int ksu_handle_post_execveat(int *fd, struct filename **filename_ptr,
++				void *argv, void *envp, int *flags, int *retval);
++#endif
++
+ static int do_execveat_common(int fd, struct filename *filename,
+ 			      struct user_arg_ptr argv,
+ 			      struct user_arg_ptr envp,
+@@ -1796,36 +1805,42 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	 * further execve() calls fail. */
+ 	current->flags &= ~PF_NPROC_EXCEEDED;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++#endif
++
+ 	CLASS(bprm, bprm)(fd, filename, flags);
+-	if (IS_ERR(bprm))
+-		return PTR_ERR(bprm);
++	if (IS_ERR(bprm)) {
++		retval = PTR_ERR(bprm);
++		goto out_ret;
++	}
+ 
+ 	retval = count(argv, MAX_ARG_STRINGS);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 	bprm->argc = retval;
+ 
+ 	retval = count(envp, MAX_ARG_STRINGS);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 	bprm->envc = retval;
+ 
+ 	retval = bprm_stack_limits(bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 
+ 	retval = copy_string_kernel(bprm->filename, bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 	bprm->exec = bprm->p;
+ 
+ 	retval = copy_strings(bprm->envc, envp, bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 
+ 	retval = copy_strings(bprm->argc, argv, bprm);
+ 	if (retval < 0)
+-		return retval;
++		goto out_ret;
+ 
+ 	/*
+ 	 * When argv is empty, add an empty string ("") as argv[0] to
+@@ -1836,14 +1851,19 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	if (bprm->argc == 0) {
+ 		retval = copy_string_kernel("", bprm);
+ 		if (retval < 0)
+-			return retval;
++			goto out_ret;
+ 		bprm->argc = 1;
+ 
+ 		pr_warn_once("process '%s' launched '%s' with NULL argv: empty string added\n",
+ 			     current->comm, bprm->filename);
+ 	}
+ 
+-	return bprm_execve(bprm);
++	retval = bprm_execve(bprm);
++out_ret:
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++#endif
++	return retval;
+ }
+ 
+ int kernel_execve(const char *kernel_filename,
 ```
+
 :::
 
-For 3.14+ kernels, use `ksu_handle_execveat` and `ksu_handle_post_execveat` then hook `do_execveat_common` in `fs/exec.c`. Notice that `ksu_handle_post_execveat` is called after `do_execveat_common` and before `retval` is returned.
-
-For 3.14- kernels, use`ksu_handle_execve_common` and `ksu_handle_post_execve_common` instead of `ksu_handle_execveat` and `ksu_handle_post_execveat`, and hook `do_execve_common` in `fs/exec.c`. 
-
-
-If kernel's `do_execve_common` uses `struct filename` instead of `char filename`, refer to the 3.14+ hook pattern to that kernel's function signature.
+- `do_execve_common` (≤ 3.13): takes `const char *filename`; use `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
+- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this range. `do_execveat_common` is only a thin wrapper that calls it, so do not hook both.
+- `do_execveat_common` (5.9 – 6.x): uses `bprm_execve()` and `alloc_bprm()`; use the matching patch.
+- `do_execveat_common` (7.x+): uses `CLASS(bprm, bprm)` cleanup. The patch converts the remaining `return` statements to `goto out_ret` so the post-hook runs on every return path.
+- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the direct implementation. Both are structurally close to `__do_execve_file` (without the `file` parameter); use `ksu_handle_execveat` and `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the function signature. For 3.14 – 3.18, provide `fd = AT_FDCWD` and `flags = 0` locally.
 
 ### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
 
@@ -515,17 +657,30 @@ When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check eve
 
 ### write_op <Badge type="danger" text="Required"/>
 
-```diff
+::: code-group
+```diff [4.18-]
 --- a/security/selinux/selinuxfs.c
 +++ b/security/selinux/selinuxfs.c
 @@ -XXXX,X +XXXX,X @@
 -static ssize_t (*write_op[])(struct file *, char *, size_t) = {
 +ssize_t (*write_op[])(struct file *, char *, size_t) = {
-	[SEL_ACCESS] = sel_write_access,
-	[SEL_CREATE] = sel_write_create,
+ 	[SEL_ACCESS] = sel_write_access,
+ 	[SEL_CREATE] = sel_write_create,
 ```
 
-Remove `static` from the definition of `write_op` in `security/selinux/selinuxfs.c`
+```diff [4.19+]
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -XXXX,X +XXXX,X @@
+-static ssize_t (*const write_op[])(struct file *, char *, size_t) = {
++ssize_t (*const write_op[])(struct file *, char *, size_t) = {
+ 	[SEL_ACCESS] = sel_write_access,
+ 	[SEL_CREATE] = sel_write_create,
+```
+
+:::
+
+Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove the `static` keyword before it. Starting with 4.19 the definition has `const`; keep `const` and only remove `static`.
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -535,80 +690,101 @@ Remove `static` from the definition of `write_op` in `security/selinux/selinuxfs
 @@ -XXXX,X +XXXX,X @@
 -static const struct file_operations sel_handle_status_ops = {
 +const struct file_operations sel_handle_status_ops = {
-	.open		= sel_open_handle_status,
-	.read		= sel_read_handle_status,
-	.mmap		= sel_mmap_handle_status,
+ 	.open		= sel_open_handle_status,
+ 	.read		= sel_read_handle_status,
+ 	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in `security/selinux/selinuxfs.c`
-
-### selinux_status_page & selinux_status_lock export <Badge type="warning" text="4.17- Conditionally Required"/>
-
-::: info
-When kernel does not have `selinux_state` struct, You should modify the definition of `selinux_status_page` and `selinux_status_lock`
-:::
-
-```diff
---- a/security/selinux/ss/status.c
-+++ b/security/selinux/ss/status.c
-@@ -XXXX,X +XXXX,X @@
- * In most cases, application shall confirm the kernel status is not
- * changed without any system call invocations.
- */
--static struct page *selinux_status_page;
--static DEFINE_MUTEX(selinux_status_lock);
-+struct page *selinux_status_page;
-+DEFINE_MUTEX(selinux_status_lock);
-```
-
-Remove `static` from the definition of `selinux_status_page` and `selinux_status_lock` in `security/selinux/ss/status.c`
-
-If this definition not found,please ignore this part.
+Remove `static` from the definition of `sel_handle_status_ops` in `security/selinux/selinuxfs.c`.
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
 
-```diff
+::: code-group
+```diff [4.16-]
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static void security_dump_masked_av(struct context *scontext,
++void security_dump_masked_av(struct context *scontext,
+ 				    struct context *tcontext,
+ 				    u16 tclass,
+ 				    u32 permissions,
+ 				    const char *reason)
+ {
+ 	struct common_datum *common_dat;
+ 	struct class_datum *tclass_dat;
+```
+
+```diff [4.17+]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
 @@ -XXXX,X +XXXX,X @@
 -static void security_dump_masked_av(struct policydb *policydb,
 +void security_dump_masked_av(struct policydb *policydb,
-				    struct context *scontext,
-				    struct context *tcontext,
-				    u16 tclass,
-				    u32 permissions,
-				    const char *reason)
-{
-	struct common_datum *common_dat;
-	struct class_datum *tclass_dat;
+ 				    struct context *scontext,
+ 				    struct context *tcontext,
+ 				    u16 tclass,
+ 				    u32 permissions,
+ 				    const char *reason)
+ {
+ 	struct common_datum *common_dat;
+ 	struct class_datum *tclass_dat;
 ```
 
-Remove `static` from the definition of `security_dump_masked_av` in `security/selinux/ss/services.c`
+:::
+
+Remove `static` from the definition of `security_dump_masked_av` in `security/selinux/ss/services.c`. Starting with 4.17 the first parameter is `struct policydb *policydb`; kernels 4.16 and earlier do not have this parameter.
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
-```diff
+::: code-group
+```diff [4.2-]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
 @@ -XXXX,X +XXXX,X @@
-/*
- * Compute access vectors and extended permissions based on a context
- * structure pair for the permissions in a particular class.
- */
--static void context_struct_compute_av(struct policydb *policydb,
-+void context_struct_compute_av(struct policydb *policydb,
-
-				      struct context *scontext,
-				      struct context *tcontext,
-				      u16 tclass,
-				      struct av_decision *avd,
-				      struct extended_perms *xperms)
-{
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd)
+ {
 ```
 
-Remove `static` from the definition of `context_struct_compute_av` in `security/selinux/ss/services.c`
+```diff [4.3 - 4.16]
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 					struct context *tcontext,
+ 					u16 tclass,
+ 					struct av_decision *avd,
+ 					struct extended_perms *xperms)
+ {
+```
+
+```diff [4.17+]
+diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct policydb *policydb,
++void context_struct_compute_av(struct policydb *policydb,
+ 				      struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd,
+ 				      struct extended_perms *xperms)
+ {
+```
+
+:::
+
+Remove `static` from the definition of `context_struct_compute_av` in `security/selinux/ss/services.c`. Starting with 4.3 it adds the `struct extended_perms *xperms` parameter; starting with 4.17 it adds `struct policydb *policydb`.
 
 ### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
@@ -620,18 +796,8 @@ Remove `static` from the definition of `context_struct_compute_av` in `security/
 -static int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
-Remove `static` from the definition of `inode_doinit_with_dentry` in `security/selinux/hooks.c`
 
-### selinux_inode_setxattr <Badge type="danger" text="Required"/>
-
-```diff
---- a/security/selinux/hooks.c
-+++ b/security/selinux/hooks.c
-@@ -XXXX,X +XXXX,X @@
--static int selinux_inode_setxattr(struct dentry *dentry, const char *name,
-+int selinux_inode_setxattr(struct dentry *dentry, const char *name,
-				  const void *value, size_t size, int flags)
-```
+Remove `static` from the definition of `inode_doinit_with_dentry` in `security/selinux/hooks.c`.
 
 ### latest_granting <Badge type="warning" text="4.17- Required"/>
 
@@ -649,13 +815,53 @@ When kernel does not have `selinux_state` struct, You should modify the definiti
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in `security/selinux/ss/services.c`
+Remove `static` from the definition of `latest_granting` in `security/selinux/ss/services.c`.
 
+### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
+
+::: info
+When kernel does not have `selinux_state` struct, you should modify the definition of `sidtab`.
+:::
+
+```diff
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -XXXX,X +XXXX,X @@
+-static struct sidtab sidtab;
++struct sidtab sidtab;
+```
+
+Remove `static` from the definition of `sidtab` in `security/selinux/ss/services.c`
+
+If this definition not found,please ignore this part.
+
+### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
+
+::: info
+When kernel does not have `selinux_state` struct, you should modify the definitions of `selinux_status_page` and `selinux_status_lock`.
+:::
+
+```diff
+--- a/security/selinux/ss/status.c
++++ b/security/selinux/ss/status.c
+@@ -XXXX,X +XXXX,X @@
+ * In most cases, application shall confirm the kernel status is not
+ * changed without any system call invocations.
+ */
+-static struct page *selinux_status_page;
+-static DEFINE_MUTEX(selinux_status_lock);
++struct page *selinux_status_page;
++DEFINE_MUTEX(selinux_status_lock);
+```
+
+Remove `static` from the definitions of `selinux_status_page` and `selinux_status_lock` in `security/selinux/ss/status.c`
+
+If this definition not found,please ignore this part.
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 ::: info
-When kernel does not have `selinux_state` struct, You should modify the definition of `policy_rwlock`
+When kernel does not have `selinux_state` struct, you should modify the definition of `policy_rwlock`.
 :::
 
 ```diff
@@ -666,13 +872,12 @@ index b818410d2418..ea2f3022744f 100644
 @@ -76,7 +76,7 @@ int selinux_policycap_netpeer;
  int selinux_policycap_openperm;
  int selinux_policycap_alwaysnetwork;
-
+ 
 -static DEFINE_RWLOCK(policy_rwlock);
 +DEFINE_RWLOCK(policy_rwlock);
-
+ 
  static struct sidtab sidtab;
  struct policydb policydb;
-
 ```
 
 Remove `static` from the definition of `policy_rwlock` in `security/selinux/ss/services.c`
@@ -682,7 +887,7 @@ If this definition not found,please ignore this part.
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 ::: info
-When kernel does not have `selinux_state` struct, You should modify the definition of `policy_rwlock`
+When kernel does not have `selinux_state` struct, you should modify the definition of `sel_mutex`.
 :::
 
 ```diff
@@ -710,4 +915,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in `security/selinux/hooks.c`
+Remove `static` from the definition of `selinux_ops` in `security/selinux/hooks.c`.
