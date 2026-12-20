@@ -10,15 +10,25 @@ sidebar: { "label": "安装", "order": 0, "group": "Get started", "collapsed": f
 
 ## 下载BakaSU管理器 {#Get-manager}
 
-::: tip 仍在开发中...
-因为 BakaSU 的管理器还有很多未完成的东西，所以BakaSU暂时不会发布至GitHub Release，但你可以通过[`nightly.link`](https://nightly.link/BakaSU/BakaSU/workflows/build-manager/main/Manager-release.zip) 或者 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main)来获取目前仍在开发中的管理器。
+BakaSU 现在最新的Release Manager版本：[![Latest release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
+
+::: tip 
+当然，你也可以通过[`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip) 或者 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main)来获取目前仍在开发中的管理器。
 
 (Nightly.link无需登录GitHub账号即可下载文件)
 :::
 
 ::: warning
-除main分支外其他分支均为测试分支，除非你受到要求，否则在使用这些分支时不要进行任何反馈
+除**main**分支外其他分支均为测试分支，除非你受到要求，否则在使用这些分支时不要进行任何反馈
 :::
+
+### 管理器文件 {#manager-files}
+
+BakaSU 的管理器文件有如下注意事项：
+
+- `arm64`(不带`wear`)适用于**大多数设备**。
+- `-wear`适用于**手环**设备(Wear OS)。请勿在非手环设备上使用`-wear`版本。
+- `universal`是 universal APK，兼容所有支持架构的包。但是，它的文件大小比架构特定的包要大很多，因此建议使用架构特定的包。
 
 ## 安装 {#Installation}
 

@@ -10,15 +10,26 @@ We assume you already have basic firmware flashing skills and bricking recovery 
 
 ## Get Manager {#Get-manager}
 
-::: tip Still Work in Progress...
-Because BakaSU's manager have too much things to do,so BakaSU will not be released on GitHub Release. However, you can obtain the manager currently under development via [`nightly.link`](https://nightly.link/BakaSU/BakaSU/workflows/build-manager/main/Manager-release.zip) or [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
+The latest Release Manager version: [![Latest release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
+
+::: tip
+Besides,you can obtain the manager currently under development via [`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip) or [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
 
 (Nightly.link allows downloading files without logging into a GitHub account.)
 :::
 
 ::: warning
-Except for the _main_ branch, all other branches are testing branches. Unless requested, please do not provide any feedback when working with these branches.
+Except for the **main** branch, all other branches are testing branches. Unless requested, please do not provide any feedback when working with these branches.
 :::
+
+### Manager Files {#manager-files}
+
+Now BakaSU release artifacts have some notes on its filename as follows:
+
+- `arm64`(without `wear`) is recommended for most devices.
+- `-wear` is manager for wearable devices (Wear OS). Do not use the `-wear` version for non-wearable devices.
+- `universal` is a universal APK compatible with all supported architectures. However, its file size is significantly larger than architecture-specific builds, so downloading the APK matching your device's architecture is recommended.
+
 
 ## Install {#Installation}
 
