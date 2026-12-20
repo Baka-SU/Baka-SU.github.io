@@ -355,7 +355,7 @@ index 9ea3a77..8d172be 100644
 - `__do_execve_file`（4.18 – 5.8）：此区间实际执行 exec 的函数。`do_execveat_common` 只是调用它的封装，不要重复 hook。
 - `do_execveat_common`（5.9 – 6.x）：使用 `bprm_execve()` 和 `alloc_bprm()` 的实现，使用对应补丁。
 - `do_execveat_common`（7.x+）：使用 `CLASS(bprm, bprm)` 自动清理的实现。补丁将后续的 `return` 改为 `goto out_ret`，以确保 post hook 覆盖所有返回路径。
-- 过渡版本：3.14 – 3.18 的 `do_execve_common` 参数改为 `struct filename *`，3.19 – 4.17 的 `do_execveat_common` 仍是直接执行的实现；两者结构都与 `__do_execve_file` 相近（没有 `file` 参数），请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并参照 `__do_execve_file` 的补丁调整函数签名。3.14 – 3.18 还需自行提供 `fd = AT_FDCWD` 和 `flags = 0`。
+- 过渡版本：3.14 – 3.18 的 `do_execve_common` 参数改为 `struct filename *`，3.19 – 4.17 的 `do_execveat_common` 仍是直接执行的实现；两者结构都与 `__do_execve_file` 相近（没有 `file` 参数），请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并参照 `__do_execve_file` 的补丁调整函数签名。
 
 ### faccessat hook <Badge type="danger" text="必加"/> {#faccessat-hook}
 

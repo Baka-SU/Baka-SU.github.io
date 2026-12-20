@@ -354,7 +354,7 @@ index 9ea3a77..8d172be 100644
 - `__do_execve_file` (4.18 – 5.8): the function that performs exec in this range. `do_execveat_common` is only a thin wrapper that calls it, so do not hook both.
 - `do_execveat_common` (5.9 – 6.x): uses `bprm_execve()` and `alloc_bprm()`; use the matching patch.
 - `do_execveat_common` (7.x+): uses `CLASS(bprm, bprm)` cleanup. The patch converts the remaining `return` statements to `goto out_ret` so the post-hook runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the direct implementation. Both are structurally close to `__do_execve_file` (without the `file` parameter); use `ksu_handle_execveat` and `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the function signature. For 3.14 – 3.18, provide `fd = AT_FDCWD` and `flags = 0` locally.
+- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the direct implementation. Both are structurally close to `__do_execve_file` (without the `file` parameter); use `ksu_handle_execveat` and `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the function signature.
 
 ### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
 
