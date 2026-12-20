@@ -209,7 +209,7 @@ index fb9430f..df747b1 100644
  	return retval;
 ```
 
-```diff [do_execveat_common (5.9 – 6.x)]
+```diff [do_execveat_common (5.9 – 6.19)]
 diff --git a/fs/exec.c b/fs/exec.c
 index 3f30113..85274e7 100644
 --- a/fs/exec.c
@@ -253,7 +253,7 @@ index 3f30113..85274e7 100644
  }
 ```
 
-```diff [do_execveat_common (7.x+)]
+```diff [do_execveat_common (7.0+)]
 diff --git a/fs/exec.c b/fs/exec.c
 index 9ea3a77..8d172be 100644
 --- a/fs/exec.c
@@ -353,8 +353,8 @@ index 9ea3a77..8d172be 100644
 
 - `do_execve_common`（≤ 3.13）：参数为 `const char *filename`，使用 `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common`。
 - `__do_execve_file`（4.18 – 5.8）：此区间实际执行 exec 的函数。`do_execveat_common` 只是调用它的封装，不要重复 hook。
-- `do_execveat_common`（5.9 – 6.x）：使用 `bprm_execve()` 和 `alloc_bprm()` 的实现，使用对应补丁。
-- `do_execveat_common`（7.x+）：使用 `CLASS(bprm, bprm)` 自动清理的实现。补丁将后续的 `return` 改为 `goto out_ret`，以确保 post hook 覆盖所有返回路径。
+- `do_execveat_common`（5.9 – 6.19）：使用 `bprm_execve()` 和 `alloc_bprm()` 的实现，使用对应补丁。
+- `do_execveat_common`（7.0+）：使用 `CLASS(bprm, bprm)` 自动清理的实现。补丁将后续的 `return` 改为 `goto out_ret`，以确保 post hook 覆盖所有返回路径。
 - 过渡版本：3.14 – 3.18 的 `do_execve_common` 参数改为 `struct filename *`，3.19 – 4.17 的 `do_execveat_common` 仍是直接执行的实现；两者结构都与 `__do_execve_file` 相近（没有 `file` 参数），请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并参照 `__do_execve_file` 的补丁调整函数签名。
 
 ### faccessat hook <Badge type="danger" text="必加"/> {#faccessat-hook}
@@ -787,6 +787,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的 `static` 关键字去掉。4.3 起增加 `struct extended_perms *xperms` 参数，4.17 起增加 `struct policydb *policydb` 参数。
 
+注意：文件前部还有同名函数的前置声明（`static void context_struct_compute_av(...);`），那里的 `static` 也要去掉。
+
 ### inode_doinit_with_dentry <Badge type="danger" text="必加"/>
 
 ```diff
@@ -799,6 +801,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 ```
 
 在 `security/selinux/hooks.c` 中找到 `inode_doinit_with_dentry` 的定义，并将其前面的 `static` 关键字去掉。
+
+注意：文件前部还有同名函数的前置声明（`static int inode_doinit_with_dentry(...);`），那里的 `static` 也要去掉。
 
 ### latest_granting <Badge type="warning" text="4.17- 必加"/>
 

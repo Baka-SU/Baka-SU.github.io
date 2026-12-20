@@ -208,7 +208,7 @@ index fb9430f..df747b1 100644
  	return retval;
 ```
 
-```diff [do_execveat_common (5.9 – 6.x)]
+```diff [do_execveat_common (5.9 – 6.19)]
 diff --git a/fs/exec.c b/fs/exec.c
 index 3f30113..85274e7 100644
 --- a/fs/exec.c
@@ -252,7 +252,7 @@ index 3f30113..85274e7 100644
  }
 ```
 
-```diff [do_execveat_common (7.x+)]
+```diff [do_execveat_common (7.0+)]
 diff --git a/fs/exec.c b/fs/exec.c
 index 9ea3a77..8d172be 100644
 --- a/fs/exec.c
@@ -352,8 +352,8 @@ index 9ea3a77..8d172be 100644
 
 - `do_execve_common` (≤ 3.13): takes `const char *filename`; use `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
 - `__do_execve_file` (4.18 – 5.8): the function that performs exec in this range. `do_execveat_common` is only a thin wrapper that calls it, so do not hook both.
-- `do_execveat_common` (5.9 – 6.x): uses `bprm_execve()` and `alloc_bprm()`; use the matching patch.
-- `do_execveat_common` (7.x+): uses `CLASS(bprm, bprm)` cleanup. The patch converts the remaining `return` statements to `goto out_ret` so the post-hook runs on every return path.
+- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`; use the matching patch.
+- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch converts the remaining `return` statements to `goto out_ret` so the post-hook runs on every return path.
 - Transitional versions: in 3.14 – 3.18 `do_execve_common` takes `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the direct implementation. Both are structurally close to `__do_execve_file` (without the `file` parameter); use `ksu_handle_execveat` and `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the function signature.
 
 ### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
@@ -786,6 +786,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 Remove `static` from the definition of `context_struct_compute_av` in `security/selinux/ss/services.c`. Starting with 4.3 it adds the `struct extended_perms *xperms` parameter; starting with 4.17 it adds `struct policydb *policydb`.
 
+Note: the file also has a forward declaration near the top (`static void context_struct_compute_av(...);`); remove `static` there too.
+
 ### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
 ```diff
@@ -798,6 +800,8 @@ Remove `static` from the definition of `context_struct_compute_av` in `security/
 ```
 
 Remove `static` from the definition of `inode_doinit_with_dentry` in `security/selinux/hooks.c`.
+
+Note: the file also has a forward declaration near the top (`static int inode_doinit_with_dentry(...);`); remove `static` there too.
 
 ### latest_granting <Badge type="warning" text="4.17- Required"/>
 
