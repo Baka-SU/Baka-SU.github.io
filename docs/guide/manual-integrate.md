@@ -786,7 +786,39 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 Remove `static` from the definition of `context_struct_compute_av` in `security/selinux/ss/services.c`. Starting with 4.3 it adds the `struct extended_perms *xperms` parameter; starting with 4.17 it adds `struct policydb *policydb`.
 
-Note: the file also has a forward declaration near the top (`static void context_struct_compute_av(...);`); remove `static` there too.
+Note: remove `static` from the forward declaration near the top of the file as well:
+
+::: code-group
+```diff [4.2-]
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd);
+```
+
+```diff [4.3 - 4.16]
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 					struct context *tcontext,
+ 					u16 tclass,
+ 					struct av_decision *avd,
+ 					struct extended_perms *xperms);
+```
+
+```diff [4.17+]
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct policydb *policydb,
++void context_struct_compute_av(struct policydb *policydb,
+ 				      struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd,
+ 				      struct extended_perms *xperms);
+```
+:::
 
 ### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
@@ -801,7 +833,13 @@ Note: the file also has a forward declaration near the top (`static void context
 
 Remove `static` from the definition of `inode_doinit_with_dentry` in `security/selinux/hooks.c`.
 
-Note: the file also has a forward declaration near the top (`static int inode_doinit_with_dentry(...);`); remove `static` there too.
+Note: remove `static` from the forward declaration near the top of the file as well:
+
+```diff
+@@ -XXXX,X +XXXX,X @@
+-static int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry);
++int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry);
+```
 
 ### latest_granting <Badge type="warning" text="4.17- Required"/>
 

@@ -787,7 +787,39 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的 `static` 关键字去掉。4.3 起增加 `struct extended_perms *xperms` 参数，4.17 起增加 `struct policydb *policydb` 参数。
 
-注意：文件前部还有同名函数的前置声明（`static void context_struct_compute_av(...);`），那里的 `static` 也要去掉。
+注意：文件前部还有同名函数的前置声明，那里的 `static` 也要去掉：
+
+::: code-group
+```diff [4.2-]
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd);
+```
+
+```diff [4.3 - 4.16]
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct context *scontext,
++void context_struct_compute_av(struct context *scontext,
+ 					struct context *tcontext,
+ 					u16 tclass,
+ 					struct av_decision *avd,
+ 					struct extended_perms *xperms);
+```
+
+```diff [4.17+]
+@@ -XXXX,X +XXXX,X @@
+-static void context_struct_compute_av(struct policydb *policydb,
++void context_struct_compute_av(struct policydb *policydb,
+ 				      struct context *scontext,
+ 				      struct context *tcontext,
+ 				      u16 tclass,
+ 				      struct av_decision *avd,
+ 				      struct extended_perms *xperms);
+```
+:::
 
 ### inode_doinit_with_dentry <Badge type="danger" text="必加"/>
 
@@ -802,7 +834,13 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 在 `security/selinux/hooks.c` 中找到 `inode_doinit_with_dentry` 的定义，并将其前面的 `static` 关键字去掉。
 
-注意：文件前部还有同名函数的前置声明（`static int inode_doinit_with_dentry(...);`），那里的 `static` 也要去掉。
+注意：文件前部还有同名函数的前置声明，那里的 `static` 也要去掉：
+
+```diff
+@@ -XXXX,X +XXXX,X @@
+-static int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry);
++int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry);
+```
 
 ### latest_granting <Badge type="warning" text="4.17- 必加"/>
 
