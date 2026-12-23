@@ -1,3 +1,8 @@
+const chineseGroupTitles = new Map([
+  ["Get started", "开始使用"],
+  ["Difference with KernelSU", "与 KernelSU 的区别"],
+]);
+
 const humanize = (value) =>
   value
     .split("/")
@@ -83,7 +88,7 @@ export function buildNavigation(pages) {
       node.group ||
       (node.path.startsWith("/guide/") ? "Get started" : humanize(node.path.split("/")[1]));
     if (!groups.has(group)) {
-      const section = { title: [group, group === "Get started" ? "开始使用" : group], items: [] };
+      const section = { title: [group, chineseGroupTitles.get(group) ?? group], items: [] };
       groups.set(group, section);
       result.push(section);
     }

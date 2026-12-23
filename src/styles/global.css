@@ -37,6 +37,8 @@
   box-sizing: border-box;
 }
 html {
+  /* Swap articles without capturing a screenshot of the entire viewport. */
+  view-transition-name: none;
   scroll-behavior: smooth;
   scroll-padding-top: 128px;
   scrollbar-gutter: stable;

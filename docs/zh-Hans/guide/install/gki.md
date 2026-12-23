@@ -33,4 +33,4 @@ sidebar:
 
 ## GKI 安装 {#built-in}
 
-请参阅 [Google 文档](https://source.android.com/docs/setup/build/building-kernels?hl=zh-cn) 和 [BakaSU 构建指南](../build#introduction) 了解详情。
+请参阅 [Google 文档](https://source.android.com/docs/setup/build/building-kernels?hl=zh-cn) 和 [BakaSU 构建指南](/zh-Hans/guide/build/#introduction) 了解详情。

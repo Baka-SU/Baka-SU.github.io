@@ -9,8 +9,12 @@ export const isHome = (doc: Doc) => doc.data.layout === "home";
 export const isChinese = (doc: Doc) => doc.id.startsWith("zh-Hans/");
 // Pages are routed by id; `foo/index` is served as `foo`.
 export const pagePath = (id: string) => "/" + id.replace(/(^|\/)index$/, "");
+export const localeOf = (doc: Doc) => {
+  const first = doc.id.split('/')[0];
+  return /^(?:[a-z]{2,3})(?:-[A-Z][A-Za-z]{1,3})?$/.test(first) ? first : 'en';
+};
 // Route without the language prefix, shared by both translations.
-export const sharedPath = (doc: Doc) => pagePath(doc.id).replace(/^\/zh-Hans(?=\/|$)/, "") || "/";
+export const sharedPath = (doc: Doc) => pagePath(localeOf(doc) === "en" ? doc.id : doc.id.slice(doc.id.indexOf("/") + 1)).replace(/\/$/, "") || "/";
 
 export async function getPages() {
   return (await getCollection("docs")).filter((doc) => !isHome(doc));
@@ -51,8 +55,8 @@ export function docMeta(doc: Doc) {
   return {
     ...cache.get(doc)!,
     zh: isChinese(doc),
-    lang: isChinese(doc) ? ("zh" as const) : ("en" as const),
-    source: `docs/${doc.id}.md`,
+    lang: localeOf(doc),
+    source: doc.filePath!,
     path: sharedPath(doc),
   };
 }
@@ -136,14 +140,7 @@ export function portableMarkdown(doc: Doc) {
         .replaceAll("#input-hooks", "#input-hook"),
   );
   const exported = `# ${title}\n\n${body}`;
-  return (
-    (path === "/sponsors"
-      ? exported
-          .replaceAll("bakasu.org domain", "resukisu.org domain")
-          .replaceAll("bakasu.org 域名", "resukisu.org 域名")
-      : exported
-    ).trim() + "\n"
-  );
+  return exported.trim() + "\n";
 }
 
 export const llmsSummary =

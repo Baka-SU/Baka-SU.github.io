@@ -3,13 +3,14 @@ import { SITE, getAllPortable, llmsSummary } from "../lib/docs";
 
 export const GET: APIRoute = async () => {
   const entries = await getAllPortable();
-  const list = (zh: boolean) =>
+  const languages = [...new Set(entries.map(entry => entry.lang))].sort();
+  const list = (lang: string) =>
     entries
-      .filter((e) => e.id.startsWith("zh-Hans/") === zh)
+      .filter((e) => e.lang === lang)
       .map((e) => `- [${e.content.match(/^# (.+)$/m)?.[1]}](${SITE}/${e.id}.md)`)
       .join("\n");
   return new Response(
-    `${llmsSummary}\n## Documentation (English)\n\n${list(false)}\n\n## Documentation (简体中文)\n\n${list(true)}\n`,
+    llmsSummary + languages.map(lang => `\n## Documentation (${new Intl.DisplayNames([lang], { type: "language" }).of(lang)})\n\n${list(lang)}\n`).join(""),
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   );
 };

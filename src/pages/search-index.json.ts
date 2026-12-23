@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
-import { getAllPortable } from "../lib/docs";
+import { getAllPortable, pagePath } from "../lib/docs";
 
 // Dev-only: lets the search UI work without a Pagefind build. Production uses Pagefind.
 export const GET: APIRoute = async () => {
   const entries = import.meta.env.DEV
-    ? (await getAllPortable()).map(({ content, path, lang }) => ({
-        url: path === "/" && lang === "zh" ? "/zh-Hans" : lang === "zh" ? `/zh-Hans${path}` : path,
+    ? (await getAllPortable()).map(({ content, id, lang }) => ({
+        url: pagePath(id),
         lang,
         title: content.match(/^# (.+)$/m)?.[1] ?? "",
         text: content

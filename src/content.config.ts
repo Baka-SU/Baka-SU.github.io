@@ -6,9 +6,9 @@ const link = z.object({ text: z.string(), link: z.string(), theme: z.string().op
 
 const docs = defineCollection({
   loader: glob({
-    pattern: ["**/*.md", "!public/**"],
+    pattern: ["*/**/*.md", "!public/**"],
     base: "./docs",
-    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+    generateId: ({ entry }) => entry.replace(/^en\//, "").replace(/\.md$/, ""),
   }),
   schema: z.object({
     title: z.string().optional(),

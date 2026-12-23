@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Sidebar from './Sidebar.astro';
 import Icon from './Icon.astro';
 import { href, type Language } from '../lib/navigation';
-const { lang='en' }=Astro.props as {lang:Language}; const zh=lang==='zh';
+const { lang='en' }=Astro.props as {lang:Language}; const zh=lang==='zh-Hans';
 const { hero, features=[] }=(await getEntry('docs',zh?'zh-Hans/index':'index'))!.data as {hero:{name:string;text:string;tagline:string;actions:{theme?:string;text:string;link:string}[]};features:{title:string;details:string;link?:string}[]};
 const target=(link:string)=>link.startsWith('http')?link.replace('github.com/BakaSU/','github.com/Baka-SU/'):href(link.replace(/^\.\//,'/').replace(/\.md$/,''),lang);
 const icons=['android','device','bolt','settings','shield','telegram'];

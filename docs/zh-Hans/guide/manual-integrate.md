@@ -1,6 +1,6 @@
 ---
 sidebar: { "label": "参考钩子", "order": 0, "group": "Get started", "parent": "/guide/build" }
-cbf: [4] # 在弃置hook中要禁用代码折叠，插件会搞出渲染问题的
+cbf: [4]
 ---
 
 # 手动集成参考 {#hooks}
@@ -9,10 +9,6 @@ cbf: [4] # 在弃置hook中要禁用代码折叠，插件会搞出渲染问题�
 
 ::: danger Notice：
 BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败**
-:::
-
-:::info 提示
-这一部分的钩子，改编于 [`backslashxx/KernelSU #5`](https://github.com/backslashxx/KernelSU/issues/5)
 :::
 
 ### stat hook <Badge type="danger" text="必加"/> {#stat-hook}
