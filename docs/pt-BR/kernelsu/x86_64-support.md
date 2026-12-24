@@ -55,7 +55,11 @@ continuar usando a abordagem original com patches no kernel.
 Para fazer o KernelSU funcionar nesses kernels mais novos, aplique um patch que
 permita contornar esse hardening específico de syscall.
 
-::: danger AVISO DE SEGURANÇA Ao usar qualquer uma dessas duas soluções, você
+<!-- danger title -->
+
+AVISO DE SEGURANÇA
+
+Ao usar qualquer uma dessas duas soluções, você
 está intencionalmente contornando ou enfraquecendo uma mitigação projetada para
 proteger contra vulnerabilidades de execução especulativa.
 
@@ -64,7 +68,9 @@ use nenhuma dessas soluções se você estiver executando um servidor de produç
 ou um sistema em que a segurança contra side-channel seja crítica.** Essas
 abordagens se destinam a ambientes de teste, onde o acesso root via KernelSU é
 priorizado em relação a essa mitigação específica de vulnerabilidade de
-hardware. :::
+hardware.
+
+<!-- /danger -->
 
 Escolha e aplique os patches correspondentes à versão do seu kernel abaixo.
 Esses patches criam um recurso chamado `X86_FEATURE_INDIRECT_SAFE` e podem ser

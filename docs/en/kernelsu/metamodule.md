@@ -44,9 +44,13 @@ Traditional root solutions bake mounting logic into their core, making them easi
 - **Modularity**: Update implementations independently of KernelSU releases
 - **Customization**: Create specialized solutions for specific devices or use cases
 
-::: warning IMPORTANT
+<!-- warning title -->
+
+IMPORTANT
+
 Without a metamodule installed, modules will **NOT** be mounted. Fresh KernelSU installations require installing a metamodule (such as `meta-overlayfs`) for modules to function.
-:::
+
+<!-- /warning -->
 
 ## For Users
 
@@ -68,9 +72,13 @@ You can check which metamodule is currently active in the KernelSU Manager app's
 
 ### Uninstalling a Metamodule
 
-::: danger WARNING
+<!-- danger title -->
+
+WARNING
+
 Uninstalling a metamodule will affect **ALL** modules. After removal, modules will no longer be mounted until you install another metamodule.
-:::
+
+<!-- /danger -->
 
 To uninstall:
 
@@ -104,9 +112,11 @@ If you're developing regular KernelSU modules, you don't need to worry much abou
 - **Mounting requires a metamodule**: The `system` directory in your module will only be mounted if the user has a metamodule installed that provides mounting functionality
 - **No code changes needed**: Existing modules continue to work without modification
 
-::: tip
+<!-- tip -->
+
 If you're familiar with Magisk module development, your modules will work the same way in KernelSU when metamodule is installed, as it provides Magisk-compatible mounting.
-:::
+
+<!-- /tip -->
 
 ## For Metamodule Developers
 
@@ -177,7 +187,10 @@ Metamodules can provide up to three special hook scripts:
 - Check for `skip_mount` flags
 - Handle module-specific mounting requirements
 
-::: danger CRITICAL REQUIREMENT
+<!-- danger title -->
+
+CRITICAL REQUIREMENT
+
 When performing mount operations, you **MUST** set the source/device name to `"KSU"`. This identifies mounts as belonging to KernelSU.
 
 **Example (correct):**
@@ -193,7 +206,8 @@ fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
 This is essential for KernelSU to identify and manage its mounts properly.
-:::
+
+<!-- /danger -->
 
 **Example script:**
 
@@ -218,9 +232,11 @@ done
 
 **Purpose**: Customize how regular modules are installed.
 
-::: warning
+<!-- warning -->
+
 If the metamodule provides `metainstall.sh`, it **must call `install_module`** in that script. Otherwise, the installer will not execute the regular module package's `customize.sh`.
-:::
+
+<!-- /warning -->
 
 **When executed**: During module installation, after files are extracted but before installation completes. This script is **sourced** (not executed) by the built-in installer, similar to how `customize.sh` works.
 

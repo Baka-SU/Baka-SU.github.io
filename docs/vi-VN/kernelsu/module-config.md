@@ -101,13 +101,18 @@ Hệ thống cấu hình lý tưởng cho:
 - **Dữ liệu phức tạp**: Lưu trữ JSON, văn bản nhiều dòng, dữ liệu được mã hóa
   Base64 hoặc bất kỳ nội dung có cấu trúc nào (lên đến 1MB)
 
-::: tip THỰC HÀNH TỐT NHẤT
+<!-- tip title -->
+
+THỰC HÀNH TỐT NHẤT
+
 - Sử dụng cấu hình liên tục cho tùy chọn người dùng nên tồn tại sau khi khởi
   động lại
 - Sử dụng cấu hình tạm thời cho trạng thái runtime hoặc cờ tính năng nên được
   đặt lại khi khởi động
 - Xác thực giá trị cấu hình trong script của bạn trước khi sử dụng chúng
-- Sử dụng lệnh `ksud module config list` để gỡ lỗi các vấn đề cấu hình :::
+- Sử dụng lệnh `ksud module config list` để gỡ lỗi các vấn đề cấu hình
+
+<!-- /tip -->
 
 ## Tính năng Nâng cao
 
@@ -165,7 +170,13 @@ phép:
 - Ngăn chặn xung đột khi nhiều mô-đun cố gắng quản lý cùng một tính năng
 - Phối hợp tốt hơn giữa các mô-đun và chức năng cốt lõi của KernelSU
 
-::: warning CHỈ CÁC TÍNH NĂNG ĐƯỢC HỖ TRỢ Chỉ sử dụng các tên tính năng được xác
+<!-- warning title -->
+
+CHỈ CÁC TÍNH NĂNG ĐƯỢC HỖ TRỢ
+
+Chỉ sử dụng các tên tính năng được xác
 định trước được liệt kê ở trên (`su_compat`, `kernel_umount`). Chúng tương ứng
 với các tính năng nội bộ thực tế của KernelSU. Sử dụng các tên tính năng khác sẽ
-không gây lỗi nhưng không có mục đích chức năng nào. :::
+không gây lỗi nhưng không có mục đích chức năng nào.
+
+<!-- /warning -->

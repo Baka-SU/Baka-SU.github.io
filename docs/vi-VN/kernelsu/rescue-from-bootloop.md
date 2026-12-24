@@ -68,7 +68,9 @@ thiếu các sự kiện chính do bị chặn. Tuy nhiên, đối với các h�
 GKI, có thể cần phải tích hợp mã thủ công và bạn có thể tham khảo tài liệu chính
 thức để được hướng dẫn.
 
-::: warning KernelSU đăng ký bộ lắng nghe phím âm lượng trong quá trình khởi tạo
+<!-- warning -->
+
+KernelSU đăng ký bộ lắng nghe phím âm lượng trong quá trình khởi tạo
 mô-đun hạt nhân (được tải khi hạt nhân thực thi quy trình init ở chế độ LKM), và
 hủy đăng ký ở giai đoạn `on_post_fs_data` (trước hoạt ảnh khởi động). Bạn cần
 nắm bắt thời gian và nhanh chóng nhấn phím giảm âm lượng ba lần sau màn hình
@@ -76,7 +78,9 @@ khởi động đầu tiên. Nếu thiết bị khởi động nhanh hoặc thao
 chế độ an toàn có thể không được kích hoạt.
 
 Nếu mô-đun viết mã không hợp lý trong initrc khiến thiết bị không thể khởi động,
-những mã này vẫn sẽ được thực thi ngay cả trong chế độ an toàn. :::
+những mã này vẫn sẽ được thực thi ngay cả trong chế độ an toàn.
+
+<!-- /warning -->
 
 #### Cứu Hộ Thủ Công {#manual-rescue}
 
@@ -88,12 +92,16 @@ Chọn các phương pháp sau tùy theo trạng thái của thiết bị.
 Nếu thiết bị có thể lấy root shell thông qua ADB, bạn có thể sử dụng dòng lệnh
 `ksud` trực tiếp để vô hiệu hóa hoặc gỡ cài đặt mô-đun có vấn đề:
 
-::: tip Sau khi gắn kết các phân vùng `metadata` và `data`, bạn có thể chạy lệnh
+<!-- tip -->
+
+Sau khi gắn kết các phân vùng `metadata` và `data`, bạn có thể chạy lệnh
 `/data/adb/ksud` dưới chế độ Recovery để quản lý các mô-đun.
 
 Vì các thiết bị GKI chia sẻ `init`, mô-đun hạt nhân KernelSU vẫn sẽ được tải
 dưới chế độ Recovery, bạn sẽ có thể sử dụng hầu hết các tính năng của `ksud`
-(như cài đặt tính năng) một cách bình thường. :::
+(như cài đặt tính năng) một cách bình thường.
+
+<!-- /tip -->
 
 ```
 adb shell

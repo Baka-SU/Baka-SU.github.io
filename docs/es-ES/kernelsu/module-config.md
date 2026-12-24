@@ -106,14 +106,19 @@ El sistema de configuración es ideal para:
 - **Datos complejos**: almacenar JSON, texto multilínea, datos codificados en
   Base64 o cualquier contenido estructurado (hasta 1MB)
 
-::: tip BUENAS PRÁCTICAS
+<!-- tip title -->
+
+BUENAS PRÁCTICAS
+
 - Usar configuraciones persistentes para las preferencias del usuario que deban
   sobrevivir a los reinicios
 - Usar configuraciones temporales para el estado en tiempo de ejecución o los
   interruptores de funciones que deban restablecerse en el arranque
 - Validar los valores de configuración en los scripts antes de usarlos
 - Usar el comando `ksud module config list` para depurar problemas de
-  configuración :::
+  configuración
+
+<!-- /tip -->
 
 ## Funciones avanzadas
 
@@ -174,7 +179,13 @@ como un campo `managedFeatures` (cadena separada por comas). Esto permite:
 - Una mejor coordinación entre los módulos y la funcionalidad principal de
   KernelSU
 
-::: warning SOLO FUNCIONES ADMITIDAS Solo deben usarse los nombres de funciones
+<!-- warning title -->
+
+SOLO FUNCIONES ADMITIDAS
+
+Solo deben usarse los nombres de funciones
 predefinidos indicados arriba (`su_compat`, `kernel_umount`). Estos corresponden
 a funciones internas reales de KernelSU. Usar otros nombres de funciones no
-provocará errores, pero no tiene ningún efecto funcional. :::
+provocará errores, pero no tiene ningún efecto funcional.
+
+<!-- /warning -->

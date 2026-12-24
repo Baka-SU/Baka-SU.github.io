@@ -27,8 +27,14 @@ UID 為 0 的使用者稱為 root 使用者，GID 為 0 的群組稱為 root 群
 對於 Android 系統來說，每個應用程式都是一個單獨的使用者（不考慮 share uid 的情況），擁有一個唯一的 UID。例如 `0` 是 root
 使用者，`1000` 是 `system`，`2000` 是 ADB shell，10000-19999 的是一般使用者。
 
-:::info 補充 此處的 UID 跟 Android 系統的多使用者，或者說工作資料（Work Profile），是不同概念。工作資料實際上是對 UID
-進行分片實現的，例如 10000-19999 是主使用者，110000-119999 是工作資料；他們中的任何一個普通應用都擁有自己獨有的 UID。 :::
+<!-- info title -->
+
+補充
+
+此處的 UID 跟 Android 系統的多使用者，或者說工作資料（Work Profile），是不同概念。工作資料實際上是對 UID
+進行分片實現的，例如 10000-19999 是主使用者，110000-119999 是工作資料；他們中的任何一個普通應用都擁有自己獨有的 UID。
+
+<!-- /info -->
 
 每一個應用程式可以有若干個群組，GID 是其主要的群組，通常與 UID
 一致；其他的群組稱為補充群組(groups)。某些權限是透過群組控制的，例如網路訪問，藍牙等。
@@ -47,9 +53,15 @@ KernelSU 的 Root Profile 可以自訂執行 `su` 後 root 程式的 UID, GID �
 應用程式的Root Profile 其UID 為`2000`，這表示此應用程式在使用`su` 的時候，它的實際權限是ADB Shell
 等級；你可以去掉groups 中的`inet` ，這樣這個`su` 就無法存取網路。
 
-:::tip 注意 App Profile 只是控制 root 應用程式使用 `su`
+<!-- tip title -->
+
+注意
+
+App Profile 只是控制 root 應用程式使用 `su`
 後的權限，它並非控制應用程式本身的權限！如果應用程式本身申請了網路存取權限，那麼它即使不使用 `su` 也可以存取網路；為 `su` 去掉 `inet`
-群組只是讓 `su` 無法存取網路。 :::
+群組只是讓 `su` 無法存取網路。
+
+<!-- /tip -->
 
 與應用程式透過 `su` 主動切換使用者或群組不同，Root Profile 是在核心中強制實施的，不依賴 root 應用程式的自覺行為，`su`
 權限的授予完全取決於使用者而非開發者。
@@ -72,9 +84,15 @@ KernelSU 的 Root Profile 可以自訂執行 `su` 後 root 程式的 Capabilitie
 權限」。與上面介紹的UID, GID 不同，某些 root 應用就是需要 `su` 後 UID 是 `0`，此時我們可以透過限制這個 UID 為 `0` 的
 root 使用者的 Capabilities，就可以限制它能夠執行的操作。
 
-:::tip 強烈建議 Linux 的 Capability
+<!-- tip title -->
+
+強烈建議
+
+Linux 的 Capability
 [官方文件](https://man7.org/linux/man-pages/man7/capabilities.7.html)詳細解釋了每一項
-Capability 所代表的能力，如果你想要自訂Capabilities，請務必先閱讀此文件。 :::
+Capability 所代表的能力，如果你想要自訂Capabilities，請務必先閱讀此文件。
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -85,8 +103,14 @@ SELinux 可依兩種全域模式運作：
 1. 寬容模式：權限拒絕事件會被記錄下來，但不會被強制執行。
 2. 強制模式：權限拒絕事件會被記錄下來**並且**強制執行。
 
-:::warning 警告 現代的 Android 系統極度依賴 SELinux
-來保障整個系統的安全性，我們強烈建議您不要使用任何以「寬容模式」運作的自訂系統，因為那樣與裸奔沒什麼區別。 :::
+<!-- warning title -->
+
+警告
+
+現代的 Android 系統極度依賴 SELinux
+來保障整個系統的安全性，我們強烈建議您不要使用任何以「寬容模式」運作的自訂系統，因為那樣與裸奔沒什麼區別。
+
+<!-- /warning -->
 
 SELinux 的完整概念比較複雜，我們這裡不打算講解它的具體運作方式，建議你先透過以下資料來了解其運作原理：
 
@@ -122,11 +146,17 @@ profile 中的 UID 為 2000（ADB shell 使用者的UID）；那麼此時，這�
 2. 第二次執行 `su`，由於此時它 UID 是 `2000`，而你給 `2000` (adb shell) 配置了允許 root，它會獲得完整的 root
    權限！
 
-:::tip 提示 你可以在自訂 `App Profile` 中啟用 `NO_NEW_PRIVS` 標誌。
+<!-- tip title -->
+
+提示
+
+你可以在自訂 `App Profile` 中啟用 `NO_NEW_PRIVS` 標誌。
 
 這樣可以防止該進程再次透過 `su` 命令逃逸並提升權限。
 
-但是，此標誌**僅**阻止 KernelSU 為該程序提升權限，它仍然可以利用其他 Linux 機制來逃逸。 因此，請務必注意你的權限設定。 :::
+但是，此標誌**僅**阻止 KernelSU 為該程序提升權限，它仍然可以利用其他 Linux 機制來逃逸。 因此，請務必注意你的權限設定。
+
+<!-- /tip -->
 
 ## Non Root Profile
 

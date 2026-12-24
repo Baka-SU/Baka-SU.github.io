@@ -25,9 +25,13 @@ Boot script চালানো এবং সিস্টেম ফাইল প�
     `-- index.html
 ```
 
-::: warning মডিউল ইনস্টল করার সময় KernelSU এই ডিরেক্টরির permission ও SELinux
+<!-- warning -->
+
+মডিউল ইনস্টল করার সময় KernelSU এই ডিরেক্টরির permission ও SELinux
 context নিজে থেকেই সেট করে দেয়। আপনি কী করছেন তা ভালোভাবে না জানলে এই
-ডিরেক্টরির permission নিজে সেট করবেন না! :::
+ডিরেক্টরির permission নিজে সেট করবেন না!
+
+<!-- /warning -->
 
 আপনার পেজে CSS ও JavaScript থাকলে সেগুলোও এই ডিরেক্টরিতে রাখতে হবে।
 

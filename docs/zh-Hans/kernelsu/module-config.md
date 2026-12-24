@@ -88,11 +88,16 @@ ksud module config clear --temp
 - **安装设置**:记住模块安装时做出的选择
 - **复杂数据**:存储 JSON、多行文本、Base64 编码数据或任何结构化内容(最多 1MB)
 
-::: tip 最佳实践
+<!-- tip title -->
+
+最佳实践
+
 - 对于应在重启后保留的用户偏好,使用持久配置
 - 对于应在启动时重置的运行时状态或功能开关,使用临时配置
 - 在脚本中使用配置值之前验证它们
-- 使用 `ksud module config list` 命令调试配置问题 :::
+- 使用 `ksud module config list` 命令调试配置问题
+
+<!-- /tip -->
 
 ## 高级功能
 
@@ -142,5 +147,11 @@ ksud module config delete manage.su_compat
 - 防止多个模块尝试管理同一功能时发生冲突
 - 更好地协调模块与核心 KernelSU 功能之间的关系
 
-::: warning 仅支持预定义功能 仅使用上面列出的预定义功能名称(`su_compat`、`kernel_umount`)。这些对应于实际的
-KernelSU 内部功能。使用其他功能名称不会导致错误,但没有任何功能作用。 :::
+<!-- warning title -->
+
+仅支持预定义功能
+
+仅使用上面列出的预定义功能名称(`su_compat`、`kernel_umount`)。这些对应于实际的
+KernelSU 内部功能。使用其他功能名称不会导致错误,但没有任何功能作用。
+
+<!-- /warning -->

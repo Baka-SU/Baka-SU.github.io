@@ -46,8 +46,14 @@ description: 元模块是一类可插拔的 KernelSU 模块，用于控制常规
 - **模块化**: 独立于 KernelSU 版本更新实现
 - **定制化**: 为特定设备或用例创建专门的解决方案
 
-::: warning 重要 如果没有安装元模块，依赖挂载的模块，其挂载功能将不会生效。新安装的 KernelSU 需要安装元模块(如
-`meta-overlayfs`)才能使模块正常工作。 :::
+<!-- warning title -->
+
+重要
+
+如果没有安装元模块，依赖挂载的模块，其挂载功能将不会生效。新安装的 KernelSU 需要安装元模块(如
+`meta-overlayfs`)才能使模块正常工作。
+
+<!-- /warning -->
 
 ## 对于用户
 
@@ -69,7 +75,13 @@ description: 元模块是一类可插拔的 KernelSU 模块，用于控制常规
 
 ### 卸载元模块
 
-::: danger 警告 卸载元模块会影响**所有**模块。移除后，模块将不再被挂载，直到您安装另一个元模块。 :::
+<!-- danger title -->
+
+警告
+
+卸载元模块会影响**所有**模块。移除后，模块将不再被挂载，直到您安装另一个元模块。
+
+<!-- /danger -->
 
 卸载步骤:
 
@@ -103,8 +115,11 @@ description: 元模块是一类可插拔的 KernelSU 模块，用于控制常规
 - **挂载需要元模块**: 模块中的 `system` 目录只有在用户安装了提供挂载功能的元模块时才会被挂载
 - **无需更改代码**: 现有模块无需修改即可继续工作
 
-::: tip 如果您熟悉 Magisk 模块开发，您的模块在安装元模块后将在 KernelSU 中以相同方式工作，因为它提供了 Magisk 兼容的挂载。
-:::
+<!-- tip -->
+
+如果您熟悉 Magisk 模块开发，您的模块在安装元模块后将在 KernelSU 中以相同方式工作，因为它提供了 Magisk 兼容的挂载。
+
+<!-- /tip -->
 
 ## 对于元模块开发者
 
@@ -176,7 +191,11 @@ meta-example/
 - 检查 `skip_mount` 标志
 - 处理特定模块的挂载要求
 
-::: danger 关键要求 执行挂载操作时，**必须**将源/设备名称设置为 `"KSU"`。这将挂载标识为属于 KernelSU。
+<!-- danger title -->
+
+关键要求
+
+执行挂载操作时，**必须**将源/设备名称设置为 `"KSU"`。这将挂载标识为属于 KernelSU。
 
 **示例(正确):**
 
@@ -190,7 +209,9 @@ mount -t overlay -o lowerdir=/lower，upperdir=/upper，workdir=/work KSU /targe
 fsconfig_set_string(fs， "source"， "KSU")?;
 ```
 
-这对于 KernelSU 正确识别和管理其挂载至关重要。 :::
+这对于 KernelSU 正确识别和管理其挂载至关重要。
+
+<!-- /danger -->
 
 **示例脚本:**
 
@@ -215,8 +236,12 @@ done
 
 **目的**: 自定义常规模块的安装方式。
 
-::: warning 如果元模块提供了 `metainstall.sh`，**必须在该脚本中调用
-`install_module`**，否则安装程序不会执行常规模块安装包中的 `customize.sh`。 :::
+<!-- warning -->
+
+如果元模块提供了 `metainstall.sh`，**必须在该脚本中调用
+`install_module`**，否则安装程序不会执行常规模块安装包中的 `customize.sh`。
+
+<!-- /warning -->
 
 **执行时机**: 在模块安装期间，文件提取后但安装完成前。此脚本被内置安装程序**source**(而非执行)，类似于 `customize.sh`
 的工作方式。

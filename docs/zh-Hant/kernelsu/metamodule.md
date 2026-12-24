@@ -46,8 +46,14 @@ description: Metamodules are pluggable KernelSU modules that control how regular
 - **模組化**: 獨立於 KernelSU 版本更新實作
 - **客製化**: 為特定裝置或用例建立專門的解決方案
 
-::: warning 重要 如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如
-`meta-overlayfs`)才能使模組正常運作。 :::
+<!-- warning title -->
+
+重要
+
+如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如
+`meta-overlayfs`)才能使模組正常運作。
+
+<!-- /warning -->
 
 ## 對於使用者
 
@@ -69,7 +75,13 @@ description: Metamodules are pluggable KernelSU modules that control how regular
 
 ### 解除安裝元模組
 
-::: danger 警告 解除安裝元模組會影響**所有**模組。移除後,模組將不再被掛載,直到您安裝另一個元模組。 :::
+<!-- danger title -->
+
+警告
+
+解除安裝元模組會影響**所有**模組。移除後,模組將不再被掛載,直到您安裝另一個元模組。
+
+<!-- /danger -->
 
 解除安裝步驟:
 
@@ -103,8 +115,11 @@ description: Metamodules are pluggable KernelSU modules that control how regular
 - **掛載需要元模組**: 模組中的 `system` 目錄只有在使用者安裝了提供掛載功能的元模組時才會被掛載
 - **無需變更程式碼**: 現有模組無需修改即可繼續運作
 
-::: tip 如果您熟悉 Magisk 模組開發,您的模組在安裝元模組後將在 KernelSU 中以相同方式運作,因為它提供了 Magisk 相容的掛載。
-:::
+<!-- tip -->
+
+如果您熟悉 Magisk 模組開發,您的模組在安裝元模組後將在 KernelSU 中以相同方式運作,因為它提供了 Magisk 相容的掛載。
+
+<!-- /tip -->
 
 ## 對於元模組開發者
 
@@ -179,7 +194,11 @@ my_metamodule/
 - 檢查 `skip_mount` 標誌
 - 處理特定模組的掛載要求
 
-::: danger 關鍵要求 執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KSU"`。這將掛載標識為屬於 KernelSU。
+<!-- danger title -->
+
+關鍵要求
+
+執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KSU"`。這將掛載標識為屬於 KernelSU。
 
 **範例(正確):**
 
@@ -193,7 +212,9 @@ mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-這對於 KernelSU 正確識別和管理其掛載至關重要。 :::
+這對於 KernelSU 正確識別和管理其掛載至關重要。
+
+<!-- /danger -->
 
 **範例腳本:**
 
@@ -218,8 +239,12 @@ done
 
 **目的**: 自訂常規模組的安裝方式。
 
-::: warning 如果元模組提供 `metainstall.sh`，**必須在該腳本中呼叫
-`install_module`**，否則安裝程式不會執行常規模組安裝包中的 `customize.sh`。 :::
+<!-- warning -->
+
+如果元模組提供 `metainstall.sh`，**必須在該腳本中呼叫
+`install_module`**，否則安裝程式不會執行常規模組安裝包中的 `customize.sh`。
+
+<!-- /warning -->
 
 **執行時機**: 在模組安裝期間,檔案提取後但安裝完成前。此腳本被內建安裝程式**引用**(而非執行),類似於 `customize.sh` 的運作方式。
 

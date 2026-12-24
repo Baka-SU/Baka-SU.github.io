@@ -88,11 +88,16 @@ cat file.json | ksud module config set json_data --stdin
 - **安裝設定**:記住模組安裝時做出的選擇
 - **複雜資料**:儲存 JSON、多行文字、Base64 編碼資料或任何結構化內容(最多 1MB)
 
-::: tip 最佳實踐
+<!-- tip title -->
+
+最佳實踐
+
 - 對於應在重新開機後保留的使用者偏好,使用持久配置
 - 對於應在啟動時重置的執行時狀態或功能開關,使用暫時配置
 - 在腳本中使用配置值之前驗證它們
-- 使用 `ksud module config list` 命令偵錯配置問題 :::
+- 使用 `ksud module config list` 命令偵錯配置問題
+
+<!-- /tip -->
 
 ## 進階功能
 
@@ -142,5 +147,11 @@ ksud module config delete manage.su_compat
 - 防止多個模組嘗試管理同一功能時發生衝突
 - 更好地協調模組與核心 KernelSU 功能之間的關係
 
-::: warning 僅支援預定義功能 僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的
-KernelSU 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。 :::
+<!-- warning title -->
+
+僅支援預定義功能
+
+僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的
+KernelSU 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。
+
+<!-- /warning -->

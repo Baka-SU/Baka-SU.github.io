@@ -4,12 +4,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import GithubSlugger from "github-slugger";
 import { defineMdastPlugin } from "satteri";
+import { containerMarker } from "./containers.mjs";
 import { escapeHtml, rebrand } from "./rebrand.mjs";
 
 const docs = resolve(dirname(fileURLToPath(import.meta.url)), "../docs");
 const require = createRequire(import.meta.url);
-const CONTAINER = /^:::[ \t]*(tip|info|warning|danger|details|code-group)[ \t]*([^\n]*)(?:\n|$)/;
-const CLOSER = /(^|\n):::[ \t]*$/;
 const textOf = (node) =>
   node.type === "html"
     ? node.value.replace(/<Badge[^>]*\btext="([^"]*)"[^>]*>|<[^>]*>/g, "$1")
@@ -56,12 +55,12 @@ function deviceTable(file, zh) {
 
 const html = (value) => ({ type: "html", value });
 
-// Handles the VitePress-style authoring syntax (`::: tip Title`, `<Badge />`, `{#id}`,
-// `<!-- patcher -->`) on the parsed AST, so code blocks are never touched by accident.
+// Process directives on the parsed AST so examples in code blocks stay literal.
 export const docsMarkdown = (context) => {
   const path = context.fileURL ? fileURLToPath(context.fileURL) : "";
   const zh = path.startsWith(resolve(docs, "zh-Hans") + "/");
   const containers = [];
+  let pendingTitle;
   let titleRemoved = false;
 
   return defineMdastPlugin({
@@ -93,32 +92,10 @@ export const docsMarkdown = (context) => {
         ctx.insertBefore(node, html('<span id="input-hooks" aria-hidden="true"></span>'));
     },
     paragraph(node, ctx) {
-      const children = [...node.children];
-      const before = [];
-      const after = [];
-      const head = children[0];
-      const opener = head?.type === "text" ? head.value.match(CONTAINER) : null;
-      if (opener) {
-        containers.push(opener[1]);
-        before.push(html(opening(opener[1], rebrand(opener[2].trim()), zh)));
-        const rest = head.value.slice(opener[0].length);
-        if (rest) children[0] = { type: "text", value: rebrand(rest) };
-        else children.shift();
-      }
-      const tail = children.at(-1);
-      const closer = containers.length && tail?.type === "text" ? tail.value.match(CLOSER) : null;
-      if (closer) {
-        after.push(html(closing(containers.pop())));
-        const rest = tail.value.slice(0, closer.index);
-        if (rest) children[children.length - 1] = { type: "text", value: rebrand(rest) };
-        else children.pop();
-      }
-      if (!before.length && !after.length) return;
-      ctx.replaceNode(node, [
-        ...before,
-        ...(children.length ? [{ type: "paragraph", children }] : []),
-        ...after,
-      ]);
+      if (!pendingTitle) return;
+      const title = rebrand(textOf(node).trim().replace(/\r?\n/g, " "));
+      ctx.replaceNode(node, html(opening(pendingTitle, title, zh)));
+      pendingTitle = undefined;
     },
     code(node, ctx) {
       const label = containers.includes("code-group") ? node.meta?.match(/\[([^\]]+)\]/)?.[1] : "";
@@ -137,6 +114,21 @@ export const docsMarkdown = (context) => {
       ]);
     },
     html(node, ctx) {
+      const marker = node.value.match(containerMarker);
+      if (marker) {
+        const [, close, type, titled] = marker;
+        if (pendingTitle) throw new Error(`${path}: missing title for ${pendingTitle}`);
+        if (close) {
+          if (titled || containers.pop() !== type) throw new Error(`${path}: unexpected ${node.value}`);
+          return ctx.replaceNode(node, html(closing(type)));
+        }
+        containers.push(type);
+        if (titled) {
+          pendingTitle = type;
+          return ctx.removeNode(node);
+        }
+        return ctx.replaceNode(node, html(opening(type, "", zh)));
+      }
       const device = node.value.match(/^<!-- devices: ([a-zA-Z0-9_-]+\.json) -->$/);
       if (device) return ctx.replaceNode(node, html(deviceTable(device[1], zh)));
       if (/^<!-- patcher -->$/.test(node.value))

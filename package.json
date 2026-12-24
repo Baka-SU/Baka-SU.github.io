@@ -14,7 +14,7 @@
     "generate": "bun run docs:build",
     "preview": "bun run docs:preview",
     "docs:preview": "astro preview",
-    "check": "astro check",
+    "check": "node scripts/check-callouts.mjs && astro check",
     "postinstall": "cargo install wasm-pack --version 0.15.1 --locked"
   },
   "dependencies": {

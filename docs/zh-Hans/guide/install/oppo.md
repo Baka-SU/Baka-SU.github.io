@@ -6,7 +6,11 @@ sidebar: { "label": "OPPO 设备", "order": 20, "group": "Get started", "parent"
 
 本页用于介绍 OPPO 设备的 BakaSU 安装流程。
 
-::: warning 刷写前请备份重要数据，并准备好与当前系统版本匹配的原厂镜像。 :::
+<!-- warning -->
+
+刷写前请备份重要数据，并准备好与当前系统版本匹配的原厂镜像。
+
+<!-- /warning -->
 
 ## LKM 安装
 

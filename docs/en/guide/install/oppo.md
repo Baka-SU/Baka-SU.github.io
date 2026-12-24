@@ -7,9 +7,11 @@ sidebar:
 
 This page covers the BakaSU installation process for OPPO devices.
 
-::: warning
+<!-- warning -->
+
 Back up important data and prepare the stock images matching your current system version before flashing.
-:::
+
+<!-- /warning -->
 
 ## LKM Installation
 

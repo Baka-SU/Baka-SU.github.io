@@ -150,10 +150,14 @@ Theo từng kiểu:
 `default` của mọi tham số phải thỏa mãn các ràng buộc của chính nó. Nếu
 `params.json` không hợp lệ, trình quản lý sẽ từ chối chạy script.
 
-::: warning Không có kiểm tra định dạng cho các giá trị `string`. Mọi giá trị
+<!-- warning -->
+
+Không có kiểm tra định dạng cho các giá trị `string`. Mọi giá trị
 đều được truyền trong dấu nháy đơn, vì vậy nó không bao giờ bị shell khởi chạy
 `action.sh` mở rộng, nhưng `action.sh` vẫn phải xác thực giá trị và đặt nó trong
-dấu nháy khi sử dụng. :::
+dấu nháy khi sử dụng.
+
+<!-- /warning -->
 
 ## Ví dụ
 

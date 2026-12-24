@@ -28,10 +28,14 @@ simple que contiene una interfaz web es la siguiente:
     `-- index.html
 ```
 
-::: warning Al instalar el módulo, KernelSU establece automáticamente los
+<!-- warning -->
+
+Al instalar el módulo, KernelSU establece automáticamente los
 permisos y el contexto de SELinux de este directorio. Si no se sabe con certeza
 lo que se está haciendo, no se deben establecer manualmente los permisos de este
-directorio. :::
+directorio.
+
+<!-- /warning -->
 
 Si la página contiene CSS y JavaScript, estos también deben colocarse en este
 directorio.

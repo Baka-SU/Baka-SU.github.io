@@ -152,10 +152,14 @@ Per tipe:
 `default` dari setiap parameter harus memenuhi batasannya sendiri. Jika
 `params.json` tidak valid, manager menolak menjalankan skrip.
 
-::: warning Tidak ada pemeriksaan format untuk nilai `string`. Setiap nilai
+<!-- warning -->
+
+Tidak ada pemeriksaan format untuk nilai `string`. Setiap nilai
 diteruskan dalam tanda kutip tunggal, sehingga tidak pernah diekspansi oleh
 shell yang menjalankan `action.sh`, tetapi `action.sh` tetap harus
-memvalidasinya dan memberi tanda kutip saat menggunakannya. :::
+memvalidasinya dan memberi tanda kutip saat menggunakannya.
+
+<!-- /warning -->
 
 ## Contoh
 

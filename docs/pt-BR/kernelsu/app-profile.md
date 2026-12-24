@@ -41,12 +41,18 @@ em casos de UID compartilhado) e recebe um UID exclusivo. Por exemplo, `0`
 representa o usuário root, `1000` representa `system`, `2000` ao ADB shell e os
 UIDs de `10000` a `19999` são atribuídos a apps comuns.
 
-::: info INFORMAÇÕES Aqui, o UID mencionado não é o mesmo que o conceito de
+<!-- info title -->
+
+INFORMAÇÕES
+
+Aqui, o UID mencionado não é o mesmo que o conceito de
 múltiplos usuários ou perfis de trabalho no sistema Android. Os perfis de
 trabalho são, na verdade, implementados particionando o intervalo UID. Por
 exemplo, 10000-19999 representa o usuário principal, enquanto 110000-119999
 representa um perfil de trabalho. Cada app comum entre eles possui seu próprio
-UID exclusivo. :::
+UID exclusivo.
+
+<!-- /info -->
 
 Cada app pode ter vários grupos, com o GID representando o grupo principal, que
 geralmente corresponde ao UID. Outros grupos são conhecidos como grupos
@@ -72,11 +78,17 @@ pode definir seu UID como `2000`, o que significa que, ao usar `su`, as
 permissões reais do app estão no nível do ADB shell. Além disso, o grupo `inet`
 pode ser removido, evitando que o comando `su` tenha acesso à rede.
 
-::: tip OBSERVAÇÃO O Perfil do Aplicativo controla apenas as permissões do
+<!-- tip title -->
+
+OBSERVAÇÃO
+
+O Perfil do Aplicativo controla apenas as permissões do
 processo root após usar `su` e não afeta as permissões do próprio app. Se um app
 solicitou permissão para acessar a rede, ele ainda poderá acessar a rede mesmo
 sem usar `su`. Remover o grupo `inet` de `su` apenas impede que `su` acesse a
-rede. :::
+rede.
+
+<!-- /tip -->
 
 O Perfil root é aplicado no kernel e não depende do comportamento voluntário de
 apps root, ao contrário da troca de usuários ou grupos por meio de `su`. A
@@ -113,11 +125,17 @@ parcial. Ao contrário do UID e GID mencionados acima, certos apps root exigem u
 UID de `0` após usar `su`. Nesses casos, limitar as capacidades deste usuário
 root com UID `0` pode restringir as operações que ele pode realizar.
 
-::: tip FORTE RECOMENDAÇÃO A [documentação
+<!-- tip title -->
+
+FORTE RECOMENDAÇÃO
+
+A [documentação
 oficial](https://man7.org/linux/man-pages/man7/capabilities.7.html) da
 capacidade do Linux fornece explicações detalhadas das habilidades representadas
 por cada capacidade. Se você pretende customizar as capacidade, é altamente
-recomendável que você leia este documento primeiro. :::
+recomendável que você leia este documento primeiro.
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -131,11 +149,16 @@ O SELinux pode ser executado em dois modos globais:
    aplicados.
 2. Modo impondo (Enforcing): Os eventos de negação são registrados e aplicados.
 
-::: warning AVISO Os sistemas Android modernos dependem fortemente do SELinux
+<!-- warning title -->
+
+AVISO
+
+Os sistemas Android modernos dependem fortemente do SELinux
 para garantir a segurança geral do sistema. É altamente recomendável não usar
 nenhum sistema personalizado executado em "Modo permissivo", pois ele não
 oferece vantagens significativas em relação a um sistema completamente aberto.
-:::
+
+<!-- /warning -->
 
 Explicar o conceito completo do SELinux é complexo e está além do objetivo deste
 documento. Recomenda-se primeiro entender seu funcionamento através dos
@@ -184,7 +207,11 @@ pode obter acesso root completo ao executar o comando `su` duas vezes:
    ao UID `2000` (ADB shell) na configuração, o app obterá privilégios root
    completo.
 
-:::tip dica Você pode habilitar a flag `NO_NEW_PRIVS` no seu `App Profile`
+<!-- tip title -->
+
+dica
+
+Você pode habilitar a flag `NO_NEW_PRIVS` no seu `App Profile`
 personalizado.
 
 Isso impede que o processo escape e eleve seus privilégios novamente usando o
@@ -192,7 +219,9 @@ comando `su`.
 
 No entanto, essa flag **apenas** impede que o KernelSU eleve os privilégios do
 processo; ele ainda pode escapar usando outros mecanismos do Linux. Portanto,
-tenha muito cuidado com suas configurações de permissão. :::
+tenha muito cuidado com suas configurações de permissão.
+
+<!-- /tip -->
 
 ## Perfil não root
 

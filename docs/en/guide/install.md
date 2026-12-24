@@ -4,23 +4,29 @@ sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": 
 
 # Installing BakaSU {#install}
 
-::: tip
+<!-- tip -->
+
 We assume you already have basic firmware flashing skills and bricking recovery knowledge, so this section of the documentation will not be overly detailed.
-:::
+
+<!-- /tip -->
 
 ## Get Manager {#Get-manager}
 
 The latest Release Manager version: [![Latest release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
 
-::: tip
+<!-- tip -->
+
 Besides,you can obtain the manager currently under development via [`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip) or [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
 
 (Nightly.link allows downloading files without logging into a GitHub account.)
-:::
 
-::: warning
+<!-- /tip -->
+
+<!-- warning -->
+
 Except for the **main** branch, all other branches are testing branches. Unless requested, please do not provide any feedback when working with these branches.
-:::
+
+<!-- /warning -->
 
 ### Manager Files {#manager-files}
 
@@ -37,9 +43,11 @@ BakaSU provides the following two installation methods:
 
 ### LKM Installation {#LKM}
 
-::: tip
+<!-- tip -->
+
 This part has been moved to [this page](./install/gki.md#lkm).
-:::
+
+<!-- /tip -->
 
 ### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
 
@@ -51,9 +59,13 @@ Although the BakaSU Manager has a built-in `AnyKernel3` installation method, thi
 
 #### Patch boot.img manually {#manual-patch-boot}
 
-::: info Note
+<!-- info title -->
+
+Note
+
 This part picked from [KernelSU official Documentation](https://kernelsu.org)
-:::
+
+<!-- /info -->
 
 1. [magiskboot](https://github.com/topjohnwu/Magisk/releases)
 2. [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
@@ -85,6 +97,8 @@ The official build of `magiskboot` can only run on Android devices, if you want 
 5. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
 6. Execute `./magiskboot repack boot.img` to repack the boot image, and you will get a `new-boot.img` file, flash this file to device by fastboot.
 
-::: info
+<!-- info -->
+
 Official `magiskboot` can run in `Linux` environments normally, if you're a Linux user, you can use the official build.
-:::
+
+<!-- /info -->

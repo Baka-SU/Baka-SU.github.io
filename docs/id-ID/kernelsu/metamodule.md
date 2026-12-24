@@ -69,9 +69,15 @@ perhatian.
 - **Kustomisasi**: Buat solusi khusus untuk perangkat atau kasus penggunaan
   tertentu
 
-::: warning PENTING Tanpa metamodul yang diinstal, modul **TIDAK** akan
+<!-- warning title -->
+
+PENTING
+
+Tanpa metamodul yang diinstal, modul **TIDAK** akan
 dipasang. Instalasi KernelSU yang baru memerlukan pemasangan metamodul (seperti
-`meta-overlayfs`) agar modul berfungsi. :::
+`meta-overlayfs`) agar modul berfungsi.
+
+<!-- /warning -->
 
 ## Untuk Pengguna
 
@@ -96,9 +102,15 @@ dengan penunjukan khususnya.
 
 ### Menghapus Instalasi Metamodul
 
-::: danger PERINGATAN Menghapus instalasi metamodul akan memengaruhi **SEMUA**
+<!-- danger title -->
+
+PERINGATAN
+
+Menghapus instalasi metamodul akan memengaruhi **SEMUA**
 modul. Setelah dihapus, modul tidak akan lagi dipasang hingga Anda menginstal
-metamodul lain. :::
+metamodul lain.
+
+<!-- /danger -->
 
 Untuk menghapus instalasi:
 
@@ -140,9 +152,13 @@ yang kompatibel (seperti `meta-overlayfs`) yang diinstal.
 - **Tidak perlu perubahan kode**: Modul yang ada terus berfungsi tanpa
   modifikasi
 
-::: tip Jika Anda terbiasa dengan pengembangan modul Magisk, modul Anda akan
+<!-- tip -->
+
+Jika Anda terbiasa dengan pengembangan modul Magisk, modul Anda akan
 berfungsi dengan cara yang sama di KernelSU ketika metamodul diinstal, karena
-menyediakan pemasangan kompatibel Magisk. :::
+menyediakan pemasangan kompatibel Magisk.
+
+<!-- /tip -->
 
 ## Untuk Pengembang Metamodul
 
@@ -222,7 +238,11 @@ berjalan.
 - Periksa flag `skip_mount`
 - Tangani persyaratan pemasangan khusus modul
 
-::: danger PERSYARATAN KRITIS Saat melakukan operasi mount, Anda **HARUS**
+<!-- danger title -->
+
+PERSYARATAN KRITIS
+
+Saat melakukan operasi mount, Anda **HARUS**
 mengatur nama sumber/perangkat ke `"KSU"`. Ini mengidentifikasi mount sebagai
 milik KernelSU.
 
@@ -239,7 +259,8 @@ fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
 Ini penting agar KernelSU mengidentifikasi dan mengelola mount-nya dengan benar.
-:::
+
+<!-- /danger -->
 
 **Contoh skrip:**
 
@@ -264,9 +285,13 @@ done
 
 **Tujuan**: Sesuaikan bagaimana modul biasa diinstal.
 
-::: warning Jika metamodul menyediakan `metainstall.sh`, skrip tersebut **harus
+<!-- warning -->
+
+Jika metamodul menyediakan `metainstall.sh`, skrip tersebut **harus
 memanggil `install_module`**. Jika tidak, installer tidak akan menjalankan
-`customize.sh` dari paket modul biasa. :::
+`customize.sh` dari paket modul biasa.
+
+<!-- /warning -->
 
 **Kapan dieksekusi**: Selama instalasi modul, setelah file diekstrak tetapi
 sebelum instalasi selesai. Skrip ini **di-source** (tidak dieksekusi) oleh

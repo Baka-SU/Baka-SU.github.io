@@ -23,8 +23,12 @@ Web 界面的最简单的模块结构如下：
      `--index.html
 ```
 
-:::warning 安装模块时，KernelSU 会自动设置 `webroot` 目录的权限和 SELinux
-context，如果您不知道自己在做什么，请不要自行设置该目录的权限！ :::
+<!-- warning -->
+
+安装模块时，KernelSU 会自动设置 `webroot` 目录的权限和 SELinux
+context，如果您不知道自己在做什么，请不要自行设置该目录的权限！
+
+<!-- /warning -->
 
 如果您的页面包含 CSS 和 JavaScript，您也需要将其放入此目录中。
 

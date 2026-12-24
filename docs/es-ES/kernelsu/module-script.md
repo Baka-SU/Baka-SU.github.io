@@ -152,10 +152,14 @@ Según el tipo:
 El `default` de cada parámetro debe cumplir sus propias restricciones. Si
 `params.json` no es válido, el gestor se niega a ejecutar el script.
 
-::: warning No hay ninguna comprobación de formato para los valores `string`.
+<!-- warning -->
+
+No hay ninguna comprobación de formato para los valores `string`.
 Cada valor se pasa entre comillas simples, por lo que el shell que inicia
 `action.sh` nunca lo expande, pero `action.sh` debe igualmente validarlo y
-entrecomillarlo al usarlo. :::
+entrecomillarlo al usarlo.
+
+<!-- /warning -->
 
 ## Ejemplo
 

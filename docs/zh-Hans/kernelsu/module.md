@@ -11,11 +11,17 @@ KernelSU 的模块运作机制与 Magisk 几乎是一样的，如果你熟悉 Ma
 的模块大同小异，你可以跳过下面有关模块的介绍，只需要了解 [KernelSU 模块与 Magisk
 模块的异同](/kernelsu/difference-with-magisk)。
 
-::: warning 仅修改系统文件需要 METAMODULE KernelSU 使用 [metamodule](/kernelsu/metamodule)
+<!-- warning title -->
+
+仅修改系统文件需要 METAMODULE
+
+KernelSU 使用 [metamodule](/kernelsu/metamodule)
 架构来挂载 `system` 目录。**只有当您的模块需要修改 `/system` 文件**（通过 `system` 目录）时，才需要安装
 metamodule（例如
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)）。其他模块功能如脚本、sepolicy
-规则和 system.prop 无需 metamodule 即可工作。 :::
+规则和 system.prop 无需 metamodule 即可工作。
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -52,7 +58,13 @@ BusyBox，你必须使用完整路径调用可执行文件。
 为了确保所有后续的 `sh` shell 都在独立模式下执行，第一种是首选方法（这也是 KernelSU 和 KernelSU
 管理器内部使用的方法），因为环境变量会被继承到子进程中。
 
-::: tip 与 Magisk 的差异
+<!-- tip title -->
+
+与 Magisk 的差异
+
+KernelSU 的 BusyBox 现在直接使用 Magisk 项目编译的二进制文件。**感谢 Magisk！** 两者的 BusyBox 完全相同，因此你不必担心脚本在 Magisk 和 KernelSU 之间的兼容性问题。
+
+<!-- /tip -->
 
 ## KernelSU 模块
 
@@ -115,9 +127,15 @@ KernelSU 模块就是一个放置在 `/data/adb/modules` 内且满足如下结�
 ├── .
 ```
 
-::: tip 与 Magisk 的差异 KernelSU 没有内置的针对 Zygisk 的支持，因此模块中没有 Zygisk 相关的内容，但你可以通过
+<!-- tip title -->
+
+与 Magisk 的差异
+
+KernelSU 没有内置的针对 Zygisk 的支持，因此模块中没有 Zygisk 相关的内容，但你可以通过
 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 来支持 Zygisk 模块，此时 Zygisk
-模块的内容与 Magisk 所支持的 Zygisk 是完全相同的。 :::
+模块的内容与 Magisk 所支持的 Zygisk 是完全相同的。
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -144,9 +162,14 @@ webuiIcon=<path> (可选)
   快捷方式的默认图标。这些路径必须是基于模 块根目录的相对路径。例如 `actionIcon=icon/icon.png` 将会解析为
   `<MODDIR>/icon/icon.png`。
 
-::: tip 动态描述 `description`
+<!-- tip title -->
+
+动态描述
+
+`description`
 字段可以在运行时使用模块配置系统动态覆盖。详情请参阅[覆盖模块描述](/kernelsu/module-config#overriding-module-description)。
-:::
+
+<!-- /tip -->
 
 ### Shell 脚本
 
@@ -156,12 +179,24 @@ webuiIcon=<path> (可选)
 
 在您的模块的所有脚本中，请使用`MODDIR=${0%/*}`来获取您的模块的基本目录路径；请勿在脚本中硬编码您的模块路径。
 
-:::tip 与 Magisk 的差异 你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在
-KernelSU，这个值会被设置为 `true`。 :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+与 Magisk 的差异
+
+你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在
+KernelSU，这个值会被设置为 `true`。
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### `system` 目录
 
@@ -206,10 +241,14 @@ REPLACE="
 `setfattr -n trusted.overlay.opaque -v y $$MODPATH/system/app/Bloatware`；并且
 `/system/app/YouTube` 和 `/system/app/Bloatware` 将会在模块生效后替换为空目录。
 
-::: tip 与 Magisk 的差异
+<!-- tip title -->
+
+与 Magisk 的差异
 
 KernelSU 的 systemless 机制是通过委托给元模块实现的，而 Magisk 当前则是通过 magic mount (bind
-mount)，二者实现方式有着巨大的差异，但最终的目标实际上是一致的：不修改物理的 `/system` 分区但实现修改 `/system` 文件。 :::
+mount)，二者实现方式有着巨大的差异，但最终的目标实际上是一致的：不修改物理的 `/system` 分区但实现修改 `/system` 文件。
+
+<!-- /tip -->
 
 ### system.prop
 
@@ -243,10 +282,13 @@ KernelSU 提供了一种将自定义 Android Init RC 指令注入系统 `init.rc
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - 文件必须以 `.rc` 为扩展名。
 - 只要模块处于启用状态，`initrc/` 目录下的所有 `.rc` 文件都会被包含（无需设置可执行权限）。
-- 处理的先后顺序为：同一目录内的文件按**文件名字母顺序**排列；模块之间按**模块 ID 字母顺序**排列。 :::
+- 处理的先后顺序为：同一目录内的文件按**文件名字母顺序**排列；模块之间按**模块 ID 字母顺序**排列。
+
+<!-- /tip -->
 
 #### 通用 initrc 文件
 
@@ -258,8 +300,14 @@ KernelSU 提供了一种将自定义 Android Init RC 指令注入系统 `init.rc
 └── another.rc
 ```
 
-::: warning 全局 initrc 文件需要可执行权限 与模块 `initrc/` 目录不同，`/data/adb/initrc.d/`
-中的文件**必须设置可执行权限**才会被包含。不具有可执行权限的 `.rc` 文件会被静默跳过。 :::
+<!-- warning title -->
+
+全局 initrc 文件需要可执行权限
+
+与模块 `initrc/` 目录不同，`/data/adb/initrc.d/`
+中的文件**必须设置可执行权限**才会被包含。不具有可执行权限的 `.rc` 文件会被静默跳过。
+
+<!-- /warning -->
 
 全局 `initrc.d/` 文件在所有模块 RC 文件之前被处理。
 
@@ -289,11 +337,14 @@ on property:sys.boot_completed=1
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - initrc 注入发生在启动极早期（init 读取 init.rc 时），**早于** post-fs-data 和所有模块脚本的执行。
 - 注入的 RC 内容被 init 当作原始 init.rc 的一部分处理，支持所有 Android Init 语言语法（服务定义、触发器、属性设置等）。
 - 在 **late-load 模式**下，initrc 注入**不可用**，因为系统调用 hook 在该模式下不会被安装。
-- 可以在 ksud 修补镜像的时候传入参数`--no-custom-rc` 禁用模块 RC 注入。 :::
+- 可以在 ksud 修补镜像的时候传入参数`--no-custom-rc` 禁用模块 RC 注入。
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -340,7 +391,10 @@ write    /proc/sys/kernel/printk_devkmsg on
 `KSU=true`、`KSU_PREINIT=1`、`MODID`、`PREINIT_DIR` 和
 `PATH=/system/bin:/vendor/bin`。
 
-::: warning 限制
+<!-- warning title -->
+
+限制
+
 - 没有 shell：只能使用**静态链接**的程序，因为 `/apex` 还没有挂载。
 - `/dev` 下只有 first stage init 创建的节点，ueventd 没有运行。
 - 固件加载没有用户态回退，固件只能由内核直接从 `/vendor/firmware` 等路径加载。
@@ -352,7 +406,9 @@ write    /proc/sys/kernel/printk_devkmsg on
 - 目录和 `preinit.conf`（以及用到的 `.ko`、程序文件）的属主必须是 root，且 group/other 不可写。ksud
   复制时会自动处理。
 - ksud 复制时保留文件原有的权限位（去掉 group/other 写权限）。安装器会把模块文件设为 `0644`，所以 `exec` 要运行的程序需要在
-  `customize.sh` 里 `set_perm $MODPATH/preinit/bin/xxx 0 0 0755`。 :::
+  `customize.sh` 里 `set_perm $MODPATH/preinit/bin/xxx 0 0 0755`。
+
+<!-- /warning -->
 
 #### /metadata 空间
 
@@ -377,14 +433,17 @@ ksud module preinit reset
 `/metadata/watchdog/ksu/preinit`、`/metadata/ksu/preinit`，以实际存在的为准），或者
 `fastboot boot` 原厂镜像后删除。
 
-::: tip
+<!-- tip -->
+
 - 在 **late-load 模式**下以及不使用两阶段 init 的设备（Android 10 之前以 system-as-root
   出厂的设备）上，preinit **不可用**。
 - 当前内核不执行 preinit 时（late-load 模式、`preinit=0`，或内核编译时未包含 preinit），ksud 不会向
   `/metadata` 拷贝任何内容，`ksud module preinit status` 会把这些模块标为 `unsupported`。
 - 可以通过 KernelSU 内核模块参数 `preinit=0` 彻底关闭 preinit，`ksud boot-patch` /
   `boot-patch-v2` 的 `--no-preinit` 选项会设置它。
-- 能写入 `/metadata` 就等于能在这么早的阶段执行代码，请只安装可信的模块。 :::
+- 能写入 `/metadata` 就等于能在这么早的阶段执行代码，请只安装可信的模块。
+
+<!-- /tip -->
 
 ## 模块安装包
 
@@ -400,7 +459,11 @@ module.zip
 │
 ```
 
-:::warning KernelSU 模块不支持在 Recovery 中安装！！ :::
+<!-- warning -->
+
+KernelSU 模块不支持在 Recovery 中安装！！
+
+<!-- /warning -->
 
 ### 定制安装过程
 
@@ -434,8 +497,12 @@ module.zip
 - `KSU_RUNTIME_MODE` (string): KernelSU 当前的运行模式。可能的值为 `built-in`（即 GKI
   模式，编译进内核）、`lkm`（开机时作为内核模块加载）或 `late-load`（开机后作为内核模块加载）。
 
-::: warning `MAGISK_VER_CODE` 在 KernelSU 中永远为 `25200`，`MAGISK_VER` 则为
-`v25.2`，请不要通过这两个变量来判断是否是 KernelSU！ :::
+<!-- warning -->
+
+`MAGISK_VER_CODE` 在 KernelSU 中永远为 `25200`，`MAGISK_VER` 则为
+`v25.2`，请不要通过这两个变量来判断是否是 KernelSU！
+
+<!-- /warning -->
 
 #### 函数
 

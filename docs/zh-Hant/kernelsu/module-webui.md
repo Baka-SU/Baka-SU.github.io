@@ -24,8 +24,14 @@ Web資源應放置在模組根目錄的 `webroot` 子目錄中，並且其中**�
 
 包含Web介面的最簡單的模組結構如下：
 
-:::warning 提醒 安裝模組時，KernelSU 將自動設定`webroot`的權限和 SELinux
-context。如果您不知道自己在做什麼，請不要自行設定該目錄的權限！ :::
+<!-- warning title -->
+
+提醒
+
+安裝模組時，KernelSU 將自動設定`webroot`的權限和 SELinux
+context。如果您不知道自己在做什麼，請不要自行設定該目錄的權限！
+
+<!-- /warning -->
 
 ## JavaScript API
 

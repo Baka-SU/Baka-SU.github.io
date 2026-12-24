@@ -106,14 +106,18 @@ O sistema de configuração é ideal para:
 - **Dados complexos**: Armazenar JSON, texto multilinha, dados codificados em
   Base64 ou qualquer conteúdo estruturado (até 1MB)
 
-::: tip MELHORES PRÁTICAS
+<!-- tip title -->
+
+MELHORES PRÁTICAS
+
 - Use configurações persistentes para preferências do usuário que devem
   sobreviver às reinicializações
 - Use configurações temporárias para estado de execução ou sinalizadores de
   recursos que devem ser redefinidos na inicialização
 - Valide os valores de configuração em seus scripts antes de usá-los
 - Use o comando `ksud module config list` para depurar problemas de configuração
-  :::
+
+<!-- /tip -->
 
 ## Recursos Avançados
 
@@ -173,7 +177,13 @@ campo `managedFeatures` (string separada por vírgulas). Isso permite:
 - Prevenção de conflitos quando vários módulos tentam gerenciar o mesmo recurso
 - Melhor coordenação entre módulos e funcionalidade central do KernelSU
 
-::: warning APENAS RECURSOS SUPORTADOS Use apenas os nomes de recursos
+<!-- warning title -->
+
+APENAS RECURSOS SUPORTADOS
+
+Use apenas os nomes de recursos
 predefinidos listados acima (`su_compat`, `kernel_umount`). Eles correspondem
 aos recursos internos reais do KernelSU. Usar outros nomes de recursos não
-causará erros, mas não terá nenhum propósito funcional. :::
+causará erros, mas não terá nenhum propósito funcional.
+
+<!-- /warning -->

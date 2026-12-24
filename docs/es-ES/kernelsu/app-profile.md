@@ -42,12 +42,15 @@ ejemplo, `0` representa al usuario root, `1000` representa a `system`, `2000`
 representa al shell de ADB, y los UID de `10000` a `19999` representan a las
 aplicaciones normales.
 
-::: info El UID mencionado aquí no es lo mismo que el concepto de múltiples
+<!-- info -->
+
+El UID mencionado aquí no es lo mismo que el concepto de múltiples
 usuarios o perfiles de trabajo del sistema Android. Los perfiles de trabajo en
 realidad se implementan particionando el rango de UID. Por ejemplo, 10000-19999
 representa al usuario principal, mientras que 110000-119999 representa un perfil
 de trabajo. Cada aplicación normal dentro de ellos tiene su propio UID único.
-:::
+
+<!-- /info -->
 
 Cada aplicación puede tener varios grupos; el GID representa el grupo principal,
 que normalmente coincide con el UID. Los demás grupos se conocen como grupos
@@ -73,11 +76,17 @@ root puede establecer su UID en `2000`, lo que significa que, al usar `su`, los
 permisos reales de la aplicación son los del nivel del shell de ADB. Además, se
 puede quitar el grupo `inet`, lo que impide que el comando `su` acceda a la red.
 
-::: tip NOTA El App Profile solo controla los permisos del proceso root tras
+<!-- tip title -->
+
+NOTA
+
+El App Profile solo controla los permisos del proceso root tras
 usar `su`; no controla los permisos propios de la aplicación. Si una aplicación
 ha solicitado el permiso de acceso a la red, podrá seguir accediendo a ella
 incluso sin usar `su`. Quitar el grupo `inet` de `su` solo impide que `su`
-acceda a la red. :::
+acceda a la red.
+
+<!-- /tip -->
 
 El Root Profile se aplica de forma obligatoria en el kernel y no depende del
 comportamiento voluntario de las aplicaciones root, a diferencia del cambio de
@@ -115,11 +124,17 @@ requieren un UID `0` después de usar `su`. En estos casos, limitar las
 capabilities de este usuario root con UID `0` permite restringir las operaciones
 que puede realizar.
 
-::: tip RECOMENDACIÓN ENCARECIDA La [documentación
+<!-- tip title -->
+
+RECOMENDACIÓN ENCARECIDA
+
+La [documentación
 oficial](https://man7.org/linux/man-pages/man7/capabilities.7.html) de las
 capabilities de Linux explica en detalle las capacidades que representa cada
 capability. Si se pretende personalizar las capabilities, se recomienda
-encarecidamente leer primero ese documento. :::
+encarecidamente leer primero ese documento.
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -132,10 +147,14 @@ SELinux puede funcionar en dos modos globales:
 1. Modo Permissive: los eventos de denegación se registran, pero no se aplican.
 2. Modo Enforcing: los eventos de denegación se registran y se aplican.
 
-::: warning Los sistemas Android modernos dependen en gran medida de SELinux
+<!-- warning -->
+
+Los sistemas Android modernos dependen en gran medida de SELinux
 para garantizar la seguridad general del sistema. Se recomienda encarecidamente
 no usar ningún sistema personalizado que funcione en "modo Permissive", ya que
-no ofrece ventajas significativas frente a un sistema completamente abierto. :::
+no ofrece ventajas significativas frente a un sistema completamente abierto.
+
+<!-- /warning -->
 
 Explicar el concepto completo de SELinux es complejo y queda fuera del alcance
 de este documento. Se recomienda comprender primero su funcionamiento mediante
@@ -186,14 +205,20 @@ ADB), la aplicación puede obtener acceso root completo ejecutando el comando
    se ha concedido acceso root al UID `2000` (shell de ADB), la aplicación
    obtendrá privilegios root completos.
 
-:::tip consejo Se puede activar el indicador `NO_NEW_PRIVS` en el `App Profile`
+<!-- tip title -->
+
+consejo
+
+Se puede activar el indicador `NO_NEW_PRIVS` en el `App Profile`
 personalizado. Esto impide que el proceso escape y vuelva a escalar privilegios
 mediante el comando `su`.
 
 Sin embargo, este indicador **solo** impide que KernelSU escale privilegios para
 el proceso; este aún puede escapar mediante otros mecanismos de Linux.
 
-Por lo tanto, hay que ser muy cuidadoso con la configuración de permisos. :::
+Por lo tanto, hay que ser muy cuidadoso con la configuración de permisos.
+
+<!-- /tip -->
 
 ## Perfil sin root
 

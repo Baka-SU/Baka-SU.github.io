@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { markdownToMdast } from "satteri";
+import { containerMarker, portableContainers } from "../../scripts/containers.mjs";
 import { rebrand } from "../../scripts/rebrand.mjs";
 
 export type Doc = CollectionEntry<"docs">;
@@ -78,7 +79,11 @@ function extract(doc: Doc) {
   // CJK characters carry roughly twice the information of Latin ones.
   const width = (line: string) => line.length + (line.match(/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/g)?.length ?? 0);
   const lines = (tree.children ?? [])
-    .filter((node) => node.type === "paragraph")
+    .filter((node, i, nodes) => {
+      if (node.type !== "paragraph") return false;
+      const prev = nodes[i - 1];
+      return !(prev?.type === "html" && prev.value?.match(containerMarker)?.[3]);
+    })
     .flatMap((node) => plain(node).split("\n"))
     .filter((line) => !/^[#:<|]/.test(line));
   const summary = lines.find((line) => width(line) > 50) ?? lines[0];
@@ -164,7 +169,9 @@ export function portableMarkdown(doc: Doc) {
     doc.body ?? "",
     (chunk) =>
       rebrand(
-        titleRemoved ? chunk : chunk.replace(/^#[ \t]+.+\n?/m, () => ((titleRemoved = true), "")),
+        portableContainers(
+          titleRemoved ? chunk : chunk.replace(/^#[ \t]+.+\n?/m, () => ((titleRemoved = true), "")),
+        ),
       )
         .replace(/<!-- patcher -->/g, `[Online LKM patching](${SITE}/${doc.id}#lkm)`)
         .replace(/<!-- devices: ([a-zA-Z0-9_-]+\.json) -->/g, (_, file) => deviceTable(file, zh))

@@ -27,8 +27,12 @@ UID 为 0 的用户被称之为 root 用户，GID 为 0 的组被称之为 root 
 对于 Android 系统来说，每一个 App 都是一个单独的用户（不考虑 share uid 的情况），拥有一个唯一的 UID。比如 `0` 是 root
 用户，`1000` 是 `system`，`2000` 是 ADB shell，10000-19999 的是普通用户。
 
-:::info 此处的 UID 跟 Android 系统的多用户，或者说工作资料（Work Profile），不是一个概念。工作资料实际上是对 UID
-进行分片实现的，比如 10000-19999 是主用户，110000-119999 是工作资料；他们中的任何一个普通应用都拥有自己独有的 UID。 :::
+<!-- info -->
+
+此处的 UID 跟 Android 系统的多用户，或者说工作资料（Work Profile），不是一个概念。工作资料实际上是对 UID
+进行分片实现的，比如 10000-19999 是主用户，110000-119999 是工作资料；他们中的任何一个普通应用都拥有自己独有的 UID。
+
+<!-- /info -->
 
 每一个 App 可以有若干个组，GID 是其主要的组，通常与 UID 一致；其他的组被称之为补充组
 (groups)。某些权限是通过组控制的，比如网络访问，蓝牙等。
@@ -47,8 +51,14 @@ KernelSU 的 Root Profile 可以自定义执行 `su` 后 root 进程的 UID, GID
 root 应用的 Root Profile 其 UID 为 `2000`，这意味着此应用在使用 `su` 的时候，它的实际权限是 ADB Shell
 级别；你可以去掉 groups 中的 `inet`，这样这个 `su` 就无法访问网络。
 
-:::tip 注意 App Profile 仅仅是控制 root 应用使用 `su` 后的权限，它并非控制 App 本身的权限！如果 App
-本身申请了网络访问权限，那么它即使不使用 `su` 也可以访问网络；为 `su` 去掉 `inet` 组仅仅是让 `su` 无法访问网络。 :::
+<!-- tip title -->
+
+注意
+
+App Profile 仅仅是控制 root 应用使用 `su` 后的权限，它并非控制 App 本身的权限！如果 App
+本身申请了网络访问权限，那么它即使不使用 `su` 也可以访问网络；为 `su` 去掉 `inet` 组仅仅是让 `su` 无法访问网络。
+
+<!-- /tip -->
 
 与应用通过 `su` 主动切换用户或者组不同，Root Profile 是在内核中强制实施的，不依赖 root 应用的自觉行为，`su`
 权限的授予完全取决于用户而非开发者。
@@ -71,9 +81,15 @@ KernelSU 的 Root Profile 可以自定义执行 `su` 后 root 进程的 Capabili
 权限”。与上面介绍的 UID, GID 不同，某些 root 应用就是需要 `su` 后 UID 是 `0`，此时我们可以通过限制这个 UID 为 `0` 的
 root 用户的 Capabilities，就可以限制它能够执行的操作。
 
-:::tip 强烈建议 Linux 系统关于 Capability 的
+<!-- tip title -->
+
+强烈建议
+
+Linux 系统关于 Capability 的
 [官方文档](https://man7.org/linux/man-pages/man7/capabilities.7.html)，解释了每一项
-Capability 所代表的能力，写的非常详细，如果你想要自定义 Capabilities，请务必先阅读此文档。 :::
+Capability 所代表的能力，写的非常详细，如果你想要自定义 Capabilities，请务必先阅读此文档。
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -84,8 +100,14 @@ SELinux 可按两种全局模式运行：
 1. 宽容模式：权限拒绝事件会被记录下来，但不会被强制执行。
 2. 强制模式：权限拒绝事件会被记录下来**并**强制执行。
 
-:::warning 警告 现代的 Android 系统极度依赖 SELinux
-来保障整个系统的安全性，我们强烈建议您不要使用任何以“宽容模式”运行的自定义系统，因为那样与裸奔没什么区别。 :::
+<!-- warning title -->
+
+警告
+
+现代的 Android 系统极度依赖 SELinux
+来保障整个系统的安全性，我们强烈建议您不要使用任何以“宽容模式”运行的自定义系统，因为那样与裸奔没什么区别。
+
+<!-- /warning -->
 
 SELinux 的完整概念比较复杂，我们这里不打算讲解它的具体工作方式，建议你先通过以下资料来了解其工作原理：
 
@@ -121,11 +143,17 @@ profile 中的 UID 为 2000（ADB shell 用户的 UID）；那么此时，这个
 2. 第二次执行 `su`，由于此时它 UID 是 `2000`，而你给 `2000(adb shell)` 配置了允许 root，它会获得完整的 root
    权限！
 
-:::tip 提示 你可以在自定义 `App Profile` 中启用 `NO_NEW_PRIVS` 标志。
+<!-- tip title -->
+
+提示
+
+你可以在自定义 `App Profile` 中启用 `NO_NEW_PRIVS` 标志。
 
 这样可以防止该进程再次通过 `su` 命令逃逸并提升权限。
 
-但是，此标志**仅**阻止 KernelSU 为该进程提升权限，它仍然可以利用其他 Linux 机制来逃逸。 因此，请务必注意你的权限设置。 :::
+但是，此标志**仅**阻止 KernelSU 为该进程提升权限，它仍然可以利用其他 Linux 机制来逃逸。 因此，请务必注意你的权限设置。
+
+<!-- /tip -->
 
 ## Non Root Profile
 

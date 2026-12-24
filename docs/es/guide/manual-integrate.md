@@ -7,12 +7,19 @@ cbf: [4]
 
 ## Manual hooks
 
-::: danger Notice： BakaSU will check every hook here, and if any are missing, it
-will **cause compilation to fail**. :::
+<!-- danger title -->
+
+Notice：
+
+BakaSU will check every hook here, and if any are missing, it
+will **cause compilation to fail**.
+
+<!-- /danger -->
 
 ### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
 
-::: code-group
+<!-- code-group -->
+
 ```diff [stat.c]
 --- a/fs/stat.c
 +++ b/fs/stat.c
@@ -79,7 +86,8 @@ will **cause compilation to fail**. :::
  	if (error)
  		return error;
 ```
-:::
+
+<!-- /code-group -->
 
 In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
 hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
@@ -92,7 +100,7 @@ that matches the function and source structure actually present in `fs/exec.c`.
 All three functions use the same hook pattern: call the pre-hook before the exec
 starts, and call the matching post-hook before returning.
 
-::: code-group
+<!-- code-group -->
 
 ```diff [do_execve_common (≤ 3.13)]
 diff --git a/fs/exec.c b/fs/exec.c
@@ -345,7 +353,7 @@ index 9ea3a77..8d172be 100644
  int kernel_execve(const char *kernel_filename,
 ```
 
-:::
+<!-- /code-group -->
 
 - `do_execve_common` (≤ 3.13): takes `const char *filename`; use
   `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
@@ -369,7 +377,7 @@ index 9ea3a77..8d172be 100644
 For this hook, different kernel versions are inconsistent, so it is explained
 separately here
 
-::: code-group
+<!-- code-group -->
 
 ```diff [4.19+]
 --- a/fs/open.c
@@ -420,7 +428,8 @@ separately here
  	if (mode & ~S_IRWXO)	/* where's F_OK, X_OK, W_OK, R_OK? */
  		return -EINVAL;
 ```
-:::
+
+<!-- /code-group -->
 
 In this part, you should find `faccessat` in `fs/open.c` and hook it.
 
@@ -429,7 +438,7 @@ In this part, you should find `faccessat` in `fs/open.c` and hook it.
 For this hook, different kernel versions are inconsistent, so it is explained
 separately here
 
-::: code-group
+<!-- code-group -->
 
 ```diff [3.11+]
 --- a/kernel/reboot.c
@@ -486,7 +495,8 @@ index a3bef5bd..08d196f5 100644
         if (!ns_capable(pid_ns->user_ns, CAP_SYS_BOOT))
                 return -EPERM;
 ```
-:::
+
+<!-- /code-group -->
 
 In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
 Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
@@ -494,12 +504,18 @@ instead.
 
 ### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
-:::warning This manual hook is generally not required For kernels where the
+<!-- warning title -->
+
+This manual hook is generally not required
+
+For kernels where the
 input handler is not corrupted, this hook can be automatically applied via the
 input handler as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
-:::
 
-::: code-group
+<!-- /warning -->
+
+<!-- code-group -->
+
 ```diff [input.c]
 --- a/drivers/input/input.c
 +++ b/drivers/input/input.c
@@ -527,18 +543,26 @@ input handler as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
 
  		spin_lock_irqsave(&dev->event_lock, flags);
 ```
-:::
+
+<!-- /code-group -->
 
 In this part, you should find `input_event` in `drivers/input/input.c` and hook
 it.
 
 ### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
-:::warning Most versions doesn't require this manual hook. For kernel 6.8 (not
-included 6.8) and below, This hook can be automatically applied via LSM as long
-as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled. :::
+<!-- warning title -->
 
-::: code-group
+Most versions doesn't require this manual hook.
+
+For kernel 6.8 (not
+included 6.8) and below, This hook can be automatically applied via LSM as long
+as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+
+<!-- /warning -->
+
+<!-- code-group -->
+
 ```diff [4.17+]
 diff --git a/kernel/sys.c b/kernel/sys.c
 index 4a87dc5fa..aac25df8c 100644
@@ -595,18 +619,26 @@ index a3bef5bd..0b116d7c 100644
         keuid = make_kuid(ns, euid);
         ksuid = make_kuid(ns, suid);
 ```
-:::
+
+<!-- /code-group -->
 
 In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
 Note that for 4.17- kernels, you need to hook `setresuid` instead.
 
 ### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
-:::warning Most versions doesn't require this manual hook. For kernel 6.8 (not
-included 6.8) and below, This hook can be automatically applied via LSM as long
-as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled. :::
+<!-- warning title -->
 
-::: code-group
+Most versions doesn't require this manual hook.
+
+For kernel 6.8 (not
+included 6.8) and below, This hook can be automatically applied via LSM as long
+as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+
+<!-- /warning -->
+
+<!-- code-group -->
+
 ```diff [4.19+]
 --- a/fs/read_write.c
 +++ b/fs/read_write.c
@@ -656,7 +688,8 @@ as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled. :::
  		loff_t pos = file_pos_read(f.file);
  		ret = vfs_read(f.file, buf, count, &pos);
 ```
-:::
+
+<!-- /code-group -->
 
 In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
 for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
@@ -664,16 +697,29 @@ as it is implemented via `read` in those versions.
 
 ## Static symbol export {#static-symbol-export}
 
-::: tip Tip You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these
-changes. :::
+<!-- tip title -->
 
-::: danger Notice： When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig,
+Tip
+
+You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these
+changes.
+
+<!-- /tip -->
+
+<!-- danger title -->
+
+Notice：
+
+When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig,
 BakaSU will check every exports here, if any are missing, it will **cause
-compilation to fail**. :::
+compilation to fail**.
+
+<!-- /danger -->
 
 ### write_op <Badge type="danger" text="Required"/>
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.18-]
 --- a/security/selinux/selinuxfs.c
 +++ b/security/selinux/selinuxfs.c
@@ -694,7 +740,7 @@ compilation to fail**. :::
  	[SEL_CREATE] = sel_write_create,
 ```
 
-:::
+<!-- /code-group -->
 
 Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
 the `static` keyword before it. Starting with 4.19 the definition has `const`;
@@ -718,7 +764,8 @@ Remove `static` from the definition of `sel_handle_status_ops` in
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.16-]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
@@ -752,7 +799,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
  	struct class_datum *tclass_dat;
 ```
 
-:::
+<!-- /code-group -->
 
 Remove `static` from the definition of `security_dump_masked_av` in
 `security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
@@ -761,7 +808,8 @@ parameter.
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.2-]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
@@ -804,7 +852,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
  {
 ```
 
-:::
+<!-- /code-group -->
 
 Remove `static` from the definition of `context_struct_compute_av` in
 `security/selinux/ss/services.c`. Starting with 4.3 it adds the
@@ -814,7 +862,8 @@ Remove `static` from the definition of `context_struct_compute_av` in
 Note: remove `static` from the forward declaration near the top of the file as
 well:
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.2-]
 @@ -XXXX,X +XXXX,X @@
 -static void context_struct_compute_av(struct context *scontext,
@@ -844,7 +893,8 @@ well:
  				      struct av_decision *avd,
  				      struct extended_perms *xperms);
 ```
-:::
+
+<!-- /code-group -->
 
 ### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
@@ -871,8 +921,12 @@ well:
 
 ### latest_granting <Badge type="warning" text="4.17- Required"/>
 
-::: info When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting` :::
+<!-- info -->
+
+When kernel does not have `selinux_state` struct, You should modify the
+definition of `latest_granting`
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/ss/services.c
@@ -889,8 +943,12 @@ Remove `static` from the definition of `latest_granting` in
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
-::: info When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`. :::
+<!-- info -->
+
+When kernel does not have `selinux_state` struct, you should modify the
+definition of `sidtab`.
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/ss/services.c
@@ -907,8 +965,12 @@ If this definition not found,please ignore this part.
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
-::: info When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`. :::
+<!-- info -->
+
+When kernel does not have `selinux_state` struct, you should modify the
+definitions of `selinux_status_page` and `selinux_status_lock`.
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/ss/status.c
@@ -930,8 +992,12 @@ If this definition not found,please ignore this part.
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
-::: info When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`. :::
+<!-- info -->
+
+When kernel does not have `selinux_state` struct, you should modify the
+definition of `policy_rwlock`.
+
+<!-- /info -->
 
 ```diff
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
@@ -956,8 +1022,12 @@ If this definition not found,please ignore this part.
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
-::: info When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`. :::
+<!-- info -->
+
+When kernel does not have `selinux_state` struct, you should modify the
+definition of `sel_mutex`.
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/selinuxfs.c

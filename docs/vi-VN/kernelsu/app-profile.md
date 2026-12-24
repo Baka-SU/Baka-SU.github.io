@@ -40,11 +40,15 @@ Trong trường hợp hệ thống Android, mỗi ứng dụng là một ngườ
 đại diện cho người dùng root, `1000` đại diện cho `system`, `2000` đại diện cho
 ADB shell và các UID từ 10000 đến 19999 đại diện cho các ứng dụng thông thường.
 
-:::info Ở đây, UID được đề cập không giống với khái niệm nhiều người dùng hoặc
+<!-- info -->
+
+Ở đây, UID được đề cập không giống với khái niệm nhiều người dùng hoặc
 hồ sơ công việc (Work profile) trong hệ thống Android. Hồ sơ công việc thực sự
 được triển khai bằng cách phân vùng phạm vi UID. Ví dụ: 10000-19999 đại diện cho
 người dùng chính, trong khi 110000-119999 đại diện cho hồ sơ công việc. Mỗi ứng
-dụng thông thường trong số đó đều có UID riêng. :::
+dụng thông thường trong số đó đều có UID riêng.
+
+<!-- /info -->
 
 Mỗi ứng dụng có thể có nhiều nhóm, với GID đại diện cho nhóm chính, thường khớp
 với UID. Các nhóm khác được gọi là nhóm bổ sung. Một số quyền nhất định được
@@ -69,10 +73,16 @@ của nó thành `2000`, có nghĩa là khi sử dụng `su`, các quyền thự
 dụng sẽ ở cấp shell ADB. Nhóm `inet` có thể bị xóa, ngăn lệnh `su` truy cập
 mạng.
 
-:::tip Ghi chú Hồ sơ ứng dụng chỉ kiểm soát các quyền của tiến trình gốc sau khi
+<!-- tip title -->
+
+Ghi chú
+
+Hồ sơ ứng dụng chỉ kiểm soát các quyền của tiến trình gốc sau khi
 sử dụng `su`; nó không kiểm soát các quyền của ứng dụng. Nếu một ứng dụng đã yêu
 cầu quyền truy cập mạng, ứng dụng đó vẫn có thể truy cập mạng ngay cả khi không
-sử dụng `su`. Việc xóa nhóm `inet` khỏi `su` chỉ ngăn `su` truy cập mạng. :::
+sử dụng `su`. Việc xóa nhóm `inet` khỏi `su` chỉ ngăn `su` truy cập mạng.
+
+<!-- /tip -->
 
 Root Profile được thực thi trong kernel và không dựa vào hành vi tự nguyện của
 các ứng dụng root, không giống như việc chuyển đổi người dùng hoặc nhóm thông
@@ -107,10 +117,16 @@ như UID và GID đã nói ở trên, một số ứng dụng gốc nhất đị
 sau khi sử dụng `su`. Trong những trường hợp như vậy, việc giới hạn Khả năng của
 người dùng root này bằng UID `0` có thể hạn chế các hoạt động được phép của họ.
 
-:::tip Rất Khuyến Nghị Capabilities của Linux [tài liệu chính
+<!-- tip title -->
+
+Rất Khuyến Nghị
+
+Capabilities của Linux [tài liệu chính
 thức](https://man7.org/linux/man-pages/man7/capabilities.7.html) cung cấp giải
 thích chi tiết về các khả năng mà mỗi Capabilities thể hiện. Nếu bạn có ý định
-tùy chỉnh Capabilities, bạn nên đọc tài liệu này trước. :::
+tùy chỉnh Capabilities, bạn nên đọc tài liệu này trước.
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -125,10 +141,16 @@ SELinux có thể chạy ở hai chế độ chung:
 2. Chế độ thực thi (Enforcing mode): Các sự kiện từ chối được ghi lại và thực
    thi.
 
-:::warning Cảnh báo Các hệ thống Android hiện đại phụ thuộc rất nhiều vào
+<!-- warning title -->
+
+Cảnh báo
+
+Các hệ thống Android hiện đại phụ thuộc rất nhiều vào
 SELinux để đảm bảo an ninh hệ thống tổng thể. Chúng tôi khuyên bạn không nên sử
 dụng bất kỳ hệ thống tùy chỉnh nào chạy ở "chế độ cho phép" vì nó không mang lại
-lợi thế đáng kể nào so với hệ thống mở hoàn toàn. :::
+lợi thế đáng kể nào so với hệ thống mở hoàn toàn.
+
+<!-- /warning -->
 
 Việc giải thích khái niệm đầy đủ về SELinux rất phức tạp và nằm ngoài phạm vi
 của tài liệu này. Trước tiên nên hiểu hoạt động của nó thông qua các tài nguyên
@@ -177,7 +199,11 @@ lần:
 2. Lần thực thi `su` thứ hai, vì UID là `2000` và bạn đã cấp quyền truy cập root
    cho UID `2000` (adb shell) trong cấu hình, ứng dụng sẽ có toàn quyền root.
 
-:::tip mẹo Bạn có thể bật cờ `NO_NEW_PRIVS` trong `App Profile` tùy chỉnh của
+<!-- tip title -->
+
+mẹo
+
+Bạn có thể bật cờ `NO_NEW_PRIVS` trong `App Profile` tùy chỉnh của
 mình.
 
 Điều này ngăn tiến trình thoát ra và leo thang đặc quyền một lần nữa thông qua
@@ -185,6 +211,8 @@ lệnh `su`.
 
 Tuy nhiên, cờ này **chỉ** ngăn KernelSU leo thang đặc quyền cho tiến trình; nó
 vẫn có thể thoát ra bằng các cơ chế Linux khác.
+
+<!-- /tip -->
 
 ## Non-Root Profile
 

@@ -55,7 +55,11 @@ tetap dapat menggunakan pendekatan patch kernel yang lama.
 Agar KernelSU dapat bekerja pada kernel yang lebih baru ini, terapkan patch yang
 memungkinkan Anda melewati syscall hardening khusus ini.
 
-::: danger PERINGATAN KEAMANAN Dengan menggunakan salah satu dari dua solusi
+<!-- danger title -->
+
+PERINGATAN KEAMANAN
+
+Dengan menggunakan salah satu dari dua solusi
 ini, Anda secara sengaja melewati atau melemahkan mekanisme mitigasi yang
 dirancang untuk melindungi dari kerentanan speculative execution.
 
@@ -64,7 +68,9 @@ Ini kembali membuka permukaan serangan indirect branch untuk system call.
 produksi atau sistem yang membutuhkan keamanan side-channel yang ketat.**
 Solusi-solusi ini ditujukan untuk lingkungan pengujian, di mana akses root
 melalui KernelSU lebih diprioritaskan daripada mitigasi kerentanan perangkat
-keras tertentu ini. :::
+keras tertentu ini.
+
+<!-- /danger -->
 
 Pilih dan terapkan patch yang sesuai dengan versi kernel Anda di bawah ini.
 Patch ini membuat fitur bernama `X86_FEATURE_INDIRECT_SAFE` dan dapat diaktifkan

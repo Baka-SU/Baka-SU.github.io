@@ -21,9 +21,11 @@ Users with a UID of 0 are known as root users, and groups with a GID of 0 are kn
 
 In the case of the Android system, each app functions as a separate user (except in cases of shared UIDs) with a unique UID. For example, `0` represents the root user, `1000` represents `system`, `2000` represents the ADB shell, and UIDs ranging from `10000` to `19999` represent ordinary apps.
 
-::: info
+<!-- info -->
+
 Here, the UID mentioned isn't the same as the concept of multiple users or work profiles in the Android system. Work profiles are actually implemented by partitioning the UID range. For example, 10000-19999 represents the main user, while 110000-119999 represents a work profile. Each ordinary app among them has its own unique UID.
-:::
+
+<!-- /info -->
 
 Each app can have several groups, with the GID representing the primary group, which usually matches the UID. Other groups are known as supplementary groups. Certain permissions are controlled through groups, such as network access permissions or Bluetooth access.
 
@@ -38,9 +40,13 @@ Here, the UID is `2000`, and the GID (primary group ID) is also `2000`. Addition
 
 KernelSU's Root Profile allows customization of the UID, GID, and groups for the root process after executing `su`. For example, the Root Profile of a root app can set its UID to `2000`, which means that when using `su`, the app's actual permissions are at the ADB shell level. Additionally, the `inet` group can be removed, preventing the `su` command from accessing the network.
 
-::: tip NOTE
+<!-- tip title -->
+
+NOTE
+
 The App Profile only controls the permissions of the root process after using `su` and doesn't control the app's own permissions. If an app has requested network access permission, it can still access the network even without using `su`. Removing the `inet` group from `su` only prevents `su` from accessing the network.
-:::
+
+<!-- /tip -->
 
 Root Profile is enforced in the kernel and doesn't rely on the voluntary behavior of root apps, unlike switching users or groups through `su`. Granting `su` permissions is entirely controlled by the user, not the developer.
 
@@ -56,9 +62,13 @@ Each capability represents one or more privileges. For example, `CAP_DAC_READ_SE
 
 KernelSU's Root Profile allows customization of the capabilities of the root process after executing `su`, thus granting partial "root privileges". Unlike the UID and GID mentioned above, certain root apps require a UID of `0` after using `su`. In such cases, limiting the capabilities of this root user with UID `0` can restrict the operations they're allowed to perform.
 
-::: tip STRONG RECOMMENDATION
+<!-- tip title -->
+
+STRONG RECOMMENDATION
+
 Linux's capability [official documentation](https://man7.org/linux/man-pages/man7/capabilities.7.html) provides detailed explanations of the abilities represented by each capability. If you intend to customize capabilities, it's strongly recommended that you read this document first.
-:::
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -69,9 +79,11 @@ SELinux can run in two global modes:
 1. Permissive mode: Denial events are logged, but not enforced.
 2. Enforcing mode: Denial events are logged and enforced.
 
-::: warning
+<!-- warning -->
+
 Modern Android systems heavily rely on SELinux to ensure overall system security. It's highly recommended not to use any custom systems running in "Permissive mode" since it provides no significant advantages over a completely open system.
-:::
+
+<!-- /warning -->
 
 Explaining the full concept of SELinux is complex and beyond the scope of this document. It's recommended to first understand how it works through the following resources:
 
@@ -101,14 +113,18 @@ For example, if you grant root permission to an ADB shell user (which is a commo
 1. The first execution of `su` will be subject to the App Profile and will switch to UID `2000` (ADB shell) instead of `0` (root).
 2. The second execution of `su`, since the UID is `2000` and root access has been granted to UID `2000` (ADB shell) in the configuration, the app will gain full root privileges.
 
-:::tip tip
+<!-- tip title -->
+
+tip
+
 You can enable the `NO_NEW_PRIVS` flag in your custom `App Profile`.
 This prevents the process from escaping and escalating privileges again via the `su` command.
 
 However, this flag **only** prevents KernelSU from escalating privileges for the process; it can still escape using other Linux mechanisms.
 
 Therefore, please be very careful with your permission settings.
-:::
+
+<!-- /tip -->
 
 ## Non-root profile
 

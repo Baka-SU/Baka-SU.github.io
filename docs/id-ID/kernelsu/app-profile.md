@@ -39,11 +39,15 @@ pada kasus shared UID) dengan UID unik. Misalnya `0` adalah root, `1000` adalah
 `system`, `2000` adalah shell ADB, dan UID dari `10000` hingga `19999` mewakili
 aplikasi biasa.
 
-::: info UID yang dimaksud di sini berbeda dengan konsep multi-user atau work
+<!-- info -->
+
+UID yang dimaksud di sini berbeda dengan konsep multi-user atau work
 profile di Android. Work profile sebenarnya diimplementasikan dengan mempartisi
 rentang UID. Contohnya, 10000-19999 adalah pengguna utama, sementara
 110000-119999 adalah work profile. Setiap aplikasi biasa di dalamnya tetap
-mempunyai UID unik. :::
+mempunyai UID unik.
+
+<!-- /info -->
 
 Setiap aplikasi dapat memiliki beberapa grup, dengan GID sebagai grup utama yang
 biasanya sama dengan UID. Grup lain disebut grup tambahan (supplementary
@@ -69,11 +73,17 @@ aplikasi root dapat mengatur UID menjadi `2000`, sehingga ketika menggunakan
 `su`, hak sebenarnya setara dengan shell ADB. Kita juga dapat menghapus grup
 `inet` agar perintah `su` tidak bisa mengakses jaringan.
 
-::: tip CATATAN App Profile hanya mengendalikan hak proses root setelah
+<!-- tip title -->
+
+CATATAN
+
+App Profile hanya mengendalikan hak proses root setelah
 menggunakan `su`, bukan izin asli aplikasi. Jika aplikasi meminta izin akses
 jaringan, ia tetap dapat mengakses jaringan meski tidak menggunakan `su`.
 Menghapus grup `inet` dari `su` hanya membuat `su` tidak bisa mengakses
-jaringan. :::
+jaringan.
+
+<!-- /tip -->
 
 Root Profile dipaksakan oleh kernel dan tidak bergantung pada itikad aplikasi
 root, berbeda dengan mengganti pengguna atau grup secara manual melalui `su`.
@@ -106,10 +116,16 @@ Berbeda dengan UID dan GID di atas, beberapa aplikasi root memang membutuhkan
 UID `0` setelah memakai `su`. Pada kasus seperti ini, membatasi capability
 pengguna root dengan UID `0` dapat membatasi operasi yang boleh dilakukan.
 
-::: tip SANGAT DISARANKAN Dokumentasi resmi capability Linux [dapat dibaca di
+<!-- tip title -->
+
+SANGAT DISARANKAN
+
+Dokumentasi resmi capability Linux [dapat dibaca di
 sini](https://man7.org/linux/man-pages/man7/capabilities.7.html) dan menjelaskan
 detail hak yang diwakili tiap capability. Jika Anda ingin menyesuaikan
-capability, sangat disarankan membaca dokumen ini terlebih dahulu. :::
+capability, sangat disarankan membaca dokumen ini terlebih dahulu.
+
+<!-- /tip -->
 
 ### SELinux
 
@@ -122,10 +138,14 @@ SELinux memiliki dua mode global:
 1. Mode Permissive: penolakan hanya dicatat di log, tidak ditegakkan.
 2. Mode Enforcing: penolakan dicatat dan ditegakkan.
 
-::: warning Android modern sangat bergantung pada SELinux untuk menjaga keamanan
+<!-- warning -->
+
+Android modern sangat bergantung pada SELinux untuk menjaga keamanan
 sistem secara keseluruhan. Sangat disarankan untuk tidak memakai sistem kustom
 yang berjalan dalam mode “Permissive”, karena hampir tidak menawarkan keuntungan
-dibanding sistem yang sepenuhnya terbuka. :::
+dibanding sistem yang sepenuhnya terbuka.
+
+<!-- /warning -->
 
 Menjelaskan SELinux secara tuntas sangatlah kompleks dan berada di luar cakupan
 dokumen ini. Disarankan mempelajari cara kerjanya melalui sumber berikut:
@@ -173,14 +193,20 @@ perintah `su` dua kali:
    memang diberikan akses root pada konfigurasi, maka aplikasi itu akan
    memperoleh hak root penuh.
 
-::: warning CATATAN Perilaku ini sepenuhnya sesuai ekspektasi dan bukan bug.
+<!-- tip title -->
+
+CATATAN
+
+Perilaku ini sepenuhnya sesuai ekspektasi dan bukan bug.
 Karena itu kami menyarankan hal berikut:
 
 Jika Anda benar-benar perlu memberikan izin root kepada ADB (misalnya sebagai
 pengembang), jangan mengubah UID menjadi `2000` saat mengonfigurasi Root
-Profile. Gunakan `1000` (system) agar lebih aman. :::
+Profile. Gunakan `1000` (system) agar lebih aman.
 
-Therefore, please be very careful with your permission settings. :::
+Therefore, please be very careful with your permission settings.
+
+<!-- /tip -->
 
 ## Non-root profile
 

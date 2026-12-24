@@ -72,7 +72,9 @@ posibilidad de perder eventos importantes debido a una intercepción. Sin
 embargo, en los kernels no GKI puede ser necesario integrar el código
 manualmente. Para ello, consultar la documentación oficial.
 
-::: warning KernelSU registra el listener de las teclas de volumen durante la
+<!-- warning -->
+
+KernelSU registra el listener de las teclas de volumen durante la
 inicialización del módulo del kernel (que en modo LKM se carga cuando el kernel
 ejecuta el proceso init) y lo da de baja en la etapa `on_post_fs_data` (antes de
 la animación de arranque). Hay que acertar con el momento y pulsar rápidamente
@@ -81,7 +83,9 @@ Si el dispositivo arranca rápido o la operación no se hace a tiempo, es posibl
 que el modo seguro no se active.
 
 Si el módulo escribe código inadecuado en initrc que impide que el dispositivo
-arranque, ese código se seguirá ejecutando incluso en modo seguro. :::
+arranque, ese código se seguirá ejecutando incluso en modo seguro.
+
+<!-- /warning -->
 
 #### Rescate manual {#manual-rescue}
 
@@ -95,13 +99,17 @@ Si el dispositivo permite obtener un shell root mediante ADB, se puede usar
 directamente la línea de comandos de `ksud` para deshabilitar o desinstalar el
 módulo problemático:
 
-::: tip Después de montar las particiones `metadata` y `data`, se puede ejecutar
+<!-- tip -->
+
+Después de montar las particiones `metadata` y `data`, se puede ejecutar
 el comando `/data/adb/ksud` en modo Recovery para gestionar los módulos.
 
 Como los dispositivos GKI comparten `init`, el módulo del kernel de KernelSU
 también se carga en modo Recovery, por lo que debería ser posible usar con
 normalidad la mayoría de las funciones de `ksud` (como la configuración de
-características). :::
+características).
+
+<!-- /tip -->
 
 ```
 adb shell

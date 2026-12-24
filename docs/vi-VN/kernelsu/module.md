@@ -14,13 +14,19 @@ triển mô-đun Magisk thì việc phát triển các mô-đun KernelSU cũng r
 Bạn có thể bỏ qua phần giới thiệu các mô-đun bên dưới và chỉ cần đọc
 [difference-with-magisk](/kernelsu/difference-with-magisk).
 
-::: warning METAMODULE CHỈ CẦN THIẾT ĐỂ SỬA ĐỔI TỆP HỆ THỐNG KernelSU sử dụng
+<!-- warning title -->
+
+METAMODULE CHỈ CẦN THIẾT ĐỂ SỬA ĐỔI TỆP HỆ THỐNG
+
+KernelSU sử dụng
 kiến trúc [metamodule](/kernelsu/metamodule) để mount thư mục `system`. **Chỉ
 khi module của bạn cần sửa đổi tệp `/system`** (thông qua thư mục `system`), bạn
 mới cần cài đặt metamodule (như
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Các tính năng
 module khác như scripts, quy tắc sepolicy và system.prop hoạt động mà không cần
-metamodule. :::
+metamodule.
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -72,7 +78,13 @@ mode, tùy chọn 1 là phương thức ưu tiên (và đây là những gì Ker
 manager sử dụng nội bộ) vì các biến môi trường được kế thừa xuống các tiến trình
 con.
 
-::: tip sự khác biệt với Magisk
+<!-- tip title -->
+
+sự khác biệt với Magisk
+
+BusyBox của KernelSU hiện sử dụng tệp nhị phân được biên dịch trực tiếp từ dự án Magisk. **Cảm ơn Magisk!** Bạn không cần lo về tính tương thích của các tập lệnh BusyBox giữa Magisk và KernelSU vì cả hai dùng cùng một bản BusyBox.
+
+<!-- /tip -->
 
 ## Mô-đun hạt nhânSU
 
@@ -134,11 +146,17 @@ bên dưới:
 ├── .
 ```
 
-::: tip sự khác biệt với Magisk KernelSU không có hỗ trợ tích hợp cho Zygisk nên
+<!-- tip title -->
+
+sự khác biệt với Magisk
+
+KernelSU không có hỗ trợ tích hợp cho Zygisk nên
 không có nội dung liên quan đến Zygisk trong mô-đun. Tuy nhiên, bạn có thể sử
 dụng [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) để hỗ trợ các mô-đun
 Zygisk. Trong trường hợp này, nội dung của mô-đun Zygisk giống hệt với nội dung
-được Magisk hỗ trợ. :::
+được Magisk hỗ trợ.
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -173,10 +191,15 @@ webuiIcon=<path> (optional)
   gốc của mô-đun. Ví dụ, `actionIcon=icon/icon.png` sẽ được ánh xạ thành
   `<MODDIR>/icon/icon.png`.
 
-::: tip MÔ TẢ ĐỘNG Trường `description` có thể được ghi đè động khi chạy bằng hệ
+<!-- tip title -->
+
+MÔ TẢ ĐỘNG
+
+Trường `description` có thể được ghi đè động khi chạy bằng hệ
 thống cấu hình mô-đun. Xem [Ghi đè Mô tả
 Mô-đun](/kernelsu/module-config#overriding-module-description) để biết chi tiết.
-:::
+
+<!-- /tip -->
 
 ### Tập lệnh Shell
 
@@ -190,13 +213,25 @@ Trong tất cả các tập lệnh của mô-đun của bạn, vui lòng sử d�
 để lấy đường dẫn thư mục cơ sở của mô-đun của bạn; **KHÔNG** mã hóa cứng đường
 dẫn mô-đun của bạn trong tập lệnh.
 
-::: tip sự khác biệt với Magisk Bạn có thể sử dụng biến môi trường KSU để xác
-định xem tập lệnh đang chạy trong KernelSU hay Magisk. Nếu chạy trong KernelSU,
-giá trị này sẽ được đặt thành true. :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+sự khác biệt với Magisk
+
+Bạn có thể sử dụng biến môi trường KSU để xác
+định xem tập lệnh đang chạy trong KernelSU hay Magisk. Nếu chạy trong KernelSU,
+giá trị này sẽ được đặt thành true.
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### thư mục `system`
 
@@ -208,10 +243,16 @@ khi hệ thống được khởi động. Điều này có nghĩa rằng:
 2. Các thư mục có cùng tên với thư mục tương ứng trong hệ thống sẽ được gộp với
    các thư mục trong thư mục này.
 
-::: tip YÊU CẦU METAMODULE Thư mục `system` chỉ được mount nếu bạn đã cài đặt
+<!-- tip title -->
+
+YÊU CẦU METAMODULE
+
+Thư mục `system` chỉ được mount nếu bạn đã cài đặt
 metamodule cung cấp chức năng mounting (như `meta-overlayfs`). Metamodule xử lý
 cách các module được mount. Xem [Hướng dẫn Metamodule]{1} để biết thêm thông
-tin. :::
+tin.
+
+<!-- /tip -->
 
 Nếu bạn muốn xóa một tập tin hoặc thư mục trong thư mục hệ thống gốc, bạn cần
 tạo một tập tin có cùng tên với tập tin/thư mục trong thư mục mô-đun bằng cách
@@ -301,12 +342,15 @@ của bạn vào đó:
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - Các tệp phải có đuôi mở rộng là `.rc`.
 - Miễn là mô-đun được bật, tất cả các tệp `.rc` trong thư mục `initrc/` sẽ được
   bao gồm (không cần quyền thực thi).
 - Các tệp được xử lý theo **thứ tự bảng chữ cái của tên tệp** trong thư mục và
-  các mô-đun được xử lý theo **thứ tự bảng chữ cái của ID mô-đun**. :::
+  các mô-đun được xử lý theo **thứ tự bảng chữ cái của ID mô-đun**.
+
+<!-- /tip -->
 
 #### Tệp initrc chung
 
@@ -319,10 +363,16 @@ cầu:
 └── another.rc
 ```
 
-::: warning Các tệp initrc chung yêu cầu quyền thực thi Khác với thư mục
+<!-- warning title -->
+
+Các tệp initrc chung yêu cầu quyền thực thi
+
+Khác với thư mục
 `initrc/` của mô-đun, các tệp trong `/data/adb/initrc.d/` **phải có quyền thực
 thi** để được bao gồm. Các tệp `.rc` không thực thi được sẽ bị bỏ qua một cách
-âm thầm. :::
+âm thầm.
+
+<!-- /warning -->
 
 Các tệp `initrc.d/` chung được xử lý trước bất kỳ tệp RC mô-đun nào.
 
@@ -354,7 +404,8 @@ Bạn có thể kích hoạt thủ công việc tạo lại `modules.rc` bằng 
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - Việc chèn initrc xảy ra rất sớm trong quá trình khởi động (khi init đọc
   init.rc), **trước** post-fs-data và bất kỳ tập lệnh mô-đun nào được thực thi.
 - Nội dung RC được chèn được init coi là một phần của init.rc gốc, hỗ trợ tất cả
@@ -363,7 +414,9 @@ ksud initrc refresh
 - Chèn initrc **không khả dụng** trong **chế độ late-load**, vì các móc gọi hệ
   thống không được cài đặt trong chế độ đó.
 - Có thể tắt chèn RC mô-đun bằng cách truyền tham số `--no-custom-rc` khi vá
-  hình ảnh bằng ksud. :::
+  hình ảnh bằng ksud.
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -420,7 +473,10 @@ restriction. Their working directory is the module's preinit directory, stdin is
 a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
 `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not
   mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not
@@ -438,7 +494,9 @@ a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
   when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The
   installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -469,7 +527,8 @@ by hand, delete `/metadata/vold/ksu/preinit` (or
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
 from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not
   use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or
@@ -479,7 +538,9 @@ from recovery, or `fastboot boot` the stock image and delete it there.
   KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
   `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+  modules you trust.
+
+<!-- /tip -->
 
 ## Trình cài đặt mô-đun
 
@@ -497,8 +558,12 @@ module.zip
 │
 ```
 
-:::warning Mô-đun KernelSU KHÔNG được hỗ trợ để cài đặt trong khôi phục tùy
-chỉnh!! :::
+<!-- warning -->
+
+Mô-đun KernelSU KHÔNG được hỗ trợ để cài đặt trong khôi phục tùy
+chỉnh!!
+
+<!-- /warning -->
 
 ### Tùy chỉnh
 
@@ -553,9 +618,13 @@ Tập lệnh `customize.sh` chạy trong shell `ash` BusyBox của KernelSU vớ
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-::: warning Trong KernelSU, MAGISK_VER_CODE luôn là 25200 và MAGISK_VER luôn là
+<!-- warning -->
+
+Trong KernelSU, MAGISK_VER_CODE luôn là 25200 và MAGISK_VER luôn là
 v25.2. Vui lòng không sử dụng hai biến này để xác định xem nó có chạy trên
-KernelSU hay không. :::
+KernelSU hay không.
+
+<!-- /warning -->
 
 #### Hàm
 

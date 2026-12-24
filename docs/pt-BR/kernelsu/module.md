@@ -15,13 +15,18 @@ módulos KernelSU é muito semelhante. Você pode pular a introdução dos módu
 abaixo e só precisa ler [Diferenças com
 Magisk](/kernelsu/difference-with-magisk).
 
-::: warning METAMODULE NECESSÁRIO APENAS PARA MODIFICAÇÃO DE ARQUIVOS DO SISTEMA
+<!-- warning title -->
+
+METAMODULE NECESSÁRIO APENAS PARA MODIFICAÇÃO DE ARQUIVOS DO SISTEMA
+
 KernelSU usa uma arquitetura [metamodule](/kernelsu/metamodule) para montar o
 diretório `system`. **Somente se seu módulo precisar modificar arquivos
 `/system`** (via diretório `system`), você precisa instalar um metamodule (como
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Outros recursos
 de módulos como scripts, regras sepolicy e system.prop funcionam sem um
-metamodule. :::
+metamodule.
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -77,10 +82,16 @@ executados no Modo Autônomo, a opção 1 é o método preferido (e é isso que 
 KernelSU e o gerenciador do KernelSU usam internamente), pois as variáveis ​​de
 ambiente são herdadas para os subprocesso.
 
-::: tip DIFERENÇAS COM MAGISK O BusyBox do KernelSU agora está usando o arquivo
+<!-- tip title -->
+
+DIFERENÇAS COM MAGISK
+
+O BusyBox do KernelSU agora está usando o arquivo
 binário compilado diretamente do projeto Magisk. **Obrigado ao Magisk!**
 Portanto, você não precisa se preocupar com problemas de compatibilidade entre
-scripts BusyBox no Magisk e KernelSU porque eles são exatamente iguais! :::
+scripts BusyBox no Magisk e KernelSU porque eles são exatamente iguais!
+
+<!-- /tip -->
 
 ## Módulos KernelSU
 
@@ -143,11 +154,17 @@ abaixo:
 ├── .
 ```
 
-::: tip DIFERENÇAS COM MAGISK O KernelSU não possui suporte integrado para o
+<!-- tip title -->
+
+DIFERENÇAS COM MAGISK
+
+O KernelSU não possui suporte integrado para o
 Zygisk, portanto não há conteúdo relacionado ao Zygisk no módulo. No entanto,
 você pode usar [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) para suportar
 módulos Zygisk. Neste caso, o conteúdo do módulo Zygisk é idêntico ao suportado
-pelo Magisk. :::
+pelo Magisk.
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -184,11 +201,16 @@ webuiIcon=<path> (opcional)
   do módulo. Por exemplo, `actionIcon=icon/icon.png` será resolvido como
   `<MODDIR>/icon/icon.png`.
 
-::: tip DESCRIÇÃO DINÂMICA O campo `description` pode ser substituído
+<!-- tip title -->
+
+DESCRIÇÃO DINÂMICA
+
+O campo `description` pode ser substituído
 dinamicamente em tempo de execução usando o sistema de configuração de módulos.
 Veja [Substituindo a Descrição do
 Módulo](/kernelsu/module-config#overriding-module-description) para detalhes.
-:::
+
+<!-- /tip -->
 
 ### Shell scripts
 
@@ -203,13 +225,25 @@ Em todos os scripts do seu módulo, use `MODDIR=${0%/*}` para obter o caminho do
 diretório base do seu módulo, **NÃO** codifique o caminho do seu módulo nos
 scripts.
 
-::: tip DIFERENÇAS COM MAGISK Você pode usar a variável de ambiente `KSU` para
-determinar se um script está sendo executado no KernelSU ou Magisk. Se estiver
-executando no KernelSU, esse valor será definido como `true`. :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+DIFERENÇAS COM MAGISK
+
+Você pode usar a variável de ambiente `KSU` para
+determinar se um script está sendo executado no KernelSU ou Magisk. Se estiver
+executando no KernelSU, esse valor será definido como `true`.
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### Diretório `system`
 
@@ -268,11 +302,17 @@ Esta lista criará automaticamente os diretórios `$MODPATH/system/app/YouTube` 
 módulo entrar em vigor, `/system/app/YouTube` e `/system/app/Bloatware` serão
 substituídos por diretórios vazios.
 
-::: tip DIFERENÇAS COM MAGISK O mecanismo sem sistema do KernelSU é implementado
+<!-- tip title -->
+
+DIFERENÇAS COM MAGISK
+
+O mecanismo sem sistema do KernelSU é implementado
 através do OverlayFS do kernel, enquanto o Magisk atualmente usa montagem mágica
 (montagem de ligação). Os dois métodos de implementação têm diferenças
 significativas, mas o objetivo final é o mesmo: modificar os arquivos `/system`
-sem modificar fisicamente a partição `/system`. :::
+sem modificar fisicamente a partição `/system`.
+
+<!-- /tip -->
 
 Se você estiver interessado em OverlayFS, é recomendável ler a [documentação
 sobre OverlayFS](/kernelsu/metamodule) do kernel Linux.
@@ -319,13 +359,16 @@ arquivos `.rc` lá:
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - Os arquivos devem ter uma extensão `.rc`.
 - Contanto que o módulo esteja habilitado, todos os arquivos `.rc` no diretório
   `initrc/` serão incluídos (permissão de execução não é necessária).
 - Os arquivos são processados em **ordem alfabética de nome de arquivo** dentro
   do diretório, e os módulos são processados em **ordem alfabética de ID do
-  módulo**. :::
+  módulo**.
+
+<!-- /tip -->
 
 #### Arquivos initrc gerais
 
@@ -338,10 +381,16 @@ diretório global:
 └── another.rc
 ```
 
-::: warning Arquivos initrc gerais requerem permissão de execução Diferente do
+<!-- warning title -->
+
+Arquivos initrc gerais requerem permissão de execução
+
+Diferente do
 diretório `initrc/` do módulo, arquivos em `/data/adb/initrc.d/` **devem ter
 permissões de execução** para serem incluídos. Arquivos `.rc` não executáveis
-serão ignorados silenciosamente. :::
+serão ignorados silenciosamente.
+
+<!-- /warning -->
 
 Arquivos `initrc.d/` gerais são processados antes de quaisquer arquivos RC de
 módulo.
@@ -376,7 +425,8 @@ comando (as alterações entram em vigor na próxima inicialização):
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - A injeção de initrc acontece extremamente cedo no processo de inicialização
   (quando o init lê o init.rc), **antes** do post-fs-data e de quaisquer scripts
   de módulo serem executados.
@@ -386,7 +436,9 @@ ksud initrc refresh
 - A injeção de initrc **não está disponível** no **modo late-load**, pois os
   ganchos de chamada do sistema não são instalados nesse modo.
 - A injeção de RC do módulo pode ser desabilitada passando o parâmetro
-  `--no-custom-rc` ao aplicar patch na imagem com o ksud. :::
+  `--no-custom-rc` ao aplicar patch na imagem com o ksud.
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -443,7 +495,10 @@ restriction. Their working directory is the module's preinit directory, stdin is
 a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
 `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not
   mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not
@@ -461,7 +516,9 @@ a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
   when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The
   installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -492,7 +549,8 @@ by hand, delete `/metadata/vold/ksu/preinit` (or
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
 from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not
   use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or
@@ -502,7 +560,9 @@ from recovery, or `fastboot boot` the stock image and delete it there.
   KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
   `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+  modules you trust.
+
+<!-- /tip -->
 
 ## Instalador do módulo
 
@@ -521,8 +581,14 @@ module.zip
 │
 ```
 
-::: warning AVISO O módulo KernelSU **NÃO** é compatível para instalação no
-Recovery personalizado! :::
+<!-- warning title -->
+
+AVISO
+
+O módulo KernelSU **NÃO** é compatível para instalação no
+Recovery personalizado!
+
+<!-- /warning -->
 
 ### Personalização
 
@@ -579,9 +645,15 @@ Modo Autônomo ativado. As seguintes variáveis ​​e funções estão dispon�
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-::: warning AVISO No KernelSU, `MAGISK_VER_CODE` é sempre `25200` e `MAGISK_VER`
+<!-- warning title -->
+
+AVISO
+
+No KernelSU, `MAGISK_VER_CODE` é sempre `25200` e `MAGISK_VER`
 é sempre `v25.2`. Por favor, não use essas duas variáveis ​​para determinar se
-ele está sendo executado no KernelSU ou não. :::
+ele está sendo executado no KernelSU ou não.
+
+<!-- /warning -->
 
 #### Funções
 

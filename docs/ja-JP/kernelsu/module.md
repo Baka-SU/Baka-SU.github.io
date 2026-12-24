@@ -12,12 +12,18 @@ KernelSU のモジュール機構は、Magisk とほぼ同じです。Magisk の
 のモジュール開発も簡単でしょう。その場合は以下のモジュールの紹介は読み飛ばして、[Magisk
 との違い](/kernelsu/difference-with-magisk)の内容だけ読めばOKです。
 
-::: warning METAMODULE はシステムファイル変更時のみ必要 KernelSU は
+<!-- warning title -->
+
+METAMODULE はシステムファイル変更時のみ必要
+
+KernelSU は
 [metamodule](/kernelsu/metamodule) アーキテクチャを使用して `system` ディレクトリをマウントします。**モジュールが
 `/system` ファイルを変更する必要がある場合のみ**（`system` ディレクトリ経由で）、metamodule
 ([meta-overlayfs](https://github.com/tiann/KernelSU/releases)など)
 をインストールする必要があります。スクリプト、sepolicy ルール、system.propなどの他のモジュール機能は metamodule
-なしで動作します。 :::
+なしで動作します。
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -58,7 +64,13 @@ KernelSU のコンテキストで実行されるすべてのシェルスクリ�
 環境変数が子プロセスに継承されるため、その後に実行されるすべての `sh` シェルもスタンドアロンモードで実行されるようにするにはオプション 1
 が望ましい方法です（KernelSU と KernelSU Managerが内部的に使用しているのもこちらです）。
 
-::: tip Magisk との違い
+<!-- tip title -->
+
+Magisk との違い
+
+KernelSU の BusyBox は現在、Magisk プロジェクトから直接ビルドされたバイナリを使用しています。**Magisk に感謝します！** 両者の BusyBox はまったく同じなので、Magisk と KernelSU の間でスクリプトの互換性を心配する必要はありません。
+
+<!-- /tip -->
 
 ## KernelSU モジュール
 
@@ -117,9 +129,15 @@ KernelSU モジュールは、`/data/adb/modules` に配置された以下の構
 ├── .
 ```
 
-::: tip Magisk との違い KernelSU は Zygisk をビルトインでサポートしていないため、モジュール内に Zygisk
+<!-- tip title -->
+
+Magisk との違い
+
+KernelSU は Zygisk をビルトインでサポートしていないため、モジュール内に Zygisk
 に関連するコンテンツは存在しません。 しかし、[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)
-をインストールすれば Zygisk モジュールを使えます。その場合の Zygisk モジュールのコンテンツは Magisk と同じです。 :::
+をインストールすれば Zygisk モジュールを使えます。その場合の Zygisk モジュールのコンテンツは Magisk と同じです。
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -149,9 +167,14 @@ webuiIcon=<path> (optional)
   ディレクトリを基準として指定する必要があります。例えば、`actionIcon=icon/icon.png` は
   `<MODDIR>/icon/icon.png` を指します。
 
-::: tip 動的説明 `description`
+<!-- tip title -->
+
+動的説明
+
+`description`
 フィールドは、モジュール設定システムを使用して実行時に動的にオーバーライドできます。詳細は[モジュール説明のオーバーライド](/kernelsu/module-config#overriding-module-description)を参照してください。
-:::
+
+<!-- /tip -->
 
 ### シェルスクリプト
 
@@ -161,12 +184,24 @@ webuiIcon=<path> (optional)
 
 モジュールのすべてのスクリプトでは、`MODDIR=${0%/*}`を使えばモジュールのベースディレクトリのパスを取得できます。スクリプト内でモジュールのパスをハードコードしないでください。
 
-::: tip Magisk との違い 環境変数 `KSU` を使用すると、スクリプトが KernelSU と Magisk
-どちらで実行されているかを判断できます。KernelSU で実行されている場合、この値は `true` に設定されます。 :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+Magisk との違い
+
+環境変数 `KSU` を使用すると、スクリプトが KernelSU と Magisk
+どちらで実行されているかを判断できます。KernelSU で実行されている場合、この値は `true` に設定されます。
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### `system` ディレクトリ
 
@@ -215,7 +250,13 @@ REPLACE=" /system/app/YouTube /system/app/Bloatware "
 を実行します。モジュールが有効になると、`/system/app/YouTube` と `/system/app/Bloatware`
 は空のディレクトリに置き換えられます。
 
-::: tip Magisk との違い
+<!-- tip title -->
+
+Magisk との違い
+
+KernelSU では、インストールされたメタモジュールがファイルのマウント方法を決めます。Magisk は組み込みの Magic Mount（バインドマウント）を使います。どちらも実際のパーティションを変更せずに、`/system` 内の見えるファイルを変更します。
+
+<!-- /tip -->
 
 ### system.prop
 
@@ -252,10 +293,13 @@ initプロセスが `/system/etc/init/hw/init.rc`
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - ファイルの拡張子は `.rc` である必要があります。
 - モジュールが有効になっている限り、`initrc/` ディレクトリ内のすべての `.rc` ファイルが含まれます（実行権限は必要ありません）。
-- ファイルはディレクトリ内で**ファイル名のアルファベット順**に処理され、モジュールは**モジュールIDのアルファベット順**に処理されます。 :::
+- ファイルはディレクトリ内で**ファイル名のアルファベット順**に処理され、モジュールは**モジュールIDのアルファベット順**に処理されます。
+
+<!-- /tip -->
 
 #### 一般的な initrc ファイル
 
@@ -267,9 +311,15 @@ initプロセスが `/system/etc/init/hw/init.rc`
 └── another.rc
 ```
 
-::: warning 一般的な initrc ファイルには実行権限が必要です モジュールの `initrc/`
+<!-- warning title -->
+
+一般的な initrc ファイルには実行権限が必要です
+
+モジュールの `initrc/`
 ディレクトリとは異なり、`/data/adb/initrc.d/` 内のファイルを含めるには**実行権限が必要**です。実行不可能な `.rc`
-ファイルは静かにスキップされます。 :::
+ファイルは静かにスキップされます。
+
+<!-- /warning -->
 
 一般的な `initrc.d/` ファイルは、モジュールのRCファイルよりも前に処理されます。
 
@@ -299,13 +349,16 @@ on property:sys.boot_completed=1
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - initrc の挿入は、起動プロセスの非常に早い段階（init が init.rc を読み取るとき）で、post-fs-data
   およびモジュールスクリプトが実行される**前**に行われます。
 - 挿入されたRCコンテンツは、元の init.rc の一部として init によって扱われ、すべての Android Init
   言語構文（サービス定義、トリガー、プロパティ設定など）をサポートします。
 - initrc の挿入は、システムコールフックがインストールされないため、**late-load モード**では**使用できません**。
-- ksudでイメージにパッチを当てる際に `--no-custom-rc` パラメータを渡すことで、モジュールRCの挿入を無効にすることができます。 :::
+- ksudでイメージにパッチを当てる際に `--no-custom-rc` パラメータを渡すことで、モジュールRCの挿入を無効にすることができます。
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -362,7 +415,10 @@ restriction. Their working directory is the module's preinit directory, stdin is
 a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
 `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not
   mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not
@@ -380,7 +436,9 @@ a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
   when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The
   installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -411,7 +469,8 @@ by hand, delete `/metadata/vold/ksu/preinit` (or
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
 from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not
   use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or
@@ -421,7 +480,9 @@ from recovery, or `fastboot boot` the stock image and delete it there.
   KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
   `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+  modules you trust.
+
+<!-- /tip -->
 
 ## モジュールのインストーラー
 
@@ -438,7 +499,13 @@ module.zip
 │
 ```
 
-::: warning 警告 KernelSU モジュールは、カスタムリカバリーからのインストールには非対応です！ :::
+<!-- warning title -->
+
+警告
+
+KernelSU モジュールは、カスタムリカバリーからのインストールには非対応です！
+
+<!-- /warning -->
 
 ### カスタマイズ
 
@@ -482,8 +549,14 @@ module.zip
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-::: warning 警告 KernelSU では、MAGISK_VER_CODE は常に25200、MAGISK_VER
-は常にv25.2です。この2つの変数で KernelSU 上で動作しているかどうかを判断するのはやめてください。 :::
+<!-- warning title -->
+
+警告
+
+KernelSU では、MAGISK_VER_CODE は常に25200、MAGISK_VER
+は常にv25.2です。この2つの変数で KernelSU 上で動作しているかどうかを判断するのはやめてください。
+
+<!-- /warning -->
 
 #### 機能
 

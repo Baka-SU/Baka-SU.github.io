@@ -11,11 +11,17 @@ KernelSU 的模組運作機制與 Magisk 幾乎相同，如果您熟悉 Magisk �
 的模組大同小異，您可以跳過下列有關模組的介紹，只需要瞭解 [KernelSU 模組與 Magisk
 模組的差異](/kernelsu/difference-with-magisk)。
 
-::: warning METAMODULE 僅在修改系統檔案時需要 KernelSU 使用
+<!-- warning title -->
+
+METAMODULE 僅在修改系統檔案時需要
+
+KernelSU 使用
 [metamodule](/kernelsu/metamodule) 架構來掛載 `system` 目錄。**僅當您的模組需要修改 `/system`
 檔案時**(透過 `system` 目錄)，您才需要安裝 metamodule(如
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases))。其他模組功能如腳本、sepolicy
-規則和 system.prop 無需 metamodule 即可運作。 :::
+規則和 system.prop 無需 metamodule 即可運作。
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -51,8 +57,14 @@ BusyBox，您必須使用完整路徑呼叫可執行檔。
 為了確保所有後續的 `sh` shell 都在獨立模式下執行，第一種是首選方法 (這也是 KernelSU 和 KernelSU
 管理器內部使用的方法)，因為環境變數會被繼承到子執行緒中。
 
-::: tip 與 Magisk 的差異 KernelSU 的 BusyBox 現在是直接使用 Magisk 專案編譯的二進位檔案，**感謝 Magisk！**
-因此，您完全不必擔心 BusyBox 腳本與在 Magisk 和 KernelSU 之間的相容性問題，因為它們完全相同！ :::
+<!-- tip title -->
+
+與 Magisk 的差異
+
+KernelSU 的 BusyBox 現在是直接使用 Magisk 專案編譯的二進位檔案，**感謝 Magisk！**
+因此，您完全不必擔心 BusyBox 腳本與在 Magisk 和 KernelSU 之間的相容性問題，因為它們完全相同！
+
+<!-- /tip -->
 
 ## KernelSU 模組
 
@@ -111,9 +123,15 @@ KernelSU 模組是一個放置於 `/data/adb/modules` 且滿足下列結構的�
 ├── .
 ```
 
-::: tip 與 Magisk 的差異 KernelSU 沒有內建的針對 Zygisk 的支援，因此模組中沒有與 Zygisk 相關的內容，但您可以透過安裝
+<!-- tip title -->
+
+與 Magisk 的差異
+
+KernelSU 沒有內建的針對 Zygisk 的支援，因此模組中沒有與 Zygisk 相關的內容，但您可以透過安裝
 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 以支援 Zygisk 模組，此時 Zygisk
-模組的內容與 Magisk 所支援的 Zygisk 完全相同。 :::
+模組的內容與 Magisk 所支援的 Zygisk 完全相同。
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -140,9 +158,14 @@ webuiIcon=<path> (optional)
   捷徑的預設圖示。這些路徑必須是以模組根目錄為 基準的相對路徑。例如：`actionIcon=icon/icon.png` 會解析為
   `<MODDIR>/icon/icon.png`。
 
-::: tip 動態描述 `description`
+<!-- tip title -->
+
+動態描述
+
+`description`
 欄位可以在執行階段使用模組配置系統動態覆蓋。詳情請參閱[覆蓋模組描述](/kernelsu/module-config#overriding-module-description)。
-:::
+
+<!-- /tip -->
 
 ### Shell 腳本
 
@@ -152,12 +175,24 @@ webuiIcon=<path> (optional)
 
 在您的模組中的所有腳本中，請使用 `MODDIR=${0%/*}` 以取得您的模組基本目錄路徑；請不要在腳本中以硬式編碼的方式加入您的模組路徑。
 
-:::tip 與 Magisk 的差異 您可以透過環境變數 `KSU` 來判斷腳本是執行在 KernelSU 還是 Magisk 中，如果執行在
-KernelSU，這個值會被設為 `true`。 :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+與 Magisk 的差異
+
+您可以透過環境變數 `KSU` 來判斷腳本是執行在 KernelSU 還是 Magisk 中，如果執行在
+KernelSU，這個值會被設為 `true`。
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### `system` 目錄
 
@@ -202,10 +237,14 @@ REPLACE="
 `setfattr -n trusted.overlay.opaque -v y $$MODPATH/system/app/Bloatware`；並且
 `/system/app/YouTube` 和 `/system/app/Bloatware` 將會在模組生效後被取代為空白目錄。
 
-::: tip 與 Magisk 的差異
+<!-- tip title -->
+
+與 Magisk 的差異
 
 KernelSU 的 systemless 機制透過核心的 overlayfs 實作，而 Magisk 目前則是透過 magic mount (bind
-mount)，兩者的實作方式有很大的差別，但最終的目標是一致的：不修改實際的 `/system` 分區但修改 `/system` 檔案。 :::
+mount)，兩者的實作方式有很大的差別，但最終的目標是一致的：不修改實際的 `/system` 分區但修改 `/system` 檔案。
+
+<!-- /tip -->
 
 ### system.prop
 
@@ -239,10 +278,13 @@ Android 服務、設定屬性觸發器或執行其他 Init 語言操作。
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - 檔案必須以 `.rc` 為副檔名。
 - 只要模組處於啟用狀態，`initrc/` 目錄下的所有 `.rc` 檔案都會被包含（無需設定可執行權限）。
-- 處理的先後順序為：同一目錄內的檔案按**檔案名稱字母順序**排列；模組之間按**模組 ID 字母順序**排列。 :::
+- 處理的先後順序為：同一目錄內的檔案按**檔案名稱字母順序**排列；模組之間按**模組 ID 字母順序**排列。
+
+<!-- /tip -->
 
 #### 通用 initrc 檔案
 
@@ -254,8 +296,14 @@ Android 服務、設定屬性觸發器或執行其他 Init 語言操作。
 └── another.rc
 ```
 
-::: warning 全域 initrc 檔案需要可執行權限 與模組 `initrc/` 目錄不同，`/data/adb/initrc.d/`
-中的檔案**必須設定可執行權限**才會被包含。不具有可執行權限的 `.rc` 檔案會被靜默跳過。 :::
+<!-- warning title -->
+
+全域 initrc 檔案需要可執行權限
+
+與模組 `initrc/` 目錄不同，`/data/adb/initrc.d/`
+中的檔案**必須設定可執行權限**才會被包含。不具有可執行權限的 `.rc` 檔案會被靜默跳過。
+
+<!-- /warning -->
 
 全域 `initrc.d/` 檔案在所有模組 RC 檔案之前被處理。
 
@@ -285,11 +333,14 @@ on property:sys.boot_completed=1
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - initrc 注入發生在啟動極早期（init 讀取 init.rc 時），**早於** post-fs-data 和所有模組腳本的執行。
 - 注入的 RC 內容被 init 當作原始 init.rc 的一部分處理，支援所有 Android Init 語言語法（服務定義、觸發器、屬性設定等）。
 - 在 **late-load 模式**下，initrc 注入**不可用**，因為系統調用 hook 在該模式下不會被安裝。
-- 可以在 ksud 修補映像檔的時候傳入參數 `--no-custom-rc` 停用模組 RC 注入。 :::
+- 可以在 ksud 修補映像檔的時候傳入參數 `--no-custom-rc` 停用模組 RC 注入。
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -346,7 +397,10 @@ restriction. Their working directory is the module's preinit directory, stdin is
 a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
 `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not
   mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not
@@ -364,7 +418,9 @@ a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
   when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The
   installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -395,7 +451,8 @@ by hand, delete `/metadata/vold/ksu/preinit` (or
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
 from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not
   use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or
@@ -405,7 +462,9 @@ from recovery, or `fastboot boot` the stock image and delete it there.
   KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
   `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+  modules you trust.
+
+<!-- /tip -->
 
 ## 模組安裝程式
 
@@ -421,7 +480,13 @@ module.zip
 │
 ```
 
-:::warning 警告 KernelSU 模組不支援在 Recovery 中安裝！！ :::
+<!-- warning title -->
+
+警告
+
+KernelSU 模組不支援在 Recovery 中安裝！！
+
+<!-- /warning -->
 
 ### 自訂安裝過程
 
@@ -456,8 +521,14 @@ module.zip
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-::: warning 警告 `MAGISK_VER_CODE` 在 KernelSU 永遠為 `25200`，`MAGISK_VER` 則為
-`v25.2`，請不要透過這兩個變數來判斷是否為 KernelSU！ :::
+<!-- warning title -->
+
+警告
+
+`MAGISK_VER_CODE` 在 KernelSU 永遠為 `25200`，`MAGISK_VER` 則為
+`v25.2`，請不要透過這兩個變數來判斷是否為 KernelSU！
+
+<!-- /warning -->
 
 #### 函式
 

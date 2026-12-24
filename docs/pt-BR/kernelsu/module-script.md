@@ -150,10 +150,14 @@ Por tipo:
 O `default` de cada parâmetro deve satisfazer suas próprias restrições. Se o
 `params.json` for inválido, o gerenciador se recusa a executar o script.
 
-::: warning Não há verificação de formato para valores `string`. Cada valor é
+<!-- warning -->
+
+Não há verificação de formato para valores `string`. Cada valor é
 passado entre aspas simples, então nunca é expandido pelo shell que inicia o
 `action.sh`, mas o `action.sh` ainda deve validá-lo e colocá-lo entre aspas ao
-usá-lo. :::
+usá-lo.
+
+<!-- /warning -->
 
 ## Exemplo
 

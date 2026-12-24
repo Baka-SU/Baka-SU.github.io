@@ -55,7 +55,11 @@ usando el enfoque original de parches al kernel.
 Para que KernelSU funcione en estos kernels más recientes, hay que aplicar un
 parche que permita omitir este endurecimiento específico de las syscalls.
 
-::: danger ADVERTENCIA DE SEGURIDAD Al usar cualquiera de estas dos soluciones,
+<!-- danger title -->
+
+ADVERTENCIA DE SEGURIDAD
+
+Al usar cualquiera de estas dos soluciones,
 se está omitiendo o debilitando intencionalmente una mitigación diseñada para
 proteger contra vulnerabilidades de ejecución especulativa.
 
@@ -64,7 +68,9 @@ al sistema. **No debe usarse ninguna de las dos soluciones en un servidor de
 producción ni en un sistema donde la seguridad estricta frente a canales
 laterales sea crítica.** Estos enfoques están pensados para entornos de prueba
 en los que el acceso root mediante KernelSU tiene prioridad sobre esta
-mitigación específica de vulnerabilidades de hardware. :::
+mitigación específica de vulnerabilidades de hardware.
+
+<!-- /danger -->
 
 A continuación, hay que elegir y aplicar los parches que correspondan a la
 versión del kernel. Estos parches crean una característica llamada

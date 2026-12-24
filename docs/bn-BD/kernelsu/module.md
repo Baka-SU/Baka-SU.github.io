@@ -13,13 +13,19 @@ KernelSU-এর মডিউল ব্যবস্থা Magisk-এর প্র
 ক্ষেত্রে নিচের মডিউল পরিচিতি বাদ দিয়ে শুধু [Magisk-এর সাথে
 পার্থক্য](/kernelsu/difference-with-magisk) পড়লেই চলবে।
 
-::: warning METAMODULE শুধু সিস্টেম ফাইল পরিবর্তনের জন্য দরকার `system`
+<!-- warning title -->
+
+METAMODULE শুধু সিস্টেম ফাইল পরিবর্তনের জন্য দরকার
+
+`system`
 ডিরেক্টরি মাউন্ট করার জন্য KernelSU একটি [metamodule](/kernelsu/metamodule)
 আর্কিটেকচার ব্যবহার করে। **শুধু যদি আপনার মডিউলকে `/system`-এর ফাইল পরিবর্তন
 করতে হয়** (`system` ডিরেক্টরির মাধ্যমে), তবেই একটি metamodule (যেমন
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)) ইনস্টল করা দরকার।
 মডিউলের অন্যান্য ফিচার, যেমন script, sepolicy rule এবং system.prop, metamodule
-ছাড়াই কাজ করে। :::
+ছাড়াই কাজ করে।
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -69,10 +75,16 @@ KernelSU-এর context-এ চলা প্রতিটি shell script চা�
 নম্বর উপায়টিই বেশি ভালো (KernelSU এবং KernelSU ম্যানেজার ভেতরে ভেতরে এটিই
 ব্যবহার করে), কারণ environment variable child process-গুলোতেও inherit হয়।
 
-::: tip MAGISK-এর সাথে পার্থক্য KernelSU-এর BusyBox এখন সরাসরি Magisk প্রজেক্ট
+<!-- tip title -->
+
+MAGISK-এর সাথে পার্থক্য
+
+KernelSU-এর BusyBox এখন সরাসরি Magisk প্রজেক্ট
 থেকে compile করা binary ফাইলটিই ব্যবহার করছে। **Magisk-কে ধন্যবাদ!** তাই Magisk
 ও KernelSU-এর মধ্যে BusyBox script-এর compatibility নিয়ে দুশ্চিন্তার কিছু নেই,
-কারণ দুটো হুবহু একই! :::
+কারণ দুটো হুবহু একই!
+
+<!-- /tip -->
 
 ## KernelSU মডিউল
 
@@ -136,10 +148,16 @@ KernelSU-এর context-এ চলা প্রতিটি shell script চা�
 ├── .
 ```
 
-::: tip MAGISK-এর সাথে পার্থক্য KernelSU-তে Zygisk-এর built-in সাপোর্ট নেই, তাই
+<!-- tip title -->
+
+MAGISK-এর সাথে পার্থক্য
+
+KernelSU-তে Zygisk-এর built-in সাপোর্ট নেই, তাই
 মডিউলে Zygisk সম্পর্কিত কোনো কনটেন্ট নেই। তবে Zygisk মডিউল সাপোর্ট করতে আপনি
 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) ব্যবহার করতে পারেন। সে
-ক্ষেত্রে Zygisk মডিউলের কনটেন্ট Magisk যা সাপোর্ট করে তার সাথে হুবহু এক। :::
+ক্ষেত্রে Zygisk মডিউলের কনটেন্ট Magisk যা সাপোর্ট করে তার সাথে হুবহু এক।
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -172,10 +190,16 @@ webuiIcon=<path> (optional)
   path-গুলো অবশ্যই মডিউলের root ডিরেক্টরির সাপেক্ষে relative হতে হবে। যেমন,
   `actionIcon=icon/icon.png`-কে `<MODDIR>/icon/icon.png` হিসেবে resolve করা হবে।
 
-::: tip ডাইনামিক DESCRIPTION মডিউল কনফিগারেশন ব্যবস্থা ব্যবহার করে runtime-এ
+<!-- tip title -->
+
+ডাইনামিক DESCRIPTION
+
+মডিউল কনফিগারেশন ব্যবস্থা ব্যবহার করে runtime-এ
 `description` field-টি dynamically override করা যায়। বিস্তারিত জানতে [মডিউলের
 description ওভাররাইড করা](/kernelsu/module-config#overriding-module-description)
-দেখুন। :::
+দেখুন।
+
+<!-- /tip -->
 
 ### Shell script
 
@@ -188,13 +212,25 @@ script চালাতে চাইলে `boot-completed.sh` ব্যবহা
 আপনার মডিউলের সব script-এ মডিউলের base ডিরেক্টরির path পেতে `MODDIR=${0%/*}`
 ব্যবহার করুন; script-এ মডিউলের path hardcode **করবেন না**।
 
-::: tip MAGISK-এর সাথে পার্থক্য কোনো script KernelSU-তে চলছে নাকি Magisk-এ, তা
-বোঝার জন্য `KSU` environment variable ব্যবহার করতে পারেন। KernelSU-তে চললে এর
-মান `true` সেট করা থাকবে। :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+MAGISK-এর সাথে পার্থক্য
+
+কোনো script KernelSU-তে চলছে নাকি Magisk-এ, তা
+বোঝার জন্য `KSU` environment variable ব্যবহার করতে পারেন। KernelSU-তে চললে এর
+মান `true` সেট করা থাকবে।
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### `system` ডিরেক্টরি
 
@@ -206,10 +242,16 @@ overlay করা হবে। এর অর্থ হলো:
 2. সিস্টেমের সংশ্লিষ্ট ডিরেক্টরিতে থাকা ফোল্ডারের সাথে একই নামের ফোল্ডারগুলো এই
    ডিরেক্টরির ফোল্ডারের সাথে merge হয়ে যাবে।
 
-::: tip METAMODULE আবশ্যক `system` ডিরেক্টরি শুধু তখনই মাউন্ট হয় যখন মাউন্ট
+<!-- tip title -->
+
+METAMODULE আবশ্যক
+
+`system` ডিরেক্টরি শুধু তখনই মাউন্ট হয় যখন মাউন্ট
 করার সুবিধা দেয় এমন একটি metamodule (যেমন `meta-overlayfs`) ইনস্টল করা থাকে।
 মডিউলগুলো কীভাবে মাউন্ট হবে তা metamodule-ই সামলায়। আরও তথ্যের জন্য [Metamodule
-গাইড]{1} দেখুন। :::
+গাইড]{1} দেখুন।
+
+<!-- /tip -->
 
 মূল system ডিরেক্টরির কোনো ফাইল বা ফোল্ডার মুছে ফেলতে চাইলে মডিউল ডিরেক্টরিতে
 `mknod filename c 0 0` দিয়ে সেই ফাইল/ফোল্ডারের একই নামে একটি ফাইল তৈরি করতে
@@ -255,14 +297,20 @@ replace করতে হবে এমন ডিরেক্টরিগুলো
 মডিউলটি কার্যকর হওয়ার পর `/system/app/YouTube` ও `/system/app/Bloatware` ফাঁকা
 ডিরেক্টরি দিয়ে replace হয়ে যাবে।
 
-::: tip MAGISK-এর সাথে পার্থক্য KernelSU একটি [metamodule
+<!-- tip title -->
+
+MAGISK-এর সাথে পার্থক্য
+
+KernelSU একটি [metamodule
 আর্কিটেকচার](/kernelsu/metamodule) ব্যবহার করে, যেখানে মাউন্ট করার দায়িত্ব
 pluggable metamodule-এর হাতে ছেড়ে দেওয়া হয়। অফিসিয়াল `meta-overlayfs`
 metamodule systemless পরিবর্তনের জন্য kernel-এর OverlayFS ব্যবহার করে, অন্যদিকে
 Magisk ব্যবহার করে সরাসরি তার core-এ built-in থাকা magic mount (bind mount)।
 দুটোরই লক্ষ্য এক: `/system` পার্টিশনকে physically পরিবর্তন না করে `/system`-এর
 ফাইল পরিবর্তন করা। KernelSU-এর পদ্ধতিটি বেশি flexibility দেয় এবং detection
-surface কমায়। :::
+surface কমায়।
+
+<!-- /tip -->
 
 ### system.prop
 
@@ -304,12 +352,15 @@ Userspace-এর দিকে, ksud সব enable থাকা মডিউল�
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - ফাইলের extension অবশ্যই `.rc` হতে হবে।
 - মডিউলটি enable থাকলেই `initrc/` ডিরেক্টরির সব `.rc` ফাইল অন্তর্ভুক্ত হবে
   (executable permission লাগে না)।
 - ডিরেক্টরির ভেতরে ফাইলগুলো **ফাইলের নামের বর্ণানুক্রমে** প্রসেস করা হয়, আর
-  মডিউলগুলো প্রসেস করা হয় **মডিউল ID-র বর্ণানুক্রমে**। :::
+  মডিউলগুলো প্রসেস করা হয় **মডিউল ID-র বর্ণানুক্রমে**।
+
+<!-- /tip -->
 
 #### সাধারণ initrc ফাইল
 
@@ -321,10 +372,16 @@ Userspace-এর দিকে, ksud সব enable থাকা মডিউল�
 └── another.rc
 ```
 
-::: warning সাধারণ initrc ফাইলের executable permission লাগে মডিউলের `initrc/`
+<!-- warning title -->
+
+সাধারণ initrc ফাইলের executable permission লাগে
+
+মডিউলের `initrc/`
 ডিরেক্টরির মতো নয়; `/data/adb/initrc.d/`-এর ফাইলগুলো অন্তর্ভুক্ত হতে হলে
 সেগুলোর **অবশ্যই executable permission থাকতে হবে**। Executable নয় এমন `.rc`
-ফাইল কোনো বার্তা ছাড়াই নীরবে বাদ দেওয়া হবে। :::
+ফাইল কোনো বার্তা ছাড়াই নীরবে বাদ দেওয়া হবে।
+
+<!-- /warning -->
 
 সাধারণ `initrc.d/` ফাইলগুলো যেকোনো মডিউলের RC ফাইলের আগে প্রসেস করা হয়।
 
@@ -357,7 +414,8 @@ on property:sys.boot_completed=1
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - initrc injection ঘটে boot প্রক্রিয়ার একেবারে শুরুর দিকে (init যখন init.rc
   পড়ে), post-fs-data এবং যেকোনো মডিউল script চলার **আগে**।
 - Inject করা RC কনটেন্টকে init মূল init.rc-এর অংশ হিসেবেই গণ্য করে, তাই Android
@@ -366,7 +424,9 @@ ksud initrc refresh
 - **late-load mode**-এ initrc injection **পাওয়া যায় না**, কারণ ওই mode-এ
   system call hook-গুলো ইনস্টল হয় না।
 - ksud দিয়ে image প্যাচ করার সময় `--no-custom-rc` parameter দিয়ে মডিউলের RC
-  injection বন্ধ করা যায়। :::
+  injection বন্ধ করা যায়।
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -425,7 +485,10 @@ preinit ডিরেক্টরি, stdin হলো `/dev/null`, আর stdout/
 শুধু `KSU=true`, `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` এবং
 `PATH=/system/bin:/vendor/bin`।
 
-::: warning সীমাবদ্ধতা
+<!-- warning title -->
+
+সীমাবদ্ধতা
+
 - কোনো shell নেই: শুধু **statically linked** program কাজ করে, `/apex` তখনো
   মাউন্ট হয়নি।
 - `/dev`-এ শুধু first stage init-এর তৈরি করা node-গুলোই থাকে; ueventd তখন চলছে
@@ -445,7 +508,9 @@ preinit ডিরেক্টরি, stdin হলো `/dev/null`, আর stdout/
 - ksud প্রতিটি ফাইলের permission bit ঠিক রাখে (group/other-এর write বাদে)।
   Installer মডিউলের ফাইলগুলোকে `0644` সেট করে, তাই `exec` দিয়ে চালানো
   program-এর জন্য `customize.sh`-এ `set_perm $MODPATH/preinit/bin/xxx 0 0 0755`
-  দিতে হবে। :::
+  দিতে হবে।
+
+<!-- /warning -->
 
 #### /metadata-তে জায়গা
 
@@ -476,7 +541,8 @@ boot-এর জন্য সেগুলোর preinit কনটেন্ট স
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, যেটি আছে) মুছে ফেলুন,
 অথবা stock image-টি `fastboot boot` করে সেখান থেকে মুছে ফেলুন।
 
-::: tip
+<!-- tip -->
+
 - **late-load mode**-এ এবং যেসব ডিভাইস two stage init ব্যবহার করে না (Android
   10-এর আগে system-as-root নিয়ে বাজারে আসা ডিভাইস) সেগুলোতে preinit **পাওয়া
   যায় না**।
@@ -487,7 +553,9 @@ boot-এর জন্য সেগুলোর preinit কনটেন্ট স
   যায়; `ksud boot-patch` / `boot-patch-v2`-এ `--no-preinit` দিলে এই parameter
   সেট হয়।
 - যে-ই `/metadata`-তে লিখতে পারে, সে-ই এত আগের পর্যায়ে code চালাতে পারে। শুধু
-  বিশ্বস্ত মডিউলই ইনস্টল করুন। :::
+  বিশ্বস্ত মডিউলই ইনস্টল করুন।
+
+<!-- /tip -->
 
 ## মডিউল installer
 
@@ -505,7 +573,11 @@ module.zip
 │
 ```
 
-::: warning KernelSU মডিউল custom Recovery-তে ইনস্টল করার উপযোগী **নয়**! :::
+<!-- warning -->
+
+KernelSU মডিউল custom Recovery-তে ইনস্টল করার উপযোগী **নয়**!
+
+<!-- /warning -->
 
 ### কাস্টমাইজেশন
 
@@ -557,9 +629,12 @@ shell-এ চলে। নিচের variable ও function-গুলো ব্
 - `KSU_HAS_HOT_INSTALL` (bool): installer [hot install](#hot-install) সাপোর্ট
   করলে `true`।
 
-::: warning KernelSU-তে `MAGISK_VER_CODE` সব সময় `25200` এবং `MAGISK_VER` সব
+<!-- warning -->
+
+KernelSU-তে `MAGISK_VER_CODE` সব সময় `25200` এবং `MAGISK_VER` সব
 সময় `v25.2`। KernelSU চলছে কি না বোঝার জন্য এই দুটি variable ব্যবহার করবেন না।
-:::
+
+<!-- /warning -->
 
 #### Function
 

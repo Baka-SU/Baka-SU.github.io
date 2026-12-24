@@ -38,11 +38,13 @@ After entering Safe Mode, all modules on the Module page in the KernelSU manager
 
 The built-in Safe Mode is implemented in the kernel, so there is no possibility of missing important events due to interception. However, for non-GKI kernels, manual code integration may be required. For this, refer to the official documentation for guidance.
 
-::: warning
+<!-- warning -->
+
 KernelSU registers volume key listener during kernel module initialization (loaded when the kernel executes the init process in LKM mode), and unregisters it at the `on_post_fs_data` stage (before the boot animation). You need to grasp the timing and quickly press the volume down key three times after the first boot screen. If the device boots fast or the operation is not timely, the safe mode may not be triggered.
 
 If the module writes unreasonable code in initrc causing the device to fail to boot, this code will still be executed even in safe mode.
-:::
+
+<!-- /warning -->
 
 #### Manual Rescue {#manual-rescue}
 
@@ -52,11 +54,13 @@ When safe mode cannot solve the problem, you can try manual rescue. Choose the f
 
 If the device can get root shell via ADB, you can use the `ksud` command line directly to disable or uninstall the problematic module:
 
-::: tip
+<!-- tip -->
+
 After mounting `metadata` and `data` partitions, you can run `/data/adb/ksud` command under Recovery mode to manage modules.
 
 Since GKI devices share `init`, KernelSU kernel module will still be loaded under Recovery mode, you should be able to use most features of `ksud` (like setting features) normally.
-:::
+
+<!-- /tip -->
 
 ```
 adb shell

@@ -19,6 +19,10 @@ The kernel determines which features are available. Two devices running the same
 
 For kernel maintainers, BakaSU provides **SUSFS Inline Hook** (`CONFIG_KSU_SUSFS`) as an alternative to Tracepoint Syscall Redirect and manual hooks. These three modes are mutually exclusive. The SUSFS mode also requires the corresponding kernel-side patches. See the [SUSFS section of the build guide](/guide/build/#susfs) for kernel compatibility and build instructions.
 
-::: warning Non-GKI kernels
+<!-- warning title -->
+
+Non-GKI kernels
+
 Upstream SUSFS no longer supports non-GKI kernels. BakaSU's support for older kernels does not mean that SUSFS is available on those kernels.
-:::
+
+<!-- /warning -->

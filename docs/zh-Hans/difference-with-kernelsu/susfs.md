@@ -24,4 +24,10 @@ BakaSU 的内核不一定集成了 SUSFS。
 内联钩子**（`CONFIG_KSU_SUSFS`）模式，可替代追踪点系统调用重定向或手动钩子。三种模式互斥，只能选择一种。使用 SUSFS
 模式还需要相应的内核侧补丁。有关内核兼容性和编译步骤，请参阅[构建指南中的 SUSFS 章节](/guide/build/#susfs)。
 
-::: warning 非 GKI 内核 SUSFS 上游已不再支持非 GKI 内核。BakaSU 支持旧版内核，并不意味着这些内核也支持 SUSFS。 :::
+<!-- warning title -->
+
+非 GKI 内核
+
+SUSFS 上游已不再支持非 GKI 内核。BakaSU 支持旧版内核，并不意味着这些内核也支持 SUSFS。
+
+<!-- /warning -->

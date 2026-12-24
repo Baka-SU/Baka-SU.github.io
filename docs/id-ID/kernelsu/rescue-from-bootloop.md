@@ -70,7 +70,9 @@ peristiwa penting yang hilang karena intersepsi. Namun, untuk kernel non-GKI,
 integrasi kode secara manual mungkin diperlukan, dan Anda dapat merujuk ke
 dokumentasi resmi untuk mendapatkan panduan.
 
-::: warning KernelSU mendaftarkan pendengar tombol volume selama inisialisasi
+<!-- warning -->
+
+KernelSU mendaftarkan pendengar tombol volume selama inisialisasi
 modul kernel (dimuat saat kernel menjalankan proses init dalam mode LKM), dan
 membatalkan pendaftarannya pada tahap `on_post_fs_data` (sebelum animasi boot).
 Anda perlu memahami waktunya dan dengan cepat menekan tombol volume turun tiga
@@ -79,7 +81,9 @@ operasinya tidak tepat waktu, safe mode mungkin tidak terpicu.
 
 Jika modul menulis kode yang tidak masuk akal di initrc yang menyebabkan
 perangkat gagal boot, kode-kode ini masih akan dijalankan bahkan dalam safe
-mode. :::
+mode.
+
+<!-- /warning -->
 
 #### Penyelamatan Manual {#manual-rescue}
 
@@ -92,12 +96,16 @@ Jika perangkat bisa mendapatkan root shell via ADB, Anda bisa menggunakan baris
 perintah `ksud` langsung untuk menonaktifkan atau menghapus instalan modul yang
 bermasalah:
 
-::: tip Setelah memasang partisi `metadata` dan `data`, Anda bisa menjalankan
+<!-- tip -->
+
+Setelah memasang partisi `metadata` dan `data`, Anda bisa menjalankan
 perintah `/data/adb/ksud` di bawah mode Recovery untuk mengelola modul.
 
 Karena perangkat GKI berbagi `init`, modul kernel KernelSU masih akan dimuat di
 bawah mode Recovery, Anda seharusnya bisa menggunakan sebagian besar fitur
-`ksud` (seperti mengatur fitur) secara normal. :::
+`ksud` (seperti mengatur fitur) secara normal.
+
+<!-- /tip -->
 
 ```
 adb shell

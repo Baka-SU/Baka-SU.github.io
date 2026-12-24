@@ -73,7 +73,9 @@ possibilidade de perder eventos importantes devido à interceptação. No entant
 para kernels não-GKI, pode ser necessária uma integração manual do código. Para
 isso, consulte a documentação oficial para orientações.
 
-::: warning O KernelSU registra o ouvinte da tecla de volume durante a
+<!-- warning -->
+
+O KernelSU registra o ouvinte da tecla de volume durante a
 inicialização do módulo do kernel (carregado quando o kernel executa o processo
 init no modo LKM) e cancela o registro no estágio `on_post_fs_data` (antes da
 animação de inicialização). Você precisa entender o momento e pressionar
@@ -83,7 +85,9 @@ oportuna, o modo de segurança pode não ser ativado.
 
 Se o módulo gravar códigos não razoáveis no initrc que façam com que o
 dispositivo não consiga inicializar, esses códigos ainda serão executados mesmo
-no modo de segurança. :::
+no modo de segurança.
+
+<!-- /warning -->
 
 #### Resgate Manual {#manual-rescue}
 
@@ -96,12 +100,16 @@ dispositivo.
 Se o dispositivo conseguir obter o shell root via ADB, você pode usar a linha de
 comando `ksud` diretamente para desativar ou desinstalar o módulo problemático:
 
-::: tip Após montar as partições `metadata` e `data`, você pode executar o
+<!-- tip -->
+
+Após montar as partições `metadata` e `data`, você pode executar o
 comando `/data/adb/ksud` no modo de Recuperação para gerenciar os módulos.
 
 Como os dispositivos GKI compartilham o `init`, o módulo do kernel do KernelSU
 ainda será carregado no modo de Recuperação, e você deve conseguir usar a
-maioria dos recursos do `ksud` (como definir recursos) normalmente. :::
+maioria dos recursos do `ksud` (como definir recursos) normalmente.
+
+<!-- /tip -->
 
 ```
 adb shell

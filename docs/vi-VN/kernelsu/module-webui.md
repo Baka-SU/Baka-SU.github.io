@@ -26,9 +26,13 @@ Cấu trúc đơn giản nhất của một module có giao diện web trông nh
     `-- index.html
 ```
 
-::: warning Khi cài đặt module, KernelSU sẽ tự động đặt quyền và ngữ cảnh
+<!-- warning -->
+
+Khi cài đặt module, KernelSU sẽ tự động đặt quyền và ngữ cảnh
 SELinux cho thư mục này. Nếu bạn không chắc mình đang làm gì, đừng tự ý thay đổi
-quyền của thư mục! :::
+quyền của thư mục!
+
+<!-- /warning -->
 
 Nếu trang của bạn có CSS hoặc JavaScript thì cũng cần đặt chúng trong thư mục
 này.

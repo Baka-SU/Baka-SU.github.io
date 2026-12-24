@@ -119,9 +119,11 @@ Per type:
 
 The `default` of every parameter must satisfy its own constraints. If `params.json` is invalid, the manager refuses to run the script.
 
-::: warning
+<!-- warning -->
+
 There is no format check for `string` values. Every value is passed single-quoted, so it is never expanded by the shell that starts `action.sh`, but `action.sh` must still validate it and quote it when using it.
-:::
+
+<!-- /warning -->
 
 ## Example
 

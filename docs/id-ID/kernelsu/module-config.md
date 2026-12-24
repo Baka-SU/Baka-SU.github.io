@@ -103,14 +103,18 @@ Sistem konfigurasi ideal untuk:
 - **Data kompleks**: Menyimpan JSON, teks multiline, data terenkode Base64, atau
   konten terstruktur apa pun (hingga 1MB)
 
-::: tip PRAKTIK TERBAIK
+<!-- tip title -->
+
+PRAKTIK TERBAIK
+
 - Gunakan konfigurasi persisten untuk preferensi pengguna yang harus bertahan
   setelah reboot
 - Gunakan konfigurasi sementara untuk status runtime atau flag fitur yang harus
   direset saat boot
 - Validasi nilai konfigurasi dalam skrip Anda sebelum menggunakannya
 - Gunakan perintah `ksud module config list` untuk men-debug masalah konfigurasi
-  :::
+
+<!-- /tip -->
 
 ## Fitur Lanjutan
 
@@ -167,7 +171,13 @@ Fitur yang dikelola diekspos melalui API daftar modul sebagai field
 - Pencegahan konflik ketika beberapa modul mencoba mengelola fitur yang sama
 - Koordinasi yang lebih baik antara modul dan fungsionalitas inti KernelSU
 
-::: warning HANYA FITUR YANG DIDUKUNG Gunakan hanya nama fitur yang telah
+<!-- warning title -->
+
+HANYA FITUR YANG DIDUKUNG
+
+Gunakan hanya nama fitur yang telah
 ditentukan sebelumnya yang tercantum di atas (`su_compat`, `kernel_umount`). Ini
 sesuai dengan fitur internal KernelSU yang sebenarnya. Menggunakan nama fitur
-lain tidak akan menyebabkan error, tetapi tidak memiliki tujuan fungsional. :::
+lain tidak akan menyebabkan error, tetapi tidak memiliki tujuan fungsional.
+
+<!-- /warning -->

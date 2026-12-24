@@ -7,11 +7,18 @@ cbf: [4]
 
 ## 手动钩子
 
-::: danger Notice： BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败** :::
+<!-- danger title -->
+
+Notice：
+
+BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败**
+
+<!-- /danger -->
 
 ### stat 钩子 <Badge type="danger" text="Required"/> {#stat-hook}
 
-::: code-group
+<!-- code-group -->
+
 ```diff [stat.c]
 --- a/fs/stat.c
 +++ b/fs/stat.c
@@ -78,7 +85,8 @@ cbf: [4]
  	if (error)
  		return error;
 ```
-:::
+
+<!-- /code-group -->
 
 在 `fs/stat.c` 中，你需要找到 `newfstatat` 和 `newfstat` 并 hook 它们。
 
@@ -87,7 +95,7 @@ cbf: [4]
 execve 的 hook 位置随内核版本变化。请根据 `fs/exec.c` 中实际存在的函数和源码结构选择对应补丁。三个函数的 hook
 方式相同：在执行开始前调用 `ksu_handle_*`，并在返回前调用对应的 post hook。
 
-::: code-group
+<!-- code-group -->
 
 ```diff [do_execve_common (≤ 3.13)]
 diff --git a/fs/exec.c b/fs/exec.c
@@ -340,7 +348,7 @@ index 9ea3a77..8d172be 100644
  int kernel_execve(const char *kernel_filename,
 ```
 
-:::
+<!-- /code-group -->
 
 - `do_execve_common`（≤ 3.13）：参数为 `const char *filename`，使用
   `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common`。
@@ -359,7 +367,7 @@ index 9ea3a77..8d172be 100644
 
 对于此 hook，不同版本内核不一致，此处单独说明
 
-::: code-group
+<!-- code-group -->
 
 ```diff [4.19+]
 --- a/fs/open.c
@@ -410,7 +418,8 @@ index 9ea3a77..8d172be 100644
  	if (mode & ~S_IRWXO)	/* where's F_OK, X_OK, W_OK, R_OK? */
  		return -EINVAL;
 ```
-:::
+
+<!-- /code-group -->
 
 在这部分中，你需要在 `fs/open.c` 中找到 `faccessat` 的并挂钩它。
 
@@ -418,7 +427,7 @@ index 9ea3a77..8d172be 100644
 
 对于此 hook，不同版本内核不一致，此处单独说明
 
-::: code-group
+<!-- code-group -->
 
 ```diff [3.11+]
 --- a/kernel/reboot.c
@@ -475,18 +484,26 @@ index a3bef5bd..08d196f5 100644
         if (!ns_capable(pid_ns->user_ns, CAP_SYS_BOOT))
                 return -EPERM;
 ```
-:::
+
+<!-- /code-group -->
 
 在这部分中，你需要在内核源码中找到 `reboot`的 SYSCALL 并 hook 它。注意对于 3.11- 内核，你需要在 `kernel/sys.c` 中
 hook `reboot`，而不是在 `kernel/reboot.c` 中。
 
 ### input 钩子 <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
-:::warning 一般无需此手动 hook 对于 input handler 未损坏的内核，只需保证
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` 处于启用状态，此 hook 即可通过 Linux 内核的
-`input_handler` 特性自动应用 :::
+<!-- warning title -->
 
-::: code-group
+一般无需此手动 hook
+
+对于 input handler 未损坏的内核，只需保证
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` 处于启用状态，此 hook 即可通过 Linux 内核的
+`input_handler` 特性自动应用
+
+<!-- /warning -->
+
+<!-- code-group -->
+
 ```diff [input.c]
 --- a/drivers/input/input.c
 +++ b/drivers/input/input.c
@@ -514,16 +531,24 @@ hook `reboot`，而不是在 `kernel/reboot.c` 中。
 
  		spin_lock_irqsave(&dev->event_lock, flags);
 ```
-:::
+
+<!-- /code-group -->
 
 在这部分中，你需要在 `drivers/input/input.c` 中找到 `input_event` 并 hook 它。
 
 ### setuid 钩子 <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
-:::warning 大部分版本不需要此手动 hook 对于 6.8(不包括6.8)以下 的内核，只需保证
-`CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用 :::
+<!-- warning title -->
 
-::: code-group
+大部分版本不需要此手动 hook
+
+对于 6.8(不包括6.8)以下 的内核，只需保证
+`CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用
+
+<!-- /warning -->
+
+<!-- code-group -->
+
 ```diff [4.17+]
 diff --git a/kernel/sys.c b/kernel/sys.c
 index 4a87dc5fa..aac25df8c 100644
@@ -580,17 +605,25 @@ index a3bef5bd..0b116d7c 100644
         keuid = make_kuid(ns, euid);
         ksuid = make_kuid(ns, suid);
 ```
-:::
+
+<!-- /code-group -->
 
 在这部分中，你需要在内核源码中找到 `__sys_setresuid`并 hook 它。注意对于 4.17- 内核，你需要 hook `setresuid`
 而不是 `__sys_setresuid`。
 
 ### sys_read 钩子 <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
-:::warning 大部分版本不需要此手动 hook 对于 6.8(不包括6.8)以下 的内核，只需保证
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用 :::
+<!-- warning title -->
 
-::: code-group
+大部分版本不需要此手动 hook
+
+对于 6.8(不包括6.8)以下 的内核，只需保证
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用
+
+<!-- /warning -->
+
+<!-- code-group -->
+
 ```diff [4.19+]
 --- a/fs/read_write.c
 +++ b/fs/read_write.c
@@ -640,20 +673,34 @@ index a3bef5bd..0b116d7c 100644
  		loff_t pos = file_pos_read(f.file);
  		ret = vfs_read(f.file, buf, count, &pos);
 ```
-:::
+
+<!-- /code-group -->
 
 在这部分中，你需要在 `fs/read_write.c` 中找到 `read` 的并挂钩它。
 
 ## 静态符号导出 {#static-symbol-export}
 
-::: tip 温馨提示 您可选择启用 `CONFIG_KALLSYMS_ALL` 内核配置，来避免需要进行此部分操作 :::
+<!-- tip title -->
 
-::: danger Notice： 在内核未开启 `CONFIG_KALLSYMS_ALL` 配置下，BakaSU 将会检查此处每一条
-export，如果缺少，将会**导致编译失败** :::
+温馨提示
+
+您可选择启用 `CONFIG_KALLSYMS_ALL` 内核配置，来避免需要进行此部分操作
+
+<!-- /tip -->
+
+<!-- danger title -->
+
+Notice：
+
+在内核未开启 `CONFIG_KALLSYMS_ALL` 配置下，BakaSU 将会检查此处每一条
+export，如果缺少，将会**导致编译失败**
+
+<!-- /danger -->
 
 ### write_op <Badge type="danger" text="Required"/>
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.18-]
 --- a/security/selinux/selinuxfs.c
 +++ b/security/selinux/selinuxfs.c
@@ -674,7 +721,7 @@ export，如果缺少，将会**导致编译失败** :::
  	[SEL_CREATE] = sel_write_create,
 ```
 
-:::
+<!-- /code-group -->
 
 在 `security/selinux/selinuxfs.c` 中找到 `write_op` 的定义，并将其前面的 `static` 关键字去掉。4.19
 起定义中带有 `const`，保留 `const`，只去掉 `static`。
@@ -697,7 +744,8 @@ export，如果缺少，将会**导致编译失败** :::
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.16-]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
@@ -731,14 +779,15 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
  	struct class_datum *tclass_dat;
 ```
 
-:::
+<!-- /code-group -->
 
 在 `security/selinux/ss/services.c` 中找到 `security_dump_masked_av` 的定义，并将其前面的
 `static` 关键字去掉。4.17 起第一个参数是 `struct policydb *policydb`，4.16 及以前没有这个参数。
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.2-]
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 --- a/security/selinux/ss/services.c
@@ -781,7 +830,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
  {
 ```
 
-:::
+<!-- /code-group -->
 
 在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的
 `static` 关键字去掉。4.3 起增加 `struct extended_perms *xperms` 参数，4.17 起增加
@@ -789,7 +838,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 注意：文件前部还有同名函数的前置声明，那里的 `static` 也要去掉：
 
-::: code-group
+<!-- code-group -->
+
 ```diff [4.2-]
 @@ -XXXX,X +XXXX,X @@
 -static void context_struct_compute_av(struct context *scontext,
@@ -819,7 +869,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
  				      struct av_decision *avd,
  				      struct extended_perms *xperms);
 ```
-:::
+
+<!-- /code-group -->
 
 ### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
@@ -845,7 +896,11 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 ### latest_granting <Badge type="warning" text="4.17- Required"/>
 
-::: info 在内核没有 `selinux_state` 结构体下，你需要对 `latest_granting`定义进行修改 :::
+<!-- info -->
+
+在内核没有 `selinux_state` 结构体下，你需要对 `latest_granting`定义进行修改
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/ss/services.c
@@ -862,7 +917,11 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
-::: info 在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改 :::
+<!-- info -->
+
+在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/ss/services.c
@@ -878,8 +937,12 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
-::: info 在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和
-`selinux_status_lock` 定义进行修改 :::
+<!-- info -->
+
+在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和
+`selinux_status_lock` 定义进行修改
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/ss/status.c
@@ -901,7 +964,11 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
-::: info 在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改 :::
+<!-- info -->
+
+在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改
+
+<!-- /info -->
 
 ```diff
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
@@ -925,7 +992,11 @@ index b818410d2418..ea2f3022744f 100644
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
-::: info 在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改 :::
+<!-- info -->
+
+在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改
+
+<!-- /info -->
 
 ```diff
 --- a/security/selinux/selinuxfs.c

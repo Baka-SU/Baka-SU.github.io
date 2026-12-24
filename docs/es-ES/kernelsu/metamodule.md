@@ -71,9 +71,15 @@ separación de responsabilidades.
 - **Personalización**: crear soluciones especializadas para dispositivos o casos
   de uso específicos
 
-::: warning IMPORTANTE Sin un metamódulo instalado, los módulos **NO** se
+<!-- warning title -->
+
+IMPORTANTE
+
+Sin un metamódulo instalado, los módulos **NO** se
 montarán. Las instalaciones nuevas de KernelSU requieren instalar un metamódulo
-(como `meta-overlayfs`) para que los módulos funcionen. :::
+(como `meta-overlayfs`) para que los módulos funcionen.
+
+<!-- /warning -->
 
 ## Para usuarios
 
@@ -99,9 +105,15 @@ su distintivo especial.
 
 ### Desinstalar un metamódulo
 
-::: danger ADVERTENCIA Desinstalar un metamódulo afecta a **TODOS** los módulos.
+<!-- danger title -->
+
+ADVERTENCIA
+
+Desinstalar un metamódulo afecta a **TODOS** los módulos.
 Tras eliminarlo, los módulos dejarán de montarse hasta que se instale otro
-metamódulo. :::
+metamódulo.
+
+<!-- /danger -->
 
 Para desinstalarlo:
 
@@ -142,9 +154,13 @@ instalado un metamódulo compatible (como `meta-overlayfs`).
 - **No se necesitan cambios en el código**: los módulos existentes siguen
   funcionando sin modificaciones
 
-::: tip Para quien esté familiarizado con el desarrollo de módulos de Magisk:
+<!-- tip -->
+
+Para quien esté familiarizado con el desarrollo de módulos de Magisk:
 los módulos funcionarán de la misma manera en KernelSU cuando haya un metamódulo
-instalado, ya que este proporciona un montaje compatible con Magisk. :::
+instalado, ya que este proporciona un montaje compatible con Magisk.
+
+<!-- /tip -->
 
 ## Para desarrolladores de metamódulos
 
@@ -221,7 +237,11 @@ Los metamódulos pueden proporcionar hasta tres scripts de hook especiales:
 - Comprobar los indicadores `skip_mount`
 - Atender los requisitos de montaje específicos de cada módulo
 
-::: danger REQUISITO CRÍTICO Al realizar operaciones de montaje, se **DEBE**
+<!-- danger title -->
+
+REQUISITO CRÍTICO
+
+Al realizar operaciones de montaje, se **DEBE**
 establecer el nombre del origen/dispositivo como `"KSU"`. Esto identifica los
 montajes como pertenecientes a KernelSU.
 
@@ -238,7 +258,9 @@ fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
 Esto es esencial para que KernelSU identifique y gestione correctamente sus
-montajes. :::
+montajes.
+
+<!-- /danger -->
 
 **Script de ejemplo:**
 
@@ -263,9 +285,13 @@ done
 
 **Propósito**: personalizar cómo se instalan los módulos normales.
 
-::: warning Si el metamódulo proporciona `metainstall.sh`, **debe llamar a
+<!-- warning -->
+
+Si el metamódulo proporciona `metainstall.sh`, **debe llamar a
 `install_module`** en ese script. De lo contrario, el instalador no ejecutará el
-`customize.sh` del paquete del módulo normal. :::
+`customize.sh` del paquete del módulo normal.
+
+<!-- /warning -->
 
 **Cuándo se ejecuta**: durante la instalación de un módulo, después de extraer
 los archivos pero antes de que la instalación termine. El instalador integrado

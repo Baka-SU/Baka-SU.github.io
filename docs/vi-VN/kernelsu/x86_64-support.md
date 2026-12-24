@@ -52,7 +52,11 @@ tục dùng cách vá kernel như trước.
 Để KernelSU hoạt động trên các kernel mới này, hãy áp dụng bản vá cho phép bỏ
 qua cơ chế syscall hardening cụ thể này.
 
-::: danger CẢNH BÁO BẢO MẬT Khi sử dụng một trong hai giải pháp này, bạn đang
+<!-- danger title -->
+
+CẢNH BÁO BẢO MẬT
+
+Khi sử dụng một trong hai giải pháp này, bạn đang
 chủ động bỏ qua hoặc làm suy yếu một cơ chế giảm thiểu được thiết kế để chống
 lại các lỗ hổng speculative execution.
 
@@ -60,7 +64,9 @@ lại các lỗ hổng speculative execution.
 dụng một trong hai giải pháp này nếu bạn đang chạy máy chủ production hoặc hệ
 thống yêu cầu bảo mật side-channel nghiêm ngặt.** Các giải pháp này chỉ dành cho
 môi trường thử nghiệm, nơi quyền root thông qua KernelSU được ưu tiên hơn cơ chế
-giảm thiểu lỗ hổng phần cứng cụ thể này. :::
+giảm thiểu lỗ hổng phần cứng cụ thể này.
+
+<!-- /danger -->
 
 Hãy chọn và áp dụng các bản vá phù hợp với phiên bản kernel của bạn dưới đây.
 Các bản vá này tạo ra một tính năng có tên `X86_FEATURE_INDIRECT_SAFE` và có thể

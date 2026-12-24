@@ -68,9 +68,15 @@ giải quyết những vấn đề này thông qua việc tách biệt các mố
 - **Tùy chỉnh**: Tạo các giải pháp chuyên biệt cho các thiết bị hoặc trường hợp
   sử dụng cụ thể
 
-::: warning QUAN TRỌNG Nếu không cài đặt metamodule, các module sẽ **KHÔNG**
+<!-- warning title -->
+
+QUAN TRỌNG
+
+Nếu không cài đặt metamodule, các module sẽ **KHÔNG**
 được mount. Các cài đặt KernelSU mới yêu cầu cài đặt một metamodule (như
-`meta-overlayfs`) để các module hoạt động. :::
+`meta-overlayfs`) để các module hoạt động.
+
+<!-- /warning -->
 
 ## Dành cho Người dùng
 
@@ -95,9 +101,15 @@ sách module của bạn với chỉ định đặc biệt.
 
 ### Gỡ cài đặt Metamodule
 
-::: danger CẢNH BÁO Gỡ cài đặt metamodule sẽ ảnh hưởng đến **TẤT CẢ** các
+<!-- danger title -->
+
+CẢNH BÁO
+
+Gỡ cài đặt metamodule sẽ ảnh hưởng đến **TẤT CẢ** các
 module. Sau khi gỡ bỏ, các module sẽ không còn được mount cho đến khi bạn cài
-đặt một metamodule khác. :::
+đặt một metamodule khác.
+
+<!-- /danger -->
 
 Để gỡ cài đặt:
 
@@ -137,9 +149,13 @@ nhiều về metamodule. Các module của bạn sẽ hoạt động miễn là 
 - **Không cần thay đổi code**: Các module hiện có tiếp tục hoạt động mà không
   cần sửa đổi
 
-::: tip Nếu bạn quen thuộc với phát triển module Magisk, các module của bạn sẽ
+<!-- tip -->
+
+Nếu bạn quen thuộc với phát triển module Magisk, các module của bạn sẽ
 hoạt động tương tự trong KernelSU khi cài đặt metamodule, vì nó cung cấp mount
-tương thích với Magisk. :::
+tương thích với Magisk.
+
+<!-- /tip -->
 
 ## Dành cho Nhà phát triển Metamodule
 
@@ -220,7 +236,11 @@ nào chạy.
 - Kiểm tra cờ `skip_mount`
 - Xử lý các yêu cầu mount cụ thể của module
 
-::: danger YÊU CẦU QUAN TRỌNG Khi thực hiện các thao tác mount, bạn **PHẢI** đặt
+<!-- danger title -->
+
+YÊU CẦU QUAN TRỌNG
+
+Khi thực hiện các thao tác mount, bạn **PHẢI** đặt
 tên nguồn/thiết bị thành `"KSU"`. Điều này xác định các mount thuộc về KernelSU.
 
 **Ví dụ (đúng):**
@@ -236,7 +256,9 @@ fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
 Điều này rất cần thiết để KernelSU xác định và quản lý các mount của nó đúng
-cách. :::
+cách.
+
+<!-- /danger -->
 
 **Script ví dụ:**
 
@@ -261,9 +283,13 @@ done
 
 **Mục đích**: Tùy chỉnh cách các module thông thường được cài đặt.
 
-::: warning Nếu metamodule cung cấp `metainstall.sh`, script đó **bắt buộc phải
+<!-- warning -->
+
+Nếu metamodule cung cấp `metainstall.sh`, script đó **bắt buộc phải
 gọi `install_module`**. Nếu không, trình cài đặt sẽ không thực thi
-`customize.sh` của gói module thông thường. :::
+`customize.sh` của gói module thông thường.
+
+<!-- /warning -->
 
 **Khi thực thi**: Trong quá trình cài đặt module, sau khi các tệp được giải nén
 nhưng trước khi cài đặt hoàn tất. Script này được **sourced** (không thực thi)

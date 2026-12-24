@@ -14,14 +14,19 @@ KernelSU предоставляет механизм модулей, позво�
 похожа. Представление модулей ниже можно пропустить, достаточно прочитать
 [различия-с-magisk] (difference-with-magisk.md).
 
-::: warning МЕТАМОДУЛЬ ТРЕБУЕТСЯ ТОЛЬКО ДЛЯ МОДИФИКАЦИИ СИСТЕМНЫХ ФАЙЛОВ
+<!-- warning title -->
+
+МЕТАМОДУЛЬ ТРЕБУЕТСЯ ТОЛЬКО ДЛЯ МОДИФИКАЦИИ СИСТЕМНЫХ ФАЙЛОВ
+
 KernelSU использует архитектуру [метамодулей](/kernelsu/metamodule) для
 монтирования директории `system`. **Только если вашему модулю нужно
 модифицировать файлы `/system`** (через директорию `system`), вам необходимо
 установить метамодуль (например,
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Другие функции
 модулей, такие как скрипты, правила sepolicy и system.prop, работают без
-метамодуля. :::
+метамодуля.
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -76,7 +81,13 @@ KernelSU, есть два способа включить ее:
 KernelSU и менеджер KernelSU используют внутри), поскольку переменные окружения
 наследуются вплоть до дочерних процессов.
 
-::: tip отличие от Magisk
+<!-- tip title -->
+
+отличие от Magisk
+
+KernelSU теперь использует двоичный файл BusyBox, собранный непосредственно из проекта Magisk. **Спасибо Magisk!** О совместимости скриптов BusyBox в Magisk и KernelSU можно не беспокоиться: версии BusyBox полностью идентичны.
+
+<!-- /tip -->
 
 ## Модули KernelSU
 
@@ -136,11 +147,17 @@ KernelSU и менеджер KernelSU используют внутри), пос
 ├── .
 ```
 
-::: tip различия с Magisk KernelSU не имеет встроенной поддержки Zygisk, поэтому
+<!-- tip title -->
+
+различия с Magisk
+
+KernelSU не имеет встроенной поддержки Zygisk, поэтому
 в модуле нет содержимого, связанного с Zygisk. Однако для поддержки модулей
 Zygisk можно использовать [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext). В
 этом случае содержимое модуля Zygisk идентично содержимому, поддерживаемому
-Magisk. :::
+Magisk.
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -174,10 +191,16 @@ webuiIcon=<path> (optional)
   Например, `actionIcon=icon/icon.png` будет интерпретирован как
   `<MODDIR>/icon/icon.png`.
 
-::: tip ДИНАМИЧЕСКОЕ ОПИСАНИЕ Поле `description` может быть динамически
+<!-- tip title -->
+
+ДИНАМИЧЕСКОЕ ОПИСАНИЕ
+
+Поле `description` может быть динамически
 переопределено во время выполнения с помощью системы конфигурации модулей.
 Подробности см. в разделе [Переопределение описания
-модуля](/kernelsu/module-config#overriding-module-description). :::
+модуля](/kernelsu/module-config#overriding-module-description).
+
+<!-- /tip -->
 
 ### Сценарии командной оболочки
 
@@ -190,13 +213,25 @@ webuiIcon=<path> (optional)
 базовому каталогу вашего модуля; **НЕ** кодируйте жестко путь к вашему модулю в
 скриптах.
 
-::: tip различия с Magisk С помощью переменной окружения KSU можно определить,
-выполняется ли сценарий в KernelSU или в Magisk. Если скрипт выполняется в
-KernelSU, то это значение будет равно true. :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+различия с Magisk
+
+С помощью переменной окружения KSU можно определить,
+выполняется ли сценарий в KernelSU или в Magisk. Если скрипт выполняется в
+KernelSU, то это значение будет равно true.
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### каталог `system`
 
@@ -208,10 +243,16 @@ will be set to `true`. :::
 2. Папки с теми же именами, что и в соответствующем каталоге в системе, будут
    объединены с папками в этом каталоге.
 
-::: tip ТРЕБОВАНИЕ МЕТАМОДУЛЯ Директория `system` монтируется только если у вас
+<!-- tip title -->
+
+ТРЕБОВАНИЕ МЕТАМОДУЛЯ
+
+Директория `system` монтируется только если у вас
 установлен метамодуль, предоставляющий функциональность монтирования (например,
 `meta-overlayfs`). Метамодуль обрабатывает способ монтирования модулей. См.
-[Руководство по метамодулям]{1} для получения дополнительной информации. :::
+[Руководство по метамодулям]{1} для получения дополнительной информации.
+
+<!-- /tip -->
 
 Если вы хотите удалить файл или папку в исходном каталоге системы, необходимо
 создать файл с тем же именем, что и файл/папка, в каталоге модуля с помощью
@@ -304,12 +345,15 @@ init.rc.
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - Файлы должны иметь расширение `.rc`.
 - Пока модуль включен, все файлы `.rc` в каталоге `initrc/` будут включены
   (разрешение на выполнение не требуется).
 - Файлы обрабатываются в **алфавитном порядке имен файлов** внутри каталога, а
-  модули обрабатываются в **алфавитном порядке ID модулей**. :::
+  модули обрабатываются в **алфавитном порядке ID модулей**.
+
+<!-- /tip -->
 
 #### Общие файлы initrc
 
@@ -322,10 +366,16 @@ init.rc.
 └── another.rc
 ```
 
-::: warning Общим файлам initrc требуется разрешение на выполнение В отличие от
+<!-- warning title -->
+
+Общим файлам initrc требуется разрешение на выполнение
+
+В отличие от
 каталога модуля `initrc/`, файлы в `/data/adb/initrc.d/` **должны иметь права на
 выполнение**, чтобы быть включенными. Неисполняемые файлы `.rc` будут пропущены
-без уведомления. :::
+без уведомления.
+
+<!-- /warning -->
 
 Общие файлы `initrc.d/` обрабатываются до любых файлов RC модулей.
 
@@ -357,7 +407,8 @@ on property:sys.boot_completed=1
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - Инъекция initrc происходит очень рано в процессе загрузки (когда init читает
   init.rc), **до** выполнения post-fs-data и любых скриптов модуля.
 - Внедренное содержимое RC рассматривается init как часть исходного init.rc,
@@ -366,7 +417,9 @@ ksud initrc refresh
 - Инъекция initrc **недоступна** в **режиме late-load**, поскольку хуки
   системных вызовов в этом режиме не устанавливаются.
 - Инъекцию RC модулей можно отключить, передав параметр `--no-custom-rc` при
-  патчинге образа с помощью ksud. :::
+  патчинге образа с помощью ksud.
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -423,7 +476,10 @@ restriction. Their working directory is the module's preinit directory, stdin is
 a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
 `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not
   mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not
@@ -441,7 +497,9 @@ a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
   when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The
   installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -472,7 +530,8 @@ by hand, delete `/metadata/vold/ksu/preinit` (or
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
 from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not
   use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or
@@ -482,7 +541,9 @@ from recovery, or `fastboot boot` the stock image and delete it there.
   KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
   `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+  modules you trust.
+
+<!-- /tip -->
 
 ## Установщик модулей
 
@@ -500,8 +561,12 @@ module.zip
 │
 ```
 
-:::warning Модуль KernelSU НЕ поддерживается для установки в пользовательское
-Recovery!!! :::
+<!-- warning -->
+
+Модуль KernelSU НЕ поддерживается для установки в пользовательское
+Recovery!!!
+
+<!-- /warning -->
 
 ### Персонализация
 
@@ -557,9 +622,13 @@ ABI устройства, или вам необходимо установит�
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-::: warning В KernelSU MAGISK_VER_CODE всегда равен 25200, а MAGISK_VER всегда
+<!-- warning -->
+
+В KernelSU MAGISK_VER_CODE всегда равен 25200, а MAGISK_VER всегда
 равен v25.2. Пожалуйста, не используйте эти две переменные для определения того,
-запущен ли он на KernelSU или нет. :::
+запущен ли он на KernelSU или нет.
+
+<!-- /warning -->
 
 #### Функции
 

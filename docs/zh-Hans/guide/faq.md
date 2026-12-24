@@ -12,7 +12,13 @@ sidebar: { "label": "常见问题", "order": 30, "group": "Get started" }
 
 ## 模块不工作 {#MODULE-NOT-WORKING}
 
-::: info Notes 这部分仅针对需要修改sepolicy的模块进行解答。如 LSPosed/ZygiskNext 模块会出现此问题。 :::
+<!-- info title -->
+
+Notes
+
+这部分仅针对需要修改sepolicy的模块进行解答。如 LSPosed/ZygiskNext 模块会出现此问题。
+
+<!-- /info -->
 
 自 BakaSU commit [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333)
 起，由于该 commit 跟随上游KernelSU重构了sepolicy部分，因此在内核/管理器**其中一个 低于 34634

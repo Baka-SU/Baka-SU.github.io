@@ -4,7 +4,11 @@ sidebar: { "label": "构建 BakaSU 内核", "order": 10, "group": "Get started",
 
 # 如何为内核集成 BakaSU {#introduction}
 
-::: info 这个文档修改自 [KernelSU官方文档](https://kernelsu.org)。 :::
+<!-- info -->
+
+这个文档修改自 [KernelSU官方文档](https://kernelsu.org)。
+
+<!-- /info -->
 
 BakaSU 可以被集成到 GKI / 非 GKI 内核中，现在它<mark>**最低**支持到内核 3.4 版本</mark>；理论上也可以支持更低的版本。
 
@@ -16,7 +20,11 @@ BakaSU 可以被集成到 GKI / 非 GKI 内核中，现在它<mark>**最低**支
 
 ## 构建第一个内核 {#build-first-kernel}
 
-::: warning 本部分仅适用于 GKI 设备。 :::
+<!-- warning -->
+
+本部分仅适用于 GKI 设备。
+
+<!-- /warning -->
 
 ### 同步内核源码 {#sync-kernel-source}
 
@@ -43,7 +51,7 @@ LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 
 <mark>不要忘记添加 `LTO=thin`，否则，如果您的计算机内存小于 24GB，构建可能会失败。</mark>
 
-::: tip
+<!-- tip -->
 
 从 Android 13 开始，内核由 `bazel` 构建:
 
@@ -51,7 +59,7 @@ LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
 ```
 
-:::
+<!-- /tip -->
 
 ## 构建集成 BakaSU 的内核 {#build-kernel-with-bakasu}
 
@@ -63,7 +71,11 @@ curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh
 
 然后，**选择以下一种钩子模式**来将 BakaSU 集成到你的内核中：
 
-::: danger 三种钩子模式互斥，请勿同时启用！ :::
+<!-- danger -->
+
+三种钩子模式互斥，请勿同时启用！
+
+<!-- /danger -->
 
 ### 钩子模式 {#hook-mode}
 
@@ -97,13 +109,21 @@ CONFIG_KSU_MANUAL_HOOK=y
 
 #### SUSFS {#susfs}
 
-::: warning SUSFS 官方 **已放弃 NonGKI 支持**，如需在 NonGKI 使用 SUSFS，请自行从
-`gki-android12-5.10` 移植。 :::
+<!-- warning -->
 
-::: danger BakaSU 的 SUSFS 部分的内核代码是**跟随 SUSFS 仓库更新的**，如遇到构建错误或开机卡一屏等问题，请自行检查
+SUSFS 官方 **已放弃 NonGKI 支持**，如需在 NonGKI 使用 SUSFS，请自行从
+`gki-android12-5.10` 移植。
+
+<!-- /warning -->
+
+<!-- danger -->
+
+BakaSU 的 SUSFS 部分的内核代码是**跟随 SUSFS 仓库更新的**，如遇到构建错误或开机卡一屏等问题，请自行检查
 SUSFS 仓库的更新日志。
 
-如确认 BakaSU 的 SUSFS 部分的内核代码没有更新，再向 BakaSU 报告此问题。 :::
+如确认 BakaSU 的 SUSFS 部分的内核代码没有更新，再向 BakaSU 报告此问题。
+
+<!-- /danger -->
 
 在设备的 `defconfig` 中启用以下选项：
 

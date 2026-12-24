@@ -28,9 +28,13 @@ adalah sebagai berikut:
     `-- index.html
 ```
 
-::: warning Saat modul dipasang, KernelSU otomatis mengatur izin serta konteks
+<!-- warning -->
+
+Saat modul dipasang, KernelSU otomatis mengatur izin serta konteks
 SELinux untuk direktori ini. Jika Anda tidak paham benar apa yang dilakukan,
-jangan mengubah izin direktori ini sendiri! :::
+jangan mengubah izin direktori ini sendiri!
+
+<!-- /warning -->
 
 Jika halaman Anda memiliki CSS atau JavaScript, letakkan juga di direktori ini.
 

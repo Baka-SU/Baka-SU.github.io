@@ -4,21 +4,32 @@ sidebar: { "label": "安装", "order": 0, "group": "Get started", "collapsed": f
 
 # 安装 BakaSU {#install}
 
-::: tip 我们默认你已经拥有一定的刷机基础能力，和基本的救砖知识，所以这一部分的文档并不会写得很详细 :::
+<!-- tip -->
+
+我们默认你已经拥有一定的刷机基础能力，和基本的救砖知识，所以这一部分的文档并不会写得很详细
+
+<!-- /tip -->
 
 ## 下载管理器 {#Get-manager}
 
 最新的Release Manager版本：[![Latest
 release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
 
-::: tip
+<!-- tip -->
+
 当然，你也可以通过[`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
 或者
 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main)来获取目前仍在开发中的管理器。
 
-(Nightly.link无需登录GitHub账号即可下载文件) :::
+(Nightly.link无需登录GitHub账号即可下载文件)
 
-::: warning 除**main**分支外其他分支均为测试分支，除非你受到要求，否则在使用这些分支时不要进行任何反馈 :::
+<!-- /tip -->
+
+<!-- warning -->
+
+除**main**分支外其他分支均为测试分支，除非你受到要求，否则在使用这些分支时不要进行任何反馈
+
+<!-- /warning -->
 
 ### 管理器文件 {#manager-files}
 
@@ -34,7 +45,11 @@ BakaSU 提供了以下两种安装方式：
 
 ### LKM 安装 {#LKM}
 
-::: tip 这一部分已转移至[该页面](./install/gki.md#lkm) :::
+<!-- tip -->
+
+这一部分已转移至[该页面](./install/gki.md#lkm)
+
+<!-- /tip -->
 
 ### GKI2/GKI1/非GKI内核（AnyKernel3）安装 {#builtin}
 
@@ -48,7 +63,13 @@ You may need to perform the following steps to enable it
 
 #### 手动修改boot镜像 {#manual-patch-boot}
 
-::: info Note 这一部分取自 [KernelSU官方文档](https://kernelsu.org) :::
+<!-- info title -->
+
+Note
+
+这一部分取自 [KernelSU官方文档](https://kernelsu.org)
+
+<!-- /info -->
 
 1. [magiskboot](https://github.com/topjohnwu/Magisk/releases)
 2. [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
@@ -91,4 +112,8 @@ Magisk 官方提供的 `magiskboot` 只能运行在 Android/Linux 设备上，�
 6. 执行 `./magiskboot repack boot.img` 打包 img，此时你会得到一个 `new-boot.img` 的文件，使用这个文件
    fastboot 刷入设备即可。
 
-:::info Magisk 官方的 `magiskboot` 可以在 Linux 设备上执行，如果你是 Linux 用户，可以直接用官方版本。 :::
+<!-- info -->
+
+Magisk 官方的 `magiskboot` 可以在 Linux 设备上执行，如果你是 Linux 用户，可以直接用官方版本。
+
+<!-- /info -->

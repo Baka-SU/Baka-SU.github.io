@@ -15,21 +15,31 @@ After installing BakaSU Manager, tap `Not Installed` to open the installation sc
 
 Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed firmware. The Manager selects the LKM file from the system KMI, patches the image, and writes `KernelSU_patched_*.img` to the download directory.
 
-::: info Tips
+<!-- info title -->
+
+Tips
+
 Devices that require `vendor_boot` patching are quite rare, so normally only the `init_boot` file needs to be patched.
-:::
+
+<!-- /info -->
 
 Flash the patched image to its corresponding partition, reboot, and open the Manager again to confirm the installation status.
 
-::: info Tip
+<!-- info title -->
+
+Tip
+
 We also provide an online tool for patching `init_boot`, `boot`, or `vendor_boot`.
-:::
+
+<!-- /info -->
 
 <!-- patcher -->
 
-::: warning
+<!-- warning -->
+
 The image and target partition must match. Back up important data and prepare stock images and recovery tools before flashing.
-:::
+
+<!-- /warning -->
 
 ## GKI Installation {#built-in}
 

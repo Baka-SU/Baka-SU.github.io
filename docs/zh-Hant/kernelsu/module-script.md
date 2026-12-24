@@ -129,8 +129,14 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 
 每個參數的 `default` 都必須滿足自身的限制。`params.json` 無效時，管理器會拒絕執行該腳本。
 
-::: warning 注意 `string` 類型的值沒有格式檢查。每個值都以單引號傳入，因此啟動 `action.sh` 的 shell 不會展開它，但
-`action.sh` 仍需自行校驗，並在使用時加上引號。 :::
+<!-- warning title -->
+
+注意
+
+`string` 類型的值沒有格式檢查。每個值都以單引號傳入，因此啟動 `action.sh` 的 shell 不會展開它，但
+`action.sh` 仍需自行校驗，並在使用時加上引號。
+
+<!-- /warning -->
 
 ## 範例
 

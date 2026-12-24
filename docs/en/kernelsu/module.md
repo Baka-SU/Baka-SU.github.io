@@ -9,9 +9,13 @@ KernelSU provides a module mechanism that achieves the effect of modifying the s
 
 The module mechanism of KernelSU is almost the same as that of Magisk. If you're familiar with Magisk module development, developing KernelSU modules is very similar. You can skip the introduction of modules below and just read [Difference with Magisk](/kernelsu/difference-with-magisk).
 
-::: warning METAMODULE ONLY NEEDED FOR SYSTEM FILE MODIFICATION
+<!-- warning title -->
+
+METAMODULE ONLY NEEDED FOR SYSTEM FILE MODIFICATION
+
 KernelSU uses a [metamodule](/kernelsu/metamodule) architecture for mounting the `system` directory. **Only if your module needs to modify `/system` files** (via the `system` directory) do you need to install a metamodule (such as [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Other module features like scripts, sepolicy rules, and system.prop work without a metamodule.
-:::
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -38,9 +42,13 @@ For those who want to use this Standalone Mode feature outside of KernelSU, ther
 
 To make sure all subsequent `sh` shell executed also runs in Standalone Mode, option 1 is the preferred method (and this is what KernelSU and the KernelSU manager use internally) as environment variables are inherited down to child processes.
 
-::: tip DIFFERENCE WITH MAGISK
+<!-- tip title -->
+
+DIFFERENCE WITH MAGISK
+
 KernelSU's BusyBox is now using the binary file compiled directly from the Magisk project. **Thanks to Magisk!** Therefore, you don't need to worry about compatibility issues between BusyBox scripts in Magisk and KernelSU, as they're exactly the same!
-:::
+
+<!-- /tip -->
 
 ## KernelSU modules
 
@@ -104,9 +112,13 @@ A KernelSU module is a folder placed in `/data/adb/modules` with the structure b
 ├── .
 ```
 
-::: tip DIFFERENCE WITH MAGISK
+<!-- tip title -->
+
+DIFFERENCE WITH MAGISK
+
 KernelSU doesn't have built-in support for Zygisk, so there is no content related to Zygisk in the module. However, you can use [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) to support Zygisk modules. In this case, the content of the Zygisk module is identical to that supported by Magisk.
-:::
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -135,9 +147,13 @@ webuiIcon=<path> (optional)
   paths must be relative to the module root directory. For example,
   `actionIcon=icon/icon.png` will be resolved as `<MODDIR>/icon/icon.png`.
 
-::: tip DYNAMIC DESCRIPTION
+<!-- tip title -->
+
+DYNAMIC DESCRIPTION
+
 The `description` field can be dynamically overridden at runtime using the module configuration system. See [Overriding Module Description](/kernelsu/module-config#overriding-module-description) for details.
-:::
+
+<!-- /tip -->
 
 ### Shell scripts
 
@@ -145,13 +161,21 @@ Please read the [Boot scripts](#boot-scripts) section to understand the differen
 
 In all scripts of your module, please use `MODDIR=${0%/*}` to get your module's base directory path; do **NOT** hardcode your module path in scripts.
 
-::: tip DIFFERENCE WITH MAGISK
-You can use the environment variable `KSU` to determine if a script is running in KernelSU or Magisk. If running in KernelSU, this value will be set to `true`.
-:::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU
+DIFFERENCE WITH MAGISK
+
+You can use the environment variable `KSU` to determine if a script is running in KernelSU or Magisk. If running in KernelSU, this value will be set to `true`.
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
 You can use the environment variable `BAKASU` to determine if a script is running in BakaSU. If running in BakaSU, this value will be set to `true`.
-:::
+
+<!-- /tip -->
 
 ### `system` directory
 
@@ -186,9 +210,13 @@ REPLACE="
 
 This list will automatically create the directories `$MODPATH/system/app/YouTube` and `$MODPATH/system/app/Bloatware`, and then execute `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/YouTube` and `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/Bloatware`. After the module takes effect, `/system/app/YouTube` and `/system/app/Bloatware` will be replaced with empty directories.
 
-::: tip DIFFERENCE WITH MAGISK
+<!-- tip title -->
+
+DIFFERENCE WITH MAGISK
+
 KernelSU lets the installed metamodule decide how to mount files. Magisk uses its built-in Magic Mount mechanism (bind mounts). Both change the files visible under `/system` without modifying the underlying partition.
-:::
+
+<!-- /tip -->
 
 For more on how KernelSU handles mounting, see the [Metamodule Guide](/kernelsu/metamodule).
 
@@ -220,11 +248,13 @@ Create an `initrc/` subdirectory in your module directory and place your `.rc` f
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - Files must have an `.rc` extension.
 - As long as the module is enabled, all `.rc` files in the `initrc/` directory will be included (executable permission is not required).
 - Files are processed in **alphabetical order of file name** within the directory, and modules are processed in **alphabetical order of module ID**.
-:::
+
+<!-- /tip -->
 
 #### General initrc Files
 
@@ -236,9 +266,13 @@ In addition to module-level RC files, you can place `.rc` files in the global di
 └── another.rc
 ```
 
-::: warning General initrc files require executable permission
+<!-- warning title -->
+
+General initrc files require executable permission
+
 Unlike the module `initrc/` directory, files in `/data/adb/initrc.d/` **must have executable permissions** to be included. Non-executable `.rc` files will be silently skipped.
-:::
+
+<!-- /warning -->
 
 General `initrc.d/` files are processed before any module RC files.
 
@@ -267,12 +301,14 @@ You can manually trigger the regeneration of `modules.rc` with the following com
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - initrc injection happens extremely early in the boot process (when init reads init.rc), **before** post-fs-data and any module scripts are executed.
 - The injected RC content is treated by init as part of the original init.rc, supporting all Android Init language syntax (service definitions, triggers, property settings, etc.).
 - initrc injection is **not available** in **late-load mode**, as the system call hooks are not installed in that mode.
 - Module RC injection can be disabled by passing the `--no-custom-rc` parameter when patching the image with ksud.
-:::
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -311,7 +347,10 @@ write    /proc/sys/kernel/printk_devkmsg on
 
 Programs started by `exec` run as root with full capabilities and no SELinux restriction. Their working directory is the module's preinit directory, stdin is `/dev/null` and stdout/stderr are forwarded to the kernel log line by line with a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`, `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not running.
 - The firmware loader has no userspace fallback, firmware must be loadable directly from `/vendor/firmware` and similar paths.
@@ -321,7 +360,8 @@ Programs started by `exec` run as root with full capabilities and no SELinux res
 - Changes take effect on the **next boot**; a hot install does not run preinit.
 - The directory and `preinit.conf` (and the `.ko` / program files used) must be owned by root and not writable by group or others. ksud takes care of this when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The installer sets module files to `0644`, so programs run by `exec` need `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
-:::
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -341,12 +381,14 @@ ksud module preinit reset
 
 preinit is also not run in charger mode, and safe mode disables all modules, which removes their preinit content for the next boot. To get out of a bootloop by hand, delete `/metadata/vold/ksu/preinit` (or `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists) from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or a kernel built without it), ksud copies nothing to `/metadata` and `ksud module preinit status` reports the modules as `unsupported`.
 - preinit can be disabled entirely with the `preinit=0` parameter of the KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install modules you trust.
-:::
+
+<!-- /tip -->
 
 ## Module installer
 
@@ -362,9 +404,11 @@ module.zip
 │
 ```
 
-::: warning
+<!-- warning -->
+
 KernelSU module is **NOT** compatible for installation in a custom Recovery!
-:::
+
+<!-- /warning -->
 
 ### Customization
 
@@ -393,9 +437,11 @@ The `customize.sh` script runs in KernelSU's BusyBox `ash` shell with Standalone
 - `KSU_LATE_LOAD` (int?): if KernelSU is late-loaded after boot, this variable is set to `1`; otherwise it is not set.
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot install](#hot-install).
 
-::: warning
+<!-- warning -->
+
 In KernelSU, `MAGISK_VER_CODE` is always `25200`, and `MAGISK_VER` is always `v25.2`. Please don't use these two variables to determine whether KernelSU is running or not.
-:::
+
+<!-- /warning -->
 
 #### Functions
 

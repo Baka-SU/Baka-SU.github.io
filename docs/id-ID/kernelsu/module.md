@@ -14,13 +14,19 @@ pengembangan modul Magisk, mengembangkan modul KernelSU sangat mirip. Anda dapat
 melewati pengenalan modul di bawah ini dan hanya perlu membaca
 [difference-with-magisk](/kernelsu/difference-with-magisk).
 
-::: warning METAMODULE HANYA DIPERLUKAN UNTUK MODIFIKASI FILE SISTEM KernelSU
+<!-- warning title -->
+
+METAMODULE HANYA DIPERLUKAN UNTUK MODIFIKASI FILE SISTEM
+
+KernelSU
 menggunakan arsitektur [metamodule](/kernelsu/metamodule) untuk me-mount
 direktori `system`. **Hanya jika modul Anda perlu memodifikasi file `/system`**
 (melalui direktori `system`) Anda perlu menginstal metamodule (seperti
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Fitur modul
 lainnya seperti skrip, aturan sepolicy, dan system.prop bekerja tanpa
-metamodule. :::
+metamodule.
+
+<!-- /warning -->
 
 ## WebUI
 
@@ -74,7 +80,13 @@ mandiri, opsi 1 adalah metode yang lebih disukai (dan inilah yang digunakan
 secara internal oleh KernelSU dan manajer KernelSU) karena variabel lingkungan
 diwariskan ke proses anak.
 
-::: perbedaan tip dengan Magisk
+<!-- tip title -->
+
+perbedaan dengan Magisk
+
+BusyBox di KernelSU kini menggunakan berkas biner yang dikompilasi langsung dari proyek Magisk. **Terima kasih, Magisk!** Karena keduanya identik, Anda tidak perlu mengkhawatirkan kompatibilitas skrip BusyBox antara Magisk dan KernelSU.
+
+<!-- /tip -->
 
 ## KernelSU module
 
@@ -134,11 +146,17 @@ struktur di bawah ini:
 ├── .
 ```
 
-::: perbedaan tip dengan Magisk KernelSU tidak memiliki dukungan bawaan untuk
+<!-- tip title -->
+
+perbedaan dengan Magisk
+
+KernelSU tidak memiliki dukungan bawaan untuk
 Zygisk, jadi tidak ada konten terkait Zygisk dalam modul. Namun, Anda dapat
 menggunakan [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) untuk mendukung
 modul Zygisk. Dalam hal ini, konten modul Zygisk identik dengan yang didukung
-oleh Magisk. :::
+oleh Magisk.
+
+<!-- /tip -->
 
 ### module.prop
 
@@ -172,10 +190,15 @@ webuiIcon=<path> (opsional)
   pengelola. Path ini harus relatif terhadap direktori root modul. Contohnya,
   `actionIcon=icon/icon.png` akan dipetakan ke `<MODDIR>/icon/icon.png`.
 
-::: tip DESKRIPSI DINAMIS Field `description` dapat diganti secara dinamis saat
+<!-- tip title -->
+
+DESKRIPSI DINAMIS
+
+Field `description` dapat diganti secara dinamis saat
 runtime menggunakan sistem konfigurasi modul. Lihat [Mengganti Deskripsi
 Modul](/kernelsu/module-config#overriding-module-description) untuk detailnya.
-:::
+
+<!-- /tip -->
 
 ### Shell skrip
 
@@ -187,13 +210,25 @@ Di semua skrip modul Anda, harap gunakan `MODDIR=${0%/*}` untuk mendapatkan
 jalur direktori dasar modul Anda; lakukan **TIDAK** hardcode jalur modul Anda
 dalam skrip.
 
-::: perbedaan tip dengan Magisk Anda dapat menggunakan variabel lingkungan KSU
-untuk menentukan apakah skrip berjalan di KernelSU atau Magisk. Jika berjalan di
-KernelSU, nilai ini akan disetel ke true. :::
+<!-- tip title -->
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+perbedaan dengan Magisk
+
+Anda dapat menggunakan variabel lingkungan KSU
+untuk menentukan apakah skrip berjalan di KernelSU atau Magisk. Jika berjalan di
+KernelSU, nilai ini akan disetel ke true.
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
+
+<!-- /tip -->
 
 ### `system` directory
 
@@ -205,10 +240,16 @@ di-boot. Ini berarti bahwa:
 2. Folder dengan nama yang sama dengan yang ada di direktori terkait di sistem
    akan digabungkan dengan folder di direktori ini.
 
-::: tip PERSYARATAN METAMODULE Direktori `system` hanya di-mount jika Anda telah
+<!-- tip title -->
+
+PERSYARATAN METAMODULE
+
+Direktori `system` hanya di-mount jika Anda telah
 menginstal metamodule yang menyediakan fungsionalitas mounting (seperti
 `meta-overlayfs`). Metamodule menangani bagaimana modul di-mount. Lihat [Panduan
-Metamodule]{1} untuk informasi lebih lanjut. :::
+Metamodule]{1} untuk informasi lebih lanjut.
+
+<!-- /tip -->
 
 Jika Anda ingin menghapus file atau folder di direktori sistem asli, Anda perlu
 membuat file dengan nama yang sama dengan file/folder di direktori modul
@@ -300,12 +341,15 @@ di sana:
 └── ...
 ```
 
-::: tip
+<!-- tip -->
+
 - File harus memiliki ekstensi `.rc`.
 - Selama modul diaktifkan, semua file `.rc` di direktori `initrc/` akan
   disertakan (izin eksekusi tidak diperlukan).
 - File diproses dalam **urutan abjad nama file** di dalam direktori, dan modul
-  diproses dalam **urutan abjad ID modul**. :::
+  diproses dalam **urutan abjad ID modul**.
+
+<!-- /tip -->
 
 #### File initrc umum
 
@@ -318,10 +362,16 @@ global:
 └── another.rc
 ```
 
-::: warning File initrc umum memerlukan izin eksekusi Tidak seperti direktori
+<!-- warning title -->
+
+File initrc umum memerlukan izin eksekusi
+
+Tidak seperti direktori
 `initrc/` modul, file di `/data/adb/initrc.d/` **harus memiliki izin eksekusi**
 untuk disertakan. File `.rc` yang tidak dapat dieksekusi akan dilewati secara
-diam-diam. :::
+diam-diam.
+
+<!-- /warning -->
 
 File `initrc.d/` umum diproses sebelum file RC modul apa pun.
 
@@ -353,7 +403,8 @@ berikut (perubahan berlaku pada boot berikutnya):
 ksud initrc refresh
 ```
 
-::: tip
+<!-- tip -->
+
 - Injeksi initrc terjadi sangat awal dalam proses boot (saat init membaca
   init.rc), **sebelum** post-fs-data dan skrip modul apa pun dieksekusi.
 - Konten RC yang disuntikkan diperlakukan oleh init sebagai bagian dari init.rc
@@ -362,7 +413,9 @@ ksud initrc refresh
 - Injeksi initrc **tidak tersedia** dalam **mode late-load**, karena hook
   panggilan sistem tidak diinstal dalam mode tersebut.
 - Injeksi RC modul dapat dinonaktifkan dengan meneruskan parameter
-  `--no-custom-rc` saat menambal gambar dengan ksud. :::
+  `--no-custom-rc` saat menambal gambar dengan ksud.
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
@@ -419,7 +472,10 @@ restriction. Their working directory is the module's preinit directory, stdin is
 a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
 `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
-::: warning LIMITATIONS
+<!-- warning title -->
+
+LIMITATIONS
+
 - There is no shell: only **statically linked** programs work, `/apex` is not
   mounted yet.
 - `/dev` only contains the nodes created by first stage init; ueventd is not
@@ -437,7 +493,9 @@ a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
   when copying.
 - ksud keeps the permission bits of each file (minus group/other write). The
   installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+
+<!-- /warning -->
 
 #### Space on /metadata
 
@@ -468,7 +526,8 @@ by hand, delete `/metadata/vold/ksu/preinit` (or
 `/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
 from recovery, or `fastboot boot` the stock image and delete it there.
 
-::: tip
+<!-- tip -->
+
 - preinit is **not available** in **late-load mode** and on devices that do not
   use a two stage init (devices launched with system-as-root before Android 10).
 - When the running kernel does not run preinit (late-load mode, `preinit=0`, or
@@ -478,7 +537,9 @@ from recovery, or `fastboot boot` the stock image and delete it there.
   KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
   `--no-preinit`.
 - Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+  modules you trust.
+
+<!-- /tip -->
 
 ## Pemasangan module
 
@@ -496,8 +557,12 @@ module.zip
 │
 ```
 
-:::peringatan Modul KernelSU TIDAK didukung untuk diinstal dalam pemulihan
-kustom!! :::
+<!-- warning -->
+
+Modul KernelSU TIDAK didukung untuk diinstal dalam pemulihan
+kustom!!
+
+<!-- /warning -->
 
 ### Kostumisasi
 
@@ -549,9 +614,13 @@ Mandiri" diaktifkan. Variabel dan fungsi berikut tersedia:
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-::: peringatan Di KernelSU, MAGISK_VER_CODE selalu 25200 dan MAGISK_VER selalu
+<!-- warning -->
+
+Di KernelSU, MAGISK_VER_CODE selalu 25200 dan MAGISK_VER selalu
 v25.2. Tolong jangan gunakan kedua variabel ini untuk menentukan apakah itu
-berjalan di KernelSU atau tidak. :::
+berjalan di KernelSU atau tidak.
+
+<!-- /warning -->
 
 #### Fungsi
 
