@@ -103,12 +103,18 @@ The configuration system is ideal for:
 - **Complex data**: Store JSON, multiline text, Base64 encoded data, or any
   structured content (up to 1MB)
 
-::: tip BEST PRACTICES
+<!-- tip title -->
+
+BEST PRACTICES
+
 - Use persistent configs for user preferences that should survive reboots
 - Use temporary configs for runtime state or feature toggles that should reset
   on boot
 - Validate configuration values in your scripts before using them
-- Use the `ksud module config list` command to debug configuration issues :::
+- Use the `ksud module config list` command to debug configuration issues
+
+<!-- /tip -->
+
 
 ## Advanced Features
 
@@ -165,7 +171,14 @@ field (comma-separated string). This allows:
 - Prevention of conflicts when multiple modules try to manage the same feature
 - Better coordination between modules and core KernelSU functionality
 
-::: warning SUPPORTED FEATURES ONLY Only use the predefined feature names listed
+<!-- warning title -->
+
+SUPPORTED FEATURES ONLY
+
+Only use the predefined feature names listed
 above (`su_compat`, `kernel_umount`). These correspond to actual KernelSU
 internal features. Using other feature names will not cause errors but serves no
-functional purpose. :::
+functional purpose.
+
+<!-- /warning -->
+

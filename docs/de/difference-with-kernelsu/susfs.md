@@ -31,6 +31,13 @@ hooks. These three modes are mutually exclusive. The SUSFS mode also requires
 the corresponding kernel-side patches. See the [SUSFS section of the build
 guide](/guide/build/#susfs) for kernel compatibility and build instructions.
 
-::: warning Non-GKI kernels Upstream SUSFS no longer supports non-GKI kernels.
+<!-- warning title -->
+
+Non-GKI kernels
+
+Upstream SUSFS no longer supports non-GKI kernels.
 BakaSU's support for older kernels does not mean that SUSFS is available on
-those kernels. :::
+those kernels.
+
+<!-- /warning -->
+

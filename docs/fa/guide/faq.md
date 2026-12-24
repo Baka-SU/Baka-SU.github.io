@@ -15,8 +15,15 @@ document](manual-integrate.md#input-hooks)
 
 ## Module not working {#MODULE-NOT-WORKING}
 
-::: info Notes This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem. :::
+<!-- info title -->
+
+Notes
+
+This part is only answered for modules which is require sepolicy
+changes. Like LSPosed/ZygiskNext module will have this problem.
+
+<!-- /info -->
+
 
 Since the BakaSU commit
 [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the

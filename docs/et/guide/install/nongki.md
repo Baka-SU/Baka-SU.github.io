@@ -7,12 +7,24 @@ sidebar:
 
 This page covers the BakaSU installation process for Non-GKI devices.
 
-::: warning Non-GKI kernels are highly fragmented and require device-specific
-integration and compilation. Generic images cannot be used directly. :::
+<!-- warning title -->
 
-::: danger You generally need to find a bootable kernel before you can continue.
+Non-GKI kernels
+
+are highly fragmented and require device-specific
+integration and compilation. Generic images cannot be used directly.
+
+<!-- /warning -->
+
+
+<!-- danger -->
+
+You generally need to find a bootable kernel before you can continue.
 This may be difficult on devices with incomplete or entirely unavailable source
-code. :::
+code.
+
+<!-- /danger -->
+
 
 See [Building Kernel](/guide/build) and [Manual Hooks](/guide/manual-integrate)
 for the integration workflow.

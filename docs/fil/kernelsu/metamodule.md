@@ -64,9 +64,16 @@ these problems through separation of concerns.
 - **Customization**: Create specialized solutions for specific devices or use
   cases
 
-::: warning IMPORTANT Without a metamodule installed, modules will **NOT** be
+<!-- warning title -->
+
+IMPORTANT
+
+Without a metamodule installed, modules will **NOT** be
 mounted. Fresh KernelSU installations require installing a metamodule (such as
-`meta-overlayfs`) for modules to function. :::
+`meta-overlayfs`) for modules to function.
+
+<!-- /warning -->
+
 
 ## For Users
 
@@ -91,9 +98,15 @@ its special designation.
 
 ### Uninstalling a Metamodule
 
-::: danger WARNING Uninstalling a metamodule will affect **ALL** modules. After
+<!-- danger title -->
+
+WARNING
+
+Uninstalling a metamodule will affect **ALL** modules. After
 removal, modules will no longer be mounted until you install another metamodule.
-:::
+
+<!-- /danger -->
+
 
 To uninstall:
 
@@ -134,9 +147,14 @@ metamodule installed (like `meta-overlayfs`).
 - **No code changes needed**: Existing modules continue to work without
   modification
 
-::: tip If you're familiar with Magisk module development, your modules will
+<!-- tip -->
+
+If you're familiar with Magisk module development, your modules will
 work the same way in KernelSU when metamodule is installed, as it provides
-Magisk-compatible mounting. :::
+Magisk-compatible mounting.
+
+<!-- /tip -->
+
 
 ## For Metamodule Developers
 
@@ -214,7 +232,11 @@ Metamodules can provide up to three special hook scripts:
 - Check for `skip_mount` flags
 - Handle module-specific mounting requirements
 
-::: danger CRITICAL REQUIREMENT When performing mount operations, you **MUST**
+<!-- danger title -->
+
+CRITICAL REQUIREMENT
+
+When performing mount operations, you **MUST**
 set the source/device name to `"KSU"`. This identifies mounts as belonging to
 KernelSU.
 
@@ -230,7 +252,10 @@ mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-This is essential for KernelSU to identify and manage its mounts properly. :::
+This is essential for KernelSU to identify and manage its mounts properly.
+
+<!-- /danger -->
+
 
 **Example script:**
 
@@ -255,9 +280,14 @@ done
 
 **Purpose**: Customize how regular modules are installed.
 
-::: warning If the metamodule provides `metainstall.sh`, it **must call
+<!-- warning -->
+
+If the metamodule provides `metainstall.sh`, it **must call
 `install_module`** in that script. Otherwise, the installer will not execute the
-regular module package's `customize.sh`. :::
+regular module package's `customize.sh`.
+
+<!-- /warning -->
+
 
 **When executed**: During module installation, after files are extracted but
 before installation completes. This script is **sourced** (not executed) by the

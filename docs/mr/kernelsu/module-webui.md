@@ -27,9 +27,14 @@ as follows:
     `-- index.html
 ```
 
-::: warning When installing the module, KernelSU will automatically set the
+<!-- warning -->
+
+When installing the module, KernelSU will automatically set the
 permissions and SELinux context for this directory. If you don't know what
-you're doing, do not set the permissions for this directory yourself! :::
+you're doing, do not set the permissions for this directory yourself!
+
+<!-- /warning -->
+
 
 If your page contains CSS and JavaScript, you need to place it in this directory
 as well.
