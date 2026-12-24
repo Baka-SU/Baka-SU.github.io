@@ -1,12 +1,22 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+---
+
 # メタモジュール
 
-メタモジュールは、KernelSU の革命的な機能であり、モジュールシステムの重要な機能をコアデーモンからプラグイン可能なモジュールに移行します。このアーキテクチャの転換により、KernelSU の安定性とセキュリティを維持しながら、モジュールエコシステムのより大きなイノベーションの可能性を解き放ちます。
+メタモジュールは、KernelSU
+の革命的な機能であり、モジュールシステムの重要な機能をコアデーモンからプラグイン可能なモジュールに移行します。このアーキテクチャの転換により、KernelSU
+の安定性とセキュリティを維持しながら、モジュールエコシステムのより大きなイノベーションの可能性を解き放ちます。
 
 ## メタモジュールとは?
 
-メタモジュールは、モジュールシステムのコアインフラストラクチャ機能を提供する特別なタイプの KernelSU モジュールです。システムファイルを変更する通常のモジュールとは異なり、メタモジュールは通常のモジュールの*インストールとマウントの方法*を制御します。
+メタモジュールは、モジュールシステムのコアインフラストラクチャ機能を提供する特別なタイプの KernelSU
+モジュールです。システムファイルを変更する通常のモジュールとは異なり、メタモジュールは通常のモジュールの*インストールとマウントの方法*を制御します。
 
-メタモジュールは、KernelSU のモジュール管理インフラストラクチャの完全なカスタマイズを可能にするプラグインベースの拡張メカニズムです。マウントとインストールのロジックをメタモジュールに委任することで、KernelSU は脆弱な検出ポイントになることを避けながら、多様な実装戦略を可能にします。
+メタモジュールは、KernelSU
+のモジュール管理インフラストラクチャの完全なカスタマイズを可能にするプラグインベースの拡張メカニズムです。マウントとインストールのロジックをメタモジュールに委任することで、KernelSU
+は脆弱な検出ポイントになることを避けながら、多様な実装戦略を可能にします。
 
 **主な特徴:**
 
@@ -17,7 +27,8 @@
 
 ## なぜメタモジュールが必要なのか?
 
-従来のルートソリューションは、マウントロジックをコアに組み込んでおり、検出されやすく、進化させることが困難です。KernelSU のメタモジュールアーキテクチャは、関心の分離によってこれらの問題を解決します。
+従来のルートソリューションは、マウントロジックをコアに組み込んでおり、検出されやすく、進化させることが困難です。KernelSU
+のメタモジュールアーキテクチャは、関心の分離によってこれらの問題を解決します。
 
 **戦略的優位性:**
 
@@ -39,9 +50,8 @@
 - **モジュール性**: KernelSU リリースとは独立して実装を更新できます
 - **カスタマイズ**: 特定のデバイスやユースケースに特化したソリューションを作成できます
 
-::: warning 重要
-メタモジュールがインストールされていない場合、モジュールは**マウントされません**。新規の KernelSU インストールでは、モジュールを機能させるためにメタモジュール(`meta-overlayfs` など)をインストールする必要があります。
-:::
+::: warning 重要 メタモジュールがインストールされていない場合、モジュールは**マウントされません**。新規の KernelSU
+インストールでは、モジュールを機能させるためにメタモジュール(`meta-overlayfs` など)をインストールする必要があります。 :::
 
 ## ユーザー向け
 
@@ -55,11 +65,13 @@
 4. メタモジュール ZIP ファイルを選択します
 5. デバイスを再起動します
 
-`meta-overlayfs` メタモジュールは、ext4 イメージサポートを備えた従来の overlayfs ベースのモジュールマウントを提供する公式リファレンス実装です。
+`meta-overlayfs` メタモジュールは、ext4 イメージサポートを備えた従来の overlayfs
+ベースのモジュールマウントを提供する公式リファレンス実装です。
 
 ### アクティブなメタモジュールの確認
 
-KernelSU Manager アプリのモジュールページで、現在アクティブなメタモジュールを確認できます。アクティブなメタモジュールは、特別な指定とともにモジュールリストに表示されます。
+KernelSU Manager
+アプリのモジュールページで、現在アクティブなメタモジュールを確認できます。アクティブなメタモジュールは、特別な指定とともにモジュールリストに表示されます。
 
 ### メタモジュールのアンインストール
 
@@ -79,7 +91,8 @@ KernelSU Manager アプリのモジュールページで、現在アクティブ
 
 ### 単一メタモジュールの制約
 
-一度に1つのメタモジュールのみインストールできます。2つ目のメタモジュールをインストールしようとすると、KernelSU は競合を避けるためにインストールを防止します。
+一度に1つのメタモジュールのみインストールできます。2つ目のメタモジュールをインストールしようとすると、KernelSU
+は競合を避けるためにインストールを防止します。
 
 メタモジュールを切り替える手順:
 
@@ -92,16 +105,18 @@ KernelSU Manager アプリのモジュールページで、現在アクティブ
 
 ## モジュール開発者向け
 
-通常の KernelSU モジュールを開発している場合、メタモジュールについてあまり心配する必要はありません。ユーザーが互換性のあるメタモジュール(`meta-overlayfs` など)をインストールしていれば、モジュールは動作します。
+通常の KernelSU
+モジュールを開発している場合、メタモジュールについてあまり心配する必要はありません。ユーザーが互換性のあるメタモジュール(`meta-overlayfs`
+など)をインストールしていれば、モジュールは動作します。
 
 **知っておくべきこと:**
 
-- **マウントにはメタモジュールが必要**: モジュール内の `system` ディレクトリは、ユーザーがマウント機能を提供するメタモジュールをインストールしている場合にのみマウントされます
+- **マウントにはメタモジュールが必要**: モジュール内の `system`
+  ディレクトリは、ユーザーがマウント機能を提供するメタモジュールをインストールしている場合にのみマウントされます
 - **コード変更不要**: 既存のモジュールは変更なしで引き続き動作します
 
-::: tip
-Magisk モジュール開発に精通している場合、メタモジュールをインストールすると、Magisk 互換のマウントを提供するため、モジュールは KernelSU でも同じように動作します。
-:::
+::: tip Magisk モジュール開発に精通している場合、メタモジュールをインストールすると、Magisk 互換のマウントを提供するため、モジュールは
+KernelSU でも同じように動作します。 :::
 
 ## メタモジュール開発者向け
 
@@ -121,7 +136,15 @@ description=Custom module mounting implementation
 metamodule=1
 ```
 
-`metamodule=1`(または `metamodule=true`)プロパティは、これをメタモジュールとしてマークします。このプロパティがない場合、モジュールは通常のモジュールとして扱われます。
+`metamodule=1`(または
+`metamodule=true`)プロパティは、これをメタモジュールとしてマークします。このプロパティがない場合、モジュールは通常のモジュールとして扱われます。
+
+- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
+  Without this property, the module will be treated as a regular module.
+- **Naming convention**: It is strongly recommended to name your metamodule ID
+  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
+  `meta-custom`). This helps users easily identify metamodules and prevents
+  naming conflicts with regular modules.
 
 ### ファイル構造
 
@@ -169,8 +192,8 @@ my_metamodule/
 - `skip_mount` フラグをチェックする
 - モジュール固有のマウント要件を処理する
 
-::: danger 重要な要件
-マウント操作を実行する際、ソース/デバイス名を `"KSU"` に**設定する必要があります**。これにより、マウントが KernelSU に属していることが識別されます。
+::: danger 重要な要件 マウント操作を実行する際、ソース/デバイス名を `"KSU"` に**設定する必要があります**。これにより、マウントが
+KernelSU に属していることが識別されます。
 
 **例(正しい):**
 
@@ -184,8 +207,7 @@ mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-これは、KernelSU がマウントを適切に識別して管理するために不可欠です。
-:::
+これは、KernelSU がマウントを適切に識別して管理するために不可欠です。 :::
 
 **スクリプト例:**
 
@@ -210,23 +232,26 @@ done
 
 **目的**: 通常のモジュールのインストール方法をカスタマイズします。
 
-::: warning
-メタモジュールが `metainstall.sh` を提供する場合、そのスクリプトで **`install_module` を必ず呼び出す必要があります**。呼び出さないと、インストーラーは通常モジュールパッケージの `customize.sh` を実行しません。
-:::
+::: warning メタモジュールが `metainstall.sh` を提供する場合、そのスクリプトで **`install_module`
+を必ず呼び出す必要があります**。呼び出さないと、インストーラーは通常モジュールパッケージの `customize.sh` を実行しません。 :::
 
-**実行タイミング**: モジュールのインストール中、ファイルが抽出された後、インストールが完了する前。このスクリプトは、`customize.sh` の動作と同様に、組み込みインストーラーによって**ソースされます**(実行されるのではありません)。
+**実行タイミング**: モジュールのインストール中、ファイルが抽出された後、インストールが完了する前。このスクリプトは、`customize.sh`
+の動作と同様に、組み込みインストーラーによって**ソースされます**(実行されるのではありません)。
 
 **環境変数と関数:**
 
 このスクリプトは、組み込みの `install.sh` からすべての変数と関数を継承します:
 
-- **変数**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE` など
+- **変数**:
+  `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE`
+  など
 
 - **関数**:
   - `ui_print <msg>` - コンソールにメッセージを出力
   - `abort <msg>` - エラーを出力してインストールを終了
   - `set_perm <target> <owner> <group> <permission> [context]` - ファイルパーミッションを設定
-  - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]` - 再帰的にパーミッションを設定
+  - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
+    - 再帰的にパーミッションを設定
   - `install_module` - 組み込みモジュールインストールプロセスを呼び出す
 
 **ユースケース:**
@@ -238,6 +263,10 @@ done
 - モジュール固有のリソースを初期化する
 
 **注意**: このスクリプトは、メタモジュール自体をインストールする際には**呼び出されません**。
+
+**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
+requests itself after `metainstall.sh` returns. If your metamodule implements
+its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
 
 #### 3. metauninstall.sh - クリーンアップフック
 
@@ -270,7 +299,7 @@ if [ -d "$IMG_MNT/$MODULE_ID" ]; then
 fi
 ```
 
-### 実行順序
+### 実行順序 {#execution-order}
 
 起動実行順序を理解することは、メタモジュール開発にとって重要です:
 
@@ -305,6 +334,9 @@ boot-completed ステージ:
 - メタモジュールのライフサイクルスクリプト(`post-fs-data.sh`、`service.sh`、`boot-completed.sh`)は、常に通常のモジュールスクリプトの前に実行されます
 - `.d` ディレクトリの共通スクリプトは、メタモジュールスクリプトの前に実行されます
 - `post-mount` ステージは、マウントが完了した後に実行されます
+- During a [soft reboot](/kernelsu/module#soft-reboot), the
+  `emulated-soft-reboot` stage runs before userspace services are stopped and
+  before `post-fs-data` and `metamount.sh` run again
 
 ### シンボリックリンクメカニズム
 
@@ -386,7 +418,8 @@ fsconfig_set_string(fs, "source", "KSU")?;  // 必須!
 
 メタモジュールを開発する際:
 
-1. **マウント操作には常にソースを "KSU" に設定する** - カーネルアンマウントと zygisksu アンマウントが正しくアンマウントするためにこれが必要です
+1. **マウント操作には常にソースを "KSU" に設定する** - カーネルアンマウントと zygisksu
+   アンマウントが正しくアンマウントするためにこれが必要です
 2. **エラーを適切に処理する** - 起動プロセスは時間に敏感です
 3. **標準フラグを尊重する** - `skip_mount` と `disable` をサポートします
 4. **操作をログに記録する** - デバッグには `echo` またはロギングを使用します
@@ -409,7 +442,8 @@ fsconfig_set_string(fs, "source", "KSU")?;  // 必須!
 
 ### メタモジュールは必要ですか?
 
-**ユーザー向け**: マウントが必要なモジュールを使用したい場合のみ。スクリプトを実行するだけでシステムファイルを変更しないモジュールのみを使用する場合は、メタモジュールは必要ありません。
+**ユーザー向け**:
+マウントが必要なモジュールを使用したい場合のみ。スクリプトを実行するだけでシステムファイルを変更しないモジュールのみを使用する場合は、メタモジュールは必要ありません。
 
 **モジュール開発者向け**: いいえ、通常どおりモジュールを開発します。モジュールがマウントを必要とする場合にのみ、ユーザーはメタモジュールが必要です。
 
@@ -429,6 +463,6 @@ fsconfig_set_string(fs, "source", "KSU")?;  // 必須!
 
 ## 関連項目
 
-- [モジュールガイド](/ja-JP/kernelsu/module) - 一般的なモジュール開発
-- [Magisk との違い](/ja-JP/kernelsu/difference-with-magisk) - KernelSU と Magisk の比較
+- [モジュールガイド](/kernelsu/module) - 一般的なモジュール開発
+- [Magisk との違い](/kernelsu/difference-with-magisk) - KernelSU と Magisk の比較
 - [ビルド方法](/guide/build) - ソースから KernelSU をビルド

@@ -1,12 +1,19 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+---
+
 # 元模組
 
-元模組是 KernelSU 的一項革命性功能,它將關鍵的模組系統能力從核心守護程序轉移到可插拔模組中。這種架構轉變在保持 KernelSU 穩定性和安全性的同時,為模組生態系統釋放了更大的創新潛力。
+元模組是 KernelSU 的一項革命性功能,它將關鍵的模組系統能力從核心守護程序轉移到可插拔模組中。這種架構轉變在保持 KernelSU
+穩定性和安全性的同時,為模組生態系統釋放了更大的創新潛力。
 
 ## 什麼是元模組?
 
 元模組是一種特殊類型的 KernelSU 模組,為模組系統提供核心基礎設施功能。與修改系統檔案的常規模組不同,元模組控制常規模組的*安裝和掛載方式*。
 
-元模組是一種基於外掛的擴充機制,允許完全自訂 KernelSU 的模組管理基礎設施。透過將掛載和安裝邏輯委託給元模組,KernelSU 避免成為脆弱的檢測點,同時支援多樣化的實作策略。
+元模組是一種基於外掛的擴充機制,允許完全自訂 KernelSU 的模組管理基礎設施。透過將掛載和安裝邏輯委託給元模組,KernelSU
+避免成為脆弱的檢測點,同時支援多樣化的實作策略。
 
 **主要特徵:**
 
@@ -39,9 +46,8 @@
 - **模組化**: 獨立於 KernelSU 版本更新實作
 - **客製化**: 為特定裝置或用例建立專門的解決方案
 
-::: warning 重要
-如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如 `meta-overlayfs`)才能使模組正常運作。
-:::
+::: warning 重要 如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如
+`meta-overlayfs`)才能使模組正常運作。 :::
 
 ## 對於使用者
 
@@ -63,9 +69,7 @@
 
 ### 解除安裝元模組
 
-::: danger 警告
-解除安裝元模組會影響**所有**模組。移除後,模組將不再被掛載,直到您安裝另一個元模組。
-:::
+::: danger 警告 解除安裝元模組會影響**所有**模組。移除後,模組將不再被掛載,直到您安裝另一個元模組。 :::
 
 解除安裝步驟:
 
@@ -99,8 +103,7 @@
 - **掛載需要元模組**: 模組中的 `system` 目錄只有在使用者安裝了提供掛載功能的元模組時才會被掛載
 - **無需變更程式碼**: 現有模組無需修改即可繼續運作
 
-::: tip
-如果您熟悉 Magisk 模組開發,您的模組在安裝元模組後將在 KernelSU 中以相同方式運作,因為它提供了 Magisk 相容的掛載。
+::: tip 如果您熟悉 Magisk 模組開發,您的模組在安裝元模組後將在 KernelSU 中以相同方式運作,因為它提供了 Magisk 相容的掛載。
 :::
 
 ## 對於元模組開發者
@@ -122,6 +125,13 @@ metamodule=1
 ```
 
 `metamodule=1`(或 `metamodule=true`)屬性將此模組標記為元模組。沒有此屬性,模組將被視為常規模組。
+
+- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
+  Without this property, the module will be treated as a regular module.
+- **Naming convention**: It is strongly recommended to name your metamodule ID
+  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
+  `meta-custom`). This helps users easily identify metamodules and prevents
+  naming conflicts with regular modules.
 
 ### 檔案結構
 
@@ -169,8 +179,7 @@ my_metamodule/
 - 檢查 `skip_mount` 標誌
 - 處理特定模組的掛載要求
 
-::: danger 關鍵要求
-執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KSU"`。這將掛載標識為屬於 KernelSU。
+::: danger 關鍵要求 執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KSU"`。這將掛載標識為屬於 KernelSU。
 
 **範例(正確):**
 
@@ -184,8 +193,7 @@ mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-這對於 KernelSU 正確識別和管理其掛載至關重要。
-:::
+這對於 KernelSU 正確識別和管理其掛載至關重要。 :::
 
 **範例腳本:**
 
@@ -210,9 +218,8 @@ done
 
 **目的**: 自訂常規模組的安裝方式。
 
-::: warning
-如果元模組提供 `metainstall.sh`，**必須在該腳本中呼叫 `install_module`**，否則安裝程式不會執行常規模組安裝包中的 `customize.sh`。
-:::
+::: warning 如果元模組提供 `metainstall.sh`，**必須在該腳本中呼叫
+`install_module`**，否則安裝程式不會執行常規模組安裝包中的 `customize.sh`。 :::
 
 **執行時機**: 在模組安裝期間,檔案提取後但安裝完成前。此腳本被內建安裝程式**引用**(而非執行),類似於 `customize.sh` 的運作方式。
 
@@ -220,12 +227,16 @@ done
 
 此腳本繼承內建 `install.sh` 的所有變數和函式:
 
-- **變數**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE` 等
+- **變數**:
+  `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE`
+  等
+
 - **函式**:
   - `ui_print <msg>` - 向主控台列印訊息
   - `abort <msg>` - 列印錯誤並終止安裝
   - `set_perm <target> <owner> <group> <permission> [context]` - 設定檔案權限
-  - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]` - 遞迴設定權限
+  - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
+    - 遞迴設定權限
   - `install_module` - 呼叫內建模組安裝程序
 
 **用例:**
@@ -237,6 +248,10 @@ done
 - 初始化模組特定資源
 
 **注意**: 安裝元模組本身時**不會**呼叫此腳本。
+
+**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
+requests itself after `metainstall.sh` returns. If your metamodule implements
+its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
 
 #### 3. metauninstall.sh - 清理鉤子
 
@@ -269,7 +284,7 @@ if [ -d "$IMG_MNT/$MODULE_ID" ]; then
 fi
 ```
 
-### 執行順序
+### 執行順序 {#execution-order}
 
 了解啟動執行順序對於元模組開發至關重要:
 
@@ -304,6 +319,9 @@ boot-completed 階段:
 - 元模組生命週期腳本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh`)始終在常規模組腳本之前執行
 - `.d` 目錄中的通用腳本在元模組腳本之前執行
 - `post-mount` 階段在掛載完成後執行
+- During a [soft reboot](/kernelsu/module#soft-reboot), the
+  `emulated-soft-reboot` stage runs before userspace services are stopped and
+  before `post-fs-data` and `metamount.sh` run again
 
 ### 符號連結機制
 
@@ -428,6 +446,6 @@ fsconfig_set_string(fs, "source", "KSU")?;  // 必需!
 
 ## 另請參閱
 
-- [模組指南](/zh-Hant/kernelsu/module) - 通用模組開發
-- [與 Magisk 的差異](/zh-Hant/kernelsu/difference-with-magisk) - 比較 KernelSU 和 Magisk
+- [模組指南](/kernelsu/module) - 通用模組開發
+- [與 Magisk 的差異](/kernelsu/difference-with-magisk) - 比較 KernelSU 和 Magisk
 - [如何建置](/guide/build) - 從原始碼建置 KernelSU

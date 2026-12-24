@@ -1,12 +1,29 @@
+---
+sidebar: { parent: /guide/build, order: 10 }
+description: How to run KernelSU on x86_64 kernels where syscall table hardening breaks the KernelSU syscall hook, and how to choose between the supported fixes.
+---
+
 # Hỗ trợ x86_64
 
-KernelSU hỗ trợ đầy đủ kiến trúc `x86_64`. Tuy nhiên, do các thay đổi bảo mật gần đây từ upstream kernel, việc tích hợp KernelSU trên các kernel `x86_64` hiện đại cần thêm xử lý để unified syscall dispatcher của chúng ta hoạt động chính xác.
+KernelSU hỗ trợ đầy đủ kiến trúc `x86_64`. Tuy nhiên, do các thay đổi bảo mật
+gần đây từ upstream kernel, việc tích hợp KernelSU trên các kernel `x86_64` hiện
+đại cần thêm xử lý để unified syscall dispatcher của chúng ta hoạt động chính
+xác.
 
 ## Vì sao nó bị hỏng?
 
-Trong các phiên bản kernel mới hơn, một [commit](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/commit/?id=1e3ad78334a69b36e107232e337f9d693dcc9df2) đã được thêm vào để tăng cường bảo vệ syscall table. Thay đổi này chuyển các nhánh gián tiếp trong đường đi của system call thành một loạt nhánh điều kiện trực tiếp.
+Trong các phiên bản kernel mới hơn, một
+[commit](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/commit/?id=1e3ad78334a69b36e107232e337f9d693dcc9df2)
+đã được thêm vào để tăng cường bảo vệ syscall table. Thay đổi này chuyển các
+nhánh gián tiếp trong đường đi của system call thành một loạt nhánh điều kiện
+trực tiếp.
 
-Cơ chế `syscall_hook` của KernelSU dựa vào việc sửa đổi các mục trong syscall table để các system call bị chặn có thể được chuyển đến unified dispatcher. Vì cơ chế hardening mới thay đổi đường đi của system call, kernel sẽ bỏ qua các thay đổi đó đối với syscall table. Nếu KernelSU cố tải và hook syscall table mà không xử lý giới hạn này đúng cách, nó sẽ không thể định tuyến lời gọi và sẽ chủ động hủy khởi tạo để tránh kernel panic.
+Cơ chế `syscall_hook` của KernelSU dựa vào việc sửa đổi các mục trong syscall
+table để các system call bị chặn có thể được chuyển đến unified dispatcher. Vì
+cơ chế hardening mới thay đổi đường đi của system call, kernel sẽ bỏ qua các
+thay đổi đó đối với syscall table. Nếu KernelSU cố tải và hook syscall table mà
+không xử lý giới hạn này đúng cách, nó sẽ không thể định tuyến lời gọi và sẽ chủ
+động hủy khởi tạo để tránh kernel panic.
 
 ## Cách khắc phục?
 
@@ -19,23 +36,35 @@ Bạn chỉ cần dùng một trong hai. Không áp dụng cả hai cùng lúc.
 
 ### Cách 1: Bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`
 
-KernelSU 3.3.0 đã giới thiệu cơ chế chính thức mới cho `x86_64`: tùy chọn build `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
+KernelSU 3.3.0 đã giới thiệu cơ chế chính thức mới cho `x86_64`: tùy chọn build
+`KSU_X86_PATCH_SYSCALL_DISPATCHER`.
 
-Khi tùy chọn này được bật, KernelSU sẽ tự động vá động hardened syscall dispatcher trong lúc chạy để syscall hook hoạt động mà không cần bộ vá mã nguồn kernel cũ. Đây là cách được khuyến nghị nếu bạn đang build kernel với KernelSU 3.3.0 hoặc mới hơn.
+Khi tùy chọn này được bật, KernelSU sẽ tự động vá động hardened syscall
+dispatcher trong lúc chạy để syscall hook hoạt động mà không cần bộ vá mã nguồn
+kernel cũ. Đây là cách được khuyến nghị nếu bạn đang build kernel với KernelSU
+3.3.0 hoặc mới hơn.
 
 ### Cách 2: Áp dụng bộ vá mã nguồn kernel cũ
 
-Nếu bạn không muốn bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`, bạn vẫn có thể tiếp tục dùng cách vá kernel như trước.
+Nếu bạn không muốn bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`, bạn vẫn có thể tiếp
+tục dùng cách vá kernel như trước.
 
-Để KernelSU hoạt động trên các kernel mới này, hãy áp dụng bản vá cho phép bỏ qua cơ chế syscall hardening cụ thể này.
+Để KernelSU hoạt động trên các kernel mới này, hãy áp dụng bản vá cho phép bỏ
+qua cơ chế syscall hardening cụ thể này.
 
-::: danger CẢNH BÁO BẢO MẬT
-Khi sử dụng một trong hai giải pháp này, bạn đang chủ động bỏ qua hoặc làm suy yếu một cơ chế giảm thiểu được thiết kế để chống lại các lỗ hổng speculative execution.
+::: danger CẢNH BÁO BẢO MẬT Khi sử dụng một trong hai giải pháp này, bạn đang
+chủ động bỏ qua hoặc làm suy yếu một cơ chế giảm thiểu được thiết kế để chống
+lại các lỗ hổng speculative execution.
 
-Điều này sẽ mở lại bề mặt tấn công nhánh gián tiếp cho system call. **Không sử dụng một trong hai giải pháp này nếu bạn đang chạy máy chủ production hoặc hệ thống yêu cầu bảo mật side-channel nghiêm ngặt.** Các giải pháp này chỉ dành cho môi trường thử nghiệm, nơi quyền root thông qua KernelSU được ưu tiên hơn cơ chế giảm thiểu lỗ hổng phần cứng cụ thể này.
-:::
+Điều này sẽ mở lại bề mặt tấn công nhánh gián tiếp cho system call. **Không sử
+dụng một trong hai giải pháp này nếu bạn đang chạy máy chủ production hoặc hệ
+thống yêu cầu bảo mật side-channel nghiêm ngặt.** Các giải pháp này chỉ dành cho
+môi trường thử nghiệm, nơi quyền root thông qua KernelSU được ưu tiên hơn cơ chế
+giảm thiểu lỗ hổng phần cứng cụ thể này. :::
 
-Hãy chọn và áp dụng các bản vá phù hợp với phiên bản kernel của bạn dưới đây. Các bản vá này tạo ra một tính năng có tên `X86_FEATURE_INDIRECT_SAFE` và có thể được kích hoạt bằng tham số dòng lệnh kernel `syscall_hardening=off`.
+Hãy chọn và áp dụng các bản vá phù hợp với phiên bản kernel của bạn dưới đây.
+Các bản vá này tạo ra một tính năng có tên `X86_FEATURE_INDIRECT_SAFE` và có thể
+được kích hoạt bằng tham số dòng lệnh kernel `syscall_hardening=off`.
 
 ```
 For kernel 6.6:
@@ -53,5 +82,8 @@ https://github.com/android-generic/kernel-zenith/commit/f5813e10b7630e1ccd86fc2c
 
 ## Nên chọn cách nào?
 
-- Nếu bạn đang dùng KernelSU 3.3.0 trở lên và có thể thay đổi cấu hình build của KernelSU, hãy bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
-- Nếu bạn muốn giữ quy trình vá kernel hiện tại, hãy tiếp tục dùng bộ vá mã nguồn ở trên.
+- Nếu bạn đang dùng KernelSU 3.3.0 trở lên và có thể thay đổi cấu hình build của
+  KernelSU, hãy bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
+- Nếu bạn muốn giữ quy trình vá kernel hiện tại, hãy tiếp tục dùng bộ vá mã
+  nguồn ở trên.
+

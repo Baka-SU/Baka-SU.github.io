@@ -1,12 +1,19 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: 元模块是一类可插拔的 KernelSU 模块，用于控制常规模块的挂载与安装方式。您可以了解如何使用此类模块（例如 meta-overlayfs），也可以自行构建。
+---
+
 # 元模块
 
-元模块是 KernelSU 的一项革新性功能，它将关键的模块系统能力从核心转移到可插拔模块中。这种架构转变在保持 KernelSU 稳定性和安全性的同时，为模块生态系统释放了更大的创新潜力。
+元模块是 KernelSU 的一项革新性功能，它将关键的模块系统能力从核心转移到可插拔模块中。这种架构转变在保持 KernelSU
+稳定性和安全性的同时，为模块生态系统释放了更大的创新潜力。
 
 ## 什么是元模块?
 
 元模块是一种特殊类型的 KernelSU 模块，为模块系统提供核心基础设施功能。与常规模块不同，元模块控制常规模块的*安装和挂载方式*。
 
-元模块是一种基于插件的扩展机制，允许完全自定义 KernelSU 的模块管理基础设施。通过将挂载和安装逻辑委托给元模块，KernelSU 避免成为脆弱的检测点，同时支持多样化的实现策略。
+元模块是一种基于插件的扩展机制，允许完全自定义 KernelSU 的模块管理基础设施。通过将挂载和安装逻辑委托给元模块，KernelSU
+避免成为脆弱的检测点，同时支持多样化的实现策略。
 
 **主要特征:**
 
@@ -39,9 +46,8 @@
 - **模块化**: 独立于 KernelSU 版本更新实现
 - **定制化**: 为特定设备或用例创建专门的解决方案
 
-::: warning 重要
-如果没有安装元模块，依赖挂载的模块，其挂载功能将不会生效。新安装的 KernelSU 需要安装元模块(如 `meta-overlayfs`)才能使模块正常工作。
-:::
+::: warning 重要 如果没有安装元模块，依赖挂载的模块，其挂载功能将不会生效。新安装的 KernelSU 需要安装元模块(如
+`meta-overlayfs`)才能使模块正常工作。 :::
 
 ## 对于用户
 
@@ -63,9 +69,7 @@
 
 ### 卸载元模块
 
-::: danger 警告
-卸载元模块会影响**所有**模块。移除后，模块将不再被挂载，直到您安装另一个元模块。
-:::
+::: danger 警告 卸载元模块会影响**所有**模块。移除后，模块将不再被挂载，直到您安装另一个元模块。 :::
 
 卸载步骤:
 
@@ -99,8 +103,7 @@
 - **挂载需要元模块**: 模块中的 `system` 目录只有在用户安装了提供挂载功能的元模块时才会被挂载
 - **无需更改代码**: 现有模块无需修改即可继续工作
 
-::: tip
-如果您熟悉 Magisk 模块开发，您的模块在安装元模块后将在 KernelSU 中以相同方式工作，因为它提供了 Magisk 兼容的挂载。
+::: tip 如果您熟悉 Magisk 模块开发，您的模块在安装元模块后将在 KernelSU 中以相同方式工作，因为它提供了 Magisk 兼容的挂载。
 :::
 
 ## 对于元模块开发者
@@ -113,15 +116,19 @@
 
 ```txt
 id=meta-example
-name=My Custom Metamodule
+name=我的自定义元模块
 version=1.0
 versionCode=1
-author=Your Name
-description=Custom module mounting implementation
+author=你的名字
+description=自定义模块挂载实现
 metamodule=1
 ```
 
 `metamodule=1`(或 `metamodule=true`)属性将此模块标记为元模块。没有此属性，模块将被视为常规模块。
+
+- `metamodule=1`（或 `metamodule=true`）属性将此模块标记为元模块。若缺少该属性，该模块将被视为普通模块。
+- **命名规范**：强烈建议将元模块（metamodule）的 ID 命名为以 `meta-` 开头的形式（例如
+  `meta-overlayfs`、`meta-magicmount`、`meta-custom`）。这有助于用户轻松识别元模块，并可避免与普通模块发生命名冲突。
 
 ### 文件结构
 
@@ -169,8 +176,7 @@ meta-example/
 - 检查 `skip_mount` 标志
 - 处理特定模块的挂载要求
 
-::: danger 关键要求
-执行挂载操作时，**必须**将源/设备名称设置为 `"KSU"`。这将挂载标识为属于 KernelSU。
+::: danger 关键要求 执行挂载操作时，**必须**将源/设备名称设置为 `"KSU"`。这将挂载标识为属于 KernelSU。
 
 **示例(正确):**
 
@@ -184,8 +190,7 @@ mount -t overlay -o lowerdir=/lower，upperdir=/upper，workdir=/work KSU /targe
 fsconfig_set_string(fs， "source"， "KSU")?;
 ```
 
-这对于 KernelSU 正确识别和管理其挂载至关重要。
-:::
+这对于 KernelSU 正确识别和管理其挂载至关重要。 :::
 
 **示例脚本:**
 
@@ -210,23 +215,26 @@ done
 
 **目的**: 自定义常规模块的安装方式。
 
-::: warning
-如果元模块提供了 `metainstall.sh`，**必须在该脚本中调用 `install_module`**，否则安装程序不会执行常规模块安装包中的 `customize.sh`。
-:::
+::: warning 如果元模块提供了 `metainstall.sh`，**必须在该脚本中调用
+`install_module`**，否则安装程序不会执行常规模块安装包中的 `customize.sh`。 :::
 
-**执行时机**: 在模块安装期间，文件提取后但安装完成前。此脚本被内置安装程序**source**(而非执行)，类似于 `customize.sh` 的工作方式。
+**执行时机**: 在模块安装期间，文件提取后但安装完成前。此脚本被内置安装程序**source**(而非执行)，类似于 `customize.sh`
+的工作方式。
 
 **环境变量和函数:**
 
 此脚本继承内置 `install.sh` 的所有变量和函数:
 
-- **变量**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE` 等
+- **变量**:
+  `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE`
+  等
 
 - **函数**:
   - `ui_print <msg>` - 向控制台打印消息
   - `abort <msg>` - 打印错误并终止安装
   - `set_perm <target> <owner> <group> <permission> [context]` - 设置文件权限
-  - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]` - 递归设置权限
+  - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
+    - 递归设置权限
   - `install_module` - 调用内置模块安装过程
 
 **用例:**
@@ -239,7 +247,9 @@ done
 
 **注意**: 安装元模块本身时**不会**调用此脚本。
 
-**热安装**: `metainstall.sh` 返回后，KernelSU 会自行处理[热安装](/zh-Hans/kernelsu/module#hot-install)请求。如果你的元模块自己实现了热安装，请在 `KSU_HAS_HOT_INSTALL` 为 `true` 时跳过。
+**热安装**: `metainstall.sh` 返回后，KernelSU
+会自行处理[热安装](/kernelsu/module#hot-install)请求。如果你的元模块自己实现了热安装，请在
+`KSU_HAS_HOT_INSTALL` 为 `true` 时跳过。
 
 #### 3. metauninstall.sh - 清理钩子
 
@@ -307,7 +317,8 @@ boot-completed 阶段:
 - 元模块生命周期脚本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh`、`emulated-soft-reboot.sh`)始终在常规模块脚本之前运行
 - `.d` 目录中的通用脚本在元模块脚本之前运行
 - `post-mount` 阶段在挂载完成后运行
-- 在[软重启](/zh-Hans/kernelsu/module#soft-reboot)期间，`emulated-soft-reboot` 阶段在停止用户空间服务及重新运行 `post-fs-data`、`metamount.sh` 之前执行
+- 在[软重启](/kernelsu/module#soft-reboot)期间，`emulated-soft-reboot` 阶段在停止用户空间服务及重新运行
+  `post-fs-data`、`metamount.sh` 之前执行
 
 ### 符号链接机制
 
@@ -432,6 +443,6 @@ fsconfig_set_string(fs， "source"， "KSU")?;  // 必需!
 
 ## 另请参阅
 
-- [模块指南](/zh-Hans/kernelsu/module) - 通用模块开发
-- [与 Magisk 的区别](/zh-Hans/kernelsu/difference-with-magisk) - 比较 KernelSU 和 Magisk
-- [如何构建](/zh-Hans/guide/build) - 从源代码构建 KernelSU
+- [模块指南](/kernelsu/module) - 通用模块开发
+- [与 Magisk 的区别](/kernelsu/difference-with-magisk) - 比较 KernelSU 和 Magisk
+- [如何构建](/guide/build) - 从源代码构建 KernelSU

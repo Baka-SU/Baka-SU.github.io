@@ -1,6 +1,12 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: KernelSU 内置的为 KernelSU 模块准备的键值对配置，支持通过 ksud module config 命令管理持久性和临时性配置值。
+---
+
 # 模块配置
 
-KernelSU 提供了一个内置的配置系统,允许模块存储持久化或临时的键值设置。配置以二进制格式存储在 `/data/adb/ksu/module_configs/<module_id>/`,具有以下特性:
+KernelSU 提供了一个内置的配置系统,允许模块存储持久化或临时的键值设置。配置以二进制格式存储在
+`/data/adb/ksu/module_configs/<module_id>/`,具有以下特性:
 
 ## 配置类型
 
@@ -11,7 +17,8 @@ KernelSU 提供了一个内置的配置系统,允许模块存储持久化或临�
 
 ## 在模块脚本中使用配置
 
-所有模块脚本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` 等)运行时都会设置 `KSU_MODULE` 环境变量为模块 ID。您可以使用 `ksud module config` 命令来管理模块的配置:
+所有模块脚本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` 等)运行时都会设置 `KSU_MODULE`
+环境变量为模块 ID。您可以使用 `ksud module config` 命令来管理模块的配置:
 
 ```bash
 # 获取配置值
@@ -85,8 +92,7 @@ ksud module config clear --temp
 - 对于应在重启后保留的用户偏好,使用持久配置
 - 对于应在启动时重置的运行时状态或功能开关,使用临时配置
 - 在脚本中使用配置值之前验证它们
-- 使用 `ksud module config list` 命令调试配置问题
-:::
+- 使用 `ksud module config list` 命令调试配置问题 :::
 
 ## 高级功能
 
@@ -108,7 +114,8 @@ ksud module config set override.description "在管理器中显示的自定义�
 
 ### 声明管理的功能
 
-模块可以使用 `manage.<feature>` 配置模式声明它们管理的 KernelSU 功能。支持的功能对应于 KernelSU 内部的 `FeatureId` 枚举:
+模块可以使用 `manage.<feature>` 配置模式声明它们管理的 KernelSU 功能。支持的功能对应于 KernelSU 内部的
+`FeatureId` 枚举:
 
 **支持的功能:**
 - `su_compat` - SU 兼容模式
@@ -135,6 +142,5 @@ ksud module config delete manage.su_compat
 - 防止多个模块尝试管理同一功能时发生冲突
 - 更好地协调模块与核心 KernelSU 功能之间的关系
 
-::: warning 仅支持预定义功能
-仅使用上面列出的预定义功能名称(`su_compat`、`kernel_umount`)。这些对应于实际的 KernelSU 内部功能。使用其他功能名称不会导致错误,但没有任何功能作用。
-:::
+::: warning 仅支持预定义功能 仅使用上面列出的预定义功能名称(`su_compat`、`kernel_umount`)。这些对应于实际的
+KernelSU 内部功能。使用其他功能名称不会导致错误,但没有任何功能作用。 :::

@@ -1,3 +1,8 @@
+---
+sidebar: { group: KernelSU, order: 5 }
+description: KernelSU 的一些鲜为人知的功能，例如从 /data/adb/ksu/.ksurc 加载用于 su 的自定义 shell rc 文件。
+---
+
 # 隐藏功能
 
 ## ksurc
