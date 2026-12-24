@@ -194,6 +194,10 @@ webuiIcon=<path> (optional)
 выполняется ли сценарий в KernelSU или в Magisk. Если скрипт выполняется в
 KernelSU, то это значение будет равно true. :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### каталог `system`
 
 После загрузки системы содержимое этого каталога будет наложено поверх раздела
@@ -522,6 +526,8 @@ ABI устройства, или вам необходимо установит�
 - `KSU` (bool): переменная, отмечающая, что скрипт выполняется в окружении
   KernelSU, причем значение этой переменной всегда будет true. Ее можно
   использовать для различения KernelSU и Magisk.
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): строка версии текущего установленного KernelSU (например,
   `v0.4.0`)
 - `KSU_VER_CODE` (int): код версии текущего установленного KernelSU в

@@ -194,6 +194,10 @@ dẫn mô-đun của bạn trong tập lệnh.
 định xem tập lệnh đang chạy trong KernelSU hay Magisk. Nếu chạy trong KernelSU,
 giá trị này sẽ được đặt thành true. :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### thư mục `system`
 
 Nội dung của thư mục này sẽ được phủ lên trên phân vùng /system của hệ thống sau
@@ -518,6 +522,8 @@ Tập lệnh `customize.sh` chạy trong shell `ash` BusyBox của KernelSU vớ
 - `KSU` (bool): biến để đánh dấu script đang chạy trong môi trường KernelSU, và
   giá trị của biến này sẽ luôn đúng. Bạn có thể sử dụng nó để phân biệt giữa
   KernelSU và Magisk.
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (chuỗi): chuỗi phiên bản của KernelSU được cài đặt hiện tại (ví dụ:
   `v0.4.0`)
 - `KSU_VER_CODE` (int): mã phiên bản của KernelSU được cài đặt hiện tại trong

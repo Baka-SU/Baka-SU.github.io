@@ -202,6 +202,10 @@ webuiIcon=<path> (optional)
 पता करने के लिए आप environment variable `KSU` इस्तेमाल कर सकते हैं। KernelSU में
 चलने पर इसकी वैल्यू `true` सेट होगी। :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### `system` डायरेक्टरी
 
 सिस्टम के बूट होने के बाद इस डायरेक्टरी की सामग्री सिस्टम के `/system` पार्टीशन
@@ -542,6 +546,8 @@ permissions/secontext सेट करने हों।
 - `KSU` (bool): यह बताने वाला variable कि स्क्रिप्ट KernelSU environment में चल
   रही है; इस variable की वैल्यू हमेशा true होगी। आप इसका इस्तेमाल KernelSU और
   Magisk में फ़र्क़ करने के लिए कर सकते हैं।
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): फ़िलहाल इंस्टॉल KernelSU की वर्शन string (जैसे `v0.4.0`)।
 - `KSU_VER_CODE` (int): फ़िलहाल इंस्टॉल KernelSU का userspace में वर्शन कोड
   (जैसे `10672`)।

@@ -156,15 +156,12 @@ webuiIcon=<path> (可选)
 
 在您的模块的所有脚本中，请使用`MODDIR=${0%/*}`来获取您的模块的基本目录路径；请勿在脚本中硬编码您的模块路径。
 
-:::tip 与 Magisk 的差异 你可以通过环境变量 `KSU` 来判断脚本是运行在 
-KernelSU 还是 Magisk 中，如果运行在
+:::tip 与 Magisk 的差异 你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在
 KernelSU，这个值会被设置为 `true`。 :::
 
-:::tip 与 KernelSU 的差异
-你可以通过 `BAKASU` 来判断脚本是运行在 
-BakaSU 中，如果运行在 
-BakaSU，这个值会被设置为 `true`。
-:::
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
 
 ### `system` 目录
 
@@ -418,7 +415,8 @@ module.zip
 #### 变量
 
 - `KSU` (bool): 标记此脚本运行在 KernelSU 环境下，此变量的值将永远为 `true`，你可以通过它区分 Magisk。
-- `BAKASU` (bool): 标记此脚本运行在 BAKASU 环境下，此变量的值将永远为 `true`，你可以通过它区分 BakaSU。
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): KernelSU 当前的版本名字 (如： `v0.4.0`)
 - `KSU_VER_CODE` (int): KernelSU 用户空间当前的版本号 (如. `10672`)
 - `KSU_KERNEL_VER_CODE` (int): KernelSU 内核空间当前的版本号 (如. `10672`)
@@ -639,7 +637,7 @@ ksud soft-reboot:
 `emulated-soft-reboot.d/` -> 元模块 -> 已启用常规模块的顺序运行。整个阶段共享 5 秒等待超时；超时后 `ksud`
 会停止等待并继续后续流程，不会杀掉仍在运行的脚本。
 
-## Late-load 模式 {#late-load-mode}
+## Late-load mode {#late-load-mode}
 
 除了上述标准启动流程外，KernelSU 还支持 **late-load 模式**，用于 LKM（可加载内核模块）场景。在该模式下，KernelSU
 内核模块在**系统完全启动后**加载，而非在 init 过程中加载。
@@ -655,7 +653,7 @@ ksud soft-reboot:
 
 ### 与标准启动的差异
 
-| 行为                                           | 标准启动 |    Late-load 模式    |
+| 行为                                           | 标准启动 |   Late-load mode   |
 | -------------------------------------------- | :--: | :----------------: |
 | 内核模块由 init (PID 1) 加载                        |  是   |      否（启动后加载）      |
 | initrc 注入（模块 `.rc` 文件注入 init.rc）             |  是   |        不可用         |

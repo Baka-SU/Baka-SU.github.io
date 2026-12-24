@@ -191,6 +191,10 @@ dalam skrip.
 untuk menentukan apakah skrip berjalan di KernelSU atau Magisk. Jika berjalan di
 KernelSU, nilai ini akan disetel ke true. :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### `system` directory
 
 Isi direktori ini akan dihamparkan di atas partisi sistem /sistem setelah sistem
@@ -517,6 +521,8 @@ Mandiri" diaktifkan. Variabel dan fungsi berikut tersedia:
 - `KSU` (bool): variabel untuk menandai bahwa skrip berjalan di lingkungan
   KernelSU, dan nilai variabel ini akan selalu benar. Anda dapat menggunakannya
   untuk membedakan antara KernelSU dan Magisk.
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): string versi dari KernelSU yang diinstal saat ini (mis.
   `v0.4.0`)
 - `KSU_VER_CODE` (int): kode versi KernelSU yang terpasang saat ini di ruang
