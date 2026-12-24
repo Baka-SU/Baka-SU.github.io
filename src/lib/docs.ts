@@ -6,15 +6,51 @@ export type Doc = CollectionEntry<"docs">;
 
 export const SITE = "https://bakasu.org";
 export const isHome = (doc: Doc) => doc.data.layout === "home";
-export const isChinese = (doc: Doc) => doc.id.startsWith("zh-Hans/");
 // Pages are routed by id; `foo/index` is served as `foo`.
 export const pagePath = (id: string) => "/" + id.replace(/(^|\/)index$/, "");
-export const localeOf = (doc: Doc) => {
-  const first = doc.id.split('/')[0];
-  return /^(?:[a-z]{2,3})(?:-[A-Z][A-Za-z]{1,3})?$/.test(first) ? first : 'en';
+
+// Weblate can emit either BCP 47 directory names (`es-ES`, `zh-Hant`) or its
+// own defaults (`es`, `pt_BR`, `zh_Hant`). Normalize both to the canonical
+// locale used by the site and existing routes.
+const LOCALES = [
+  "en",
+  "bn-BD",
+  "es-ES",
+  "hi-IN",
+  "id-ID",
+  "ja-JP",
+  "pt-BR",
+  "ru-RU",
+  "vi-VN",
+  "zh-Hans",
+  "zh-Hant",
+] as const;
+const LOCALE_BY_KEY = new Map(LOCALES.map((locale) => [locale.toLowerCase(), locale]));
+const LOCALE_BY_BASE = new Map([
+  ["bn", "bn-BD"],
+  ["es", "es-ES"],
+  ["hi", "hi-IN"],
+  ["id", "id-ID"],
+  ["ja", "ja-JP"],
+  ["pt", "pt-BR"],
+  ["ru", "ru-RU"],
+  ["vi", "vi-VN"],
+  ["zh", "zh-Hans"],
+]);
+export const normalizeLocale = (value: string): string | undefined => {
+  const key = value.replace(/_/g, "-").toLowerCase();
+  return LOCALE_BY_KEY.get(key) ?? LOCALE_BY_BASE.get(key);
 };
+export const localeOf = (doc: Doc) => {
+  const first = doc.id.split("/")[0];
+  // English entries have no locale prefix because `en/` is stripped by the
+  // content loader; other entries start with their locale directory.
+  return normalizeLocale(first) ?? "en";
+};
+export const isChinese = (doc: Doc) => localeOf(doc) === "zh-Hans";
 // Route without the language prefix, shared by both translations.
-export const sharedPath = (doc: Doc) => pagePath(localeOf(doc) === "en" ? doc.id : doc.id.slice(doc.id.indexOf("/") + 1)).replace(/\/$/, "") || "/";
+export const sharedPath = (doc: Doc) =>
+  pagePath(localeOf(doc) === "en" ? doc.id : doc.id.slice(doc.id.indexOf("/") + 1)).replace(/\/$/, "") || "/";
 
 export async function getPages() {
   return (await getCollection("docs")).filter((doc) => !isHome(doc));

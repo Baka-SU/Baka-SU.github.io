@@ -1,4 +1,4 @@
-import { docMeta, isChinese, pagePath, localeOf, isHome } from "./docs";
+import { docMeta, isChinese, pagePath, localeOf, isHome, sharedPath } from "./docs";
 import { buildNavigation } from "./navigation-tree.mjs";
 export { topNavigation } from "./top-navigation";
 import { getCollection } from "astro:content";
@@ -8,14 +8,31 @@ const entries = await getCollection("docs");
 const pages = entries.filter(page => !isHome(page) && ["en", "zh-Hans"].includes(localeOf(page)));
 const languages = [...new Set(entries.map(localeOf))].sort();
 export const routes = new Set(entries.map(page => pagePath(page.id).replace(/\/$/, "") || "/"));
-const localized = (path: string, lang: Language) => prefix(lang) + (path === "/" ? "" : path) || "/";
-export const href = (path: string, lang: Language) => {
-  const url = localized(path, lang);
-  return routes.has(url) ? url : path;
-};
+
+const routeKey = (path: string) => path.replace(/\/$/, "") || "/";
+const routeByLanguage = new Map<string, Map<string, string>>();
+const canonicalRoute = (path: string, lang: Language) =>
+  pagePath(lang === "en" ? path.replace(/^\//, "") : `${lang}${path === "/" ? "" : path}`);
+for (const entry of entries) {
+  const lang = localeOf(entry);
+  const page = sharedPath(entry);
+  const route = routeKey(pagePath(entry.id));
+  const languageRoutes = routeByLanguage.get(lang) ?? new Map<string, string>();
+  routeByLanguage.set(lang, languageRoutes);
+  const existing = languageRoutes.get(page);
+  // If both the old (`es-ES/...`) and new (`es/...`) directory exist for the
+  // same page, prefer the canonical directory; otherwise keep whichever route
+  // Weblate actually generated.
+  if (!existing || route === routeKey(canonicalRoute(page, lang))) {
+    languageRoutes.set(page, route);
+  }
+}
+
+export const routeFor = (path: string, lang: Language) => routeByLanguage.get(lang)?.get(routeKey(path)) ?? null;
+export const href = (path: string, lang: Language) => routeFor(path, lang) ?? path;
 export const alternatives = (path: string) => languages
-  .map(lang => ({ lang, url: localized(path, lang) }))
-  .filter(item => routes.has(item.url));
+  .map(lang => ({ lang, url: routeFor(path, lang) }))
+  .filter((item): item is { lang: Language; url: string } => Boolean(item.url));
 export const languageName = (lang: string) => new Intl.DisplayNames([lang], { type: "language" }).of(lang);
 export interface NavItem {
   title: [string, string];
