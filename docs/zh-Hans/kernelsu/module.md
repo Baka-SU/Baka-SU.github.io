@@ -163,7 +163,7 @@ KernelSU，这个值会被设置为 `true`。 :::
 你可以通过 `BAKASU` 来判断脚本是运行在 BakaSU 中，如果运行在 BakaSU，这个值会被设置为 `true`。
 :::
 
-### `system` 目录 {#system-directories}
+### `system` 目录
 
 这个目录的内容会在系统启动后，以 `overlayfs` 的方式叠加在系统的 `/system` 分区之上，这意味着：
 
