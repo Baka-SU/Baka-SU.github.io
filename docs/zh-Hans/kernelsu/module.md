@@ -159,6 +159,10 @@ webuiIcon=<path> (可选)
 :::tip 与 Magisk 的差异 你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在
 KernelSU，这个值会被设置为 `true`。 :::
 
+:::tip 与 KernelSU 的差异
+你可以通过 `BAKASU` 来判断脚本是运行在 BakaSU 中，如果运行在 BakaSU，这个值会被设置为 `true`。
+:::
+
 ### `system` 目录
 
 这个目录的内容会在系统启动后，以 `overlayfs` 的方式叠加在系统的 `/system` 分区之上，这意味着：
@@ -411,6 +415,7 @@ module.zip
 #### 变量
 
 - `KSU` (bool): 标记此脚本运行在 KernelSU 环境下，此变量的值将永远为 `true`，你可以通过它区分 Magisk。
+- `BAKASU` (bool): 标记此脚本运行在 BAKASU 环境下，此变量的值将永远为 `true`，你可以通过它区分 BakaSU。
 - `KSU_VER` (string): KernelSU 当前的版本名字 (如： `v0.4.0`)
 - `KSU_VER_CODE` (int): KernelSU 用户空间当前的版本号 (如. `10672`)
 - `KSU_KERNEL_VER_CODE` (int): KernelSU 内核空间当前的版本号 (如. `10672`)

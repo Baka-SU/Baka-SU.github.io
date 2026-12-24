@@ -149,6 +149,10 @@ In all scripts of your module, please use `MODDIR=${0%/*}` to get your module's 
 You can use the environment variable `KSU` to determine if a script is running in KernelSU or Magisk. If running in KernelSU, this value will be set to `true`.
 :::
 
+::: tip DIFFERENCE WITH KERNELSU
+You can use the environment variable `BAKASU` to determine if a script is running in BakaSU. If running in BakaSU, this value will be set to `true`.
+:::
+
 ### `system` directory
 
 KernelSU delegates mounting the `system` directory to a metamodule. The following examples assume you have installed `meta-overlayfs`, which uses OverlayFS to layer the module's `system` directory over `/system` at boot:
@@ -373,6 +377,7 @@ The `customize.sh` script runs in KernelSU's BusyBox `ash` shell with Standalone
 #### Variables
 
 - `KSU` (bool): a variable to mark that the script is running in the KernelSU environment, and the value of this variable will always be true. You can use it to distinguish between KernelSU and Magisk.
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU environment, and the value of this variable will always be true.
 - `KSU_VER` (string): the version string of currently installed KernelSU (e.g. `v0.4.0`).
 - `KSU_VER_CODE` (int): the version code of currently installed KernelSU in userspace (e.g. `10672`).
 - `KSU_KERNEL_VER_CODE` (int): the version code of currently installed KernelSU in kernel space (e.g. `10672`).
