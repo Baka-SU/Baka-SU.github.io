@@ -29,7 +29,7 @@ these branches. :::
 
 Now BakaSU release artifacts have some notes on its filename as follows:
 
-- `arm64`(without `wear`) is recommended for most devices.
+- `arm64`(without `wear`) is recommended for **most devices**.
 - `-wear` is manager for wearable devices (Wear OS). Do not use the `-wear`
   version for non-wearable devices.
 - `universal` is a universal APK compatible with all supported architectures.
@@ -47,9 +47,9 @@ BakaSU provides the following two installation methods:
 
 ### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
 
-Although the BakaSU Manager has a built-in AnyKernel3 installation method, this
-option will not be displayed if the Manager does not have ROOT access. You may
-need to perform the following steps to enable it
+Although the BakaSU Manager has a built-in `AnyKernel3` installation method,
+this option will not be displayed if the Manager does **NOT** have ROOT access.
+You may need to perform the following steps to enable it
 
 1. Flash AnyKernel3 after LKM installation to grant root.
 
@@ -68,7 +68,7 @@ to run it on PC, you can try the second option.
 
 ##### Preparation
 
-1. Get your device's stock boot.img. You can get it from your device
+1. Get your device's stock `boot.img`. You can get it from your device
    manufacturers. You may need
    [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
 2. Unpack the AnyKernel3 package and get the `Image` file, which is the kernel

@@ -164,6 +164,10 @@ webuiIcon=<path> (optional)
 ::: tip Magisk との違い 環境変数 `KSU` を使用すると、スクリプトが KernelSU と Magisk
 どちらで実行されているかを判断できます。KernelSU で実行されている場合、この値は `true` に設定されます。 :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### `system` ディレクトリ
 
 このディレクトリの内容は、システムの起動後に OverlayFS を使用してシステムの /system パーティションの上にオーバーレイされます：
@@ -454,6 +458,8 @@ module.zip
 
 - `KSU` (bool): スクリプトが KernelSU 環境で実行されていることを示すための変数で、この変数の値は常に true
   になります。KernelSU と Magisk を区別するために使用できます。
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): 現在インストールされている KernelSU のバージョン文字列 (例: `v0.4.0`)
 - `KSU_VER_CODE` (int): ユーザー空間に現在インストールされているKernelSUのバージョンコード (例: `10672`)
 - `KSU_KERNEL_VER_CODE` (int): 現在インストールされている KernelSU

@@ -192,6 +192,10 @@ script চালাতে চাইলে `boot-completed.sh` ব্যবহা
 বোঝার জন্য `KSU` environment variable ব্যবহার করতে পারেন। KernelSU-তে চললে এর
 মান `true` সেট করা থাকবে। :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### `system` ডিরেক্টরি
 
 সিস্টেম boot হওয়ার পর এই ডিরেক্টরির কনটেন্ট সিস্টেমের `/system` পার্টিশনের ওপরে
@@ -524,6 +528,8 @@ shell-এ চলে। নিচের variable ও function-গুলো ব্
 - `KSU` (bool): script-টি KernelSU environment-এ চলছে তা বোঝানোর variable; এর
   মান সব সময় true হবে। KernelSU ও Magisk-কে আলাদা করে চিনতে এটি ব্যবহার করতে
   পারেন।
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): বর্তমানে ইনস্টল থাকা KernelSU-এর version string (যেমন
   `v0.4.0`)।
 - `KSU_VER_CODE` (int): userspace-এ বর্তমানে ইনস্টল থাকা KernelSU-এর version

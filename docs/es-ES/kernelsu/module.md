@@ -203,6 +203,10 @@ en los scripts.
 determinar si un script se está ejecutando en KernelSU o en Magisk. Si se
 ejecuta en KernelSU, su valor será `true`. :::
 
+::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+to determine if a script is running in BakaSU. If running in BakaSU, this value
+will be set to `true`. :::
+
 ### Directorio `system`
 
 El contenido de este directorio se superpondrá a la partición `/system` del
@@ -556,6 +560,8 @@ funciones:
 - `KSU` (bool): una variable que indica que el script se está ejecutando en el
   entorno de KernelSU; su valor siempre será true. Puedes usarla para distinguir
   entre KernelSU y Magisk.
+- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
+  environment, and the value of this variable will always be true.
 - `KSU_VER` (string): la cadena de versión del KernelSU instalado actualmente
   (p. ej., `v0.4.0`).
 - `KSU_VER_CODE` (int): el código de versión del KernelSU instalado actualmente

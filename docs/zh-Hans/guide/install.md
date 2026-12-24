@@ -24,7 +24,7 @@ release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&lo
 
 BakaSU 的管理器文件有如下注意事项：
 
-- `arm64`(不带`wear`)适用于**大多数设备**。
+- `arm64`(without `wear`) is recommended for **most devices**.
 - `-wear`适用于可穿戴设备(Wear OS)。请勿在非可穿戴设备上使用`-wear`版本。
 - `universal`是 universal APK，兼容所有支持架构的包。但是，它的文件大小比架构特定的包要大很多，因此建议使用架构特定的包。
 
@@ -38,8 +38,9 @@ BakaSU 提供了以下两种安装方式：
 
 ### GKI2/GKI1/非GKI内核（AnyKernel3）安装 {#builtin}
 
-BakaSU 管理器虽然内置了 `AnyKernel3`
-的安装方式，但是在管理器未获得**ROOT权限**时，这个安装方法不会被显示出来。您可能需要以下操作才可使用
+Although the BakaSU Manager has a built-in `AnyKernel3` installation method,
+this option will not be displayed if the Manager does **NOT** have ROOT access.
+You may need to perform the following steps to enable it
 
 1. 通过 LKM 安装获取root后再进行刷入 AnyKernel3 包。
 
@@ -57,8 +58,9 @@ Magisk 官方提供的 `magiskboot` 只能运行在 Android/Linux 设备上，�
 
 ##### 准备
 
-1. 获取你手机的原厂 `boot.img`；你可以通过你手机的线刷包解压后直接获取，如果你是卡刷包，则你也许需要使用
-   [payload-dumper-go](https://github.com/ssut/payload-dumper-go)。
+1. Get your device's stock `boot.img`. You can get it from your device
+   manufacturers. You may need
+   [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
 2. 解压 AnyKernel3 压缩包并获取 `Image` 文件，该文件即为 KernelSU 的内核文件。
 
 ##### 在 Android 设备上使用 magiskboot {#using-magiskboot-on-Android-devices}
