@@ -653,25 +653,25 @@ ksud soft-reboot:
 
 ### 与标准启动的差异
 
-| 行为                                           | 标准启动 |   Late-load mode   |
-| -------------------------------------------- | :--: | :----------------: |
-| 内核模块由 init (PID 1) 加载                        |  是   |      否（启动后加载）      |
-| initrc 注入（模块 `.rc` 文件注入 init.rc）             |  是   |        不可用         |
-| preinit（模块 `preinit/preinit.conf`）           |  是   |        不可用         |
-| ksud 的 kprobe 钩子 (execve/read/fstat/input)   |  是   |         跳过         |
-| 安全模式检测（音量键）                                  |  是   |        始终禁用        |
-| 启动日志抓取 (logcat/dmesg)                        |  是   |         跳过         |
-| Magisk 共存检测                                  |  是   |         跳过         |
-| `post-fs-data` 事件通知内核                        |  是   |         跳过         |
-| `boot-completed` 事件通知内核                      |  是   |      初始化时直接设置      |
-| `post-fs-data.sh` / `post-fs-data.d/` 脚本     |  是   | 由 `late-load` 阶段替代 |
-| `system.prop` 加载                             |  是   |         是          |
-| OverlayFS 挂载（metamodule）                     |  是   |         是          |
-| `post-mount.sh` / `post-mount.d/` 脚本         |  是   |         是          |
-| `service.sh` / `service.d/` 脚本               |  是   |         是          |
-| `boot-completed.sh` / `boot-completed.d/` 脚本 |  是   |         是          |
-| `KSU_LATE_LOAD` 环境变量                         | 未设置  |      设置为 `1`       |
-| 内核 info 标志位 `0x4`                            | 未设置  |        已设置         |
+| 行为                                           |  标准启动   |   Late-load mode   |
+| -------------------------------------------- | :-----: | :----------------: |
+| 内核模块由 init (PID 1) 加载                        |   Yes   |      否（启动后加载）      |
+| initrc 注入（模块 `.rc` 文件注入 init.rc）             |   Yes   |    Unavailable     |
+| preinit（模块 `preinit/preinit.conf`）           |   Yes   |    Unavailable     |
+| ksud 的 kprobe 钩子 (execve/read/fstat/input)   |   Yes   |      Skipped       |
+| 安全模式检测（音量键）                                  |   Yes   |        始终禁用        |
+| 启动日志抓取 (logcat/dmesg)                        |   Yes   |      Skipped       |
+| Magisk 共存检测                                  |   Yes   |      Skipped       |
+| `post-fs-data` 事件通知内核                        |   Yes   |      Skipped       |
+| `boot-completed` 事件通知内核                      |   Yes   |      初始化时直接设置      |
+| `post-fs-data.sh` / `post-fs-data.d/` 脚本     |   Yes   | 由 `late-load` 阶段替代 |
+| `system.prop` 加载                             |   Yes   |        Yes         |
+| OverlayFS 挂载（metamodule）                     |   Yes   |        Yes         |
+| `post-mount.sh` / `post-mount.d/` 脚本         |   Yes   |        Yes         |
+| `service.sh` / `service.d/` 脚本               |   Yes   |        Yes         |
+| `boot-completed.sh` / `boot-completed.d/` 脚本 |   Yes   |        Yes         |
+| `KSU_LATE_LOAD` 环境变量                         | Not set |      设置为 `1`       |
+| 内核 info 标志位 `0x4`                            | Not set |        已设置         |
 
 ### 脚本执行顺序
 
