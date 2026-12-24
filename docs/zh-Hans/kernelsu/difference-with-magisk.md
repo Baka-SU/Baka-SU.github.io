@@ -1,30 +1,45 @@
+---
+sidebar: { group: KernelSU, order: 5 }
+description: KernelSU 与 Magisk 模块之间的异同，涵盖了两者共用的模块格式、启动脚本，以及 KernelSU 特有的行为表现。
+---
+
 # KernelSU 模块与 Magisk 的差异 {#title}
 
-虽然 KernelSU 模块与 Magisk 模块有很多相似之处，但由于它们的实现机制完全不同，因此不可避免地会有一些差异；如果你希望你的模块能同时在 Magisk 与 KernelSU 中运行，那么你必须了解这些差异。
+虽然 KernelSU 模块与 Magisk 模块有很多相似之处，但由于它们的实现机制完全不同，因此不可避免地会有一些差异；如果你希望你的模块能同时在
+Magisk 与 KernelSU 中运行，那么你必须了解这些差异。
 
 ## 相同之处 {#similarities}
 
-- 模块文件格式: 都以 zip 的方式组织模块，并且模块的格式几乎相同
-- 模块安装目录: 都在 `/data/adb/modules`
-- systemless: 都支持通过模块的形式以 systemless 修改 /system
+- **模块文件格式**: 都以 zip 的方式组织模块，并且模块的格式几乎相同
+- **模块安装目录**: 都在 `/data/adb/modules`
+- **systemless**: 都支持通过模块的形式以 systemless 修改 `/system`
 - `post-fs-data.sh`: 执行时机完全一致，语义也完全一致
 - `service.sh`: 执行时机完全一致，语义也完全一致
 - `system.prop`: 完全相同
 - `sepolicy.rule`: 完全相同
-- BusyBox：脚本都在 BusyBox 中以“独立模式”运行
+- **BusyBox**：脚本都在 BusyBox 中以“独立模式”运行
 
 ## 不同之处 {#differences}
 
-在了解不同之处之前，你需要知道如何区分你的模块是运行在 KernelSU 还是运行在 Magisk 之中；在所有你可以运行模块脚本的地方（`customize.sh`, `post-fs-data.sh`, `service.sh`)，你都可以通过环境变量`KSU` 来区分，在 KernelSU 中，这个环境变量将被设置为 `true`。
-
-以下是一些不同之处：
+在了解不同之处之前，你需要知道如何区分你的模块是运行在 KernelSU 还是运行在 Magisk
+之中；在所有你可以运行模块脚本的地方（`customize.sh`, `post-fs-data.sh`,
+`service.sh`)，你都可以通过环境变量`KSU` 来区分，在 KernelSU 中，这个环境变量将被设置为 `true`。
 
 1. KernelSU 的模块不支持在 Recovery 中安装。
-2. KernelSU 的模块没有内置的 Zygisk 支持（但你可以通过 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 来使用 Zygisk 模块）。
-3. **模块挂载架构**：KernelSU 使用 [metamodule 系统](/zh-Hans/kernelsu/metamodule)，将挂载委托给可插拔的 metamodule（例如 `meta-overlayfs`），而 Magisk 将挂载内置在其核心中。KernelSU 需要安装 metamodule 才能启用模块挂载。
-4. BusyBox 的目录不同；KernelSU 内置的 BusyBox 在 `/data/adb/ksu/bin/busybox` 而 Magisk 在 `/data/adb/magisk/busybox`；**注意此为 KernelSU 内部行为，未来可能会更改！**
+2. KernelSU 的模块没有内置的 Zygisk 支持（但你可以通过
+   [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 来使用 Zygisk 模块）。
+3. **模块挂载架构**：KernelSU 使用 [metamodule 系统](/kernelsu/metamodule)，将挂载委托给可插拔的
+   metamodule（例如 `meta-overlayfs`），而 Magisk 将挂载内置在其核心中。KernelSU 需要安装 metamodule
+   才能启用模块挂载。
+4. BusyBox 的目录不同；KernelSU 内置的 BusyBox 在 `/data/adb/ksu/bin/busybox` 而 Magisk 在
+   `/data/adb/magisk/busybox`；**注意此为 KernelSU 内部行为，未来可能会更改！**
 5. KernelSU 新增了一种脚本 `boot-completed.sh`，以便在 Android 系统启动后运行某些任务。
 6. KernelSU 新增了一种脚本 `post-mount.sh`，以便在模块挂载完成后运行某些任务。
-7. KernelSU 新增了一种脚本 `emulated-soft-reboot.sh`，以便在[软重启](/zh-Hans/kernelsu/module#soft-reboot)停止用户空间服务前运行某些任务。
-8. KernelSU 新增了一种方法以注入自定义 `Android initrc`，以便模块可以在不修改系统分区的情况下注册自定义的 Android 服务、设置属性触发器或执行其他 Init 语言操作。参见：[initrc 注入文档](/zh-Hans/kernelsu/module#initrc-injection)
-9. KernelSU 新增了一个阶段 `preinit`, 使模块可以在 **SELinux 策略加载之前、init 解析 init.rc 之前**执行一些操作，比如加载内核模块、运行静态程序、写 procfs/sysfs。参见[preinit 文档](/zh-Hans/kernelsu/module#preinit)
+7. KernelSU 新增了一种脚本
+   `emulated-soft-reboot.sh`，以便在[软重启](/kernelsu/module#soft-reboot)停止用户空间服务前运行某些任务。
+8. KernelSU 支持 [initrc
+   注入](/kernelsu/module#initrc-injection)，以便模块可以在不修改系统分区的情况下注册自定义的 Android
+   服务、设置属性触发器或执行其他 Init 语言操作。
+9. KernelSU 新增了一个阶段 `preinit`, 使模块可以在 **SELinux 策略加载之前、init 解析 init.rc
+   之前**执行一些操作，比如加载内核模块、运行静态程序、写 procfs/sysfs。参见[preinit
+   文档](/kernelsu/module#preinit)

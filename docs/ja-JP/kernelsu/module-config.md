@@ -1,6 +1,12 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+---
+
 # モジュール設定
 
-KernelSU は、モジュールが永続的または一時的なキー値設定を保存できる組み込みの設定システムを提供します。設定は `/data/adb/ksu/module_configs/<module_id>/` にバイナリ形式で保存され、以下の特性があります:
+KernelSU は、モジュールが永続的または一時的なキー値設定を保存できる組み込みの設定システムを提供します。設定は
+`/data/adb/ksu/module_configs/<module_id>/` にバイナリ形式で保存され、以下の特性があります:
 
 ## 設定タイプ
 
@@ -11,7 +17,9 @@ KernelSU は、モジュールが永続的または一時的なキー値設定�
 
 ## モジュールスクリプトでの設定の使用
 
-すべてのモジュールスクリプト(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` など)は、`KSU_MODULE` 環境変数がモジュール ID に設定された状態で実行されます。`ksud module config` コマンドを使用してモジュールの設定を管理できます:
+すべてのモジュールスクリプト(`post-fs-data.sh`、`service.sh`、`boot-completed.sh`
+など)は、`KSU_MODULE` 環境変数がモジュール ID に設定された状態で実行されます。`ksud module config`
+コマンドを使用してモジュールの設定を管理できます:
 
 ```bash
 # 設定値を取得
@@ -85,8 +93,7 @@ ksud module config clear --temp
 - 再起動後も保持すべきユーザー設定には永続設定を使用
 - 起動時にリセットすべきランタイム状態や機能フラグには一時設定を使用
 - スクリプトで設定値を使用する前に検証する
-- 設定の問題をデバッグするには `ksud module config list` コマンドを使用
-:::
+- 設定の問題をデバッグするには `ksud module config list` コマンドを使用 :::
 
 ## 高級機能
 
@@ -94,21 +101,24 @@ ksud module config clear --temp
 
 ### モジュール説明のオーバーライド {#overriding-module-description}
 
-`override.description` 設定キーを設定することで、`module.prop` の `description` フィールドを動的にオーバーライドできます:
+`override.description` 設定キーを設定することで、`module.prop` の `description`
+フィールドを動的にオーバーライドできます:
 
 ```bash
 # モジュール説明をオーバーライド
 ksud module config set override.description "マネージャーに表示されるカスタム説明"
 ```
 
-モジュールリストを取得する際、`override.description` 設定が存在する場合、`module.prop` の元の説明が置き換えられます。これは以下の場合に便利です:
+モジュールリストを取得する際、`override.description` 設定が存在する場合、`module.prop`
+の元の説明が置き換えられます。これは以下の場合に便利です:
 - モジュール説明に動的なステータス情報を表示
 - ユーザーにランタイム設定の詳細を表示
 - 再インストールせずにモジュールの状態に基づいて説明を更新
 
 ### 管理対象機能の宣言
 
-モジュールは `manage.<feature>` 設定パターンを使用して、管理する KernelSU 機能を宣言できます。サポートされている機能は、KernelSU 内部の `FeatureId` 列挙型に対応しています:
+モジュールは `manage.<feature>` 設定パターンを使用して、管理する KernelSU
+機能を宣言できます。サポートされている機能は、KernelSU 内部の `FeatureId` 列挙型に対応しています:
 
 **サポートされている機能:**
 - `su_compat` - SU 互換モード
@@ -130,11 +140,12 @@ ksud module config delete manage.su_compat
 - 値は希望する状態を示します:`true`/`1` は有効、`false`/`0`(またはその他の値)は無効
 - 機能の管理を停止するには、設定キーを完全に削除します
 
-管理対象機能は、モジュールリスト API を通じて `managedFeatures` フィールド(カンマ区切りの文字列)として公開されます。これにより以下が可能になります:
+管理対象機能は、モジュールリスト API を通じて `managedFeatures`
+フィールド(カンマ区切りの文字列)として公開されます。これにより以下が可能になります:
 - KernelSU マネージャーがどのモジュールがどの KernelSU 機能を管理しているかを検出
 - 複数のモジュールが同じ機能を管理しようとした際の競合を防止
 - モジュールとコア KernelSU 機能間のより良い調整
 
 ::: warning サポートされている機能のみ
-上記にリストされた事前定義された機能名(`su_compat`、`kernel_umount`)のみを使用してください。これらは実際の KernelSU 内部機能に対応しています。他の機能名を使用してもエラーにはなりませんが、機能的な目的はありません。
-:::
+上記にリストされた事前定義された機能名(`su_compat`、`kernel_umount`)のみを使用してください。これらは実際の KernelSU
+内部機能に対応しています。他の機能名を使用してもエラーにはなりませんが、機能的な目的はありません。 :::

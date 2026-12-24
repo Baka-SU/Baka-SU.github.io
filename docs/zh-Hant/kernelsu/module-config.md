@@ -1,6 +1,12 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+---
+
 # 模組配置
 
-KernelSU 提供了一個內建的配置系統,允許模組儲存持久化或暫時的鍵值設定。配置以二進位格式儲存在 `/data/adb/ksu/module_configs/<module_id>/`,具有以下特性:
+KernelSU 提供了一個內建的配置系統,允許模組儲存持久化或暫時的鍵值設定。配置以二進位格式儲存在
+`/data/adb/ksu/module_configs/<module_id>/`,具有以下特性:
 
 ## 配置類型
 
@@ -11,7 +17,8 @@ KernelSU 提供了一個內建的配置系統,允許模組儲存持久化或暫�
 
 ## 在模組腳本中使用配置
 
-所有模組腳本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` 等)執行時都會設定 `KSU_MODULE` 環境變數為模組 ID。您可以使用 `ksud module config` 命令來管理模組的配置:
+所有模組腳本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` 等)執行時都會設定 `KSU_MODULE`
+環境變數為模組 ID。您可以使用 `ksud module config` 命令來管理模組的配置:
 
 ```bash
 # 獲取配置值
@@ -85,8 +92,7 @@ cat file.json | ksud module config set json_data --stdin
 - 對於應在重新開機後保留的使用者偏好,使用持久配置
 - 對於應在啟動時重置的執行時狀態或功能開關,使用暫時配置
 - 在腳本中使用配置值之前驗證它們
-- 使用 `ksud module config list` 命令偵錯配置問題
-:::
+- 使用 `ksud module config list` 命令偵錯配置問題 :::
 
 ## 進階功能
 
@@ -108,7 +114,8 @@ ksud module config set override.description "在管理器中顯示的自訂描�
 
 ### 宣告管理的功能
 
-模組可以使用 `manage.<feature>` 配置模式宣告它們管理的 KernelSU 功能。支援的功能對應於 KernelSU 內部的 `FeatureId` 列舉:
+模組可以使用 `manage.<feature>` 配置模式宣告它們管理的 KernelSU 功能。支援的功能對應於 KernelSU 內部的
+`FeatureId` 列舉:
 
 **支援的功能:**
 - `su_compat` - SU 相容模式
@@ -135,6 +142,5 @@ ksud module config delete manage.su_compat
 - 防止多個模組嘗試管理同一功能時發生衝突
 - 更好地協調模組與核心 KernelSU 功能之間的關係
 
-::: warning 僅支援預定義功能
-僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的 KernelSU 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。
-:::
+::: warning 僅支援預定義功能 僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的
+KernelSU 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。 :::

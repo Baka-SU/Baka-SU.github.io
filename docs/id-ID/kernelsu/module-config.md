@@ -1,17 +1,31 @@
+---
+sidebar: { parent: /kernelsu/module }
+description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+---
+
 # Konfigurasi Modul
 
-KernelSU menyediakan sistem konfigurasi bawaan yang memungkinkan modul menyimpan pengaturan key-value persisten atau sementara. Konfigurasi disimpan dalam format biner di `/data/adb/ksu/module_configs/<module_id>/` dengan karakteristik berikut:
+KernelSU menyediakan sistem konfigurasi bawaan yang memungkinkan modul menyimpan
+pengaturan key-value persisten atau sementara. Konfigurasi disimpan dalam format
+biner di `/data/adb/ksu/module_configs/<module_id>/` dengan karakteristik
+berikut:
 
 ## Tipe Konfigurasi
 
-- **Konfigurasi Persisten** (`persist.config`): Bertahan setelah reboot hingga dihapus secara eksplisit atau modul di-uninstall
-- **Konfigurasi Sementara** (`tmp.config`): Otomatis dihapus selama tahap post-fs-data pada setiap boot
+- **Konfigurasi Persisten** (`persist.config`): Bertahan setelah reboot hingga
+  dihapus secara eksplisit atau modul di-uninstall
+- **Konfigurasi Sementara** (`tmp.config`): Otomatis dihapus selama tahap
+  post-fs-data pada setiap boot
 
-Saat membaca konfigurasi, nilai sementara lebih diprioritaskan daripada nilai persisten untuk key yang sama.
+Saat membaca konfigurasi, nilai sementara lebih diprioritaskan daripada nilai
+persisten untuk key yang sama.
 
 ## Menggunakan Konfigurasi dalam Skrip Modul
 
-Semua skrip modul (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`, dll.) berjalan dengan variabel lingkungan `KSU_MODULE` diatur ke ID modul. Anda dapat menggunakan perintah `ksud module config` untuk mengelola konfigurasi modul Anda:
+Semua skrip modul (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`, dll.)
+berjalan dengan variabel lingkungan `KSU_MODULE` diatur ke ID modul. Anda dapat
+menggunakan perintah `ksud module config` untuk mengelola konfigurasi modul
+Anda:
 
 ```bash
 # Mendapatkan nilai konfigurasi
@@ -58,57 +72,72 @@ Sistem konfigurasi memberlakukan batasan berikut:
 - **Panjang key maksimum**: 256 byte
 - **Panjang nilai maksimum**: 1MB (1048576 byte)
 - **Jumlah entri konfigurasi maksimum**: 32 per modul
-- **Format key**: Harus cocok dengan `^[a-zA-Z][a-zA-Z0-9._-]+$` (seperti ID modul)
+- **Format key**: Harus cocok dengan `^[a-zA-Z][a-zA-Z0-9._-]+$` (seperti ID
+  modul)
   - Harus dimulai dengan huruf
   - Dapat berisi huruf, angka, titik, garis bawah, atau tanda hubung
   - Panjang minimum: 2 karakter
-- **Format nilai**: Tanpa batasan - dapat berisi karakter UTF-8 apa pun, termasuk jeda baris dan karakter kontrol
-  - Disimpan dalam format biner dengan awalan panjang untuk penanganan data yang aman
+- **Format nilai**: Tanpa batasan - dapat berisi karakter UTF-8 apa pun,
+  termasuk jeda baris dan karakter kontrol
+  - Disimpan dalam format biner dengan awalan panjang untuk penanganan data yang
+    aman
 
 ## Siklus Hidup
 
 - **Saat boot**: Semua konfigurasi sementara dihapus selama tahap post-fs-data
-- **Saat uninstall modul**: Semua konfigurasi (persisten dan sementara) otomatis dihapus
-- Konfigurasi disimpan dalam format biner dengan magic number `0x4b53554d` ("KSUM") dan validasi versi
+- **Saat uninstall modul**: Semua konfigurasi (persisten dan sementara) otomatis
+  dihapus
+- Konfigurasi disimpan dalam format biner dengan magic number `0x4b53554d`
+  ("KSUM") dan validasi versi
 
 ## Kasus Penggunaan
 
 Sistem konfigurasi ideal untuk:
 
-- **Preferensi pengguna**: Menyimpan pengaturan modul yang dikonfigurasi pengguna melalui WebUI atau skrip action
+- **Preferensi pengguna**: Menyimpan pengaturan modul yang dikonfigurasi
+  pengguna melalui WebUI atau skrip action
 - **Flag fitur**: Mengaktifkan/menonaktifkan fitur modul tanpa menginstal ulang
-- **Status runtime**: Melacak status sementara yang harus direset saat reboot (gunakan konfigurasi sementara)
+- **Status runtime**: Melacak status sementara yang harus direset saat reboot
+  (gunakan konfigurasi sementara)
 - **Pengaturan instalasi**: Mengingat pilihan yang dibuat saat instalasi modul
-- **Data kompleks**: Menyimpan JSON, teks multiline, data terenkode Base64, atau konten terstruktur apa pun (hingga 1MB)
+- **Data kompleks**: Menyimpan JSON, teks multiline, data terenkode Base64, atau
+  konten terstruktur apa pun (hingga 1MB)
 
 ::: tip PRAKTIK TERBAIK
-- Gunakan konfigurasi persisten untuk preferensi pengguna yang harus bertahan setelah reboot
-- Gunakan konfigurasi sementara untuk status runtime atau flag fitur yang harus direset saat boot
+- Gunakan konfigurasi persisten untuk preferensi pengguna yang harus bertahan
+  setelah reboot
+- Gunakan konfigurasi sementara untuk status runtime atau flag fitur yang harus
+  direset saat boot
 - Validasi nilai konfigurasi dalam skrip Anda sebelum menggunakannya
 - Gunakan perintah `ksud module config list` untuk men-debug masalah konfigurasi
-:::
+  :::
 
 ## Fitur Lanjutan
 
-Sistem konfigurasi modul menyediakan kunci konfigurasi khusus untuk kasus penggunaan lanjutan:
+Sistem konfigurasi modul menyediakan kunci konfigurasi khusus untuk kasus
+penggunaan lanjutan:
 
 ### Mengganti Deskripsi Modul {#overriding-module-description}
 
-Anda dapat mengganti field `description` dari `module.prop` secara dinamis dengan mengatur kunci konfigurasi `override.description`:
+Anda dapat mengganti field `description` dari `module.prop` secara dinamis
+dengan mengatur kunci konfigurasi `override.description`:
 
 ```bash
 # Mengganti deskripsi modul
 ksud module config set override.description "Deskripsi kustom yang ditampilkan di pengelola"
 ```
 
-Saat mengambil daftar modul, jika konfigurasi `override.description` ada, itu akan menggantikan deskripsi asli dari `module.prop`. Ini berguna untuk:
+Saat mengambil daftar modul, jika konfigurasi `override.description` ada, itu
+akan menggantikan deskripsi asli dari `module.prop`. Ini berguna untuk:
 - Menampilkan informasi status dinamis dalam deskripsi modul
 - Menunjukkan detail konfigurasi runtime kepada pengguna
 - Memperbarui deskripsi berdasarkan status modul tanpa menginstal ulang
 
 ### Mendeklarasikan Fitur yang Dikelola
 
-Modul dapat mendeklarasikan fitur KernelSU mana yang mereka kelola menggunakan pola konfigurasi `manage.<feature>`. Fitur yang didukung sesuai dengan enum internal `FeatureId` KernelSU:
+Modul dapat mendeklarasikan fitur KernelSU mana yang mereka kelola menggunakan
+pola konfigurasi `manage.<feature>`. Fitur yang didukung sesuai dengan enum
+internal `FeatureId` KernelSU:
 
 **Fitur yang Didukung:**
 - `su_compat` - Mode kompatibilitas SU
@@ -126,15 +155,19 @@ ksud module config delete manage.su_compat
 ```
 
 **Cara kerjanya:**
-- Keberadaan kunci `manage.<feature>` menunjukkan bahwa modul mengelola fitur tersebut
-- Nilai menunjukkan status yang diinginkan: `true`/`1` untuk diaktifkan, `false`/`0` (atau nilai lainnya) untuk dinonaktifkan
+- Keberadaan kunci `manage.<feature>` menunjukkan bahwa modul mengelola fitur
+  tersebut
+- Nilai menunjukkan status yang diinginkan: `true`/`1` untuk diaktifkan,
+  `false`/`0` (atau nilai lainnya) untuk dinonaktifkan
 - Untuk berhenti mengelola fitur, hapus kunci konfigurasi sepenuhnya
 
-Fitur yang dikelola diekspos melalui API daftar modul sebagai field `managedFeatures` (string yang dipisahkan koma). Ini memungkinkan:
+Fitur yang dikelola diekspos melalui API daftar modul sebagai field
+`managedFeatures` (string yang dipisahkan koma). Ini memungkinkan:
 - Pengelola KernelSU mendeteksi modul mana yang mengelola fitur KernelSU mana
 - Pencegahan konflik ketika beberapa modul mencoba mengelola fitur yang sama
 - Koordinasi yang lebih baik antara modul dan fungsionalitas inti KernelSU
 
-::: warning HANYA FITUR YANG DIDUKUNG
-Gunakan hanya nama fitur yang telah ditentukan sebelumnya yang tercantum di atas (`su_compat`, `kernel_umount`). Ini sesuai dengan fitur internal KernelSU yang sebenarnya. Menggunakan nama fitur lain tidak akan menyebabkan error, tetapi tidak memiliki tujuan fungsional.
-:::
+::: warning HANYA FITUR YANG DIDUKUNG Gunakan hanya nama fitur yang telah
+ditentukan sebelumnya yang tercantum di atas (`su_compat`, `kernel_umount`). Ini
+sesuai dengan fitur internal KernelSU yang sebenarnya. Menggunakan nama fitur
+lain tidak akan menyebabkan error, tetapi tidak memiliki tujuan fungsional. :::

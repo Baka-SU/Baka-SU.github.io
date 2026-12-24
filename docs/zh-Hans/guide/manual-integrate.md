@@ -5,13 +5,11 @@ cbf: [4]
 
 # 手动集成参考 {#hooks}
 
-## 手动挂钩 {#scope-minimized-hooks}
+## 手动钩子
 
-::: danger Notice：
-BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败**
-:::
+::: danger Notice： BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败** :::
 
-### stat hook <Badge type="danger" text="必加"/> {#stat-hook}
+### stat 钩子 <Badge type="danger" text="Required"/> {#stat-hook}
 
 ::: code-group
 ```diff [stat.c]
@@ -20,7 +18,7 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
 @@ -353,6 +353,17 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
  	return cp_new_stat(&stat, statbuf);
  }
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_stat(int *dfd, const char __user **filename_user,
@@ -38,7 +36,7 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
 @@ -360,6 +371,10 @@ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
  	struct kstat stat;
  	int error;
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_stat(&dfd, &filename, &flag);
 +#endif
@@ -49,29 +47,29 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
 @@ -375,6 +390,10 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
  	if (!error)
  		error = cp_new_stat(&stat, statbuf);
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_newfstat_ret(&fd, &statbuf);
 +#endif
 +
  	return error;
  }
- 
+
 @@ -501,6 +520,10 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
  	if (!error)
  		error = cp_new_stat64(&stat, statbuf);
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK // for 32-bit
 +	ksu_handle_fstat64_ret(&fd, &statbuf);
 +#endif
 +
  	return error;
  }
- 
+
 @@ -510,6 +533,10 @@ SYSCALL_DEFINE4(fstatat64, int, dfd, const char __user *, filename,
  	struct kstat stat;
  	int error;
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK // 32-bit su
 +	ksu_handle_stat(&dfd, &filename, &flag);
 +#endif
@@ -79,17 +77,15 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
  	error = vfs_fstatat(dfd, filename, &stat, flag);
  	if (error)
  		return error;
-
 ```
 :::
 
 在 `fs/stat.c` 中，你需要找到 `newfstatat` 和 `newfstat` 并 hook 它们。
 
-对于 32-bit su，你还需要 hook `fstatat64` 和 `fstat64`。
+### execve 钩子 <Badge type="danger" text="Required"/> {#execve-hooks}
 
-### execve hook <Badge type="danger" text="必加"/> {#execve-hooks}
-
-execve 的 hook 位置随内核版本变化。请根据 `fs/exec.c` 中实际存在的函数和源码结构选择对应补丁。三个函数的 hook 方式相同：在执行开始前调用 `ksu_handle_*`，并在返回前调用对应的 post hook。
+execve 的 hook 位置随内核版本变化。请根据 `fs/exec.c` 中实际存在的函数和源码结构选择对应补丁。三个函数的 hook
+方式相同：在执行开始前调用 `ksu_handle_*`，并在返回前调用对应的 post hook。
 
 ::: code-group
 
@@ -99,9 +95,9 @@ index 91d238f..e419562 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
 @@ -1487,6 +1487,15 @@ int search_binary_handler(struct linux_binprm *bprm,struct pt_regs *regs)
- 
+
  EXPORT_SYMBOL(search_binary_handler);
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_execve_common(int *fd, const char **filename,
@@ -117,7 +113,7 @@ index 91d238f..e419562 100644
 @@ -1502,6 +1511,10 @@ static int do_execve_common(const char *filename,
  	int retval;
  	const struct cred *cred = current_cred();
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
 +#endif
@@ -131,7 +127,7 @@ index 91d238f..e419562 100644
  		put_files_struct(displaced);
 -	return retval;
 +	goto out_ret;
- 
+
  out:
  	if (bprm->mm) {
 @@ -1614,6 +1627,9 @@ out_files:
@@ -143,7 +139,6 @@ index 91d238f..e419562 100644
 +#endif
  	return retval;
  }
- 
 ```
 
 ```diff [__do_execve_file (4.18 – 5.8)]
@@ -154,7 +149,7 @@ index fb9430f..df747b1 100644
 @@ -1725,6 +1725,15 @@ static int exec_binprm(struct linux_binprm *bprm)
  	return ret;
  }
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
@@ -170,7 +165,7 @@ index fb9430f..df747b1 100644
 @@ -1741,6 +1750,11 @@ static int __do_execve_file(int fd, struct filename *filename,
  	if (IS_ERR(filename))
  		return PTR_ERR(filename);
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	if (filename)
 +		ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
@@ -189,7 +184,7 @@ index fb9430f..df747b1 100644
  		put_files_struct(displaced);
 -	return retval;
 +	goto out_ret;
- 
+
  out:
  	if (bprm->mm) {
 @@ -1890,6 +1902,10 @@ out_files:
@@ -213,7 +208,7 @@ index 3f30113..85274e7 100644
 @@ -1807,6 +1807,15 @@ out:
  	return retval;
  }
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
@@ -229,7 +224,7 @@ index 3f30113..85274e7 100644
 @@ -1818,6 +1827,10 @@ static int do_execveat_common(int fd, struct filename *filename,
  	if (IS_ERR(filename))
  		return PTR_ERR(filename);
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
 +#endif
@@ -239,7 +234,7 @@ index 3f30113..85274e7 100644
  	 * set*uid() to execve() because too many poorly written programs
 @@ -1888,6 +1901,9 @@ out_free:
  	free_bprm(bprm);
- 
+
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
@@ -257,7 +252,7 @@ index 9ea3a77..8d172be 100644
 @@ -1775,6 +1775,15 @@ out:
  	return retval;
  }
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +__attribute__((hot))
 +extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
@@ -273,7 +268,7 @@ index 9ea3a77..8d172be 100644
 @@ -1796,36 +1805,42 @@ static int do_execveat_common(int fd, struct filename *filename,
  	 * further execve() calls fail. */
  	current->flags &= ~PF_NPROC_EXCEEDED;
- 
+
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
 +#endif
@@ -285,40 +280,40 @@ index 9ea3a77..8d172be 100644
 +		retval = PTR_ERR(bprm);
 +		goto out_ret;
 +	}
- 
+
  	retval = count(argv, MAX_ARG_STRINGS);
  	if (retval < 0)
 -		return retval;
 +		goto out_ret;
  	bprm->argc = retval;
- 
+
  	retval = count(envp, MAX_ARG_STRINGS);
  	if (retval < 0)
 -		return retval;
 +		goto out_ret;
  	bprm->envc = retval;
- 
+
  	retval = bprm_stack_limits(bprm);
  	if (retval < 0)
 -		return retval;
 +		goto out_ret;
- 
+
  	retval = copy_string_kernel(bprm->filename, bprm);
  	if (retval < 0)
 -		return retval;
 +		goto out_ret;
  	bprm->exec = bprm->p;
- 
+
  	retval = copy_strings(bprm->envc, envp, bprm);
  	if (retval < 0)
 -		return retval;
 +		goto out_ret;
- 
+
  	retval = copy_strings(bprm->argc, argv, bprm);
  	if (retval < 0)
 -		return retval;
 +		goto out_ret;
- 
+
  	/*
  	 * When argv is empty, add an empty string ("") as argv[0] to
 @@ -1836,14 +1851,19 @@ static int do_execveat_common(int fd, struct filename *filename,
@@ -328,11 +323,11 @@ index 9ea3a77..8d172be 100644
 -			return retval;
 +			goto out_ret;
  		bprm->argc = 1;
- 
+
  		pr_warn_once("process '%s' launched '%s' with NULL argv: empty string added\n",
  			     current->comm, bprm->filename);
  	}
- 
+
 -	return bprm_execve(bprm);
 +	retval = bprm_execve(bprm);
 +out_ret:
@@ -341,19 +336,26 @@ index 9ea3a77..8d172be 100644
 +#endif
 +	return retval;
  }
- 
+
  int kernel_execve(const char *kernel_filename,
 ```
 
 :::
 
-- `do_execve_common`（≤ 3.13）：参数为 `const char *filename`，使用 `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common`。
-- `__do_execve_file`（4.18 – 5.8）：此区间实际执行 exec 的函数。`do_execveat_common` 只是调用它的封装，不要重复 hook。
-- `do_execveat_common`（5.9 – 6.19）：使用 `bprm_execve()` 和 `alloc_bprm()` 的实现，使用对应补丁。
-- `do_execveat_common`（7.0+）：使用 `CLASS(bprm, bprm)` 自动清理的实现。补丁将后续的 `return` 改为 `goto out_ret`，以确保 post hook 覆盖所有返回路径。
-- 过渡版本：3.14 – 3.18 的 `do_execve_common` 参数改为 `struct filename *`，3.19 – 4.17 的 `do_execveat_common` 仍是直接执行的实现；两者结构都与 `__do_execve_file` 相近（没有 `file` 参数），请使用 `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并参照 `__do_execve_file` 的补丁调整函数签名。
+- `do_execve_common`（≤ 3.13）：参数为 `const char *filename`，使用
+  `ksu_handle_execve_common` 和 `ksu_handle_post_execve_common`。
+- `__do_execve_file`（4.18 – 5.8）：此区间实际执行 exec 的函数。`do_execveat_common`
+  只是调用它的封装，不要重复 hook。
+- `do_execveat_common`（5.9 – 6.19）：使用 `bprm_execve()` 和 `alloc_bprm()`
+  的实现，使用对应补丁。
+- `do_execveat_common`（7.0+）：使用 `CLASS(bprm, bprm)` 自动清理的实现。补丁将后续的 `return` 改为
+  `goto out_ret`，以确保 post hook 覆盖所有返回路径。
+- 过渡版本：3.14 – 3.18 的 `do_execve_common` 参数改为 `struct filename *`，3.19 – 4.17 的
+  `do_execveat_common` 仍是直接执行的实现；两者结构都与 `__do_execve_file` 相近（没有 `file` 参数），请使用
+  `ksu_handle_execveat` 和 `ksu_handle_post_execveat`，并参照 `__do_execve_file`
+  的补丁调整函数签名。
 
-### faccessat hook <Badge type="danger" text="必加"/> {#faccessat-hook}
+### faccessat 钩子 <Badge type="danger" text="Required"/> {#faccessat-hook}
 
 对于此 hook，不同版本内核不一致，此处单独说明
 
@@ -410,9 +412,9 @@ index 9ea3a77..8d172be 100644
 ```
 :::
 
-在这部分中，你需要在 `fs/open.c` 中找到 `faccessat` 的 SYSCALL 并 hook 它。
+在这部分中，你需要在 `fs/open.c` 中找到 `faccessat` 的并挂钩它。
 
-### sys_reboot hook <Badge type="danger" text="必加"/> {#sys-reboot-hook}
+### sys_reboot 钩子 <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
 对于此 hook，不同版本内核不一致，此处单独说明
 
@@ -475,13 +477,14 @@ index a3bef5bd..08d196f5 100644
 ```
 :::
 
-在这部分中，你需要在内核源码中找到 `reboot`的 SYSCALL 并 hook 它。注意对于 3.11- 内核，你需要在 `kernel/sys.c` 中 hook `reboot`，而不是在 `kernel/reboot.c` 中。
+在这部分中，你需要在内核源码中找到 `reboot`的 SYSCALL 并 hook 它。注意对于 3.11- 内核，你需要在 `kernel/sys.c` 中
+hook `reboot`，而不是在 `kernel/reboot.c` 中。
 
-### input hook <Badge type="tip" text="按需必加"/> {#input-hook}
+### input 钩子 <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
-:::warning 一般无需此手动 hook
-对于 input handler 未损坏的内核，只需保证 `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` 处于启用状态，此 hook 即可通过 Linux 内核的 `input_handler` 特性自动应用
-:::
+:::warning 一般无需此手动 hook 对于 input handler 未损坏的内核，只需保证
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` 处于启用状态，此 hook 即可通过 Linux 内核的
+`input_handler` 特性自动应用 :::
 
 ::: code-group
 ```diff [input.c]
@@ -515,11 +518,10 @@ index a3bef5bd..08d196f5 100644
 
 在这部分中，你需要在 `drivers/input/input.c` 中找到 `input_event` 并 hook 它。
 
-### setuid hook <Badge type="warning" text="6.8+ 必加"/> {#setuid-hook}
+### setuid 钩子 <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
-:::warning 大部分版本不需要此手动 hook
-对于 6.8(不包括6.8)以下 的内核，只需保证 `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用
-:::
+:::warning 大部分版本不需要此手动 hook 对于 6.8(不包括6.8)以下 的内核，只需保证
+`CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用 :::
 
 ::: code-group
 ```diff [4.17+]
@@ -580,13 +582,13 @@ index a3bef5bd..0b116d7c 100644
 ```
 :::
 
-在这部分中，你需要在内核源码中找到 `__sys_setresuid`并 hook 它。注意对于 4.17- 内核，你需要 hook `setresuid` 而不是 `__sys_setresuid`。
+在这部分中，你需要在内核源码中找到 `__sys_setresuid`并 hook 它。注意对于 4.17- 内核，你需要 hook `setresuid`
+而不是 `__sys_setresuid`。
 
-### sys_read hook <Badge type="warning" text="6.8+ 必加"/> {#sys-read-hook}
+### sys_read 钩子 <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
-:::warning 大部分版本不需要此手动 hook
-对于 6.8(不包括6.8)以下 的内核，只需保证 `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用
-:::
+:::warning 大部分版本不需要此手动 hook 对于 6.8(不包括6.8)以下 的内核，只需保证
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用 :::
 
 ::: code-group
 ```diff [4.19+]
@@ -640,19 +642,16 @@ index a3bef5bd..0b116d7c 100644
 ```
 :::
 
-在这部分中，你需要在 `fs/read_write.c` 中找到 `read` 的 `SYSCALL` 并 hook 它。
+在这部分中，你需要在 `fs/read_write.c` 中找到 `read` 的并挂钩它。
 
 ## 静态符号导出 {#static-symbol-export}
 
-::: tip 温馨提示
-您可选择启用 `CONFIG_KALLSYMS_ALL` 内核配置，来避免需要进行此部分操作
-:::
+::: tip 温馨提示 您可选择启用 `CONFIG_KALLSYMS_ALL` 内核配置，来避免需要进行此部分操作 :::
 
-::: danger Notice：
-在内核未开启 `CONFIG_KALLSYMS_ALL` 配置下，BakaSU 将会检查此处每一条 export，如果缺少，将会**导致编译失败**
-:::
+::: danger Notice： 在内核未开启 `CONFIG_KALLSYMS_ALL` 配置下，BakaSU 将会检查此处每一条
+export，如果缺少，将会**导致编译失败** :::
 
-### write_op <Badge type="danger" text="必加"/>
+### write_op <Badge type="danger" text="Required"/>
 
 ::: code-group
 ```diff [4.18-]
@@ -677,9 +676,10 @@ index a3bef5bd..0b116d7c 100644
 
 :::
 
-在 `security/selinux/selinuxfs.c` 中找到 `write_op` 的定义，并将其前面的 `static` 关键字去掉。4.19 起定义中带有 `const`，保留 `const`，只去掉 `static`。
+在 `security/selinux/selinuxfs.c` 中找到 `write_op` 的定义，并将其前面的 `static` 关键字去掉。4.19
+起定义中带有 `const`，保留 `const`，只去掉 `static`。
 
-### sel_handle_status_ops <Badge type="danger" text="必加"/>
+### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
 ```diff
 --- a/security/selinux/selinuxfs.c
@@ -692,9 +692,10 @@ index a3bef5bd..0b116d7c 100644
  	.mmap		= sel_mmap_handle_status,
 ```
 
-在 `security/selinux/selinuxfs.c` 中找到 `sel_handle_status_ops` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/selinuxfs.c` 中找到 `sel_handle_status_ops` 的定义，并将其前面的 `static`
+关键字去掉。
 
-### security_dump_masked_av <Badge type="danger" text="必加"/>
+### security_dump_masked_av <Badge type="danger" text="Required"/>
 
 ::: code-group
 ```diff [4.16-]
@@ -732,9 +733,10 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 :::
 
-在 `security/selinux/ss/services.c` 中找到 `security_dump_masked_av` 的定义，并将其前面的 `static` 关键字去掉。4.17 起第一个参数是 `struct policydb *policydb`，4.16 及以前没有这个参数。
+在 `security/selinux/ss/services.c` 中找到 `security_dump_masked_av` 的定义，并将其前面的
+`static` 关键字去掉。4.17 起第一个参数是 `struct policydb *policydb`，4.16 及以前没有这个参数。
 
-### context_struct_compute_av <Badge type="danger" text="必加"/>
+### context_struct_compute_av <Badge type="danger" text="Required"/>
 
 ::: code-group
 ```diff [4.2-]
@@ -781,7 +783,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 :::
 
-在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的 `static` 关键字去掉。4.3 起增加 `struct extended_perms *xperms` 参数，4.17 起增加 `struct policydb *policydb` 参数。
+在 `security/selinux/ss/services.c` 中找到 `context_struct_compute_av` 的定义，并将其前面的
+`static` 关键字去掉。4.3 起增加 `struct extended_perms *xperms` 参数，4.17 起增加
+`struct policydb *policydb` 参数。
 
 注意：文件前部还有同名函数的前置声明，那里的 `static` 也要去掉：
 
@@ -817,7 +821,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 ```
 :::
 
-### inode_doinit_with_dentry <Badge type="danger" text="必加"/>
+### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
 ```diff
 --- a/security/selinux/hooks.c
@@ -828,7 +832,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-在 `security/selinux/hooks.c` 中找到 `inode_doinit_with_dentry` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/hooks.c` 中找到 `inode_doinit_with_dentry` 的定义，并将其前面的 `static`
+关键字去掉。
 
 注意：文件前部还有同名函数的前置声明，那里的 `static` 也要去掉：
 
@@ -838,11 +843,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry);
 ```
 
-### latest_granting <Badge type="warning" text="4.17- 必加"/>
+### latest_granting <Badge type="warning" text="4.17- Required"/>
 
-::: info
-在内核没有 `selinux_state` 结构体下，你需要对 `latest_granting`定义进行修改
-:::
+::: info 在内核没有 `selinux_state` 结构体下，你需要对 `latest_granting`定义进行修改 :::
 
 ```diff
 --- a/security/selinux/ss/services.c
@@ -854,13 +857,12 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 +u32 latest_granting;
 ```
 
-在 `security/selinux/ss/services.c` 中找到 `latest_granting` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/ss/services.c` 中找到 `latest_granting` 的定义，并将其前面的 `static`
+关键字去掉。
 
-### sidtab <Badge type="warning" text="4.17- 按需添加"/>
+### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
-::: info
-在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改
-:::
+::: info 在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改 :::
 
 ```diff
 --- a/security/selinux/ss/services.c
@@ -870,15 +872,14 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 +struct sidtab sidtab;
 ```
 
-在 `security/selinux/ss/services.c` 中找到 `sidtab` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/ss/services.c` 中找到 `sidtab` 的定义，并将其前面的 `static` 关键字去掉
 
 如果没有找到该定义，请忽略这一部分。
 
-### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- 按需添加"/>
+### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
-::: info
-在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和 `selinux_status_lock` 定义进行修改
-:::
+::: info 在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和
+`selinux_status_lock` 定义进行修改 :::
 
 ```diff
 --- a/security/selinux/ss/status.c
@@ -893,15 +894,14 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-在 `security/selinux/ss/status.c` 中找到 `selinux_status_page` 和 `selinux_status_lock` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/ss/status.c` 中找到 `selinux_status_page` 和
+`selinux_status_lock` 的定义，并将其前面的 `static` 关键字去掉
 
 如果没有找到该定义，请忽略这一部分。
 
-### policy_rwlock <Badge type="warning" text="4.17- 按需添加"/> {#policy-rwlock-export}
+### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
-::: info
-在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改
-:::
+::: info 在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改 :::
 
 ```diff
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
@@ -911,23 +911,21 @@ index b818410d2418..ea2f3022744f 100644
 @@ -76,7 +76,7 @@ int selinux_policycap_netpeer;
  int selinux_policycap_openperm;
  int selinux_policycap_alwaysnetwork;
- 
+
 -static DEFINE_RWLOCK(policy_rwlock);
 +DEFINE_RWLOCK(policy_rwlock);
- 
+
  static struct sidtab sidtab;
  struct policydb policydb;
 ```
 
-在 `security/selinux/ss/services.c` 中找到 `policy_rwlock` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/ss/services.c` 中找到 `policy_rwlock` 的定义，并将其前面的 `static` 关键字去掉
 
 如果没有找到该定义，请忽略这一部分。
 
-### sel_mutex <Badge type="warning" text="4.17- 按需添加"/> {#sel-mutex-export}
+### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
-::: info
-在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改
-:::
+::: info 在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改 :::
 
 ```diff
 --- a/security/selinux/selinuxfs.c
@@ -939,11 +937,11 @@ index b818410d2418..ea2f3022744f 100644
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-在 `security/selinux/selinuxfs.c` 中找到 `sel_mutex` 的定义，并将其前面的 `static` 关键字去掉。
+在 `security/selinux/selinuxfs.c` 中找到 `sel_mutex` 的定义，并将其前面的 `static` 关键字去掉
 
 如果没有找到该定义，请忽略这一部分。
 
-### selinux_ops <Badge type="danger" text="4.2- 必加"/> {#selinux-ops-export}
+### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
 ```diff
 --- a/security/selinux/hooks.c
