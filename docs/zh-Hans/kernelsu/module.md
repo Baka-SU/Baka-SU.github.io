@@ -156,11 +156,14 @@ webuiIcon=<path> (可选)
 
 在您的模块的所有脚本中，请使用`MODDIR=${0%/*}`来获取您的模块的基本目录路径；请勿在脚本中硬编码您的模块路径。
 
-:::tip 与 Magisk 的差异 你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在
+:::tip 与 Magisk 的差异 你可以通过环境变量 `KSU` 来判断脚本是运行在 
+KernelSU 还是 Magisk 中，如果运行在
 KernelSU，这个值会被设置为 `true`。 :::
 
 :::tip 与 KernelSU 的差异
-你可以通过 `BAKASU` 来判断脚本是运行在 BakaSU 中，如果运行在 BakaSU，这个值会被设置为 `true`。
+你可以通过 `BAKASU` 来判断脚本是运行在 
+BakaSU 中，如果运行在 
+BakaSU，这个值会被设置为 `true`。
 :::
 
 ### `system` 目录
