@@ -1,19 +1,18 @@
 ---
-sidebar: { parent: /kernelsu/module }
-description: One-shot scripts are module-style ZIP files that the KernelSU manager runs once in a root shell instead of installing. Covers package layout, params.json, and publishing.
+description: One-shot script হলো মডিউলের মতো করে তৈরি ZIP ফাইল, যা KernelSU ম্যানেজার ইনস্টল না করে root shell-এ একবার চালায়। এখানে প্যাকেজের কাঠামো, params.json এবং প্রকাশ করার নিয়ম আলোচনা করা হয়েছে।
 ---
 
-# One-shot scripts
+# One-shot script
 
-A one-shot script is a ZIP that the KernelSU manager **runs once** instead of
-installing. It is packaged like a module, but nothing stays on the device: the
-manager extracts the ZIP to a private directory, asks for the parameters it
-declares, shows the `action.sh` source and runs it in a root shell. Use it for
-tasks such as unlocking a hidden setting or exporting a log; anything that must
-run at boot or modify the system partitions should be a
-[module](/kernelsu/module).
+One-shot script হলো এমন একটি ZIP, যা KernelSU ম্যানেজার ইনস্টল না করে **একবার
+চালায়**। এটি মডিউলের মতোই প্যাকেজ করা হয়, কিন্তু ডিভাইসে কিছুই থেকে যায় না:
+ম্যানেজার ZIP-টি একটি প্রাইভেট ডিরেক্টরিতে extract করে, এতে ঘোষণা করা
+parameter-গুলো জানতে চায়, `action.sh`-এর সোর্স দেখায় এবং সেটি একটি root
+shell-এ চালায়। লুকানো কোনো সেটিং আনলক করা বা log এক্সপোর্ট করার মতো কাজে এটি
+ব্যবহার করুন; যা কিছু boot-এর সময় চলতে হবে বা সিস্টেম পার্টিশন পরিবর্তন করতে
+হবে, তা একটি [মডিউল](/kernelsu/module) হওয়া উচিত।
 
-## Package layout
+## প্যাকেজের কাঠামো
 
 ```txt
 <id>-<version>.zip
@@ -24,8 +23,8 @@ run at boot or modify the system partitions should be a
 └── other files      # data the script reads via $MODPATH
 ```
 
-`module.prop` uses the same fields as a [module](/kernelsu/module#module-prop)
-and adds `oneshot`:
+`module.prop`-এ [মডিউলের](/kernelsu/module#module-prop) মতো একই ফিল্ড ব্যবহার
+করা হয়, সাথে যোগ হয় `oneshot`:
 
 ```txt
 id=example_script
@@ -37,74 +36,74 @@ description=Does a thing once
 oneshot=true
 ```
 
-`oneshot` is read like `metamodule`: the value, ignoring surrounding whitespace,
-is `1` or `true` (case-insensitive). Anything else, or no `oneshot` line, means
-a regular module.
+`oneshot` পড়া হয় `metamodule`-এর মতো করেই: আশপাশের whitespace বাদ দিলে মানটি
+`1` অথবা `true` (ছোট-বড় হাতের অক্ষরে পার্থক্য করা হয় না) হতে হবে। অন্য যেকোনো
+মান থাকলে, অথবা `oneshot` লাইনটি না থাকলে, সেটি সাধারণ মডিউল হিসেবে গণ্য হবে।
 
-Do not ship module-only files such as `post-fs-data.sh`, `service.sh`,
-`system.prop`, `sepolicy.rule` or a `system/` directory: they are never used by
-a one-shot run. A one-shot script cannot be a metamodule.
+`post-fs-data.sh`, `service.sh`, `system.prop`, `sepolicy.rule` বা `system/`
+ডিরেক্টরির মতো শুধু মডিউলে ব্যবহৃত ফাইল এতে রাখবেন না: one-shot রানে এগুলো কখনোই
+ব্যবহার করা হয় না। One-shot script কখনো metamodule হতে পারে না।
 
-## Running a script
+## Script চালানো
 
-There are two ways to run a one-shot script:
+One-shot script চালানোর দুটি উপায় আছে:
 
-- **From the module store**: entries of the [KernelSU
-  Modules](https://modules.kernelsu.org) registry with `kind: script` show a
-  "Script" badge and a **Run** button instead of **Install**. The download is
-  checked against the registry's size and SHA-256, and `module.prop` must carry
-  the registered `id`.
-- **From a local ZIP**: if you pick a single ZIP from storage (or open one from
-  another app) and its `module.prop` has `oneshot=true`, the run page opens
-  instead of the installer. The page also offers **Install as module anyway**.
+- **মডিউল স্টোর থেকে**: [KernelSU Modules](https://modules.kernelsu.org)
+  রেজিস্ট্রির যেসব এন্ট্রিতে `kind: script` আছে, সেগুলোতে একটি "Script" ব্যাজ
+  দেখায় এবং **Install**-এর বদলে একটি **Run** বাটন থাকে। ডাউনলোড করা ফাইলটি
+  রেজিস্ট্রিতে থাকা সাইজ ও SHA-256-এর সাথে মিলিয়ে দেখা হয়, এবং `module.prop`-এ
+  অবশ্যই রেজিস্টার করা `id` থাকতে হবে।
+- **লোকাল ZIP থেকে**: আপনি যদি স্টোরেজ থেকে একটিমাত্র ZIP বেছে নেন (বা অন্য কোনো
+  অ্যাপ থেকে একটি খোলেন) এবং তার `module.prop`-এ `oneshot=true` থাকে, তাহলে
+  ইনস্টলারের বদলে রান পেজ খোলে। এই পেজে **Install as module anyway** অপশনও থাকে।
 
-Before running, the manager checks that `module.prop` declares `oneshot` with a
-valid `id` and that `action.sh` exists at the ZIP root, then extracts the ZIP.
-Absolute paths, `..`, symlinks and special files are rejected, and the extracted
-contents are limited to 64 MiB and 4096 entries.
+চালানোর আগে ম্যানেজার যাচাই করে যে `module.prop`-এ একটি বৈধ `id`-সহ `oneshot`
+ঘোষণা করা আছে এবং ZIP-এর রুটে `action.sh` আছে, তারপর ZIP-টি extract করে।
+Absolute path, `..`, symlink এবং special file প্রত্যাখ্যান করা হয়, আর extract
+করা কনটেন্টের সীমা 64 MiB ও 4096টি এন্ট্রি।
 
-The run page shows the parameter form, the `action.sh` source and the last run
-on this device. After a confirmation, the manager runs the script in a new root
-shell in the global mount namespace, like a module's Action button:
+রান পেজে parameter ফর্ম, `action.sh`-এর সোর্স এবং এই ডিভাইসে সর্বশেষ রানের তথ্য
+দেখানো হয়। নিশ্চিত করার পর ম্যানেজার global mount namespace-এ একটি নতুন root
+shell-এ script-টি চালায়, ঠিক মডিউলের Action বাটনের মতো:
 
 ```sh
 cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 ```
 
-The output is shown like the Action output and can be saved. The extracted
-directory is removed afterwards. The manager only remembers the last run
-(version and exit code); there is no installed state and no update check.
+আউটপুট Action-এর আউটপুটের মতোই দেখানো হয় এবং সেভ করা যায়। এরপর extract করা
+ডিরেক্টরিটি মুছে ফেলা হয়। ম্যানেজার শুধু সর্বশেষ রানটি (ভার্সন ও exit code) মনে
+রাখে; এখানে ইনস্টল থাকা অবস্থা বলে কিছু নেই এবং আপডেটও চেক করা হয় না।
 
-### Environment variables
+### এনভায়রনমেন্ট ভেরিয়েবল
 
-| Variable                                         | Value                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------- |
-| `ASH_STANDALONE`                                 | `1`                                                                       |
-| `KSU`                                            | `true`                                                                    |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | KernelSU versions, as for modules                                         |
-| `KSU_LATE_LOAD`                                  | `1` in [late-load mode](/kernelsu/module#late-load-mode) only             |
-| `KSU_MODULE`                                     | the script ID                                                             |
-| `KSU_ONESHOT`                                    | `1`, to tell a one-shot run from the Action button of an installed module |
-| `MODPATH`                                        | the extraction directory; read your data files from here                  |
-| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                 |
-| `KSU_PARAM_<KEY>`                                | one per parameter, see [`params.json`](#params-json)                      |
+| ভেরিয়েবল                                        | মান                                                                          |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `ASH_STANDALONE`                                 | `1`                                                                          |
+| `KSU`                                            | `true`                                                                       |
+| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | KernelSU-এর ভার্সন, মডিউলের ক্ষেত্রে যেমন থাকে                               |
+| `KSU_LATE_LOAD`                                  | শুধু [late-load mode](/kernelsu/module#late-load-mode)-এ `1`                 |
+| `KSU_MODULE`                                     | script-এর ID                                                                 |
+| `KSU_ONESHOT`                                    | `1`; ইনস্টল করা মডিউলের Action বাটন থেকে one-shot রানকে আলাদা করে চেনার জন্য |
+| `MODPATH`                                        | extract করা ডিরেক্টরি; আপনার ডেটা ফাইলগুলো এখান থেকে পড়ুন                   |
+| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                    |
+| `KSU_PARAM_<KEY>`                                | প্রতিটি parameter-এর জন্য একটি করে, দেখুন [`params.json`](#params-json)      |
 
-Stdin is `/dev/null`, so the script cannot read input interactively; declare
-parameters instead.
+Stdin হলো `/dev/null`, তাই script ইন্টারঅ্যাক্টিভভাবে ইনপুট পড়তে পারে না; এর
+বদলে parameter ঘোষণা করুন।
 
-### Exit codes
+### Exit code
 
-| Exit code     | Meaning                                                             |
-| ------------- | ------------------------------------------------------------------- |
-| `0`           | Success.                                                            |
-| `2`           | Not applicable to this device; shown as a notice, not as a failure. |
-| anything else | Failure.                                                            |
+| Exit code       | অর্থ                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `0`             | সফল।                                                                                  |
+| `2`             | এই ডিভাইসের জন্য প্রযোজ্য নয়; এটি ব্যর্থতা হিসেবে নয়, একটি নোটিশ হিসেবে দেখানো হয়। |
+| অন্য যেকোনো মান | ব্যর্থ।                                                                               |
 
 ## `params.json` {#params-json}
 
-`params.json` is optional. It lives at the ZIP root, is UTF-8 JSON and is at
-most 64 KiB. The manager builds a form from it and passes every value to
-`action.sh` as `KSU_PARAM_<KEY>`.
+`params.json` ঐচ্ছিক। এটি ZIP-এর রুটে থাকে, UTF-8 JSON হতে হয় এবং এর আকার
+সর্বোচ্চ 64 KiB। ম্যানেজার এটি থেকে একটি ফর্ম তৈরি করে এবং প্রতিটি মান
+`KSU_PARAM_<KEY>` হিসেবে `action.sh`-এ পাঠায়।
 
 ```json
 {
@@ -126,32 +125,37 @@ most 64 KiB. The manager builds a form from it and passes every value to
 }
 ```
 
-| Field           | Rule                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `schemaVersion` | Must be `1`.                                                                         |
-| `params`        | Up to 16 parameters.                                                                 |
-| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, unique. The value reaches the script as `KSU_PARAM_<key>`. |
-| `type`          | `bool`, `enum`, `string` or `int`.                                                   |
-| `label`         | Required, 1–200 characters. Labels are shown as written (single-language).           |
-| `description`   | Optional, same rules as `label`.                                                     |
+| ফিল্ড           | নিয়ম                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | অবশ্যই `1` হতে হবে।                                                                                |
+| `params`        | সর্বোচ্চ 16টি parameter।                                                                           |
+| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, অনন্য (unique) হতে হবে। মানটি script-এ পৌঁছায় `KSU_PARAM_<key>` হিসেবে। |
+| `type`          | `bool`, `enum`, `string` অথবা `int`।                                                               |
+| `label`         | আবশ্যক, 1–200 অক্ষর। Label যেভাবে লেখা হয়েছে সেভাবেই দেখানো হয় (একটিমাত্র ভাষায়)।               |
+| `description`   | ঐচ্ছিক, `label`-এর মতো একই নিয়ম।                                                                  |
 
-Per type:
+টাইপ অনুযায়ী:
 
-| Type     | Fields                                                                                                                                                                         | Passed as        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| `bool`   | `default`: `true` / `false` (default `false`).                                                                                                                                 | `true` / `false` |
-| `enum`   | `options`: 1–32 entries `{value, label?}`; `value` matches `^[A-Za-z0-9._-]{1,64}$` and is unique. `default` must be one of the values (default: the first option).            | the option value |
-| `string` | `default` (default `""`), `maxLength` 1–1024 (default 256), `required` (default `false`; an empty value is allowed unless required). Values cannot contain NUL or line breaks. | as entered       |
-| `int`    | Optional `min` / `max` and `default` (default `min`, or `0` without `min`); 32-bit signed integers.                                                                            | decimal          |
+| টাইপ     | ফিল্ড                                                                                                                                                                                   | যেভাবে পাঠানো হয়  |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `bool`   | `default`: `true` / `false` (ডিফল্ট `false`)।                                                                                                                                           | `true` / `false`   |
+| `enum`   | `options`: 1–32টি এন্ট্রি `{value, label?}`; `value`-কে `^[A-Za-z0-9._-]{1,64}$`-এর সাথে মিলতে হবে এবং অনন্য হতে হবে। `default` অবশ্যই মানগুলোর কোনো একটি হতে হবে (ডিফল্ট: প্রথম অপশন)। | অপশনের মান         |
+| `string` | `default` (ডিফল্ট `""`), `maxLength` 1–1024 (ডিফল্ট 256), `required` (ডিফল্ট `false`; আবশ্যক না হলে ফাঁকা মান চলবে)। মানে NUL বা line break থাকতে পারবে না।                             | যেভাবে লেখা হয়েছে |
+| `int`    | ঐচ্ছিক `min` / `max` এবং `default` (ডিফল্ট `min`, আর `min` না থাকলে `0`); 32-bit signed integer।                                                                                        | দশমিক (decimal)    |
 
-The `default` of every parameter must satisfy its own constraints. If
-`params.json` is invalid, the manager refuses to run the script.
+প্রতিটি parameter-এর `default`-কে তার নিজের শর্তগুলো পূরণ করতে হবে।
+`params.json` অবৈধ হলে ম্যানেজার script-টি চালাতে অস্বীকার করে।
 
-::: warning There is no format check for `string` values. Every value is passed
-single-quoted, so it is never expanded by the shell that starts `action.sh`, but
-`action.sh` must still validate it and quote it when using it. :::
+<!-- warning -->
 
-## Example
+`string` মানের ফরম্যাট যাচাই করা হয় না। প্রতিটি মান single quote-এর
+মধ্যে পাঠানো হয়, তাই যে shell `action.sh` চালু করে সে কখনোই এটি expand করে না;
+তবু `action.sh`-কে অবশ্যই মানটি যাচাই করতে হবে এবং ব্যবহারের সময় quote করতে
+হবে।
+
+<!-- /warning -->
+
+## উদাহরণ
 
 ```sh
 #!/system/bin/sh
@@ -170,22 +174,23 @@ fi
 echo "Done"
 ```
 
-## Compatibility with older managers
+## পুরোনো ম্যানেজারের সাথে সামঞ্জস্য
 
-Managers without one-shot support install the ZIP as a regular module whose
-Action button runs `action.sh`. Keep `action.sh` working in that case too: there
-`KSU_ONESHOT`, `MODPATH` and `KSU_PARAM_*` are not set and the working directory
-is the module directory. Fall back to defaults, as in the example above:
+যেসব ম্যানেজারে one-shot সাপোর্ট নেই, সেগুলো ZIP-টিকে একটি সাধারণ মডিউল হিসেবে
+ইনস্টল করে, যার Action বাটন `action.sh` চালায়। সে ক্ষেত্রেও `action.sh` যেন কাজ
+করে তা নিশ্চিত করুন: সেখানে `KSU_ONESHOT`, `MODPATH` ও `KSU_PARAM_*` সেট করা
+থাকে না, এবং working directory হয় মডিউলের ডিরেক্টরি। ওপরের উদাহরণের মতো ডিফল্ট
+মানে fallback করুন:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
 MODE=${KSU_PARAM_MODE:-a}
 ```
 
-## Publishing
+## প্রকাশ করা
 
-To publish a one-shot script on [KernelSU
-Modules](https://modules.kernelsu.org), set `kind: script` in `module.yaml`. See
+[KernelSU Modules](https://modules.kernelsu.org)-এ কোনো one-shot script প্রকাশ
+করতে `module.yaml`-এ `kind: script` সেট করুন। রেজিস্ট্রির নিয়মগুলোর জন্য
 [Script
 entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)
-for the registry rules.
+দেখুন।

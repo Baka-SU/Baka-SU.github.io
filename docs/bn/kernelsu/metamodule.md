@@ -1,151 +1,169 @@
 ---
-sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: Metamodule হলো প্লাগেবল KernelSU মডিউল, যা সাধারণ মডিউলগুলো কীভাবে মাউন্ট ও ইনস্টল হবে তা নিয়ন্ত্রণ করে। meta-overlayfs-এর মতো একটি metamodule কীভাবে ব্যবহার করবেন বা নিজেরটি কীভাবে বানাবেন তা জানুন।
 ---
 
 # Metamodule
 
-Metamodules are a revolutionary feature in KernelSU that transfers critical
-module system capabilities from the core to pluggable modules. This
-architectural shift maintains KernelSU's stability and security while unleashing
-greater innovation potential for the module ecosystem.
+Metamodule হলো KernelSU-এর একটি যুগান্তকারী ফিচার, যা মডিউল সিস্টেমের
+গুরুত্বপূর্ণ সক্ষমতাগুলোকে core থেকে সরিয়ে প্লাগেবল মডিউলের হাতে তুলে দেয়।
+আর্কিটেকচারের এই পরিবর্তন KernelSU-এর স্থিতিশীলতা ও নিরাপত্তা বজায় রেখেই মডিউল
+ইকোসিস্টেমে উদ্ভাবনের আরও বড় সম্ভাবনা খুলে দেয়।
 
-## What is a Metamodule?
+## Metamodule কী?
 
-A metamodule is a special type of KernelSU module that provides core
-infrastructure functionality for the module system. Unlike regular modules that
-modify system files, metamodules control *how* regular modules are installed and
-mounted.
+Metamodule হলো একটি বিশেষ ধরনের KernelSU মডিউল, যা মডিউল সিস্টেমের জন্য মূল
+পরিকাঠামোগত কার্যকারিতা জোগায়। সাধারণ মডিউল যেখানে সিস্টেম ফাইল পরিবর্তন করে,
+সেখানে metamodule নিয়ন্ত্রণ করে সাধারণ মডিউলগুলো *কীভাবে* ইনস্টল ও মাউন্ট হবে।
 
-Metamodules are a plugin-based extension mechanism that allows complete
-customization of KernelSU's module management infrastructure. By delegating
-mounting and installation logic to metamodules, KernelSU avoids being a fragile
-detection point while enabling diverse implementation strategies.
+Metamodule একটি প্লাগইন-ভিত্তিক এক্সটেনশন মেকানিজম, যার মাধ্যমে KernelSU-এর
+মডিউল ম্যানেজমেন্ট পরিকাঠামো পুরোপুরি কাস্টমাইজ করা যায়। মাউন্ট ও ইনস্টলেশনের
+লজিক metamodule-এর হাতে ছেড়ে দেওয়ায় KernelSU নিজে সহজে ধরা পড়ার মতো ভঙ্গুর
+একটি detection point হয়ে ওঠা এড়াতে পারে, আবার বিচিত্র সব বাস্তবায়ন কৌশলের পথও
+খোলা থাকে।
 
-**Key characteristics:**
+**মূল বৈশিষ্ট্য:**
 
-- **Infrastructure role**: Metamodules provide services that regular modules
-  depend on
-- **Single instance**: Only one metamodule can be installed at a time
-- **Priority execution**: Metamodule scripts run before regular module scripts
-- **Special hooks**: Provides three hook scripts for installation, mounting, and
-  cleanup
+- **পরিকাঠামোগত ভূমিকা**: Metamodule এমন সেবা দেয় যার ওপর সাধারণ মডিউলগুলো
+  নির্ভর করে
+- **একটিই instance**: একসাথে কেবল একটি metamodule ইনস্টল করা যায়
+- **অগ্রাধিকারভিত্তিক এক্সিকিউশন**: Metamodule-এর script সাধারণ মডিউলের
+  script-এর আগে চলে
+- **বিশেষ hook**: ইনস্টলেশন, মাউন্টিং ও cleanup-এর জন্য তিনটি hook script দেয়
 
-## Why Metamodules?
+## Metamodule কেন?
 
-Traditional root solutions bake mounting logic into their core, making them
-easier to detect and harder to evolve. KernelSU's metamodule architecture solves
-these problems through separation of concerns.
+প্রচলিত root সমাধানগুলো মাউন্টের লজিক তাদের core-এর ভেতরেই গেঁথে রাখে, ফলে
+সেগুলো শনাক্ত করা সহজ হয় এবং সেগুলোকে এগিয়ে নেওয়া কঠিন হয়। KernelSU-এর
+metamodule আর্কিটেকচার দায়িত্ব পৃথকীকরণের (separation of concerns) মাধ্যমে এই
+সমস্যাগুলোর সমাধান করে।
 
-**Strategic advantages:**
+**কৌশলগত সুবিধা:**
 
-- **Reduced detection surface**: KernelSU itself doesn't perform mounts,
-  reducing detection vectors
-- **Stability**: Core remains stable while mounting implementations can evolve
-- **Innovation**: Community can develop alternative mounting strategies without
-  forking KernelSU
-- **Choice**: Users can select the implementation that best fits their needs
+- **শনাক্ত হওয়ার সুযোগ কম**: KernelSU নিজে কোনো মাউন্ট করে না, ফলে শনাক্ত করার
+  উপায় (detection vector) কমে যায়
+- **স্থিতিশীলতা**: Core স্থিতিশীল থাকে, অথচ মাউন্টের বাস্তবায়নগুলো এগিয়ে যেতে
+  পারে
+- **উদ্ভাবন**: KernelSU fork না করেই কমিউনিটি বিকল্প মাউন্ট কৌশল তৈরি করতে পারে
+- **পছন্দের স্বাধীনতা**: ব্যবহারকারী নিজের প্রয়োজনের সাথে সবচেয়ে মানানসই
+  বাস্তবায়নটি বেছে নিতে পারেন
 
-**Mounting flexibility:**
+**মাউন্টিংয়ে নমনীয়তা:**
 
-- **No mounting**: For users with mountless-only modules, avoid mounting
-  overhead entirely
-- **OverlayFS mounting**: Traditional approach with read-write layer support
-  (via `meta-overlayfs`)
-- **Magic mount**: Magisk-compatible mounting for better app compatibility
-- **Custom implementations**: FUSE-based overlays, custom VFS mounts, or
-  entirely new approaches
+- **কোনো মাউন্ট নয়**: যাঁরা শুধু mountless মডিউল ব্যবহার করেন, তাঁরা মাউন্টের
+  বাড়তি চাপ (overhead) পুরোপুরি এড়াতে পারেন
+- **OverlayFS মাউন্টিং**: read-write layer সাপোর্টসহ প্রচলিত পদ্ধতি
+  (`meta-overlayfs`-এর মাধ্যমে)
+- **Magic mount**: অ্যাপের সাথে আরও ভালো সামঞ্জস্যের জন্য Magisk-সামঞ্জস্যপূর্ণ
+  মাউন্টিং
+- **কাস্টম বাস্তবায়ন**: FUSE-ভিত্তিক overlay, কাস্টম VFS mount, অথবা সম্পূর্ণ
+  নতুন কোনো পদ্ধতি
 
-**Beyond mounting:**
+**মাউন্টিংয়ের বাইরেও:**
 
-- **Extensibility**: Add features like kernel module support without modifying
-  core KernelSU
-- **Modularity**: Update implementations independently of KernelSU releases
-- **Customization**: Create specialized solutions for specific devices or use
-  cases
+- **সম্প্রসারণযোগ্যতা**: KernelSU-এর core পরিবর্তন না করেই kernel module
+  সাপোর্টের মতো ফিচার যোগ করা যায়
+- **মডুলারিটি**: KernelSU-এর রিলিজের ওপর নির্ভর না করে বাস্তবায়নগুলো আলাদাভাবে
+  আপডেট করা যায়
+- **কাস্টমাইজেশন**: নির্দিষ্ট ডিভাইস বা ব্যবহারের ক্ষেত্রের জন্য বিশেষায়িত
+  সমাধান তৈরি করা যায়
 
-::: warning IMPORTANT Without a metamodule installed, modules will **NOT** be
-mounted. Fresh KernelSU installations require installing a metamodule (such as
-`meta-overlayfs`) for modules to function. :::
+<!-- warning title -->
 
-## For Users
+গুরুত্বপূর্ণ
 
-### Installing a Metamodule
+কোনো metamodule ইনস্টল করা না থাকলে মডিউলগুলো মাউন্ট
+হবে **না**। নতুন করে KernelSU ইনস্টল করার পর মডিউল কাজ করাতে হলে একটি metamodule
+(যেমন `meta-overlayfs`) ইনস্টল করতে হবে।
 
-Install a metamodule the same way as regular modules:
+<!-- /warning -->
 
-1. Download the metamodule ZIP file (e.g., `meta-overlayfs.zip`)
-2. Open KernelSU Manager app
-3. Tap the floating action button (➕)
-4. Select the metamodule ZIP file
-5. Reboot your device
+## ব্যবহারকারীদের জন্য
 
-The `meta-overlayfs` metamodule is the official reference implementation that
-provides traditional overlayfs-based module mounting with ext4 image support.
+### Metamodule ইনস্টল করা
 
-### Checking Active Metamodule
+সাধারণ মডিউলের মতো একই উপায়ে metamodule ইনস্টল করুন:
 
-You can check which metamodule is currently active in the KernelSU Manager app's
-Module page. The active metamodule will be displayed in your module list with
-its special designation.
+1. Metamodule-এর ZIP ফাইল ডাউনলোড করুন (যেমন `meta-overlayfs.zip`)
+2. KernelSU ম্যানেজার অ্যাপ খুলুন
+3. Floating action button-এ (➕) ট্যাপ করুন
+4. Metamodule-এর ZIP ফাইলটি বেছে নিন
+5. ডিভাইস রিবুট করুন
 
-### Uninstalling a Metamodule
+`meta-overlayfs` metamodule হলো অফিসিয়াল reference implementation, যা ext4
+image সাপোর্টসহ প্রচলিত overlayfs-ভিত্তিক মডিউল মাউন্টিং দেয়।
 
-::: danger WARNING Uninstalling a metamodule will affect **ALL** modules. After
-removal, modules will no longer be mounted until you install another metamodule.
-:::
+### সক্রিয় metamodule দেখে নেওয়া
 
-To uninstall:
+এই মুহূর্তে কোন metamodule সক্রিয় আছে তা KernelSU ম্যানেজার অ্যাপের Module পেজে
+দেখে নিতে পারেন। সক্রিয় metamodule-টি আপনার মডিউল তালিকায় তার বিশেষ চিহ্নসহ
+দেখানো হবে।
 
-1. Open KernelSU Manager
-2. Find the metamodule in your module list
-3. Tap uninstall (you'll see a special warning)
-4. Confirm the action
-5. Reboot your device
+### Metamodule আনইনস্টল করা
 
-After uninstalling, you should install another metamodule if you want modules to
-continue working.
+<!-- danger title -->
 
-### Single Metamodule Constraint
+সতর্কতা
 
-Only one metamodule can be installed at a time. If you try to install a second
-metamodule, KernelSU will prevent the installation to avoid conflicts.
+Metamodule আনইনস্টল করলে তার প্রভাব **সব** মডিউলের ওপর পড়বে।
+সরিয়ে ফেলার পর আপনি আরেকটি metamodule ইনস্টল না করা পর্যন্ত মডিউলগুলো আর মাউন্ট
+হবে না।
 
-To switch metamodules:
+<!-- /danger -->
 
-1. Uninstall all regular modules
-2. Uninstall the current metamodule
-3. Reboot
-4. Install the new metamodule
-5. Reinstall your regular modules
-6. Reboot again
+আনইনস্টল করতে:
 
-## For Module Developers
+1. KernelSU ম্যানেজার খুলুন
+2. মডিউল তালিকায় metamodule-টি খুঁজে নিন
+3. Uninstall-এ ট্যাপ করুন (একটি বিশেষ সতর্কবার্তা দেখতে পাবেন)
+4. কাজটি নিশ্চিত করুন
+5. ডিভাইস রিবুট করুন
 
-If you're developing regular KernelSU modules, you don't need to worry much
-about metamodules. Your modules will work as long as users have a compatible
-metamodule installed (like `meta-overlayfs`).
+আনইনস্টল করার পর মডিউলগুলো সচল রাখতে চাইলে আরেকটি metamodule ইনস্টল করে নিন।
 
-**What you need to know:**
+### একটিমাত্র metamodule-এর সীমাবদ্ধতা
 
-- **Mounting requires a metamodule**: The `system` directory in your module will
-  only be mounted if the user has a metamodule installed that provides mounting
-  functionality
-- **No code changes needed**: Existing modules continue to work without
-  modification
+একসাথে কেবল একটি metamodule ইনস্টল করা যায়। দ্বিতীয় একটি metamodule ইনস্টল
+করতে গেলে সংঘাত এড়াতে KernelSU সেই ইনস্টলেশন আটকে দেবে।
 
-::: tip If you're familiar with Magisk module development, your modules will
-work the same way in KernelSU when metamodule is installed, as it provides
-Magisk-compatible mounting. :::
+Metamodule বদলাতে:
 
-## For Metamodule Developers
+1. সব সাধারণ মডিউল আনইনস্টল করুন
+2. বর্তমান metamodule আনইনস্টল করুন
+3. রিবুট করুন
+4. নতুন metamodule ইনস্টল করুন
+5. আপনার সাধারণ মডিউলগুলো আবার ইনস্টল করুন
+6. আবার রিবুট করুন
 
-Creating a metamodule allows you to customize how KernelSU handles module
-installation, mounting, and uninstallation.
+## মডিউল ডেভেলপারদের জন্য
 
-### Basic Requirements
+আপনি যদি সাধারণ KernelSU মডিউল তৈরি করেন, তাহলে metamodule নিয়ে খুব একটা ভাবতে
+হবে না। ব্যবহারকারীর ডিভাইসে সামঞ্জস্যপূর্ণ একটি metamodule (যেমন
+`meta-overlayfs`) ইনস্টল থাকলেই আপনার মডিউল কাজ করবে।
 
-A metamodule is identified by a special property in its `module.prop`:
+**যা জানা দরকার:**
+
+- **মাউন্টের জন্য metamodule লাগে**: ব্যবহারকারীর ডিভাইসে মাউন্টিং সুবিধা দেয়
+  এমন একটি metamodule ইনস্টল থাকলে তবেই আপনার মডিউলের `system` ডিরেক্টরি মাউন্ট
+  হবে
+- **কোডে কোনো পরিবর্তন লাগবে না**: বিদ্যমান মডিউলগুলো কোনো পরিবর্তন ছাড়াই কাজ
+  করতে থাকবে
+
+<!-- tip -->
+
+আপনি যদি Magisk মডিউল ডেভেলপমেন্টের সাথে পরিচিত হন, তাহলে metamodule
+ইনস্টল থাকলে আপনার মডিউল KernelSU-তেও একইভাবে কাজ করবে, কারণ এটি
+Magisk-সামঞ্জস্যপূর্ণ মাউন্টিং দেয়।
+
+<!-- /tip -->
+
+## Metamodule ডেভেলপারদের জন্য
+
+Metamodule তৈরি করে আপনি KernelSU কীভাবে মডিউল ইনস্টল, মাউন্ট ও আনইনস্টল করবে তা
+কাস্টমাইজ করতে পারেন।
+
+### মৌলিক শর্ত
+
+Metamodule চেনা যায় তার `module.prop`-এর একটি বিশেষ property দিয়ে:
 
 ```txt
 id=meta-example
@@ -157,18 +175,18 @@ description=Custom module mounting implementation
 metamodule=1
 ```
 
-**Key requirements:**
+**মূল শর্ত:**
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- `metamodule=1` (অথবা `metamodule=true`) property-টি একে metamodule হিসেবে
+  চিহ্নিত করে। এই property না থাকলে মডিউলটিকে সাধারণ মডিউল হিসেবে গণ্য করা হবে।
+- **নামকরণের রীতি**: আপনার metamodule-এর ID `meta-` দিয়ে শুরু করার জন্য জোরালো
+  পরামর্শ দেওয়া হচ্ছে (যেমন `meta-overlayfs`, `meta-magicmount`,
+  `meta-custom`)। এতে ব্যবহারকারীরা সহজে metamodule চিনতে পারেন এবং সাধারণ
+  মডিউলের সাথে নামের সংঘাত এড়ানো যায়।
 
-### File Structure
+### ফাইলের কাঠামো
 
-A metamodule structure:
+একটি metamodule-এর কাঠামো:
 
 ```txt
 meta-example/
@@ -184,152 +202,162 @@ meta-example/
 ├── post-fs-data.sh          (post-fs-data stage script)
 ├── service.sh               (late_start service script)
 ├── boot-completed.sh        (boot completed script)
-├── emulated-soft-reboot.sh  (soft reboot script)
 ├── uninstall.sh             (metamodule's own uninstallation script)
 └── [any additional files]
 ```
 
-Metamodules can use all standard module features (lifecycle scripts, etc.) in
-addition to their special metamodule hooks.
+Metamodule তার বিশেষ metamodule hook-গুলোর পাশাপাশি মডিউলের সব স্ট্যান্ডার্ড
+ফিচারও (lifecycle script ইত্যাদি) ব্যবহার করতে পারে।
 
-### Hook Scripts
+### Hook script
 
-Metamodules can provide up to three special hook scripts:
+Metamodule সর্বোচ্চ তিনটি বিশেষ hook script দিতে পারে:
 
-#### 1. metamount.sh - Mount Handler
+#### 1. metamount.sh - Mount handler
 
-**Purpose**: Controls how modules are mounted during boot.
+**উদ্দেশ্য**: Boot-এর সময় মডিউলগুলো কীভাবে মাউন্ট হবে তা নিয়ন্ত্রণ করে।
 
-**When executed**: [Execution Order](#execution-order) below.
+**কখন চলে**: নিচে [এক্সিকিউশনের ক্রম](#execution-order) দেখুন।
 
-**Environment variables:**
+**এনভায়রনমেন্ট ভেরিয়েবল:**
 
-- `MODDIR`: The metamodule's directory path (e.g.,
+- `MODDIR`: Metamodule-এর ডিরেক্টরির path (যেমন
   `/data/adb/modules/meta-example`)
-- All standard KernelSU environment variables
+- KernelSU-এর সব স্ট্যান্ডার্ড এনভায়রনমেন্ট ভেরিয়েবল
 
-**Responsibilities:**
+**দায়িত্ব:**
 
-- Mount all enabled modules systemlessly
-- Check for `skip_mount` flags
-- Handle module-specific mounting requirements
+- চালু থাকা সব মডিউল systemless উপায়ে মাউন্ট করা
+- `skip_mount` flag আছে কি না দেখা
+- মডিউল-নির্দিষ্ট মাউন্টের প্রয়োজনগুলো সামলানো
 
-::: danger CRITICAL REQUIREMENT When performing mount operations, you **MUST**
-set the source/device name to `"KSU"`. This identifies mounts as belonging to
-KernelSU.
+<!-- danger title -->
 
-**Example (correct):**
+অত্যাবশ্যক শর্ত
+
+Mount অপারেশন চালানোর সময় source/device name
+**অবশ্যই** `"KSU"` সেট করতে হবে। এটি দিয়েই বোঝা যায় যে mount-গুলো KernelSU-এর।
+
+**উদাহরণ (সঠিক):**
 
 ```sh
 mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 ```
 
-**For modern mount APIs**, set the source string:
+**আধুনিক mount API-এর ক্ষেত্রে** source string সেট করুন:
 
 ```rust
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-This is essential for KernelSU to identify and manage its mounts properly. :::
+KernelSU যাতে তার mount-গুলো ঠিকভাবে শনাক্ত ও ম্যানেজ করতে পারে, সে জন্য এটি
+অপরিহার্য।
 
-**Example script:**
+<!-- /danger -->
+
+**উদাহরণ script:**
 
 ```sh
 #!/system/bin/sh
 MODDIR="${0%/*}"
 
-# Example: Simple bind mount implementation
+# উদাহরণ: সরল bind mount বাস্তবায়ন
 for module in /data/adb/modules/*; do
     if [ -f "$module/disable" ] || [ -f "$module/skip_mount" ]; then
         continue
     fi
 
     if [ -d "$module/system" ]; then
-        # Mount with source=KSU (REQUIRED!)
+        # source=KSU দিয়ে মাউন্ট করুন (আবশ্যক!)
         mount -o bind,dev=KSU "$module/system" /system
     fi
 done
 ```
 
-#### 2. metainstall.sh - Installation Hook
+#### 2. metainstall.sh - Installation hook
 
-**Purpose**: Customize how regular modules are installed.
+**উদ্দেশ্য**: সাধারণ মডিউলগুলো কীভাবে ইনস্টল হবে তা কাস্টমাইজ করা।
 
-::: warning If the metamodule provides `metainstall.sh`, it **must call
-`install_module`** in that script. Otherwise, the installer will not execute the
-regular module package's `customize.sh`. :::
+<!-- warning -->
 
-**When executed**: During module installation, after files are extracted but
-before installation completes. This script is **sourced** (not executed) by the
-built-in installer, similar to how `customize.sh` works.
+মেটামডিউল `metainstall.sh` প্রদান করলে, ওই স্ক্রিপ্টে **অবশ্যই
+`install_module` কল করতে হবে**, নইলে ইনস্টলার সাধারণ মডিউলের ইনস্টলেশন প্যাকেজের
+`customize.sh` চালাবে না।
 
-**Environment variables and functions:**
+<!-- /warning -->
 
-This script inherits all variables and functions from the built-in `install.sh`:
+**কখন চলে**: মডিউল ইনস্টলেশনের সময়, ফাইলগুলো extract হওয়ার পরে কিন্তু
+ইনস্টলেশন শেষ হওয়ার আগে। বিল্ট-ইন ইনস্টলার এই script-টি **source** করে (execute
+করে না), ঠিক `customize.sh` যেভাবে কাজ করে।
 
-- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`,
+**এনভায়রনমেন্ট ভেরিয়েবল ও ফাংশন:**
+
+এই script বিল্ট-ইন `install.sh`-এর সব ভেরিয়েবল ও ফাংশন পেয়ে যায়:
+
+- **ভেরিয়েবল**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`,
   `KSU`, `KSU_VER`, `KSU_VER_CODE`, `KSU_UAPI_VER`, `KSU_RUNTIME_MODE`,
-  `KSU_LATE_LOAD`, `BOOTMODE`, etc.
+  `KSU_LATE_LOAD`, `BOOTMODE` ইত্যাদি
 
-- **Functions**:
-  - `ui_print <msg>` - Print message to console
-  - `abort <msg>` - Print error and terminate installation
-  - `set_perm <target> <owner> <group> <permission> [context]` - Set file
-    permissions
+- **ফাংশন**:
+  - `ui_print <msg>` - কনসোলে মেসেজ প্রিন্ট করে
+  - `abort <msg>` - Error প্রিন্ট করে ইনস্টলেশন বন্ধ করে দেয়
+  - `set_perm <target> <owner> <group> <permission> [context]` - ফাইলের
+    permission সেট করে
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - Set permissions recursively
-  - `install_module` - Call the built-in module installation process
+    - Recursive-ভাবে permission সেট করে
+  - `install_module` - বিল্ট-ইন মডিউল ইনস্টলেশন প্রক্রিয়া চালায়
 
-**Use cases:**
+**ব্যবহারের ক্ষেত্র:**
 
-- Process module files before or after built-in installation (call
-  `install_module` when ready)
-- Move module files
-- Validate module compatibility
-- Set up special directory structures
-- Initialize module-specific resources
+- বিল্ট-ইন ইনস্টলেশনের আগে বা পরে মডিউলের ফাইল প্রসেস করা (প্রস্তুত হলে
+  `install_module` কল করুন)
+- মডিউলের ফাইল সরানো
+- মডিউলের সামঞ্জস্য যাচাই করা
+- বিশেষ ডিরেক্টরি কাঠামো তৈরি করা
+- মডিউল-নির্দিষ্ট রিসোর্স initialize করা
 
-**Note**: This script is **NOT** called when installing the metamodule itself.
+**দ্রষ্টব্য**: Metamodule নিজে ইনস্টল হওয়ার সময় এই script কল করা হয় **না**।
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Hot install**: `metainstall.sh` শেষ হয়ে ফিরে আসার পর KernelSU নিজেই [hot
+install](/kernelsu/module#hot-install) অনুরোধগুলো প্রয়োগ করে। আপনার metamodule
+যদি নিজস্ব hot install বাস্তবায়ন করে থাকে, তাহলে `KSU_HAS_HOT_INSTALL`-এর মান
+`true` হলে সেটি বাদ দিন।
 
-#### 3. metauninstall.sh - Cleanup Hook
+#### 3. metauninstall.sh - Cleanup hook
 
-**Purpose**: Clean up resources when regular modules are uninstalled.
+**উদ্দেশ্য**: সাধারণ মডিউল আনইনস্টল করার সময় রিসোর্স পরিষ্কার করা।
 
-**When executed**: During module uninstallation, before the module directory is
-removed.
+**কখন চলে**: মডিউল আনইনস্টলের সময়, মডিউলের ডিরেক্টরি মুছে ফেলার আগে।
 
-**Environment variables:**
+**এনভায়রনমেন্ট ভেরিয়েবল:**
 
-- `MODULE_ID`: The ID of the module being uninstalled
+- `MODULE_ID`: যে মডিউলটি আনইনস্টল হচ্ছে তার ID
 
-**Use cases:**
+**ব্যবহারের ক্ষেত্র:**
 
-- Process files
-- Clean up symlinks
-- Free allocated resources
-- Update internal tracking
+- ফাইল প্রসেস করা
+- Symlink পরিষ্কার করা
+- বরাদ্দ করা রিসোর্স ছেড়ে দেওয়া
+- অভ্যন্তরীণ tracking আপডেট করা
 
-**Example script:**
+**উদাহরণ script:**
 
 ```sh
 #!/system/bin/sh
-# Called when uninstalling regular modules
+# সাধারণ মডিউল আনইনস্টল করার সময় কল করা হয়
 MODULE_ID="$1"
 IMG_MNT="/data/adb/metamodule/mnt"
 
-# Remove module files from image
+# Image থেকে মডিউলের ফাইল মুছে ফেলা
 if [ -d "$IMG_MNT/$MODULE_ID" ]; then
     rm -rf "$IMG_MNT/$MODULE_ID"
 fi
 ```
 
-### Execution Order {#execution-order}
+### এক্সিকিউশনের ক্রম {#execution-order}
 
-Understanding the boot execution order is crucial for metamodule development:
+Metamodule ডেভেলপমেন্টের জন্য boot-এর সময়কার এক্সিকিউশনের ক্রম বোঝা অত্যন্ত
+জরুরি:
 
 ```txt
 post-fs-data stage:
@@ -356,58 +384,57 @@ boot-completed stage:
   3. Regular modules' boot-completed.sh execute
 ```
 
-**Key points:**
+**মূল বিষয়:**
 
-- `metamount.sh` runs **AFTER** all post-fs-data scripts (both metamodule and
-  regular modules)
-- Metamodule lifecycle scripts (`post-fs-data.sh`, `service.sh`,
-  `boot-completed.sh`, `emulated-soft-reboot.sh`) always run before regular
-  module scripts
-- Common scripts in `.d` directories run before metamodule scripts
-- The `post-mount` stage runs after mounting is complete
+- `metamount.sh` চলে সব post-fs-data script-এর (metamodule ও সাধারণ মডিউল
+  দুটোরই) **পরে**
+- Metamodule-এর lifecycle script (`post-fs-data.sh`, `service.sh`,
+  `boot-completed.sh`) সবসময় সাধারণ মডিউলের script-এর আগে চলে
+- `.d` ডিরেক্টরিগুলোর common script চলে metamodule script-এর আগে
+- `post-mount` ধাপ চলে মাউন্টিং সম্পন্ন হওয়ার পর
 - During a [soft reboot](/kernelsu/module#soft-reboot), the
   `emulated-soft-reboot` stage runs before userspace services are stopped and
   before `post-fs-data` and `metamount.sh` run again
 
-### Symlink Mechanism
+### Symlink মেকানিজম
 
-When a metamodule is installed, KernelSU creates a symlink:
+Metamodule ইনস্টল করা হলে KernelSU একটি symlink তৈরি করে:
 
 ```sh
 /data/adb/metamodule -> /data/adb/modules/<metamodule_id>
 ```
 
-This provides a stable path for accessing the active metamodule, regardless of
-its ID.
+এতে সক্রিয় metamodule-এর ID যা-ই হোক, সেটি অ্যাক্সেস করার জন্য একটি স্থির path
+পাওয়া যায়।
 
-**Benefits:**
+**সুবিধা:**
 
-- Consistent access path
-- Easy detection of active metamodule
-- Simplifies configuration
+- অ্যাক্সেসের path সবসময় একই থাকে
+- সক্রিয় metamodule সহজে শনাক্ত করা যায়
+- কনফিগারেশন সহজ হয়
 
-### Real-World Example: meta-overlayfs
+### বাস্তব উদাহরণ: meta-overlayfs
 
-The `meta-overlayfs` metamodule is the official reference implementation. It
-demonstrates best practices for metamodule development.
+`meta-overlayfs` metamodule হলো অফিসিয়াল reference implementation। Metamodule
+ডেভেলপমেন্টের best practice-গুলো এতে দেখানো হয়েছে।
 
-#### Architecture
+#### আর্কিটেকচার
 
-`meta-overlayfs` uses a **dual-directory architecture**:
+`meta-overlayfs` একটি **dual-directory আর্কিটেকচার** ব্যবহার করে:
 
-1. **Metadata directory**: `/data/adb/modules/`
-   - Contains `module.prop`, `disable`, `skip_mount` markers
-   - Fast to scan during boot
-   - Small storage footprint
+1. **Metadata ডিরেক্টরি**: `/data/adb/modules/`
+   - এতে থাকে `module.prop`, `disable`, `skip_mount` marker
+   - Boot-এর সময় দ্রুত স্ক্যান করা যায়
+   - স্টোরেজ কম লাগে
 
-2. **Content directory**: `/data/adb/metamodule/mnt/`
-   - Contains actual module files (system, vendor, product, etc.)
-   - Stored in an ext4 image (`modules.img`)
-   - Space-optimized with ext4 features
+2. **Content ডিরেক্টরি**: `/data/adb/metamodule/mnt/`
+   - এতে থাকে মডিউলের আসল ফাইলগুলো (system, vendor, product ইত্যাদি)
+   - একটি ext4 image-এ (`modules.img`) সংরক্ষিত
+   - ext4-এর ফিচার কাজে লাগিয়ে জায়গার সাশ্রয়ী ব্যবহার
 
-#### metamount.sh Implementation
+#### metamount.sh-এর বাস্তবায়ন
 
-Here's how `meta-overlayfs` implements the mount handler:
+`meta-overlayfs` যেভাবে mount handler বাস্তবায়ন করে:
 
 ```sh
 #!/system/bin/sh
@@ -415,94 +442,96 @@ MODDIR="${0%/*}"
 IMG_FILE="$MODDIR/modules.img"
 MNT_DIR="$MODDIR/mnt"
 
-# Mount ext4 image if not already mounted
+# আগে থেকে মাউন্ট করা না থাকলে ext4 image মাউন্ট করা
 if ! mountpoint -q "$MNT_DIR"; then
     mkdir -p "$MNT_DIR"
     mount -t ext4 -o loop,rw,noatime "$IMG_FILE" "$MNT_DIR"
 fi
 
-# Set environment variables for dual-directory support
+# Dual-directory সাপোর্টের জন্য এনভায়রনমেন্ট ভেরিয়েবল সেট করা
 export MODULE_METADATA_DIR="/data/adb/modules"
 export MODULE_CONTENT_DIR="$MNT_DIR"
 
-# Execute the mount binary
-# (The actual mounting logic is in a Rust binary)
+# Mount binary চালানো
+# (মাউন্টের আসল লজিক একটি Rust binary-তে আছে)
 "$MODDIR/meta-overlayfs"
 ```
 
-#### Key Features
+#### মূল ফিচার
 
-**Overlayfs mounting:**
+**Overlayfs মাউন্টিং:**
 
-- Uses kernel overlayfs for true systemless modifications
-- Supports multiple partitions (system, vendor, product, system_ext, odm, oem)
-- Read-write layer support via `/data/adb/modules/.rw/`
+- প্রকৃত systemless পরিবর্তনের জন্য kernel-এর overlayfs ব্যবহার করে
+- একাধিক পার্টিশন সাপোর্ট করে (system, vendor, product, system_ext, odm, oem)
+- `/data/adb/modules/.rw/`-এর মাধ্যমে read-write layer সাপোর্ট
 
-**Source identification:**
+**Source শনাক্তকরণ:**
 
 ```rust
 // From meta-overlayfs/src/mount.rs
 fsconfig_set_string(fs, "source", "KSU")?;  // REQUIRED!
 ```
 
-This sets `dev=KSU` for all overlay mounts, enabling proper identification.
+এটি সব overlay mount-এর জন্য `dev=KSU` সেট করে, ফলে সেগুলো ঠিকভাবে শনাক্ত করা
+যায়।
 
-### Best Practices
+### Best practice
 
-When developing metamodules:
+Metamodule তৈরি করার সময়:
 
-1. **Always set source to "KSU"** for mount operations - kernel umount and
-   zygisksu umount need this to umount correctly
-2. **Handle errors gracefully** - boot processes are time-sensitive
-3. **Respect standard flags** - support `skip_mount` and `disable`
-4. **Log operations** - use `echo` or logging for debugging
-5. **Test thoroughly** - mounting errors can cause boot loops
-6. **Document behavior** - clearly explain what your metamodule does
-7. **Provide migration paths** - help users switch from other solutions
+1. Mount অপারেশনে **সবসময় source হিসেবে "KSU" সেট করুন** - kernel umount এবং
+   zygisksu umount-এর ঠিকভাবে আনমাউন্ট করতে এটি লাগে
+2. **Error সুন্দরভাবে সামলান** - boot প্রক্রিয়ায় সময় খুব গুরুত্বপূর্ণ
+3. **স্ট্যান্ডার্ড flag-গুলো মেনে চলুন** - `skip_mount` ও `disable` সাপোর্ট করুন
+4. **অপারেশনগুলো log করুন** - debug করার জন্য `echo` বা logging ব্যবহার করুন
+5. **ভালোভাবে টেস্ট করুন** - মাউন্টের ত্রুটি bootloop ঘটাতে পারে
+6. **আচরণ ডকুমেন্ট করুন** - আপনার metamodule কী করে তা স্পষ্টভাবে ব্যাখ্যা করুন
+7. **Migration-এর পথ রাখুন** - অন্য সমাধান থেকে চলে আসতে ব্যবহারকারীদের সাহায্য
+   করুন
 
-### Testing Your Metamodule
+### আপনার metamodule টেস্ট করা
 
-Before releasing:
+রিলিজ করার আগে:
 
-1. **Test installation** on a clean KernelSU setup
-2. **Verify mounting** with various module types
-3. **Check compatibility** with common modules
-4. **Test uninstallation** and cleanup
-5. **Validate boot performance** (metamount.sh is blocking!)
-6. **Ensure proper error handling** to avoid boot loops
+1. পরিষ্কার একটি KernelSU সেটআপে **ইনস্টলেশন টেস্ট করুন**
+2. বিভিন্ন ধরনের মডিউল দিয়ে **মাউন্টিং যাচাই করুন**
+3. প্রচলিত মডিউলগুলোর সাথে **সামঞ্জস্য দেখে নিন**
+4. **আনইনস্টলেশন** ও cleanup **টেস্ট করুন**
+5. **Boot performance যাচাই করুন** (metamount.sh কিন্তু blocking!)
+6. Bootloop এড়াতে **error ঠিকভাবে সামলানো হচ্ছে তা নিশ্চিত করুন**
 
-## Frequently Asked Questions
+## সাধারণ জিজ্ঞাসা
 
-### Do I need a metamodule?
+### আমার কি metamodule লাগবে?
 
-**For users**: Only if you want to use modules that require mounting. If you
-only use modules that run scripts without modifying system files, you don't need
-a metamodule.
+**ব্যবহারকারীদের জন্য**: শুধু তখনই, যখন মাউন্ট দরকার হয় এমন মডিউল ব্যবহার করতে
+চান। আপনি যদি কেবল এমন মডিউল ব্যবহার করেন যেগুলো সিস্টেম ফাইল পরিবর্তন না করে
+শুধু script চালায়, তাহলে metamodule লাগবে না।
 
-**For module developers**: No, you develop modules normally. Users need a
-metamodule only if your module requires mounting.
+**মডিউল ডেভেলপারদের জন্য**: না, আপনি স্বাভাবিকভাবেই মডিউল তৈরি করবেন। আপনার
+মডিউলের মাউন্ট দরকার হলে তবেই ব্যবহারকারীর metamodule লাগবে।
 
-**For advanced users**: Only if you want to customize mounting behavior or
-create alternative mounting implementations.
+**অ্যাডভান্সড ব্যবহারকারীদের জন্য**: শুধু তখনই, যখন মাউন্টের আচরণ কাস্টমাইজ করতে
+চান বা বিকল্প মাউন্ট বাস্তবায়ন তৈরি করতে চান।
 
-### Can I have multiple metamodules?
+### একাধিক metamodule রাখা যাবে কি?
 
-No. Only one metamodule can be installed at a time. This prevents conflicts and
-ensures predictable behavior.
+না। একসাথে কেবল একটি metamodule ইনস্টল করা যায়। এতে সংঘাত এড়ানো যায় এবং আচরণ
+অনুমানযোগ্য থাকে।
 
-### What happens if I uninstall my only metamodule?
+### আমার একমাত্র metamodule আনইনস্টল করলে কী হবে?
 
-Modules will no longer be mounted. Your device will boot normally, but module
-modifications won't apply until you install another metamodule.
+মডিউলগুলো আর মাউন্ট হবে না। আপনার ডিভাইস স্বাভাবিকভাবেই boot হবে, তবে আরেকটি
+metamodule ইনস্টল না করা পর্যন্ত মডিউলের পরিবর্তনগুলো কার্যকর হবে না।
 
-### Is meta-overlayfs required?
+### meta-overlayfs কি বাধ্যতামূলক?
 
-No. It provides standard overlayfs mounting compatible with most modules. You
-can create your own metamodule if you need different behavior.
+না। এটি স্ট্যান্ডার্ড overlayfs মাউন্টিং দেয়, যা বেশিরভাগ মডিউলের সাথে
+সামঞ্জস্যপূর্ণ। ভিন্ন আচরণ দরকার হলে আপনি নিজের metamodule তৈরি করে নিতে পারেন।
 
-## See Also
+## আরও দেখুন
 
-- [Module Guide](/kernelsu/module) - General module development
-- [Difference with Magisk](/kernelsu/difference-with-magisk) - Comparing
-  KernelSU and Magisk
-- [How to Build](/guide/build) - Building KernelSU from source
+- [মডিউল গাইড](/kernelsu/module) - সাধারণ মডিউল ডেভেলপমেন্ট
+- [Magisk-এর সাথে পার্থক্য](/kernelsu/difference-with-magisk) - KernelSU ও
+  Magisk-এর তুলনা
+- [কীভাবে বিল্ড করবেন](/guide/build) - সোর্স থেকে KernelSU বিল্ড করা

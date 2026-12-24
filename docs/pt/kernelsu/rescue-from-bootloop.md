@@ -3,151 +3,166 @@ sidebar: { group: KernelSU, order: 5 }
 description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
 ---
 
-# Rescue from bootloop
+# Resgate do bootloop
 
-When updating a device, situations may arise where the device becomes "bricked".
-In theory, if you only use fastboot to flash the boot partition or install
-incompatible modules that cause the device to fail during boot, it can be
-restored through appropriate operations. This document aims to provide emergency
-methods to help you recover a "bricked" device.
+Ao atualizar um dispositivo, podem ocorrer situações em que o dispositivo fica
+"bloqueado". Em teoria, se você usar o fastboot apenas para atualizar a partição
+boot ou instalar módulos inadequados que causam falha na inicialização do
+dispositivo, isso pode ser restaurado por meio de operações apropriadas. Este
+documento tem como objetivo fornecer alguns métodos de emergência para ajudá-lo
+a recuperar um dispositivo "bloqueado".
 
-## Brick by flashing boot partition
+## Bloqueio por flashar partição boot
 
-In KernelSU, the following situations may cause boot brick when flashing the
-boot partition:
+No KernelSU, as seguintes situações podem causar bloqueio de inicialização ao
+flashar a partição boot:
 
-1. You flashed a boot image in the wrong format. For example, if your device's
-   boot format is `gz`, but you flashed an image in `lz4` format, the device
-   won't boot.
-2. Your device needs to disable AVB verification to boot correctly, which
-   usually requires wiping all data from the device.
-3. Your kernel contains bugs or isn't compatible with your device's flash.
+1. Você flashou uma imagem boot no formato errado. Por exemplo, se o formato de
+   boot do seu dispositivo for `gz`, mas você flashou uma imagem no formato
+   `lz4`, o dispositivo não inicializá.
+2. Seu dispositivo precisa desativar a verificação AVB para inicializar
+   corretamente, o que geralmente exige a limpeza de todos os dados do
+   dispositivo.
+3. Seu kernel tem alguns bugs ou não é adequado para o flash do seu dispositivo.
 
-No matter the situation, you can recover by **flashing the stock boot image**.
-Therefore, at the beginning of the installation guide, we strongly recommend
-that you back up your stock boot before flashing. If you didn't back it up, you
-can obtain the original factory boot from other users with the same device or
-from the official firmware.
+Não importa qual seja a situação, você pode recuperar **flashando a imagem de
+boot padrão**. Portanto, no início do guia de instalação, recomendamos
+fortemente que você faça backup de seu boot padrão antes de realizar o flash. Se
+você não fez backup, poderá obter o boot original de fábrica de outros usuários
+com o mesmo dispositivo ou do firmware oficial.
 
-## Brick by modules
+## Bloqueio por módulos
 
-The installation of modules can be one of the most common causes of bricking
-your device, but we must seriously warn you: **DO NOT INSTALL MODULES FROM
-UNKNOWN SOURCES!** Since modules have root privileges, they can cause
-irreversible damage to your device!
+A instalação de módulos pode ser uma das causas mais comuns de bloqueio do seu
+dispositivo, mas devemos alertá-lo seriamente: **NÃO INSTALE MÓDULOS DE FONTES
+DESCONHECIDAS!** Como os módulos têm privilégios root, eles podem causar danos
+irreversíveis ao seu dispositivo!
 
-### Normal modules
+### Módulos normais
 
-If you have flashed a module that has been proven to be safe but causes your
-device to fail to boot, then this situation is easily recoverable in KernelSU
-without any worries. KernelSU has built-in mechanisms to rescue your device,
-including the following:
+Se você instalou um módulo que foi comprovadamente seguro, mas faz com que seu
+dispositivo não inicialize, então esta situação é facilmente recuperável no
+KernelSU sem qualquer preocupação. O KernelSU possui o Modo de Segurança
+integrado para recuperar seu dispositivo:
 
-#### Rescue by pressing Volume down button {#volume-down}
+#### Recupere pressionando o botão de diminuir volume {#volume-down}
 
-You can try using **Safe Mode** to rescue your device. After entering Safe Mode,
-all modules are disabled.
+Você pode tentar usar o **Modo de Segurança** para resgatar o dispositivo.
+Depois de entrar no Modo de Segurança, todos os módulos são desativados.
 
-There are two ways to enter Safe Mode:
+Existem duas maneiras de entrar no Modo de Segurança:
 
-1. The built-in Safe Mode of some systems: Some systems have a built-in Safe
-   Mode that can be accessed by long-pressing the Volume down button. In other
-   systems (such as MIUI/HyperOS), Safe Mode can be activated from the Recovery.
-   When entering the system's Safe Mode, KernelSU will also enter this mode and
-   automatically disable the modules.
-2. The built-in Safe Mode of KernelSU: In this case, the method is to **press
-   the Volume down key continuously more than three times** after the first boot
-   screen. Note that it is press-release, press-release, press-release, not
-   hold.
+1. O Modo de Segurança integrado de alguns sistemas: Alguns sistemas possuem um
+   Modo de Segurança integrado que pode ser acessado pressionando longamente o
+   botão de diminuir volume. Em outros sistemas (como o MIUI/HyperOS), o Modo de
+   Segurança pode ser ativado a partir do Recovery. Ao entrar no Modo de
+   Segurança do sistema, o KernelSU também entrará nesse modo e desativará
+   automaticamente os módulos.
+2. O Modo de Segurança integrado do KernelSU: Nesse caso, o método é
+   **pressionar a tecla de diminuir volume continuamente por mais de três
+   vezes** após a primeira tela de inicialização. Observe que é
+   pressionar-soltar, pressionar-soltar, pressionar-soltar, e não segurar.
 
-After entering Safe Mode, all modules on the Module page in the KernelSU manager
-will be disabled. However, you can still perform the "uninstall" operation to
-remove any modules that may be causing issues.
+Após entrar no Modo de Segurança, todos os módulos na página Módulos do
+gerenciador do KernelSU serão desativados. Porém, você ainda pode realizar a
+operação de "desinstalação" para desinstalar quaisquer módulos que possam estar
+causando problemas.
 
-The built-in Safe Mode is implemented in the kernel, so there is no possibility
-of missing important events due to interception. However, for non-GKI kernels,
-manual code integration may be required. For this, refer to the official
-documentation for guidance.
+O Modo de Segurança integrado é implementado no kernel, portanto não há
+possibilidade de perder eventos importantes devido à interceptação. No entanto,
+para kernels não-GKI, pode ser necessária uma integração manual do código. Para
+isso, consulte a documentação oficial para orientações.
 
-::: warning KernelSU registers volume key listener during kernel module
-initialization (loaded when the kernel executes the init process in LKM mode),
-and unregisters it at the `on_post_fs_data` stage (before the boot animation).
-You need to grasp the timing and quickly press the volume down key three times
-after the first boot screen. If the device boots fast or the operation is not
-timely, the safe mode may not be triggered.
+<!-- warning -->
 
-If the module writes unreasonable code in initrc causing the device to fail to
-boot, this code will still be executed even in safe mode. :::
+O KernelSU registra o ouvinte da tecla de volume durante a
+inicialização do módulo do kernel (carregado quando o kernel executa o processo
+init no modo LKM) e cancela o registro no estágio `on_post_fs_data` (antes da
+animação de inicialização). Você precisa entender o momento e pressionar
+rapidamente a tecla de diminuir o volume três vezes após a primeira tela de
+inicialização. Se o dispositivo inicializar rápido ou a operação não for
+oportuna, o modo de segurança pode não ser ativado.
 
-#### Manual Rescue {#manual-rescue}
+Se o módulo gravar códigos não razoáveis no initrc que façam com que o
+dispositivo não consiga inicializar, esses códigos ainda serão executados mesmo
+no modo de segurança.
 
-When safe mode cannot solve the problem, you can try manual rescue. Choose the
-following methods according to the device status.
+<!-- /warning -->
 
-**Method 1: Use ksud to manage modules via ADB**
+#### Resgate Manual {#manual-rescue}
 
-If the device can get root shell via ADB, you can use the `ksud` command line
-directly to disable or uninstall the problematic module:
+Quando o modo de segurança não conseguir resolver o problema, você pode tentar o
+resgate manual. Escolha os métodos a seguir de acordo com o status do
+dispositivo.
 
-::: tip After mounting `metadata` and `data` partitions, you can run
-`/data/adb/ksud` command under Recovery mode to manage modules.
+**Método 1: Use o ksud para gerenciar módulos via ADB**
 
-Since GKI devices share `init`, KernelSU kernel module will still be loaded
-under Recovery mode, you should be able to use most features of `ksud` (like
-setting features) normally. :::
+Se o dispositivo conseguir obter o shell root via ADB, você pode usar a linha de
+comando `ksud` diretamente para desativar ou desinstalar o módulo problemático:
+
+<!-- tip -->
+
+Após montar as partições `metadata` e `data`, você pode executar o
+comando `/data/adb/ksud` no modo de Recuperação para gerenciar os módulos.
+
+Como os dispositivos GKI compartilham o `init`, o módulo do kernel do KernelSU
+ainda será carregado no modo de Recuperação, e você deve conseguir usar a
+maioria dos recursos do `ksud` (como definir recursos) normalmente.
+
+<!-- /tip -->
 
 ```
 adb shell
 su
-ksud module list          # List all modules
-ksud module disable <id>  # Disable problematic module
-ksud module uninstall <id> # Or uninstall directly
+ksud module list          # Listar todos os módulos
+ksud module disable <id>  # Desativar módulo problemático
+ksud module uninstall <id> # Ou desinstalar diretamente
 reboot
 ```
 
-**Method 2: Manually clean up through Recovery**
+**Método 2: Limpeza manual através da Recuperação (Recovery)**
 
-If you cannot enter the system (even ADB cannot be connected), you need a
-third-party Recovery (such as TWRP) on the device.
+Se você não conseguir entrar no sistema (nem mesmo o ADB puder ser conectado),
+precisará de uma Recuperação de terceiros (como o TWRP) no dispositivo.
 
-The module loading of KernelSU depends on the init.rc injection file on the
-kernel side and the ksud process in user space. After deleting these files and
-rebooting, KernelSU will not load any modules.
+O carregamento do módulo do KernelSU depende do arquivo de injeção init.rc do
+lado do kernel e do processo ksud no espaço do usuário. Após excluir esses
+arquivos e reiniciar, o KernelSU não carregará nenhum módulo.
 
-**Operating steps:**
+**Passos operacionais:**
 
-1. Enter Recovery (such as TWRP).
-2. Mount the data partition:
+1. Entre na Recuperação (como o TWRP).
+2. Monte a partição de dados (data):
    ```
    mount /data
    ```
-   (You may need to decrypt the data partition first. The specific operation
-   depends on the device and decryption method.)
-3. Delete ksud to prevent module loading:
+   (Pode ser necessário descriptografar a partição de dados primeiro. A operação
+   específica depende do dispositivo e do método de descriptografia.)
+3. Exclua o ksud para evitar o carregamento do módulo:
    ```
    rm -f /data/adb/ksud
    ```
-4. (Optional) Mount the metadata partition and delete the init.rc injection file
-   generated by the module:
+4. (Opcional) Monte a partição de metadados e exclua o arquivo de injeção
+   init.rc gerado pelo módulo:
    ```
    mount /metadata
    rm -f /metadata/ksu/modules.rc
    rm -f /metadata/watchdog/ksu/modules.rc
    ```
-5. Reboot the device:
+5. Reinicie o dispositivo:
    ```
    reboot
    ```
 
-KernelSU will skip the loading of all modules after rebooting. After entering
-the system, you can reopen the KernelSU manager to deal with the module
-problems.
+O KernelSU pulará o carregamento de todos os módulos após a reinicialização.
+Após entrar no sistema, você pode reabrir o gerenciador KernelSU para lidar com
+os problemas dos módulos.
 
-### Format data or other malicious modules
+### Formatação de dados ou outros módulos maliciosos
 
-If the above methods cannot rescue your device, it's highly likely that the
-module you installed has malicious operations or has damaged your device in some
-other way. In this case, there are only two suggestions:
+Se os métodos acima não conseguirem recuperar seu dispositivo, é muito provável
+que o módulo que você instalou tenha operações maliciosas ou tenha danificado
+seu dispositivo de outra forma. Nesse caso, há apenas duas sugestões:
 
-1. Wipe the data and flash the official system completely.
-2. Consult the after-sales service.
+1. Limpar os dados e instalar o sistema oficial completamente.
+2. Consultar o serviço pós-venda.

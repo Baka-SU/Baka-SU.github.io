@@ -1,171 +1,182 @@
 ---
-sidebar: { parent: /kernelsu/module }
-description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+description: KernelSU মডিউলের জন্য বিল্ট-ইন key-value কনফিগারেশন, যেখানে স্থায়ী ও অস্থায়ী মানগুলো ksud module config কমান্ডের মাধ্যমে ম্যানেজ করা হয়।
 ---
 
-# Module Configuration
+# মডিউল কনফিগারেশন
 
-KernelSU provides a built-in configuration system that allows modules to store
-persistent or temporary key-value settings. Configurations are stored in a
-binary format at `/data/adb/ksu/module_configs/<module_id>/` with the following
-characteristics:
+KernelSU একটি বিল্ট-ইন কনফিগারেশন সিস্টেম দেয়, যার মাধ্যমে মডিউল স্থায়ী বা
+অস্থায়ী key-value সেটিংস সংরক্ষণ করতে পারে। কনফিগারেশনগুলো বাইনারি ফরম্যাটে
+`/data/adb/ksu/module_configs/<module_id>/`-এ সংরক্ষিত হয় এবং এর বৈশিষ্ট্যগুলো
+নিচে দেওয়া হলো:
 
-## Configuration Types
+## কনফিগারেশনের ধরন
 
-- **Persist Config** (`persist.config`): Survives reboots and persists until
-  explicitly deleted or the module is uninstalled
-- **Temp Config** (`tmp.config`): Automatically cleared during the post-fs-data
-  stage on every boot
+- **Persist Config** (`persist.config`): রিবুটের পরও টিকে থাকে এবং স্পষ্টভাবে
+  মুছে না ফেলা বা মডিউল আনইনস্টল না করা পর্যন্ত থেকে যায়
+- **Temp Config** (`tmp.config`): প্রতিবার boot-এর সময় post-fs-data ধাপে নিজে
+  থেকেই মুছে যায়
 
-When reading configurations, temporary values take priority over persistent
-values for the same key.
+কনফিগারেশন পড়ার সময় একই key-এর ক্ষেত্রে স্থায়ী মানের চেয়ে অস্থায়ী মান
+অগ্রাধিকার পায়।
 
-## Using Configuration in Module Scripts
+## মডিউল script-এ কনফিগারেশন ব্যবহার
 
-All module scripts (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`, etc.)
-run with the `KSU_MODULE` environment variable set to the module ID. You can use
-the `ksud module config` commands to manage your module's configuration:
+মডিউলের সব script (`post-fs-data.sh`, `service.sh`, `boot-completed.sh` ইত্যাদি)
+চলার সময় `KSU_MODULE` এনভায়রনমেন্ট ভেরিয়েবলে মডিউলের ID সেট করা থাকে। আপনার
+মডিউলের কনফিগারেশন ম্যানেজ করতে `ksud module config` কমান্ডগুলো ব্যবহার করতে
+পারেন:
 
 ```bash
-# Get a configuration value
+# কোনো কনফিগারেশনের মান পড়া
 value=$(ksud module config get my_setting)
 
-# Set a persistent configuration value
+# স্থায়ী কনফিগারেশনের মান সেট করা
 ksud module config set my_setting "some value"
 
-# Set a temporary configuration value (cleared on reboot)
+# অস্থায়ী কনফিগারেশনের মান সেট করা (রিবুটে মুছে যায়)
 ksud module config set --temp runtime_state "active"
 
-# Set value from stdin (useful for multiline or complex data)
+# stdin থেকে মান সেট করা (একাধিক লাইনের বা জটিল ডেটার জন্য কাজে লাগে)
 ksud module config set my_key <<EOF
 multiline
 text value
 EOF
 
-# Or pipe from command
+# অথবা কোনো কমান্ড থেকে pipe করা
 echo "value" | ksud module config set my_key
 
-# Explicit stdin flag
+# স্পষ্টভাবে stdin flag দেওয়া
 cat file.json | ksud module config set json_data --stdin
 
-# List all configuration entries (merged persist + temp)
+# সব কনফিগারেশন এন্ট্রির তালিকা দেখা (persist + temp একত্রে)
 ksud module config list
 
-# Delete a configuration entry
+# কোনো কনফিগারেশন এন্ট্রি মুছে ফেলা
 ksud module config delete my_setting
 
-# Delete a temporary configuration entry
+# কোনো অস্থায়ী কনফিগারেশন এন্ট্রি মুছে ফেলা
 ksud module config delete --temp runtime_state
 
-# Clear all persistent configurations
+# সব স্থায়ী কনফিগারেশন মুছে ফেলা
 ksud module config clear
 
-# Clear all temporary configurations
+# সব অস্থায়ী কনফিগারেশন মুছে ফেলা
 ksud module config clear --temp
 ```
 
-## Validation Limits
+## যাচাইয়ের সীমা
 
-The configuration system enforces the following limits:
+কনফিগারেশন সিস্টেম নিচের সীমাগুলো বাধ্যতামূলকভাবে প্রয়োগ করে:
 
-- **Maximum key length**: 256 bytes
-- **Maximum value length**: 1MB (1048576 bytes)
-- **Maximum config entries**: 32 per module
-- **Key format**: Must match `^[a-zA-Z][a-zA-Z0-9._-]+$` (same as module ID)
-  - Must start with a letter (a-zA-Z)
-  - Can contain letters, numbers, dots (`.`), underscores (`_`), or hyphens
-    (`-`)
-  - Minimum length: 2 characters
-- **Value format**: No restrictions - can contain any UTF-8 characters including
-  newlines, control characters, etc.
-  - Stored in binary format with length prefix, ensuring safe handling of all
-    data
+- **Key-এর সর্বোচ্চ দৈর্ঘ্য**: 256 বাইট
+- **মানের সর্বোচ্চ দৈর্ঘ্য**: 1MB (1048576 বাইট)
+- **কনফিগ এন্ট্রির সর্বোচ্চ সংখ্যা**: প্রতি মডিউলে 32টি
+- **Key-এর ফরম্যাট**: `^[a-zA-Z][a-zA-Z0-9._-]+$`-এর সাথে মিলতে হবে (মডিউল ID-এর
+  মতোই)
+  - অবশ্যই একটি অক্ষর (a-zA-Z) দিয়ে শুরু হতে হবে
+  - অক্ষর, সংখ্যা, ডট (`.`), আন্ডারস্কোর (`_`) বা হাইফেন (`-`) থাকতে পারে
+  - সর্বনিম্ন দৈর্ঘ্য: 2 অক্ষর
+- **মানের ফরম্যাট**: কোনো বিধিনিষেধ নেই; নতুন লাইন, control character ইত্যাদিসহ
+  যেকোনো UTF-8 অক্ষর থাকতে পারে
+  - Length prefix-সহ বাইনারি ফরম্যাটে সংরক্ষিত হয়, ফলে সব ধরনের ডেটা নিরাপদে
+    সামলানো যায়
 
-## Lifecycle
+## লাইফসাইকেল
 
-- **On boot**: All temporary configurations are cleared during the post-fs-data
-  stage
-- **On module uninstall**: All configurations (both persist and temp) are
-  removed automatically
-- Configurations are stored in a binary format with magic number `0x4b53554d`
-  ("KSUM") and version validation
+- **Boot-এর সময়**: post-fs-data ধাপে সব অস্থায়ী কনফিগারেশন মুছে ফেলা হয়
+- **মডিউল আনইনস্টলের সময়**: সব কনফিগারেশন (persist ও temp দুটোই) নিজে থেকেই
+  মুছে যায়
+- কনফিগারেশনগুলো বাইনারি ফরম্যাটে সংরক্ষিত হয়, যাতে magic number `0x4b53554d`
+  ("KSUM") এবং ভার্সন যাচাই থাকে
 
-## Use Cases
+## ব্যবহারের ক্ষেত্র
 
-The configuration system is ideal for:
+কনফিগারেশন সিস্টেমটি নিচের কাজগুলোর জন্য আদর্শ:
 
-- **User preferences**: Store module settings that users configure through WebUI
-  or action scripts
-- **Feature flags**: Enable/disable module features without reinstalling
-- **Runtime state**: Track temporary state that should reset on reboot (use temp
-  config)
-- **Installation settings**: Remember choices made during module installation
-- **Complex data**: Store JSON, multiline text, Base64 encoded data, or any
-  structured content (up to 1MB)
+- **ব্যবহারকারীর পছন্দ**: WebUI বা action script-এর মাধ্যমে ব্যবহারকারী যে মডিউল
+  সেটিংস ঠিক করেন তা সংরক্ষণ করা
+- **Feature flag**: পুনরায় ইনস্টল না করেই মডিউলের ফিচার চালু/বন্ধ করা
+- **রানটাইম অবস্থা**: যে অস্থায়ী অবস্থা রিবুটে রিসেট হওয়া উচিত তা ট্র্যাক করা
+  (temp config ব্যবহার করুন)
+- **ইনস্টলেশন সেটিংস**: মডিউল ইনস্টলের সময় বেছে নেওয়া অপশনগুলো মনে রাখা
+- **জটিল ডেটা**: JSON, একাধিক লাইনের টেক্সট, Base64 এনকোড করা ডেটা বা যেকোনো
+  structured কনটেন্ট সংরক্ষণ করা (সর্বোচ্চ 1MB)
 
-::: tip BEST PRACTICES
-- Use persistent configs for user preferences that should survive reboots
-- Use temporary configs for runtime state or feature toggles that should reset
-  on boot
-- Validate configuration values in your scripts before using them
-- Use the `ksud module config list` command to debug configuration issues :::
+<!-- tip title -->
 
-## Advanced Features
+সেরা চর্চা
 
-The module configuration system provides special configuration keys for advanced
-use cases:
+- যেসব ব্যবহারকারী-পছন্দ রিবুটের পরও টিকে থাকা উচিত, সেগুলোর জন্য স্থায়ী কনফিগ
+  ব্যবহার করুন
+- যে রানটাইম অবস্থা বা feature toggle boot-এ রিসেট হওয়া উচিত, তার জন্য অস্থায়ী
+  কনফিগ ব্যবহার করুন
+- Script-এ ব্যবহারের আগে কনফিগারেশনের মানগুলো যাচাই করে নিন
+- কনফিগারেশন-সংক্রান্ত সমস্যা debug করতে `ksud module config list` কমান্ড
+  ব্যবহার করুন
 
-### Overriding Module Description {#overriding-module-description}
+<!-- /tip -->
 
-You can dynamically override the `description` field from `module.prop` by
-setting the `override.description` configuration key:
+## অ্যাডভান্সড ফিচার
+
+অ্যাডভান্সড ব্যবহারের জন্য মডিউল কনফিগারেশন সিস্টেমে কিছু বিশেষ কনফিগারেশন key
+আছে:
+
+### মডিউলের description ওভাররাইড করা {#overriding-module-description}
+
+`override.description` কনফিগারেশন key সেট করে `module.prop`-এর `description`
+ফিল্ডটি ডায়নামিকভাবে ওভাররাইড করতে পারেন:
 
 ```bash
-# Override module description
+# মডিউলের description ওভাররাইড করা
 ksud module config set override.description "Custom description shown in the manager"
 ```
 
-When the module list is retrieved, if the `override.description` config exists,
-it will replace the original description from `module.prop`. This is useful for:
-- Displaying dynamic status information in the module description
-- Showing runtime configuration details to users
-- Updating description based on module state without reinstalling
+মডিউলের তালিকা আনার সময় `override.description` কনফিগ থাকলে সেটি
+`module.prop`-এর মূল description-এর জায়গা নেবে। এটি নিচের কাজগুলোতে কাজে লাগে:
+- মডিউলের description-এ ডায়নামিক স্ট্যাটাস তথ্য দেখানো
+- ব্যবহারকারীকে রানটাইম কনফিগারেশনের বিবরণ দেখানো
+- পুনরায় ইনস্টল না করেই মডিউলের অবস্থা অনুযায়ী description আপডেট করা
 
-### Declaring Managed Features
+### ম্যানেজ করা ফিচার ঘোষণা করা
 
-Modules can declare which KernelSU features they manage using the
-`manage.<feature>` configuration pattern. The supported features correspond to
-KernelSU's internal `FeatureId` enum:
+`manage.<feature>` কনফিগারেশন প্যাটার্ন ব্যবহার করে মডিউল ঘোষণা করতে পারে সে
+KernelSU-এর কোন কোন ফিচার ম্যানেজ করে। সাপোর্টেড ফিচারগুলো KernelSU-এর
+অভ্যন্তরীণ `FeatureId` enum-এর সাথে মেলে:
 
-**Supported Features:**
-- `su_compat` - SU compatibility mode
-- `kernel_umount` - Kernel automatic unmount
+**সাপোর্টেড ফিচার:**
+- `su_compat` - SU compatibility মোড
+- `kernel_umount` - Kernel-এর স্বয়ংক্রিয় আনমাউন্ট
 
 ```bash
-# Declare that this module manages SU compatibility and enables it
+# ঘোষণা করা যে এই মডিউল SU compatibility ম্যানেজ করে এবং সেটি চালু রাখে
 ksud module config set manage.su_compat true
 
-# Declare that this module manages kernel unmount and disables it
+# ঘোষণা করা যে এই মডিউল kernel umount ম্যানেজ করে এবং সেটি বন্ধ রাখে
 ksud module config set manage.kernel_umount false
 
-# Remove feature management (module no longer controls this feature)
+# ফিচার ম্যানেজ করা বাদ দেওয়া (মডিউল আর এই ফিচার নিয়ন্ত্রণ করে না)
 ksud module config delete manage.su_compat
 ```
 
-**How it works:**
-- The presence of a `manage.<feature>` key indicates the module is managing that
-  feature
-- The value indicates the desired state: `true`/`1` for enabled, `false`/`0` (or
-  any other value) for disabled
-- To stop managing a feature, delete the configuration key entirely
+**এটি যেভাবে কাজ করে:**
+- `manage.<feature>` key থাকা মানেই মডিউলটি ওই ফিচার ম্যানেজ করছে
+- মানটি কাঙ্ক্ষিত অবস্থা বোঝায়: চালুর জন্য `true`/`1`, বন্ধের জন্য `false`/`0`
+  (বা অন্য যেকোনো মান)
+- কোনো ফিচার ম্যানেজ করা বন্ধ করতে কনফিগারেশন key-টি পুরোপুরি মুছে ফেলুন
 
-Managed features are exposed through the module list API as a `managedFeatures`
-field (comma-separated string). This allows:
-- KernelSU manager to detect which modules manage which KernelSU features
-- Prevention of conflicts when multiple modules try to manage the same feature
-- Better coordination between modules and core KernelSU functionality
+ম্যানেজ করা ফিচারগুলো মডিউল লিস্ট API-তে `managedFeatures` ফিল্ড (কমা দিয়ে
+আলাদা করা string) হিসেবে পাওয়া যায়। এর ফলে:
+- KernelSU ম্যানেজার বুঝতে পারে কোন মডিউল KernelSU-এর কোন ফিচার ম্যানেজ করছে
+- একাধিক মডিউল একই ফিচার ম্যানেজ করতে চাইলে সংঘাত এড়ানো যায়
+- মডিউল ও KernelSU-এর core কার্যকারিতার মধ্যে আরও ভালো সমন্বয় হয়
 
-::: warning SUPPORTED FEATURES ONLY Only use the predefined feature names listed
-above (`su_compat`, `kernel_umount`). These correspond to actual KernelSU
-internal features. Using other feature names will not cause errors but serves no
-functional purpose. :::
+<!-- warning title -->
+
+শুধু সাপোর্টেড ফিচার
+
+শুধু ওপরে উল্লেখ করা পূর্বনির্ধারিত ফিচারের
+নামগুলোই (`su_compat`, `kernel_umount`) ব্যবহার করুন। এগুলো KernelSU-এর প্রকৃত
+অভ্যন্তরীণ ফিচারের সাথে মেলে। অন্য ফিচারের নাম ব্যবহার করলে কোনো error হবে না,
+তবে তাতে কোনো কাজও হবে না।
+
+<!-- /warning -->

@@ -3,11 +3,11 @@ sidebar: { group: KernelSU, order: 5 }
 description: Lesser-known KernelSU features, such as loading a custom shell rc file for su from /data/adb/ksu/.ksurc.
 ---
 
-# Hidden features
+# Recursos ocultos
 
 ## .ksurc
 
-By default, `/system/bin/sh` loads `/system/etc/mkshrc`.
+Por padrão, `/system/bin/sh` carrega `/system/etc/mkshrc`.
 
-You can make su load customized rc file by creating a `/data/adb/ksu/.ksurc`
-file.
+Você pode fazer su carregar um arquivo rc personalizado criando um arquivo
+`/data/adb/ksu/.ksurc`.

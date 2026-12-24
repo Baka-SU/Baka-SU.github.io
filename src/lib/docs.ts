@@ -15,32 +15,73 @@ export const pagePath = (id: string) => "/" + id.replace(/(^|\/)index$/, "");
 // locale used by the site and existing routes.
 const LOCALES = [
   "en",
-  "bn-BD",
+  "ar",
+  "az",
+  "be",
+  "bn",
+  "bs",
+  "da",
+  "de",
   "es-ES",
+  "et",
+  "fa",
+  "fil",
+  "fr",
+  "gl",
+  "gv",
+  "he",
   "hi-IN",
+  "hr",
+  "hu",
   "id-ID",
+  "it",
   "ja-JP",
-  "pt-BR",
+  "kn",
+  "ko",
+  "lt",
+  "lv",
+  "mr",
+  "ms",
+  "nl",
+  "pl",
+  "pt",
+  "ro",
   "ru-RU",
+  "sl",
+  "sr",
+  "te",
+  "th",
+  "tk",
+  "tr",
+  "uk",
   "vi-VN",
   "zh-Hans",
   "zh-Hant",
 ] as const;
 const LOCALE_BY_KEY = new Map(LOCALES.map((locale) => [locale.toLowerCase(), locale]));
-const LOCALE_BY_BASE = new Map([
-  ["bn", "bn-BD"],
+const LOCALE_ALIASES = new Map([
+  // Chosen directory codes differ from some Weblate/BCP variants; keep both
+  // spellings working so pending Weblate commits cannot recreate duplicates.
+  ["bn-bd", "bn"],
   ["es", "es-ES"],
+  ["es-gt", "es-ES"],
   ["hi", "hi-IN"],
   ["id", "id-ID"],
   ["ja", "ja-JP"],
-  ["pt", "pt-BR"],
+  ["jp", "ja-JP"],
+  ["jp-jp", "ja-JP"],
+  ["pt-br", "pt"],
   ["ru", "ru-RU"],
   ["vi", "vi-VN"],
   ["zh", "zh-Hans"],
+  ["zh-cn", "zh-Hans"],
+  ["zh-tw", "zh-Hant"],
+  ["zh-hant-hk", "zh-Hant"],
+  ["hr-ba", "hr"],
 ]);
 export const normalizeLocale = (value: string): string | undefined => {
   const key = value.replace(/_/g, "-").toLowerCase();
-  return LOCALE_BY_KEY.get(key) ?? LOCALE_BY_BASE.get(key);
+  return LOCALE_BY_KEY.get(key) ?? LOCALE_ALIASES.get(key);
 };
 export const localeOf = (doc: Doc) => {
   const first = doc.id.split("/")[0];

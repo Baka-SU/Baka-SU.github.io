@@ -1,134 +1,142 @@
 ---
-sidebar: { group: KernelSU, order: 5, collapsed: true }
-description: Guide to developing KernelSU modules, including module layout, module.prop, the customize.sh installer, boot scripts, soft reboot, and late-load mode.
+description: KernelSU মডিউল তৈরির গাইড; এতে আছে মডিউলের layout, module.prop, customize.sh installer, boot script এবং late-load mode।
 ---
 
-# Module guide
+# মডিউল গাইড
 
-KernelSU provides a module mechanism that achieves the effect of modifying the
-system directory while maintaining the integrity of the system partition. This
-mechanism is commonly known as "systemless".
+KernelSU একটি মডিউল ব্যবস্থা দেয়, যার মাধ্যমে system পার্টিশনের integrity
+অক্ষুণ্ন রেখেই system ডিরেক্টরি পরিবর্তন করার ফল পাওয়া যায়। এই ব্যবস্থাটি
+সাধারণত "systemless" নামে পরিচিত।
 
-The module mechanism of KernelSU is almost the same as that of Magisk. If you're
-familiar with Magisk module development, developing KernelSU modules is very
-similar. You can skip the introduction of modules below and just read
-[Difference with Magisk](/kernelsu/difference-with-magisk).
+KernelSU-এর মডিউল ব্যবস্থা Magisk-এর প্রায় হুবহু একই রকম। আপনি Magisk মডিউল
+তৈরির সাথে পরিচিত হলে KernelSU মডিউল তৈরিও আপনার কাছে খুবই কাছাকাছি মনে হবে। সে
+ক্ষেত্রে নিচের মডিউল পরিচিতি বাদ দিয়ে শুধু [Magisk-এর সাথে
+পার্থক্য](/kernelsu/difference-with-magisk) পড়লেই চলবে।
 
-::: warning METAMODULE ONLY NEEDED FOR SYSTEM FILE MODIFICATION KernelSU uses a
-[metamodule](/kernelsu/metamodule) architecture for mounting the `system`
-directory. **Only if your module needs to modify `/system` files** (via the
-`system` directory) do you need to install a metamodule (such as
-[meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Other module
-features like scripts, sepolicy rules, and system.prop work without a
-metamodule. :::
+<!-- warning title -->
+
+METAMODULE শুধু সিস্টেম ফাইল পরিবর্তনের জন্য দরকার
+
+`system`
+ডিরেক্টরি মাউন্ট করার জন্য KernelSU একটি [metamodule](/kernelsu/metamodule)
+আর্কিটেকচার ব্যবহার করে। **শুধু যদি আপনার মডিউলকে `/system`-এর ফাইল পরিবর্তন
+করতে হয়** (`system` ডিরেক্টরির মাধ্যমে), তবেই একটি metamodule (যেমন
+[meta-overlayfs](https://github.com/tiann/KernelSU/releases)) ইনস্টল করা দরকার।
+মডিউলের অন্যান্য ফিচার, যেমন script, sepolicy rule এবং system.prop, metamodule
+ছাড়াই কাজ করে।
+
+<!-- /warning -->
 
 ## WebUI
 
-KernelSU's modules support displaying interfaces and interacting with users. For
-more details, refer to the [WebUI documentation](/kernelsu/module-webui).
+KernelSU-এর মডিউল ইন্টারফেস দেখাতে এবং ব্যবহারকারীর সাথে interact করতে পারে।
+বিস্তারিত জানতে [WebUI ডকুমেন্টেশন](/kernelsu/module-webui) দেখুন।
 
-## Module Configuration
+## মডিউল কনফিগারেশন
 
-KernelSU provides a built-in configuration system that allows modules to store
-persistent or temporary key-value settings. For more details, refer to the
-[Module Configuration documentation](/kernelsu/module-config).
+KernelSU-তে একটি built-in কনফিগারেশন ব্যবস্থা আছে, যার মাধ্যমে মডিউল persistent
+বা temporary key-value সেটিং সংরক্ষণ করতে পারে। বিস্তারিত জানতে [মডিউল
+কনফিগারেশন ডকুমেন্টেশন](/kernelsu/module-config) দেখুন।
 
-## One-shot Scripts
+## One-shot script সমূহ
 
-A module ZIP can also be a one-shot script that the KernelSU manager runs once
-instead of installing. For more details, refer to the [One-shot Scripts
-documentation](/kernelsu/module-script).
+একটি মডিউল ZIP একটি one-shot script-ও হতে পারে, যা KernelSU ম্যানেজার ইনস্টল না
+করে শুধু একবার চালায়। বিস্তারিত জানতে [One-shot script
+ডকুমেন্টেশন](/kernelsu/module-script) দেখুন।
 
 ## BusyBox
 
-KernelSU ships with a feature-complete BusyBox binary (including full SELinux
-support). The executable is located at `/data/adb/ksu/bin/busybox`. KernelSU's
-BusyBox supports runtime toggle-able "ASH Standalone Shell Mode". What this
-Standalone Mode means is that when running in the `ash` shell of BusyBox, every
-single command will directly use the applet within BusyBox, regardless of what
-is set as `PATH`. For example, commands like `ls`, `rm`, `chmod` will **NOT**
-use what is in `PATH` (in the case of Android by default it will be
-`/system/bin/ls`, `/system/bin/rm`, and `/system/bin/chmod` respectively), but
-will instead directly call internal BusyBox applets. This makes sure that
-scripts always run in a predictable environment and always have the full suite
-of commands no matter which Android version it is running on. To force a command
-_not_ to use BusyBox, you have to call the executable with full paths.
+KernelSU-এর সাথে একটি পূর্ণাঙ্গ ফিচারসমৃদ্ধ BusyBox binary দেওয়া থাকে
+(SELinux-এর পূর্ণ সাপোর্টসহ)। Executable-টি থাকে `/data/adb/ksu/bin/busybox`-এ।
+KernelSU-এর BusyBox-এ runtime-এ চালু-বন্ধ করা যায় এমন "ASH Standalone Shell
+Mode" সাপোর্ট আছে। এই Standalone Mode-এর অর্থ হলো, BusyBox-এর `ash` shell-এ চলার
+সময় `PATH`-এ যা-ই সেট করা থাকুক না কেন, প্রতিটি কমান্ড সরাসরি BusyBox-এর ভেতরের
+applet ব্যবহার করবে। যেমন, `ls`, `rm`, `chmod`-এর মতো কমান্ডগুলো `PATH`-এ যা আছে
+তা ব্যবহার **করবে না** (Android-এ ডিফল্টভাবে সেগুলো যথাক্রমে `/system/bin/ls`,
+`/system/bin/rm` এবং `/system/bin/chmod`), বরং সরাসরি BusyBox-এর internal
+applet-কে call করবে। এতে নিশ্চিত হয় যে script সব সময় একটি predictable
+environment-এ চলবে এবং যে Android ভার্সনেই চলুক না কেন, সব সময় কমান্ডের পূর্ণ
+সেট হাতে পাবে। কোনো কমান্ডকে জোর করে BusyBox ব্যবহার _না_ করাতে চাইলে
+executable-টিকে পূর্ণ path দিয়ে call করতে হবে।
 
-Every single shell script running in the context of KernelSU will be executed in
-BusyBox's `ash` shell with Standalone Mode enabled. For what is relevant to 3rd
-party developers, this includes all boot scripts and module installation
-scripts.
+KernelSU-এর context-এ চলা প্রতিটি shell script চালানো হয় Standalone Mode চালু
+থাকা BusyBox-এর `ash` shell-এ। Third-party ডেভেলপারদের জন্য প্রাসঙ্গিক অংশটুকু
+হলো, সব boot script এবং মডিউল ইনস্টলেশন script এর আওতায় পড়ে।
 
-For those who want to use this Standalone Mode feature outside of KernelSU,
-there are 2 ways to enable it:
+যারা KernelSU-এর বাইরে এই Standalone Mode ফিচারটি ব্যবহার করতে চান, তাদের জন্য
+এটি চালু করার 2টি উপায় আছে:
 
-1. Set environment variable `ASH_STANDALONE` to `1` <br>Example:
+1. Environment variable `ASH_STANDALONE`-এর মান `1` সেট করুন <br>উদাহরণ:
    `ASH_STANDALONE=1 /data/adb/ksu/bin/busybox sh <script>`
-2. Toggle with command-line
-   options:<br>`/data/adb/ksu/bin/busybox sh -o standalone <script>`
+2. Command-line অপশন দিয়ে চালু
+   করুন:<br>`/data/adb/ksu/bin/busybox sh -o standalone <script>`
 
-To make sure all subsequent `sh` shell executed also runs in Standalone Mode,
-option 1 is the preferred method (and this is what KernelSU and the KernelSU
-manager use internally) as environment variables are inherited down to child
-processes.
+পরবর্তীতে চালানো সব `sh` shell-ও যাতে Standalone Mode-এ চলে তা নিশ্চিত করতে 1
+নম্বর উপায়টিই বেশি ভালো (KernelSU এবং KernelSU ম্যানেজার ভেতরে ভেতরে এটিই
+ব্যবহার করে), কারণ environment variable child process-গুলোতেও inherit হয়।
 
-::: tip DIFFERENCE WITH MAGISK KernelSU's BusyBox is now using the binary file
-compiled directly from the Magisk project. **Thanks to Magisk!** Therefore, you
-don't need to worry about compatibility issues between BusyBox scripts in Magisk
-and KernelSU, as they're exactly the same! :::
+<!-- tip title -->
 
-## KernelSU modules
+MAGISK-এর সাথে পার্থক্য
 
-A KernelSU module is a folder placed in `/data/adb/modules` with the structure
-below:
+KernelSU-এর BusyBox এখন সরাসরি Magisk প্রজেক্ট
+থেকে compile করা binary ফাইলটিই ব্যবহার করছে। **Magisk-কে ধন্যবাদ!** তাই Magisk
+ও KernelSU-এর মধ্যে BusyBox script-এর compatibility নিয়ে দুশ্চিন্তার কিছু নেই,
+কারণ দুটো হুবহু একই!
+
+<!-- /tip -->
+
+## KernelSU মডিউল
+
+একটি KernelSU মডিউল হলো `/data/adb/modules`-এ রাখা একটি ফোল্ডার, যার structure
+নিচের মতো:
 
 ```txt
 /data/adb/modules
 ├── .
 ├── .
 |
-├── $MODID                  <--- The folder is named with the ID of the module
+├── $MODID                  <--- ফোল্ডারের নাম হয় মডিউলের ID অনুযায়ী
 │   │
-│   │      *** Module Identity ***
+│   │      *** মডিউলের পরিচয় ***
 │   │
-│   ├── module.prop         <--- This file stores the metadata of the module
+│   ├── module.prop         <--- এই ফাইলে মডিউলের metadata থাকে
 │   │
-│   │      *** Main Contents ***
+│   │      *** মূল কনটেন্ট ***
 │   │
-│   ├── system              <--- This folder will be mounted if skip_mount does not exist
+│   ├── system              <--- skip_mount না থাকলে এই ফোল্ডারটি মাউন্ট করা হবে
 │   │   ├── ...
 │   │   ├── ...
 │   │   └── ...
 │   │
-│   │      *** Status Flags ***
+│   │      *** Status flag ***
 │   │
-│   ├── skip_mount          <--- If exists, KernelSU will NOT mount your system folder
-│   ├── disable             <--- If exists, the module will be disabled
-│   ├── remove              <--- If exists, the module will be removed next reboot
+│   ├── skip_mount          <--- এটি থাকলে KernelSU আপনার system ফোল্ডার মাউন্ট করবে না
+│   ├── disable             <--- এটি থাকলে মডিউলটি disable থাকবে
+│   ├── remove              <--- এটি থাকলে পরের reboot-এ মডিউলটি মুছে ফেলা হবে
 │   │
-│   │      *** Optional Files ***
+│   │      *** ঐচ্ছিক ফাইল ***
 │   │
-│   ├── post-fs-data.sh     <--- This script will be executed in post-fs-data
-│   ├── post-mount.sh       <--- This script will be executed in post-mount
-│   ├── service.sh          <--- This script will be executed in late_start service
-│   ├── boot-completed.sh   <--- This script will be executed on boot completed
-│   ├── emulated-soft-reboot.sh <--- This script will be executed during soft reboot
-|   ├── uninstall.sh        <--- This script will be executed when KernelSU removes your module
-|   ├── action.sh           <--- This script will be executed when user click the Action button in KernelSU app
-│   ├── system.prop         <--- Properties in this file will be loaded as system properties by resetprop
-│   ├── sepolicy.rule       <--- Additional custom sepolicy rules
-│   ├── initrc/             <--- .rc files in this directory will be injected into init.rc on boot
+│   ├── post-fs-data.sh     <--- এই script চালানো হবে post-fs-data-তে
+│   ├── post-mount.sh       <--- এই script চালানো হবে post-mount-এ
+│   ├── service.sh          <--- এই script চালানো হবে late_start service-এ
+│   ├── boot-completed.sh   <--- এই script চালানো হবে boot সম্পূর্ণ হলে
+|   ├── uninstall.sh        <--- KernelSU আপনার মডিউল মুছে ফেলার সময় এই script চালানো হবে
+|   ├── action.sh           <--- ব্যবহারকারী KernelSU অ্যাপে Action বাটনে ক্লিক করলে এই script চালানো হবে
+│   ├── system.prop         <--- এই ফাইলের property-গুলো resetprop দিয়ে system property হিসেবে লোড করা হবে
+│   ├── sepolicy.rule       <--- অতিরিক্ত কাস্টম sepolicy rule
+│   ├── initrc/             <--- এই ডিরেক্টরির .rc ফাইলগুলো boot-এর সময় init.rc-তে inject করা হবে
 │   │   ├── myservice.rc
 │   │   └── ...
-│   ├── preinit/            <--- preinit.conf and its files, run before SELinux policy is loaded
+│   ├── preinit/            <--- preinit.conf ও তার ফাইলগুলো, SELinux policy লোড হওয়ার আগে চালানো হয়
 │   │
-│   │      *** Auto Generated, DO NOT MANUALLY CREATE OR MODIFY ***
+│   │      *** স্বয়ংক্রিয়ভাবে তৈরি, নিজে হাতে তৈরি বা পরিবর্তন করবেন না ***
 │   │
-│   ├── vendor              <--- A symlink to $MODID/system/vendor
-│   ├── product             <--- A symlink to $MODID/system/product
-│   ├── system_ext          <--- A symlink to $MODID/system/system_ext
+│   ├── vendor              <--- $MODID/system/vendor-এর একটি symlink
+│   ├── product             <--- $MODID/system/product-এর একটি symlink
+│   ├── system_ext          <--- $MODID/system/system_ext-এর একটি symlink
 │   │
-│   │      *** Any additional files / folders are allowed ***
+│   │      *** অতিরিক্ত যেকোনো ফাইল / ফোল্ডার রাখা যাবে ***
 │   │
 │   ├── ...
 │   └── ...
@@ -140,17 +148,21 @@ below:
 ├── .
 ```
 
-::: tip DIFFERENCE WITH MAGISK KernelSU doesn't have built-in support for
-Zygisk, so there is no content related to Zygisk in the module. However, you can
-use [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) to support Zygisk
-modules. In this case, the content of the Zygisk module is identical to that
-supported by Magisk. :::
+<!-- tip title -->
+
+MAGISK-এর সাথে পার্থক্য
+
+KernelSU-তে Zygisk-এর built-in সাপোর্ট নেই, তাই
+মডিউলে Zygisk সম্পর্কিত কোনো কনটেন্ট নেই। তবে Zygisk মডিউল সাপোর্ট করতে আপনি
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) ব্যবহার করতে পারেন। সে
+ক্ষেত্রে Zygisk মডিউলের কনটেন্ট Magisk যা সাপোর্ট করে তার সাথে হুবহু এক।
+
+<!-- /tip -->
 
 ### module.prop
 
-`module.prop` is a configuration file for a module. In KernelSU, if a module
-doesn't contain this file, it won't be recognized as a module. The format of
-this file is as follows:
+`module.prop` হলো মডিউলের একটি কনফিগারেশন ফাইল। KernelSU-তে কোনো মডিউলে এই
+ফাইলটি না থাকলে সেটিকে মডিউল হিসেবে গণ্য করা হবে না। ফাইলটির ফরম্যাট নিচের মতো:
 
 ```txt
 id=<string>
@@ -164,63 +176,87 @@ actionIcon=<path> (optional)
 webuiIcon=<path> (optional)
 ```
 
-- `id` has to match this regular expression: `^[a-zA-Z][a-zA-Z0-9._-]+$`<br>
-  Example: ✓ `a_module`, ✓ `a.module`, ✓ `module-101`, ✗ `a module`, ✗
-  `1_module`, ✗ `-a-module`<br> This is the **unique identifier** of your
-  module. You should not change it once published.
-- `versionCode` has to be an **integer**. This is used to compare versions.
-- Others that were not mentioned above can be any **single line** string.
-- Make sure to use the `UNIX (LF)` line break type and not the `Windows (CR+LF)`
-  or `Macintosh (CR)`.
-- `actionIcon` and `webuiIcon` are optional icon paths used as the default icons
-  for the module action shortcut and WebUI shortcut in the Manager. These paths
-  must be relative to the module root directory. For example,
-  `actionIcon=icon/icon.png` will be resolved as `<MODDIR>/icon/icon.png`.
+- `id`-কে অবশ্যই এই regular expression-এর সাথে মিলতে হবে:
+  `^[a-zA-Z][a-zA-Z0-9._-]+$`<br> উদাহরণ: ✓ `a_module`, ✓ `a.module`, ✓
+  `module-101`, ✗ `a module`, ✗ `1_module`, ✗ `-a-module`<br> এটি আপনার মডিউলের
+  **unique identifier**। একবার প্রকাশ করার পর এটি আর বদলানো উচিত নয়।
+- `versionCode` অবশ্যই একটি **integer** হতে হবে। এটি ভার্সন তুলনা করতে ব্যবহৃত
+  হয়।
+- ওপরে উল্লেখ করা হয়নি এমন বাকিগুলো যেকোনো **এক লাইনের** string হতে পারে।
+- অবশ্যই `UNIX (LF)` ধরনের line break ব্যবহার করবেন, `Windows (CR+LF)` বা
+  `Macintosh (CR)` নয়।
+- `actionIcon` এবং `webuiIcon` হলো ঐচ্ছিক icon path, যেগুলো ম্যানেজারে মডিউলের
+  action shortcut ও WebUI shortcut-এর ডিফল্ট icon হিসেবে ব্যবহৃত হয়। এই
+  path-গুলো অবশ্যই মডিউলের root ডিরেক্টরির সাপেক্ষে relative হতে হবে। যেমন,
+  `actionIcon=icon/icon.png`-কে `<MODDIR>/icon/icon.png` হিসেবে resolve করা হবে।
 
-::: tip DYNAMIC DESCRIPTION The `description` field can be dynamically
-overridden at runtime using the module configuration system. See [Overriding
-Module Description](/kernelsu/module-config#overriding-module-description) for
-details. :::
+<!-- tip title -->
 
-### Shell scripts
+ডাইনামিক DESCRIPTION
 
-Please read the [Boot scripts](#boot-scripts) section to understand the
-difference between `post-fs-data.sh` and `service.sh`. For most module
-developers, `service.sh` should be good enough if you just need to run a boot
-script, if you need to run the script after boot completed, please use
-`boot-completed.sh`. If you want to do something after mounting OverlayFS,
-please use `post-mount.sh`.
+মডিউল কনফিগারেশন ব্যবস্থা ব্যবহার করে runtime-এ
+`description` field-টি dynamically override করা যায়। বিস্তারিত জানতে [মডিউলের
+description ওভাররাইড করা](/kernelsu/module-config#overriding-module-description)
+দেখুন।
 
-In all scripts of your module, please use `MODDIR=${0%/*}` to get your module's
-base directory path; do **NOT** hardcode your module path in scripts.
+<!-- /tip -->
 
-::: tip DIFFERENCE WITH MAGISK You can use the environment variable `KSU` to
-determine if a script is running in KernelSU or Magisk. If running in KernelSU,
-this value will be set to `true`. :::
+### Shell script
 
-::: tip DIFFERENCE WITH KERNELSU You can use the environment variable `BAKASU`
+`post-fs-data.sh` ও `service.sh`-এর পার্থক্য বুঝতে [Boot script
+সমূহ](#boot-scripts) অংশটি পড়ুন। অধিকাংশ মডিউল ডেভেলপারের ক্ষেত্রে, শুধু একটি
+boot script চালানোর দরকার হলে `service.sh`-ই যথেষ্ট; boot সম্পূর্ণ হওয়ার পর
+script চালাতে চাইলে `boot-completed.sh` ব্যবহার করুন। OverlayFS মাউন্ট হওয়ার পর
+কিছু করতে চাইলে `post-mount.sh` ব্যবহার করুন।
+
+আপনার মডিউলের সব script-এ মডিউলের base ডিরেক্টরির path পেতে `MODDIR=${0%/*}`
+ব্যবহার করুন; script-এ মডিউলের path hardcode **করবেন না**।
+
+<!-- tip title -->
+
+MAGISK-এর সাথে পার্থক্য
+
+কোনো script KernelSU-তে চলছে নাকি Magisk-এ, তা
+বোঝার জন্য `KSU` environment variable ব্যবহার করতে পারেন। KernelSU-তে চললে এর
+মান `true` সেট করা থাকবে।
+
+<!-- /tip -->
+
+<!-- tip title -->
+
+DIFFERENCE WITH KERNELSU
+
+You can use the environment variable `BAKASU`
 to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`. :::
+will be set to `true`.
 
-### `system` directory
+<!-- /tip -->
 
-KernelSU delegates mounting the `system` directory to a metamodule. The
-following examples assume you have installed `meta-overlayfs`, which uses
-OverlayFS to layer the module's `system` directory over `/system` at boot:
+### `system` ডিরেক্টরি
 
-1. A file in the module takes precedence over the system file at the same path.
-2. Directories at the same path merge by default.
+সিস্টেম boot হওয়ার পর এই ডিরেক্টরির কনটেন্ট সিস্টেমের `/system` পার্টিশনের ওপরে
+overlay করা হবে। এর অর্থ হলো:
 
-If you want to delete a file or folder in the original system directory, you
-need to create a file with the same name as the file/folder in the module
-directory using `mknod filename c 0 0`. This way, the OverlayFS system will
-automatically "whiteout" this file as if it has been deleted (the /system
-partition isn't actually changed).
+1. সিস্টেমের সংশ্লিষ্ট ডিরেক্টরিতে থাকা ফাইলের সাথে একই নামের ফাইলগুলো এই
+   ডিরেক্টরির ফাইল দিয়ে overwrite হয়ে যাবে।
+2. সিস্টেমের সংশ্লিষ্ট ডিরেক্টরিতে থাকা ফোল্ডারের সাথে একই নামের ফোল্ডারগুলো এই
+   ডিরেক্টরির ফোল্ডারের সাথে merge হয়ে যাবে।
 
-You can also declare a variable named `REMOVE` containing a list of directories
-in `customize.sh` to execute removal operations, and KernelSU will automatically
-execute `mknod <TARGET> c 0 0` in the corresponding directories of the module.
-For example:
+<!-- tip title -->
+
+METAMODULE আবশ্যক
+
+`system` ডিরেক্টরি শুধু তখনই মাউন্ট হয় যখন মাউন্ট
+করার সুবিধা দেয় এমন একটি metamodule (যেমন `meta-overlayfs`) ইনস্টল করা থাকে।
+মডিউলগুলো কীভাবে মাউন্ট হবে তা metamodule-ই সামলায়। আরও তথ্যের জন্য [Metamodule
+গাইড]{1} দেখুন।
+
+<!-- /tip -->
+
+মূল system ডিরেক্টরির কোনো ফাইল বা ফোল্ডার মুছে ফেলতে চাইলে মডিউল ডিরেক্টরিতে
+`mknod filename c 0 0` দিয়ে সেই ফাইল/ফোল্ডারের একই নামে একটি ফাইল তৈরি করতে
+হবে। এতে OverlayFS ব্যবস্থা স্বয়ংক্রিয়ভাবে ফাইলটিকে "whiteout" করে দেবে, যেন
+সেটি মুছে ফেলা হয়েছে (আসলে /system পার্টিশনে কোনো পরিবর্তন হয় না)।
 
 ```sh
 REMOVE="
@@ -229,19 +265,19 @@ REMOVE="
 "
 ```
 
-The above list will execute `mknod $MODPATH/system/app/YouTube c 0 0` and
-`mknod $MODPATH/system/app/Bloatware c 0 0`, `/system/app/YouTube` and
-`/system/app/Bloatware` will be removed after the module takes effect.
+মুছে ফেলার কাজটি করার জন্য `customize.sh`-এ ডিরেক্টরির একটি তালিকাসহ `REMOVE`
+নামে একটি variable-ও declare করতে পারেন; KernelSU তখন মডিউলের সংশ্লিষ্ট
+ডিরেক্টরিগুলোতে স্বয়ংক্রিয়ভাবে `mknod <TARGET> c 0 0` চালাবে। যেমন:
 
-If you want to replace a directory in the system, you need to create a directory
-with the same path in your module directory, and then set the attribute
-`setfattr -n trusted.overlay.opaque -v y <TARGET>` for this directory. This way,
-the OverlayFS system will automatically replace the corresponding directory in
-the system (without changing the /system partition).
+ওপরের তালিকাটির জন্য `mknod $MODPATH/system/app/YouTube c 0 0` এবং
+`mknod $MODPATH/system/app/Bloatware c 0 0` চালানো হবে; মডিউলটি কার্যকর হওয়ার
+পর `/system/app/YouTube` ও `/system/app/Bloatware` মুছে যাবে।
 
-You can declare a variable named `REPLACE` in your `customize.sh` file, which
-includes a list of directories to be replaced, and KernelSU will automatically
-perform the corresponding operations in your module directory. For example:
+সিস্টেমের কোনো ডিরেক্টরি replace করতে চাইলে আপনার মডিউল ডিরেক্টরিতে একই path-এ
+একটি ডিরেক্টরি তৈরি করতে হবে, এরপর সেই ডিরেক্টরিতে
+`setfattr -n trusted.overlay.opaque -v y <TARGET>` attribute-টি সেট করতে হবে।
+এতে OverlayFS ব্যবস্থা স্বয়ংক্রিয়ভাবে সিস্টেমের সংশ্লিষ্ট ডিরেক্টরিটি replace
+করে দেবে (/system পার্টিশন না বদলেই)।
 
 ```sh
 REPLACE="
@@ -250,53 +286,63 @@ REPLACE="
 "
 ```
 
-This list will automatically create the directories
-`$MODPATH/system/app/YouTube` and `$MODPATH/system/app/Bloatware`, and then
-execute `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/YouTube`
-and `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/Bloatware`.
-After the module takes effect, `/system/app/YouTube` and `/system/app/Bloatware`
-will be replaced with empty directories.
+আপনার `customize.sh` ফাইলে `REPLACE` নামে একটি variable declare করতে পারেন, যাতে
+replace করতে হবে এমন ডিরেক্টরিগুলোর তালিকা থাকবে; KernelSU তখন আপনার মডিউল
+ডিরেক্টরিতে প্রয়োজনীয় কাজগুলো স্বয়ংক্রিয়ভাবে করে দেবে। যেমন:
 
-::: tip DIFFERENCE WITH MAGISK KernelSU lets the installed metamodule decide how
-to mount files. Magisk uses its built-in Magic Mount mechanism (bind mounts).
-Both change the files visible under `/system` without modifying the underlying
-partition. :::
+এই তালিকাটি স্বয়ংক্রিয়ভাবে `$MODPATH/system/app/YouTube` ও
+`$MODPATH/system/app/Bloatware` ডিরেক্টরি তৈরি করবে, এরপর
+`setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/YouTube` এবং
+`setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/Bloatware` চালাবে।
+মডিউলটি কার্যকর হওয়ার পর `/system/app/YouTube` ও `/system/app/Bloatware` ফাঁকা
+ডিরেক্টরি দিয়ে replace হয়ে যাবে।
 
-For more on how KernelSU handles mounting, see the [Metamodule
-Guide](/kernelsu/metamodule).
+<!-- tip title -->
+
+MAGISK-এর সাথে পার্থক্য
+
+KernelSU একটি [metamodule
+আর্কিটেকচার](/kernelsu/metamodule) ব্যবহার করে, যেখানে মাউন্ট করার দায়িত্ব
+pluggable metamodule-এর হাতে ছেড়ে দেওয়া হয়। অফিসিয়াল `meta-overlayfs`
+metamodule systemless পরিবর্তনের জন্য kernel-এর OverlayFS ব্যবহার করে, অন্যদিকে
+Magisk ব্যবহার করে সরাসরি তার core-এ built-in থাকা magic mount (bind mount)।
+দুটোরই লক্ষ্য এক: `/system` পার্টিশনকে physically পরিবর্তন না করে `/system`-এর
+ফাইল পরিবর্তন করা। KernelSU-এর পদ্ধতিটি বেশি flexibility দেয় এবং detection
+surface কমায়।
+
+<!-- /tip -->
 
 ### system.prop
 
-This file follows the same format as `build.prop`. Each line comprises of
-`[key]=[value]`.
+এই ফাইলটি `build.prop`-এর মতো একই ফরম্যাট অনুসরণ করে। প্রতিটি লাইন
+`[key]=[value]` আকারে থাকে।
 
 ### sepolicy.rule
 
-If your module requires some additional sepolicy patches, please add those rules
-into this file. Each line in this file will be treated as a policy statement.
+আপনার মডিউলের অতিরিক্ত কিছু sepolicy patch দরকার হলে সেই rule-গুলো এই ফাইলে যোগ
+করুন। এই ফাইলের প্রতিটি লাইন একটি policy statement হিসেবে গণ্য হবে।
 
 ### initrc Injection {#initrc-injection}
 
-KernelSU provides a mechanism to inject custom Android Init RC directives into
-the system's `init.rc`. This allows modules to register custom Android services,
-set property triggers, or perform other Init language actions without modifying
-the system partition.
+KernelSU এমন একটি ব্যবস্থা দেয় যার মাধ্যমে সিস্টেমের `init.rc`-তে কাস্টম
+Android Init RC directive inject করা যায়। এতে মডিউল system পার্টিশন পরিবর্তন না
+করেই কাস্টম Android service register করতে, property trigger সেট করতে, কিংবা Init
+language-এর অন্যান্য action সম্পাদন করতে পারে।
 
-During boot, the KernelSU kernel module intercepts `read()` and `fstat()` system
-calls. When the Android init process reads `/system/etc/init/hw/init.rc`,
-KernelSU transparently appends the custom RC content to the end of the file. The
-init process parses these injected directives just like the original init.rc
-content.
+Boot-এর সময় KernelSU kernel মডিউল `read()` ও `fstat()` system call intercept
+করে। Android-এর init process যখন `/system/etc/init/hw/init.rc` পড়ে, KernelSU
+তখন স্বচ্ছভাবে (transparently) ফাইলটির শেষে কাস্টম RC কনটেন্ট জুড়ে দেয়। init
+process এই inject করা directive-গুলোকে মূল init.rc কনটেন্টের মতোই parse করে।
 
-On the userspace side, ksud concatenates all `.rc` files from enabled modules
-into a single `modules.rc` file, stored on the `/metadata` partition. This file
-is automatically regenerated whenever a module's state changes (install, enable,
-disable, uninstall, etc.).
+Userspace-এর দিকে, ksud সব enable থাকা মডিউলের `.rc` ফাইলগুলো জোড়া লাগিয়ে
+একটিমাত্র `modules.rc` ফাইল বানায়, যা `/metadata` পার্টিশনে সংরক্ষিত থাকে। কোনো
+মডিউলের অবস্থা বদলালেই (install, enable, disable, uninstall ইত্যাদি) এই ফাইলটি
+স্বয়ংক্রিয়ভাবে নতুন করে তৈরি হয়।
 
-#### Module initrc Files
+#### মডিউলের initrc ফাইল
 
-Create an `initrc/` subdirectory in your module directory and place your `.rc`
-files there:
+আপনার মডিউল ডিরেক্টরিতে একটি `initrc/` subdirectory তৈরি করে সেখানে `.rc`
+ফাইলগুলো রাখুন:
 
 ```txt
 /data/adb/modules/<MODID>/
@@ -306,18 +352,19 @@ files there:
 └── ...
 ```
 
-::: tip
-- Files must have an `.rc` extension.
-- As long as the module is enabled, all `.rc` files in the `initrc/` directory
-  will be included (executable permission is not required).
-- Files are processed in **alphabetical order of file name** within the
-  directory, and modules are processed in **alphabetical order of module ID**.
-  :::
+<!-- tip -->
 
-#### General initrc Files
+- ফাইলের extension অবশ্যই `.rc` হতে হবে।
+- মডিউলটি enable থাকলেই `initrc/` ডিরেক্টরির সব `.rc` ফাইল অন্তর্ভুক্ত হবে
+  (executable permission লাগে না)।
+- ডিরেক্টরির ভেতরে ফাইলগুলো **ফাইলের নামের বর্ণানুক্রমে** প্রসেস করা হয়, আর
+  মডিউলগুলো প্রসেস করা হয় **মডিউল ID-র বর্ণানুক্রমে**।
 
-In addition to module-level RC files, you can place `.rc` files in the global
-directory:
+<!-- /tip -->
+
+#### সাধারণ initrc ফাইল
+
+মডিউল-পর্যায়ের RC ফাইলের পাশাপাশি global ডিরেক্টরিতেও `.rc` ফাইল রাখতে পারেন:
 
 ```txt
 /data/adb/initrc.d/
@@ -325,16 +372,23 @@ directory:
 └── another.rc
 ```
 
-::: warning General initrc files require executable permission Unlike the module
-`initrc/` directory, files in `/data/adb/initrc.d/` **must have executable
-permissions** to be included. Non-executable `.rc` files will be silently
-skipped. :::
+<!-- warning title -->
 
-General `initrc.d/` files are processed before any module RC files.
+সাধারণ initrc ফাইলের executable permission লাগে
 
-#### Example
+মডিউলের `initrc/`
+ডিরেক্টরির মতো নয়; `/data/adb/initrc.d/`-এর ফাইলগুলো অন্তর্ভুক্ত হতে হলে
+সেগুলোর **অবশ্যই executable permission থাকতে হবে**। Executable নয় এমন `.rc`
+ফাইল কোনো বার্তা ছাড়াই নীরবে বাদ দেওয়া হবে।
 
-Here is an example `.rc` file that registers a custom Android service:
+<!-- /warning -->
+
+সাধারণ `initrc.d/` ফাইলগুলো যেকোনো মডিউলের RC ফাইলের আগে প্রসেস করা হয়।
+
+#### উদাহরণ
+
+নিচে একটি `.rc` ফাইলের উদাহরণ দেওয়া হলো, যা একটি কাস্টম Android service
+register করে:
 
 ```rc
 service myservice /data/adb/modules/mymodule/bin/myservice
@@ -347,36 +401,39 @@ on property:sys.boot_completed=1
     start myservice
 ```
 
-If this file is placed at `/data/adb/modules/mymodule/initrc/myservice.rc`, it
-will register a service named `myservice` at boot and start it when
-`sys.boot_completed=1` is reached.
+এই ফাইলটি `/data/adb/modules/mymodule/initrc/myservice.rc`-এ রাখা হলে boot-এর
+সময় `myservice` নামে একটি service register হবে এবং `sys.boot_completed=1` হলে
+সেটি চালু হবে।
 
-#### Manual Refresh
+#### ম্যানুয়াল refresh
 
-You can manually trigger the regeneration of `modules.rc` with the following
-command (changes take effect on the next boot):
+নিচের কমান্ড দিয়ে আপনি নিজে থেকেই `modules.rc` নতুন করে তৈরি করাতে পারেন
+(পরিবর্তনগুলো পরের boot-এ কার্যকর হবে):
 
 ```sh
 ksud initrc refresh
 ```
 
-::: tip
-- initrc injection happens extremely early in the boot process (when init reads
-  init.rc), **before** post-fs-data and any module scripts are executed.
-- The injected RC content is treated by init as part of the original init.rc,
-  supporting all Android Init language syntax (service definitions, triggers,
-  property settings, etc.).
-- initrc injection is **not available** in **late-load mode**, as the system
-  call hooks are not installed in that mode.
-- Module RC injection can be disabled by passing the `--no-custom-rc` parameter
-  when patching the image with ksud. :::
+<!-- tip -->
+
+- initrc injection ঘটে boot প্রক্রিয়ার একেবারে শুরুর দিকে (init যখন init.rc
+  পড়ে), post-fs-data এবং যেকোনো মডিউল script চলার **আগে**।
+- Inject করা RC কনটেন্টকে init মূল init.rc-এর অংশ হিসেবেই গণ্য করে, তাই Android
+  Init language-এর সব syntax (service definition, trigger, property সেট করা
+  ইত্যাদি) সাপোর্ট করে।
+- **late-load mode**-এ initrc injection **পাওয়া যায় না**, কারণ ওই mode-এ
+  system call hook-গুলো ইনস্টল হয় না।
+- ksud দিয়ে image প্যাচ করার সময় `--no-custom-rc` parameter দিয়ে মডিউলের RC
+  injection বন্ধ করা যায়।
+
+<!-- /tip -->
 
 ### preinit {#preinit}
 
-A module can run a few actions **before the SELinux policy is loaded and before
-init.rc is parsed**, for example to load a kernel module, run a static program
-or write procfs/sysfs. Put them in a `preinit/` directory described by
-`preinit/preinit.conf`:
+একটি মডিউল **SELinux policy লোড হওয়ার আগে এবং init.rc parse হওয়ার আগে**
+কয়েকটি action চালাতে পারে, যেমন kernel মডিউল লোড করা, কোনো static program
+চালানো বা procfs/sysfs-এ লেখা। এগুলো একটি `preinit/` ডিরেক্টরিতে রাখুন, যার
+বর্ণনা থাকবে `preinit/preinit.conf`-এ:
 
 ```txt
 /data/adb/modules/<MODID>/
@@ -387,30 +444,31 @@ or write procfs/sysfs. Put them in a `preinit/` directory described by
 └── ...
 ```
 
-ksud copies the whole `preinit/` directory of every enabled module to the
-`/metadata` partition. On the next boot a runner embedded in the KernelSU kernel
-module executes the actions when first stage init hands over to
-`/system/bin/init selinux_setup`. At this point `/metadata`, `/system` and
-`/vendor` are mounted and `/proc`, `/sys` and `/dev` are available, but there is
-no policy, no property service and no ueventd yet. Modules are processed in
-alphabetical order of module ID.
+ksud প্রতিটি enable থাকা মডিউলের পুরো `preinit/` ডিরেক্টরি `/metadata` পার্টিশনে
+কপি করে। পরের boot-এ, first stage init যখন `/system/bin/init selinux_setup`-এর
+হাতে নিয়ন্ত্রণ তুলে দেয়, তখন KernelSU kernel মডিউলের ভেতরে embed করা একটি
+runner action-গুলো চালায়। এই সময়ে `/metadata`, `/system` ও `/vendor` মাউন্ট
+করা থাকে এবং `/proc`, `/sys` ও `/dev` পাওয়া যায়, কিন্তু তখনো কোনো policy,
+property service বা ueventd নেই। মডিউলগুলো প্রসেস করা হয় মডিউল ID-র
+বর্ণানুক্রমে।
 
 #### preinit.conf
 
-One action per line. Lines starting with `#` and empty lines are ignored.
-Arguments are separated by blanks; use double quotes to keep blanks in an
-argument and `\"` / `\\` for a literal quote or backslash. Variables are **not**
-expanded. Relative paths are relative to the module's preinit directory. Lines
-are at most 4 KB and the file at most 64 KB.
+প্রতি লাইনে একটি action। `#` দিয়ে শুরু হওয়া লাইন এবং ফাঁকা লাইন উপেক্ষা করা
+হয়। Argument-গুলো ফাঁকা স্থান (blank) দিয়ে আলাদা করা হয়; কোনো argument-এর
+ভেতরে ফাঁকা স্থান রাখতে double quote ব্যবহার করুন, আর আক্ষরিক quote বা
+backslash-এর জন্য `\"` / `\\` ব্যবহার করুন। Variable expand করা **হয় না**।
+Relative path ধরা হয় মডিউলের preinit ডিরেক্টরির সাপেক্ষে। প্রতিটি লাইন সর্বোচ্চ
+4 KB এবং ফাইলটি সর্বোচ্চ 64 KB হতে পারে।
 
-| Action   | Syntax                            | Meaning                                                                                                                                                                                                                                                         |
-| -------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `insmod` | `insmod <ko> [params...]`         | Load a kernel module. Undefined symbols are looked up in the kernel's kallsyms and bound before `init_module`, so the module may use non-exported symbols; a module that needs no such binding is loaded with `finit_module`. Parameters are joined with spaces |
-| `exec`   | `exec [-t <ms>] <prog> [args...]` | Run a program and wait for it. A non-zero exit status is a failure. It is killed after 5000 ms by default                                                                                                                                                       |
-| `write`  | `write <path> <content>`          | Write `content` to an existing file, without a trailing newline. Meant for procfs/sysfs                                                                                                                                                                         |
+| Action   | Syntax                            | অর্থ                                                                                                                                                                                                                                                                                    |
+| -------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `insmod` | `insmod <ko> [params...]`         | একটি kernel মডিউল লোড করে। Undefined symbol-গুলো kernel-এর kallsyms-এ খুঁজে `init_module`-এর আগে bind করা হয়, তাই মডিউলটি non-exported symbol ব্যবহার করতে পারে; যে মডিউলের এ রকম binding দরকার নেই সেটি `finit_module` দিয়ে লোড করা হয়। Parameter-গুলো space দিয়ে জোড়া লাগানো হয় |
+| `exec`   | `exec [-t <ms>] <prog> [args...]` | একটি program চালায় এবং সেটি শেষ হওয়ার অপেক্ষা করে। Non-zero exit status মানে ব্যর্থতা। ডিফল্টভাবে 5000 ms পর এটি kill করা হয়                                                                                                                                                         |
+| `write`  | `write <path> <content>`          | আগে থেকে থাকা কোনো ফাইলে `content` লেখে, শেষে newline ছাড়া। procfs/sysfs-এর জন্য তৈরি                                                                                                                                                                                                  |
 
-Append `?` to an action to ignore its failure. Any other failing action stops
-the rest of **this** module; the next module still runs.
+কোনো action-এর ব্যর্থতা উপেক্ষা করতে চাইলে তার শেষে `?` যোগ করুন। এ ছাড়া অন্য
+কোনো action ব্যর্থ হলে **ওই** মডিউলের বাকি অংশ আর চলে না; পরের মডিউলটি তবু চলে।
 
 ```txt
 # preinit/preinit.conf
@@ -420,299 +478,317 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-Programs started by `exec` run as root with full capabilities and no SELinux
-restriction. Their working directory is the module's preinit directory, stdin is
-`/dev/null` and stdout/stderr are forwarded to the kernel log line by line with
-a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
-`KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
+`exec` দিয়ে চালু করা program-গুলো root হিসেবে, পূর্ণ capabilities নিয়ে এবং
+SELinux-এর কোনো বিধিনিষেধ ছাড়াই চলে। সেগুলোর working directory হলো মডিউলের
+preinit ডিরেক্টরি, stdin হলো `/dev/null`, আর stdout/stderr লাইন ধরে ধরে
+`ksu_preinit[<MODID>]:` prefix সহ kernel log-এ পাঠানো হয়। Environment-এ থাকে
+শুধু `KSU=true`, `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` এবং
+`PATH=/system/bin:/vendor/bin`।
 
-::: warning LIMITATIONS
-- There is no shell: only **statically linked** programs work, `/apex` is not
-  mounted yet.
-- `/dev` only contains the nodes created by first stage init; ueventd is not
-  running.
-- The firmware loader has no userspace fallback, firmware must be loadable
-  directly from `/vendor/firmware` and similar paths.
-- Properties can neither be read nor set.
-- Only the vendor modules of first stage are loaded. A `.ko` that depends on
-  symbols from vendor_dlkm (loaded in second stage) fails to load.
-- Nothing may keep running: all processes left over when preinit ends are
-  killed. The whole preinit stage is limited to 30 seconds.
-- Changes take effect on the **next boot**; a hot install does not run preinit.
-- The directory and `preinit.conf` (and the `.ko` / program files used) must be
-  owned by root and not writable by group or others. ksud takes care of this
-  when copying.
-- ksud keeps the permission bits of each file (minus group/other write). The
-  installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`. :::
+<!-- warning title -->
 
-#### Space on /metadata
+সীমাবদ্ধতা
 
-`/metadata` is small (often around 10 MB) and also holds encryption keys and OTA
-state. ksud therefore keeps at least 8 MB free and uses at most 4 MB for
-preinit. Modules are copied in alphabetical order of module ID; a module that
-does not fit is skipped entirely, and the installer prints a warning. Check the
-result with:
+- কোনো shell নেই: শুধু **statically linked** program কাজ করে, `/apex` তখনো
+  মাউন্ট হয়নি।
+- `/dev`-এ শুধু first stage init-এর তৈরি করা node-গুলোই থাকে; ueventd তখন চলছে
+  না।
+- Firmware loader-এর কোনো userspace fallback নেই; firmware সরাসরি
+  `/vendor/firmware` ও এ ধরনের path থেকে লোড করার উপযোগী হতে হবে।
+- Property পড়াও যায় না, সেট করাও যায় না।
+- শুধু first stage-এর vendor মডিউলগুলোই লোড করা থাকে। যে `.ko` vendor_dlkm-এর
+  (second stage-এ লোড হয়) symbol-এর ওপর নির্ভর করে, সেটি লোড হতে ব্যর্থ হয়।
+- কিছুই চলমান রেখে যাওয়া যাবে না: preinit শেষ হওয়ার সময় যেসব process থেকে
+  যায়, সেগুলো সব kill করা হয়। পুরো preinit stage সর্বোচ্চ 30 সেকেন্ডে
+  সীমাবদ্ধ।
+- পরিবর্তনগুলো কার্যকর হয় **পরের boot-এ**; hot install-এ preinit চলে না।
+- ডিরেক্টরিটি এবং `preinit.conf`-এর (এবং ব্যবহৃত `.ko` / program ফাইলগুলোর)
+  owner অবশ্যই root হতে হবে এবং group বা others-এর write permission থাকা চলবে
+  না। কপি করার সময় ksud নিজেই এটি ঠিক করে দেয়।
+- ksud প্রতিটি ফাইলের permission bit ঠিক রাখে (group/other-এর write বাদে)।
+  Installer মডিউলের ফাইলগুলোকে `0644` সেট করে, তাই `exec` দিয়ে চালানো
+  program-এর জন্য `customize.sh`-এ `set_perm $MODPATH/preinit/bin/xxx 0 0 0755`
+  দিতে হবে।
+
+<!-- /warning -->
+
+#### /metadata-তে জায়গা
+
+`/metadata` ছোট (প্রায়ই 10 MB-এর মতো) এবং এতে encryption key ও OTA state-ও
+থাকে। তাই ksud সেখানে অন্তত 8 MB ফাঁকা রাখে এবং preinit-এর জন্য সর্বোচ্চ 4 MB
+ব্যবহার করে। মডিউলগুলো মডিউল ID-র বর্ণানুক্রমে কপি করা হয়; যে মডিউলের জায়গা
+হয় না সেটি পুরোপুরি বাদ দেওয়া হয় এবং installer একটি warning দেখায়। ফলাফল
+যাচাই করুন এভাবে:
 
 ```sh
 ksud module preinit status
 ```
 
-#### Bootloop protection
+#### Bootloop সুরক্ষা
 
-Before running any action the runner increments a boot counter, which ksud
-clears when boot completes. After 3 boots in a row that did not complete,
-preinit is skipped and stays disabled until the preinit content of a module
-changes or you run:
+কোনো action চালানোর আগে runner একটি boot counter বাড়ায়, যা boot সম্পূর্ণ হলে
+ksud মুছে দেয়। পরপর 3 বার boot সম্পূর্ণ না হলে preinit বাদ দেওয়া হয় এবং তা
+disable-ই থাকে, যতক্ষণ না কোনো মডিউলের preinit কনটেন্ট বদলায় অথবা আপনি এটি
+চালান:
 
 ```sh
 ksud module preinit reset
 ```
 
-preinit is also not run in charger mode, and safe mode disables all modules,
-which removes their preinit content for the next boot. To get out of a bootloop
-by hand, delete `/metadata/vold/ksu/preinit` (or
-`/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
-from recovery, or `fastboot boot` the stock image and delete it there.
+Charger mode-এও preinit চলে না, আর safe mode সব মডিউল disable করে দেয়, ফলে পরের
+boot-এর জন্য সেগুলোর preinit কনটেন্ট সরিয়ে ফেলা হয়। নিজে হাতে bootloop থেকে
+বের হতে চাইলে Recovery থেকে `/metadata/vold/ksu/preinit` (অথবা
+`/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, যেটি আছে) মুছে ফেলুন,
+অথবা stock image-টি `fastboot boot` করে সেখান থেকে মুছে ফেলুন।
 
-::: tip
-- preinit is **not available** in **late-load mode** and on devices that do not
-  use a two stage init (devices launched with system-as-root before Android 10).
-- When the running kernel does not run preinit (late-load mode, `preinit=0`, or
-  a kernel built without it), ksud copies nothing to `/metadata` and
-  `ksud module preinit status` reports the modules as `unsupported`.
-- preinit can be disabled entirely with the `preinit=0` parameter of the
-  KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
-  `--no-preinit`.
-- Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust. :::
+<!-- tip -->
 
-## Module installer
+- **late-load mode**-এ এবং যেসব ডিভাইস two stage init ব্যবহার করে না (Android
+  10-এর আগে system-as-root নিয়ে বাজারে আসা ডিভাইস) সেগুলোতে preinit **পাওয়া
+  যায় না**।
+- চলমান kernel যখন preinit চালায় না (late-load mode, `preinit=0`, অথবা preinit
+  ছাড়া build করা kernel), তখন ksud `/metadata`-তে কিছুই কপি করে না এবং
+  `ksud module preinit status` মডিউলগুলোকে `unsupported` হিসেবে দেখায়।
+- KernelSU kernel মডিউলের `preinit=0` parameter দিয়ে preinit পুরোপুরি বন্ধ করা
+  যায়; `ksud boot-patch` / `boot-patch-v2`-এ `--no-preinit` দিলে এই parameter
+  সেট হয়।
+- যে-ই `/metadata`-তে লিখতে পারে, সে-ই এত আগের পর্যায়ে code চালাতে পারে। শুধু
+  বিশ্বস্ত মডিউলই ইনস্টল করুন।
 
-A KernelSU module installer is a KernelSU module packaged in a ZIP file that can
-be flashed in the KernelSU manager. The simplest KernelSU module installer is
-just a KernelSU module packed as a ZIP file.
+<!-- /tip -->
+
+## মডিউল installer
+
+KernelSU মডিউল installer হলো ZIP ফাইলে প্যাকেজ করা একটি KernelSU মডিউল, যা
+KernelSU ম্যানেজারে ফ্ল্যাশ করা যায়। সবচেয়ে সরল KernelSU মডিউল installer হলো
+ZIP ফাইল হিসেবে প্যাক করা একটি KernelSU মডিউলই।
 
 ```txt
 module.zip
 │
-├── customize.sh                       <--- (Optional, more details later)
-│                                           This script will be sourced by update-binary
+├── customize.sh                       <--- (ঐচ্ছিক, বিস্তারিত পরে)
+│                                           এই script-টি update-binary দ্বারা source করা হবে
 ├── ...
-├── ...  /* The rest of module's files */
+├── ...  /* মডিউলের বাকি ফাইলগুলো */
 │
 ```
 
-::: warning KernelSU module is **NOT** compatible for installation in a custom
-Recovery! :::
+<!-- warning -->
 
-### Customization
+KernelSU মডিউল custom Recovery-তে ইনস্টল করার উপযোগী **নয়**!
 
-If you need to customize the module installation process, optionally you can
-create a script in the installer named `customize.sh`. This script will be
-**sourced** (not executed) by the module installer script after all files are
-extracted and default permissions and secontext are applied. This is very useful
-if your module requires additional setup based on the device ABI, or you need to
-set special permissions/secontext for some of your module files.
+<!-- /warning -->
 
-If you would like to fully control and customize the installation process,
-declare `SKIPUNZIP=1` in `customize.sh` to skip all default installation steps.
-By doing so, your `customize.sh` will be responsible to install everything by
-itself.
+### কাস্টমাইজেশন
 
-The `customize.sh` script runs in KernelSU's BusyBox `ash` shell with Standalone
-Mode enabled. The following variables and functions are available:
+মডিউল ইনস্টলেশন প্রক্রিয়া কাস্টমাইজ করার দরকার হলে installer-এ `customize.sh`
+নামে একটি script তৈরি করতে পারেন (ঐচ্ছিক)। সব ফাইল extract হওয়ার এবং ডিফল্ট
+permission ও secontext প্রয়োগ হওয়ার পর মডিউল installer script এই script-টিকে
+**source** করবে (execute নয়)। আপনার মডিউলে ডিভাইসের ABI অনুযায়ী বাড়তি setup
+দরকার হলে, কিংবা মডিউলের কিছু ফাইলে বিশেষ permission/secontext সেট করতে হলে এটি
+খুবই কাজে লাগে।
 
-#### Variables
+ইনস্টলেশন প্রক্রিয়া পুরোপুরি নিজের নিয়ন্ত্রণে নিয়ে কাস্টমাইজ করতে চাইলে
+`customize.sh`-এ `SKIPUNZIP=1` declare করুন; এতে ডিফল্ট ইনস্টলেশনের সব ধাপ বাদ
+যাবে। সে ক্ষেত্রে সবকিছু ইনস্টল করার দায়িত্ব আপনার `customize.sh`-এর নিজের।
 
-- `KSU` (bool): a variable to mark that the script is running in the KernelSU
-  environment, and the value of this variable will always be true. You can use
-  it to distinguish between KernelSU and Magisk.
+`customize.sh` script-টি Standalone Mode চালু থাকা KernelSU-এর BusyBox `ash`
+shell-এ চলে। নিচের variable ও function-গুলো ব্যবহার করা যায়:
+
+#### Variable
+
+- `KSU` (bool): script-টি KernelSU environment-এ চলছে তা বোঝানোর variable; এর
+  মান সব সময় true হবে। KernelSU ও Magisk-কে আলাদা করে চিনতে এটি ব্যবহার করতে
+  পারেন।
 - `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
   environment, and the value of this variable will always be true.
-- `KSU_VER` (string): the version string of currently installed KernelSU (e.g.
-  `v0.4.0`).
-- `KSU_VER_CODE` (int): the version code of currently installed KernelSU in
-  userspace (e.g. `10672`).
-- `KSU_KERNEL_VER_CODE` (int): the version code of currently installed KernelSU
-  in kernel space (e.g. `10672`).
-- `BOOTMODE` (bool): always be `true` in KernelSU.
-- `MODPATH` (path): the path where your module files should be installed.
-- `TMPDIR` (path): a place where you can temporarily store files.
-- `ZIPFILE` (path): your module's installation ZIP.
-- `ARCH` (string): the CPU architecture of the device. Value is either `arm`,
-  `arm64`, `x86`, `x64`, or `riscv64`.
-- `IS64BIT` (bool): `true` if `$ARCH` is either `arm64`, `x64`, or `riscv64`.
-- `API` (int): the API level (Android version) of the device (e.g., `23` for
-  Android 6.0).
-- `KSU_UAPI_VER` (int): the UAPI version of KernelSU userspace (ksud) (e.g.,
-  `2`). This version is incremented when there are breaking changes in the
-  kernel driver, and can be used by modules to check compatibility.
-- `KSU_RUNTIME_MODE` (string): the current KernelSU runtime mode. Possible
-  values are `built-in` (a.k.a. GKI mode, compiled into the kernel), `lkm`
-  (loaded as a kernel module at boot), or `late-load` (loaded as a kernel module
-  after boot).
-- `KSU_LATE_LOAD` (int?): if KernelSU is late-loaded after boot, this variable
-  is set to `1`; otherwise it is not set.
-- `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
-  install](#hot-install).
+- `KSU_VER` (string): বর্তমানে ইনস্টল থাকা KernelSU-এর version string (যেমন
+  `v0.4.0`)।
+- `KSU_VER_CODE` (int): userspace-এ বর্তমানে ইনস্টল থাকা KernelSU-এর version
+  code (যেমন `10672`)।
+- `KSU_KERNEL_VER_CODE` (int): kernel space-এ বর্তমানে ইনস্টল থাকা KernelSU-এর
+  version code (যেমন `10672`)।
+- `BOOTMODE` (bool): KernelSU-তে সব সময় `true`।
+- `MODPATH` (path): যে path-এ আপনার মডিউলের ফাইলগুলো ইনস্টল হওয়া উচিত।
+- `TMPDIR` (path): সাময়িকভাবে ফাইল রাখার জায়গা।
+- `ZIPFILE` (path): আপনার মডিউলের ইনস্টলেশন ZIP।
+- `ARCH` (string): ডিভাইসের CPU architecture। মান হবে `arm`, `arm64`, `x86`,
+  `x64` অথবা `riscv64`।
+- `IS64BIT` (bool): `$ARCH` যদি `arm64`, `x64` অথবা `riscv64` হয় তাহলে `true`।
+- `API` (int): ডিভাইসের API level (Android ভার্সন) (যেমন Android 6.0-এর জন্য
+  `23`)।
+- `KSU_UAPI_VER` (int): KernelSU userspace-এর (ksud) UAPI ভার্সন (যেমন `2`)।
+  Kernel driver-এ breaking change এলে এই ভার্সন বাড়ানো হয়, এবং মডিউল এটি দিয়ে
+  compatibility যাচাই করতে পারে।
+- `KSU_RUNTIME_MODE` (string): KernelSU-এর বর্তমান runtime mode। সম্ভাব্য মান:
+  `built-in` (অর্থাৎ GKI mode, kernel-এর ভেতরে compile করা), `lkm` (boot-এর সময়
+  kernel মডিউল হিসেবে লোড করা), অথবা `late-load` (boot-এর পরে kernel মডিউল
+  হিসেবে লোড করা)।
+- `KSU_LATE_LOAD` (int?): KernelSU boot-এর পরে late-load করা হলে এই variable-এর
+  মান `1` সেট হয়; অন্যথায় এটি সেট করা থাকে না।
+- `KSU_HAS_HOT_INSTALL` (bool): installer [hot install](#hot-install) সাপোর্ট
+  করলে `true`।
 
-::: warning In KernelSU, `MAGISK_VER_CODE` is always `25200`, and `MAGISK_VER`
-is always `v25.2`. Please don't use these two variables to determine whether
-KernelSU is running or not. :::
+<!-- warning -->
 
-#### Functions
+KernelSU-তে `MAGISK_VER_CODE` সব সময় `25200` এবং `MAGISK_VER` সব
+সময় `v25.2`। KernelSU চলছে কি না বোঝার জন্য এই দুটি variable ব্যবহার করবেন না।
+
+<!-- /warning -->
+
+#### Function
 
 ```txt
 ui_print <msg>
-    print <msg> to console
-    Avoid using 'echo' as it will not display in custom recovery's console
+    console-এ <msg> print করে
+    'echo' ব্যবহার এড়িয়ে চলুন, কারণ এটি custom recovery-র console-এ দেখায় না
 
 abort <msg>
-    print error message <msg> to console and terminate the installation
-    Avoid using 'exit' as it will skip the termination cleanup steps
+    console-এ error message <msg> print করে এবং ইনস্টলেশন বন্ধ করে দেয়
+    'exit' ব্যবহার এড়িয়ে চলুন, কারণ এতে শেষের cleanup ধাপগুলো বাদ পড়ে যায়
 
 set_perm <target> <owner> <group> <permission> [context]
-    if [context] is not set, the default is "u:object_r:system_file:s0"
-    this function is a shorthand for the following commands:
+    [context] সেট করা না থাকলে ডিফল্ট হলো "u:object_r:system_file:s0"
+    এই function-টি নিচের কমান্ডগুলোর সংক্ষিপ্ত রূপ:
        chown owner.group target
        chmod permission target
        chcon context target
 
 set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]
-    if [context] is not set, the default is "u:object_r:system_file:s0"
-    for all files in <directory>, it will call:
+    [context] সেট করা না থাকলে ডিফল্ট হলো "u:object_r:system_file:s0"
+    <directory>-এর সব ফাইলের জন্য এটি call করবে:
        set_perm file owner group filepermission context
-    for all directories in <directory> (including itself), it will call:
+    <directory>-এর সব ডিরেক্টরির জন্য (নিজেকে সহ) এটি call করবে:
        set_perm dir owner group dirpermission context
 ```
 
 ### Hot install {#hot-install}
 
-By default, a newly installed or updated module is staged in
-`/data/adb/modules_update` and only takes effect after a reboot. If your module
-does not depend on anything that only happens at boot, `customize.sh` can ask
-KernelSU to apply it right away:
+ডিফল্টভাবে, নতুন ইনস্টল করা বা আপডেট করা মডিউল `/data/adb/modules_update`-এ
+stage করে রাখা হয় এবং reboot-এর পরেই কেবল কার্যকর হয়। আপনার মডিউল যদি শুধু
+boot-এর সময় ঘটে এমন কিছুর ওপর নির্ভর না করে, তাহলে `customize.sh` KernelSU-কে
+সেটি তখনই প্রয়োগ করতে বলতে পারে:
 
 ```sh
 # customize.sh
 export MODULE_HOT_INSTALL_REQUEST=true
-# Optional: a script in your module to run once the new version is live
+# ঐচ্ছিক: নতুন ভার্সন live হওয়ার পর চালানোর জন্য আপনার মডিউলের একটি script
 export MODULE_HOT_RUN_SCRIPT=hotinstall.sh
 ```
 
-The request is evaluated at install time, so the module decides whether a reboot
-is needed, for example by only requesting a hot install when the new version
-does not change its `system` files.
+Request-টি ইনস্টলের সময় মূল্যায়ন করা হয়, তাই reboot দরকার কি না সে সিদ্ধান্ত
+মডিউল নিজেই নেয়; যেমন, নতুন ভার্সনে `system`-এর ফাইলগুলো না বদলালে তবেই hot
+install-এর request করা।
 
-Once the installer (including `customize.sh` and a metamodule's
-`metainstall.sh`) finishes successfully, KernelSU:
+Installer (`customize.sh` এবং metamodule-এর `metainstall.sh` সহ) সফলভাবে শেষ হলে
+KernelSU:
 
-1. Replaces `/data/adb/modules/<id>` with the new version. The old directory is
-   moved aside and only deleted on the next boot, so processes and mounts still
-   using the old version keep working until then.
-2. Loads the module's `sepolicy.rule`. Rules are only ever added, so rules
-   dropped by the new version stay active until the next reboot.
-3. Runs `MODULE_HOT_RUN_SCRIPT`, a path relative to the module directory, the
-   same way as boot scripts: in the global mount namespace, with the script's
-   directory as the working directory. Its output is shown in the installer,
-   stdin is `/dev/null` and `SIGPIPE` is ignored, so background processes are
-   not killed when the installer goes away. The installer waits up to 30 seconds
-   for it; start long-running services in the background. If the script does not
-   exist it is skipped.
-4. Leaves no `update` flag behind, so the manager does not ask for a reboot.
+1. `/data/adb/modules/<id>`-কে নতুন ভার্সন দিয়ে replace করে। পুরোনো ডিরেক্টরিটি
+   এক পাশে সরিয়ে রাখা হয় এবং পরের boot-এ গিয়ে মুছে ফেলা হয়, তাই পুরোনো
+   ভার্সন ব্যবহার করতে থাকা process ও mount-গুলো ততক্ষণ পর্যন্ত কাজ করে যায়।
+2. মডিউলের `sepolicy.rule` লোড করে। Rule শুধু যোগই করা হয়, কখনো সরানো হয় না;
+   তাই নতুন ভার্সনে বাদ পড়া rule-গুলো পরের reboot পর্যন্ত সক্রিয় থাকে।
+3. `MODULE_HOT_RUN_SCRIPT` চালায়, যা মডিউল ডিরেক্টরির সাপেক্ষে একটি relative
+   path; চালানো হয় boot script-এর মতো একই ভাবে: global mount namespace-এ,
+   script-এর ডিরেক্টরিকে working directory করে। এর output installer-এ দেখানো
+   হয়, stdin হলো `/dev/null` এবং `SIGPIPE` উপেক্ষা করা হয়, তাই installer চলে
+   গেলেও background process-গুলো kill হয় না। Installer এর জন্য সর্বোচ্চ 30
+   সেকেন্ড অপেক্ষা করে; দীর্ঘ সময় ধরে চলা service-গুলো background-এ চালু করুন।
+   Script-টি না থাকলে এই ধাপ বাদ দেওয়া হয়।
+4. কোনো `update` flag রেখে যায় না, ফলে ম্যানেজার reboot করতে বলে না।
 
-The module stays hot installed even if loading `sepolicy.rule` fails or the
-script fails or times out; check the installer output.
+`sepolicy.rule` লোড করা ব্যর্থ হলেও, কিংবা script ব্যর্থ হলে বা timeout হলেও
+মডিউলটি hot install অবস্থাতেই থেকে যায়; installer-এর output দেখে নিন।
 
-Like any install, this enables the module even if the previous version was
-disabled.
+যেকোনো ইনস্টলের মতোই, আগের ভার্সনটি disable করা থাকলেও এতে মডিউলটি enable হয়ে
+যায়।
 
-Effective immediately: the module files themselves, WebUI, `action.sh` and the
-information in `module.prop`.
+তাৎক্ষণিকভাবে কার্যকর হয়: মডিউলের ফাইলগুলো নিজে, WebUI, `action.sh` এবং
+`module.prop`-এর তথ্য।
 
-Only applied on the next boot: files under `system` and the other partition
-directories (mounted by the metamodule), `system.prop`, `initrc`, `preinit`, and
-the `post-fs-data.sh`, `post-mount.sh`, `service.sh` and `boot-completed.sh`
-stages. They are **not** run during a hot install, but keep running on every
-boot as usual. If you need their effect now, do it in `MODULE_HOT_RUN_SCRIPT`,
-e.g. by starting your service or calling `resetprop`.
+শুধু পরের boot-এ প্রয়োগ হয়: `system` ও অন্যান্য পার্টিশন ডিরেক্টরির ফাইল
+(metamodule যেগুলো মাউন্ট করে), `system.prop`, `initrc`, `preinit`, এবং
+`post-fs-data.sh`, `post-mount.sh`, `service.sh` ও `boot-completed.sh`
+stage-গুলো। Hot install-এর সময় এগুলো চালানো **হয় না**, তবে যথারীতি প্রতিটি
+boot-এ চলতে থাকে। এগুলোর ফল এখনই দরকার হলে সেটি `MODULE_HOT_RUN_SCRIPT`-এ করুন,
+যেমন আপনার service চালু করে বা `resetprop` call করে।
 
-The old version is not stopped for you, and `uninstall.sh` is not run on
-updates. If your module runs a daemon, `MODULE_HOT_RUN_SCRIPT` should stop the
-old instance before starting the new one.
+পুরোনো ভার্সনটি আপনার হয়ে বন্ধ করে দেওয়া হয় না, আর আপডেটের সময়
+`uninstall.sh` চালানো হয় না। আপনার মডিউল কোনো daemon চালালে
+`MODULE_HOT_RUN_SCRIPT`-এর উচিত নতুনটি চালু করার আগে পুরোনো instance-টি বন্ধ
+করা।
 
-KernelSU falls back to applying the module on the next reboot, and prints the
-reason, when:
+নিচের ক্ষেত্রগুলোতে KernelSU fallback হিসেবে মডিউলটি পরের reboot-এ প্রয়োগ করে
+এবং কারণটি print করে:
 
-- The module being installed is a metamodule.
-- The device is in safe mode.
-- `MODULE_HOT_RUN_SCRIPT` is not a relative path to a file inside the module
-  (symlinks pointing outside the module are rejected).
-- The module directory cannot be replaced.
+- ইনস্টল হতে থাকা মডিউলটি একটি metamodule।
+- ডিভাইসটি safe mode-এ আছে।
+- `MODULE_HOT_RUN_SCRIPT` মডিউলের ভেতরের কোনো ফাইলের relative path নয় (মডিউলের
+  বাইরে নির্দেশ করা symlink গ্রহণ করা হয় না)।
+- মডিউল ডিরেক্টরিটি replace করা যাচ্ছে না।
 
-## Boot scripts
+## Boot script সমূহ
 
-In KernelSU, scripts are divided into two types based on their running mode:
-post-fs-data mode and late_start service mode.
+KernelSU-তে script-গুলোকে চলার mode অনুযায়ী দুই ভাগে ভাগ করা হয়: post-fs-data
+mode এবং late_start service mode।
 
 - post-fs-data mode
-  - This stage is BLOCKING. The boot process is paused before execution is done
-    or after 10 seconds.
-  - Scripts run before any modules are mounted. This allows a module developer
-    to dynamically adjust their modules before it gets mounted.
-  - This stage happens before Zygote is started, which pretty much means
-    everything in Android.
-  - **WARNING:** Using `setprop` will deadlock the boot process! Please use
-    `resetprop -n <prop_name> <prop_value>` instead.
-  - **Only run scripts in this mode if necessary**.
+  - এই stage-টি BLOCKING। Execution শেষ না হওয়া পর্যন্ত, অথবা 10 সেকেন্ড পার না
+    হওয়া পর্যন্ত boot প্রক্রিয়া থেমে থাকে।
+  - কোনো মডিউল মাউন্ট হওয়ার আগেই script-গুলো চলে। ফলে মডিউল ডেভেলপার মাউন্ট
+    হওয়ার আগে নিজের মডিউলকে dynamically ঠিকঠাক করে নিতে পারেন।
+  - এই stage ঘটে Zygote চালু হওয়ার আগে, যার মানে মোটামুটি Android-এর সবকিছুর
+    আগে।
+  - **সতর্কতা:** `setprop` ব্যবহার করলে boot প্রক্রিয়ায় deadlock হবে! এর বদলে
+    `resetprop -n <prop_name> <prop_value>` ব্যবহার করুন।
+  - **একান্ত প্রয়োজন হলে তবেই এই mode-এ script চালান**।
 - late_start service mode
-  - This stage is NON-BLOCKING. Your script runs in parallel with the rest of
-    the booting process.
-  - **This is the recommended stage to run most scripts**.
+  - এই stage-টি NON-BLOCKING। আপনার script boot প্রক্রিয়ার বাকি অংশের সাথে
+    সমান্তরালে চলে।
+  - **অধিকাংশ script চালানোর জন্য এই stage-টিই সুপারিশ করা হয়**।
 
-In KernelSU, startup scripts are divided into two types based on their storage
-location: general scripts and module scripts.
+KernelSU-তে startup script-গুলোকে সংরক্ষণের স্থান অনুযায়ী দুই ভাগে ভাগ করা হয়:
+সাধারণ script এবং মডিউল script।
 
-- General scripts
-  - Placed in `/data/adb/post-fs-data.d`, `/data/adb/service.d`,
-    `/data/adb/post-mount.d` or `/data/adb/boot-completed.d`.
-  - Only executed if the script is set as executable (`chmod +x script.sh`).
-  - Scripts in `post-fs-data.d` runs in post-fs-data mode, and scripts in
-    `service.d` runs in late_start service mode.
-  - Modules should **NOT** add general scripts during installation.
-- Module scripts
-  - Placed in the module's own folder.
-  - Only executed if the module is enabled.
-  - `post-fs-data.sh` runs in post-fs-data mode, `service.sh` runs in late_start
-    service mode, `boot-completed.sh` runs on boot completed, `post-mount.sh`
-    runs on OverlayFS mounted.
+- সাধারণ script
+  - `/data/adb/post-fs-data.d`, `/data/adb/service.d`, `/data/adb/post-mount.d`
+    অথবা `/data/adb/boot-completed.d`-তে রাখা হয়।
+  - Script-টি executable হিসেবে সেট করা থাকলে তবেই চালানো হয়
+    (`chmod +x script.sh`)।
+  - `post-fs-data.d`-এর script-গুলো post-fs-data mode-এ চলে, আর `service.d`-এর
+    script-গুলো চলে late_start service mode-এ।
+  - ইনস্টলেশনের সময় মডিউলের সাধারণ script যোগ করা **উচিত নয়**।
+- মডিউল script
+  - মডিউলের নিজের ফোল্ডারে রাখা হয়।
+  - মডিউলটি enable থাকলে তবেই চালানো হয়।
+  - `post-fs-data.sh` চলে post-fs-data mode-এ, `service.sh` চলে late_start
+    service mode-এ, `boot-completed.sh` চলে boot সম্পূর্ণ হলে, আর
+    `post-mount.sh` চলে OverlayFS মাউন্ট হলে।
 
-All boot scripts will run in KernelSU's BusyBox `ash` shell with Standalone Mode
-enabled.
+সব boot script চলবে Standalone Mode চালু থাকা KernelSU-এর BusyBox `ash` shell-এ।
 
-### Boot scripts process explanation
+### Boot script প্রক্রিয়ার ব্যাখ্যা
 
-The following is the relevant boot process for Android (some parts are omitted),
-which includes the operation of KernelSU (with leading asterisks), and can help
-you better understand the purpose of these module scripts:
+নিচে Android-এর প্রাসঙ্গিক boot প্রক্রিয়া দেওয়া হলো (কিছু অংশ বাদ দেওয়া
+হয়েছে); এতে KernelSU-এর কাজগুলোও আছে (শুরুতে asterisk দেওয়া), যা আপনাকে এই
+মডিউল script-গুলোর উদ্দেশ্য আরও ভালোভাবে বুঝতে সাহায্য করবে:
 
 ```txt
-0. Bootloader (nothing on screen)
-load patched boot.img
-load kernel:
-    - GKI mode: GKI kernel with KernelSU integrated
+0. Bootloader (স্ক্রিনে কিছু নেই)
+প্যাচ করা boot.img লোড
+kernel লোড:
+    - GKI mode: KernelSU integrate করা GKI kernel
     - LKM mode: stock kernel
 ...
 
-1. kernel exec init (OEM logo on screen):
+1. kernel exec init (স্ক্রিনে OEM logo):
     - GKI mode: stock init
     - LKM mode: exec ksuinit, insmod kernelsu.ko, exec stock init
 mount /dev, /dev/pts, /proc, /sys, etc.
-  *preinit: before loading SELinux policy, the kernel runs modules' preinit.conf
-property-init -> read default props
-read init.rc
-  *initrc injection: Kernel hook appends KernelSU core RC and module modules.rc to init.rc
+  *preinit: SELinux policy লোড করার আগে kernel মডিউলগুলোর preinit.conf চালায়
+property-init -> ডিফল্ট prop পড়া
+init.rc পড়া
+  *initrc injection: Kernel hook init.rc-এর শেষে KernelSU core RC ও মডিউলের modules.rc জুড়ে দেয়
 ...
 early-init -> init -> late_init
 early-fs
@@ -720,57 +796,56 @@ early-fs
 fs
   mount /vendor, /system, /persist, etc.
 post-fs-data
-  *safe mode check
-  *execute general scripts in post-fs-data.d/
-  *load sepolicy.rule
-  *execute metamodule's post-fs-data.sh (if exists)
-  *execute module scripts post-fs-data.sh
+  *safe mode যাচাই
+  *post-fs-data.d/-এর সাধারণ script চালানো
+  *sepolicy.rule লোড
+  *metamodule-এর post-fs-data.sh চালানো (থাকলে)
+  *মডিউল script post-fs-data.sh চালানো
     **(Zygisk)./bin/zygisk-ptrace64 monitor
-  *(pre)load system.prop (same as resetprop -n)
-  *execute metamodule's metamount.sh (mounts all modules)
-  *execute general scripts in post-mount.d/
-  *execute metamodule's post-mount.sh (if exists)
-  *execute module scripts post-mount.sh
+  *system.prop (pre)load (resetprop -n-এর মতোই)
+  *metamodule-এর metamount.sh চালানো (সব মডিউল মাউন্ট করে)
+  *post-mount.d/-এর সাধারণ script চালানো
+  *metamodule-এর post-mount.sh চালানো (থাকলে)
+  *মডিউল script post-mount.sh চালানো
 zygote-start
 load_all_props_action
-  *execute resetprop (actual set props for resetprop with -n option)
+  *resetprop চালানো (-n অপশনসহ resetprop-এর prop প্রকৃতপক্ষে সেট করা)
 ... -> boot
   class_start core
     start-service logd, console, vold, etc.
   class_start main
     start-service adb, netd (iptables), zygote, etc.
 
-2. kernel2user init (ROM animation on screen, start by service bootanim)
-*execute general scripts in service.d/
-*execute metamodule's service.sh (if exists)
-*execute module scripts service.sh
-*set props for resetprop without -p option
+2. kernel2user init (স্ক্রিনে ROM animation, bootanim service দিয়ে শুরু)
+*service.d/-এর সাধারণ script চালানো
+*metamodule-এর service.sh চালানো (থাকলে)
+*মডিউল script service.sh চালানো
+*-p অপশন ছাড়া resetprop-এর prop সেট করা
   **(Zygisk) hook zygote (start zygiskd)
   **(Zygisk) mount zygisksu/module.prop
-start system apps (autostart)
+system অ্যাপ চালু (autostart)
 ...
-boot complete (broadcast ACTION_BOOT_COMPLETED event)
-*execute general scripts in boot-completed.d/
-*execute metamodule's boot-completed.sh (if exists)
-*execute module scripts boot-completed.sh
+boot সম্পূর্ণ (ACTION_BOOT_COMPLETED event broadcast)
+*boot-completed.d/-এর সাধারণ script চালানো
+*metamodule-এর boot-completed.sh চালানো (থাকলে)
+*মডিউল script boot-completed.sh চালানো
 
-3. User operable (lock screen)
-input password to decrypt /data/data
-*actual set props for resetprop with -p option
-start user apps (autostart)
+3. ব্যবহারকারী চালাতে পারেন (lock screen)
+/data/data decrypt করতে password ইনপুট
+*-p অপশনসহ resetprop-এর prop প্রকৃতপক্ষে সেট করা
+user অ্যাপ চালু (autostart)
 ```
 
-If you're interested in Android Init Language, it's recommended to read its
-[documentation](https://android.googlesource.com/platform/system/core/+/master/init/README.md).
+Android Init Language নিয়ে আগ্রহ থাকলে এর
+[ডকুমেন্টেশন](https://android.googlesource.com/platform/system/core/+/master/init/README.md)
+পড়ার পরামর্শ দেওয়া হচ্ছে।
 
-## Soft reboot {#soft-reboot}
+## Late-load mode {#soft-reboot}
 
-KernelSU supports an emulated soft reboot (`ksud soft-reboot`, or **Soft
-restart** in the Manager) that restarts Android userspace and re-runs the
-userspace boot stages without rebooting the kernel. This applies pending module
-installations, updates, removals, and enable/disable changes, including in
-[late-load mode](#late-load-mode) where a full reboot would unload the kernel
-module.
+ওপরে বর্ণিত standard boot flow-এর পাশাপাশি KernelSU LKM (Loadable Kernel
+Module)-এর ক্ষেত্রে একটি **late-load mode** সাপোর্ট করে। এই mode-এ KernelSU
+kernel মডিউলটি init প্রক্রিয়ার সময় নয়, বরং **সিস্টেম পুরোপুরি boot হওয়ার
+পরে** লোড করা হয়।
 
 ```txt
 ksud soft-reboot:
@@ -789,18 +864,12 @@ during a soft reboot (changes to them take effect on the next full reboot), and
 previously loaded `sepolicy.rule` statements remain active in the kernel while
 new rules are added.
 
-### emulated-soft-reboot.sh
+### Late-load কখন ঘটে?
 
-Modules can provide an `emulated-soft-reboot.sh` script to clean up (for
-example, stopping daemons or releasing resources) before userspace services are
-stopped and `post-fs-data` runs again. General executable scripts can also be
-placed in `/data/adb/emulated-soft-reboot.d/`.
+`ksud late-load` কমান্ড চালালে late-load শুরু হয়। এই কমান্ডটি:
 
-Scripts run in the global mount namespace under BusyBox `ash` Standalone Mode
-with the standard module script environment variables, in the usual stage order:
-`emulated-soft-reboot.d/` -> metamodule -> enabled regular modules. All scripts
-in this stage share a 5-second timeout; once it expires, `ksud` stops waiting
-without killing scripts that are still running.
+সিস্টেম যেহেতু ইতিমধ্যেই পুরোপুরি চালু, তাই boot-এর সময়কার কিছু ব্যবস্থা তখন
+পাওয়া যায় না বা সেগুলোর দরকার পড়ে না।
 
 ## Late-load mode {#late-load-mode}
 

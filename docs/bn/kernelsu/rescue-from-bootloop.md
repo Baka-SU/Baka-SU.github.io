@@ -1,100 +1,107 @@
 ---
-sidebar: { group: KernelSU, order: 5 }
-description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
+description: KernelSU boot image ফ্ল্যাশ করা বা ত্রুটিপূর্ণ মডিউল ইনস্টল করার কারণে bootloop-এ পড়া Android ডিভাইস কীভাবে উদ্ধার করবেন।
 ---
 
-# Rescue from bootloop
+# Bootloop থেকে উদ্ধার
 
-When updating a device, situations may arise where the device becomes "bricked".
-In theory, if you only use fastboot to flash the boot partition or install
-incompatible modules that cause the device to fail during boot, it can be
-restored through appropriate operations. This document aims to provide emergency
-methods to help you recover a "bricked" device.
+ডিভাইস আপডেট করার সময় এমন পরিস্থিতি তৈরি হতে পারে, যেখানে ডিভাইসটি "brick" হয়ে
+যায়। তাত্ত্বিকভাবে, আপনি যদি শুধু fastboot দিয়ে boot পার্টিশন ফ্ল্যাশ করে
+থাকেন, অথবা এমন অসামঞ্জস্যপূর্ণ মডিউল ইনস্টল করে থাকেন যার কারণে ডিভাইস boot হতে
+পারছে না, তাহলে উপযুক্ত পদক্ষেপ নিয়ে সেটি আগের অবস্থায় ফেরানো সম্ভব। "brick"
+হয়ে যাওয়া ডিভাইস উদ্ধারে সাহায্য করার জন্য জরুরি কিছু পদ্ধতি তুলে ধরাই এই
+ডকুমেন্টের উদ্দেশ্য।
 
-## Brick by flashing boot partition
+## boot পার্টিশন ফ্ল্যাশ করে brick
 
-In KernelSU, the following situations may cause boot brick when flashing the
-boot partition:
+KernelSU-তে boot পার্টিশন ফ্ল্যাশ করার সময় নিচের পরিস্থিতিগুলোতে ডিভাইস boot না
+হয়ে brick হতে পারে:
 
-1. You flashed a boot image in the wrong format. For example, if your device's
-   boot format is `gz`, but you flashed an image in `lz4` format, the device
-   won't boot.
-2. Your device needs to disable AVB verification to boot correctly, which
-   usually requires wiping all data from the device.
-3. Your kernel contains bugs or isn't compatible with your device's flash.
+1. আপনি ভুল ফরম্যাটের boot image ফ্ল্যাশ করেছেন। যেমন, আপনার ডিভাইসের boot
+   ফরম্যাট যদি `gz` হয়, কিন্তু আপনি `lz4` ফরম্যাটের image ফ্ল্যাশ করেন, তাহলে
+   ডিভাইস boot হবে না।
+2. ঠিকভাবে boot হওয়ার জন্য আপনার ডিভাইসে AVB verification বন্ধ করতে হয়, যার
+   জন্য সাধারণত ডিভাইসের সব ডেটা wipe করতে হয়।
+3. আপনার kernel-এ bug আছে, অথবা সেটি আপনার ডিভাইসে ফ্ল্যাশ করার উপযোগী নয়।
 
-No matter the situation, you can recover by **flashing the stock boot image**.
-Therefore, at the beginning of the installation guide, we strongly recommend
-that you back up your stock boot before flashing. If you didn't back it up, you
-can obtain the original factory boot from other users with the same device or
-from the official firmware.
+পরিস্থিতি যা-ই হোক, **stock boot image ফ্ল্যাশ করে** আপনি ডিভাইস উদ্ধার করতে
+পারবেন। এ কারণেই ইনস্টলেশন গাইডের শুরুতেই আমরা জোরালোভাবে পরামর্শ দিই, ফ্ল্যাশ
+করার আগে আপনার stock boot-এর ব্যাকআপ নিয়ে রাখুন। ব্যাকআপ না নিয়ে থাকলে, একই
+ডিভাইস ব্যবহার করেন এমন অন্য কারও কাছ থেকে অথবা অফিসিয়াল ফার্মওয়্যার থেকে আসল
+ফ্যাক্টরি boot সংগ্রহ করতে পারেন।
 
-## Brick by modules
+## মডিউলের কারণে brick
 
-The installation of modules can be one of the most common causes of bricking
-your device, but we must seriously warn you: **DO NOT INSTALL MODULES FROM
-UNKNOWN SOURCES!** Since modules have root privileges, they can cause
-irreversible damage to your device!
+ডিভাইস brick হওয়ার সবচেয়ে সাধারণ কারণগুলোর একটি হলো মডিউল ইনস্টল করা। তাই আমরা
+আপনাকে গুরুত্বের সাথে সতর্ক করছি: **অজানা উৎস থেকে মডিউল ইনস্টল করবেন না!**
+মডিউলের হাতে root ক্ষমতা থাকে বলে সেগুলো আপনার ডিভাইসের অপূরণীয় ক্ষতি করতে
+পারে!
 
-### Normal modules
+### সাধারণ মডিউল
 
-If you have flashed a module that has been proven to be safe but causes your
-device to fail to boot, then this situation is easily recoverable in KernelSU
-without any worries. KernelSU has built-in mechanisms to rescue your device,
-including the following:
+আপনি যদি এমন কোনো মডিউল ফ্ল্যাশ করে থাকেন যা নিরাপদ বলে প্রমাণিত, অথচ তার কারণে
+ডিভাইস boot হচ্ছে না, তাহলে KernelSU-তে এই পরিস্থিতি থেকে কোনো দুশ্চিন্তা ছাড়াই
+সহজে বেরিয়ে আসা যায়। আপনার ডিভাইস উদ্ধারের জন্য KernelSU-তে কিছু বিল্ট-ইন
+ব্যবস্থা আছে, যেমন:
 
-#### Rescue by pressing Volume down button {#volume-down}
+#### Volume down বাটন চেপে উদ্ধার {#volume-down}
 
-You can try using **Safe Mode** to rescue your device. After entering Safe Mode,
-all modules are disabled.
+ডিভাইস উদ্ধার করতে **Safe Mode** ব্যবহার করে দেখতে পারেন। Safe Mode-এ ঢোকার পর
+সব মডিউল নিষ্ক্রিয় হয়ে যায়।
 
-There are two ways to enter Safe Mode:
+Safe Mode-এ ঢোকার দুটি উপায় আছে:
 
-1. The built-in Safe Mode of some systems: Some systems have a built-in Safe
-   Mode that can be accessed by long-pressing the Volume down button. In other
-   systems (such as MIUI/HyperOS), Safe Mode can be activated from the Recovery.
-   When entering the system's Safe Mode, KernelSU will also enter this mode and
-   automatically disable the modules.
-2. The built-in Safe Mode of KernelSU: In this case, the method is to **press
-   the Volume down key continuously more than three times** after the first boot
-   screen. Note that it is press-release, press-release, press-release, not
-   hold.
+1. কিছু সিস্টেমের বিল্ট-ইন Safe Mode: কিছু সিস্টেমে বিল্ট-ইন Safe Mode থাকে,
+   যাতে Volume down বাটন চেপে ধরে রেখে ঢোকা যায়। অন্য কিছু সিস্টেমে (যেমন
+   MIUI/HyperOS) Recovery থেকে Safe Mode চালু করা যায়। সিস্টেমের Safe Mode-এ
+   ঢুকলে KernelSU-ও এই মোডে চলে যায় এবং মডিউলগুলো নিজে থেকেই নিষ্ক্রিয় করে
+   দেয়।
+2. KernelSU-এর বিল্ট-ইন Safe Mode: এ ক্ষেত্রে পদ্ধতি হলো, প্রথম boot স্ক্রিনের
+   পর **Volume down বাটন পরপর তিনবারের বেশি চাপা**। খেয়াল রাখবেন, এটি
+   চাপা-ছাড়া, চাপা-ছাড়া, চাপা-ছাড়া; চেপে ধরে রাখা নয়।
 
-After entering Safe Mode, all modules on the Module page in the KernelSU manager
-will be disabled. However, you can still perform the "uninstall" operation to
-remove any modules that may be causing issues.
+Safe Mode-এ ঢোকার পর KernelSU ম্যানেজারের Module পেজের সব মডিউল নিষ্ক্রিয়
+থাকবে। তবে সমস্যা তৈরি করতে পারে এমন মডিউল সরিয়ে ফেলতে আপনি তখনও "uninstall"
+অপারেশন চালাতে পারবেন।
 
-The built-in Safe Mode is implemented in the kernel, so there is no possibility
-of missing important events due to interception. However, for non-GKI kernels,
-manual code integration may be required. For this, refer to the official
-documentation for guidance.
+বিল্ট-ইন Safe Mode kernel-এর ভেতরেই বাস্তবায়িত, তাই ইন্টারসেপ্ট হয়ে যাওয়ার
+কারণে গুরুত্বপূর্ণ event হারানোর কোনো আশঙ্কা নেই। তবে non-GKI kernel-এর ক্ষেত্রে
+হাতে কোড ইন্টিগ্রেট করার প্রয়োজন হতে পারে। এ জন্য অফিসিয়াল ডকুমেন্টেশনের
+নির্দেশনা দেখুন।
 
-::: warning KernelSU registers volume key listener during kernel module
-initialization (loaded when the kernel executes the init process in LKM mode),
-and unregisters it at the `on_post_fs_data` stage (before the boot animation).
-You need to grasp the timing and quickly press the volume down key three times
-after the first boot screen. If the device boots fast or the operation is not
-timely, the safe mode may not be triggered.
+<!-- warning -->
 
-If the module writes unreasonable code in initrc causing the device to fail to
-boot, this code will still be executed even in safe mode. :::
+KernelSU kernel মডিউল initialization-এর সময় (LKM মোডে kernel যখন
+init প্রসেস চালায় তখন এটি লোড হয়) volume key listener রেজিস্টার করে, এবং
+`on_post_fs_data` ধাপে (boot animation-এর আগে) সেটি আনরেজিস্টার করে দেয়। তাই
+আপনাকে সময়টা ঠিকমতো ধরতে হবে এবং প্রথম boot স্ক্রিনের পর দ্রুত তিনবার Volume
+down বাটন চাপতে হবে। ডিভাইস খুব দ্রুত boot হলে বা সময়মতো চাপতে না পারলে Safe
+Mode চালু না-ও হতে পারে।
 
-#### Manual Rescue {#manual-rescue}
+মডিউলটি যদি initrc-তে এমন অসংগত কোড লিখে থাকে যার কারণে ডিভাইস boot হতে পারছে
+না, তাহলে Safe Mode-এও সেই কোড চলবে।
 
-When safe mode cannot solve the problem, you can try manual rescue. Choose the
-following methods according to the device status.
+<!-- /warning -->
 
-**Method 1: Use ksud to manage modules via ADB**
+#### ম্যানুয়াল উদ্ধার {#manual-rescue}
 
-If the device can get root shell via ADB, you can use the `ksud` command line
-directly to disable or uninstall the problematic module:
+Safe Mode দিয়ে সমস্যার সমাধান না হলে ম্যানুয়াল উদ্ধারের চেষ্টা করতে পারেন।
+ডিভাইসের অবস্থা অনুযায়ী নিচের পদ্ধতিগুলো থেকে বেছে নিন।
 
-::: tip After mounting `metadata` and `data` partitions, you can run
-`/data/adb/ksud` command under Recovery mode to manage modules.
+**পদ্ধতি 1: ADB-এর মাধ্যমে ksud দিয়ে মডিউল ম্যানেজ করা**
 
-Since GKI devices share `init`, KernelSU kernel module will still be loaded
-under Recovery mode, you should be able to use most features of `ksud` (like
-setting features) normally. :::
+ডিভাইসে যদি ADB দিয়ে root shell পাওয়া যায়, তাহলে সমস্যাযুক্ত মডিউলটি
+নিষ্ক্রিয় বা আনইনস্টল করতে সরাসরি `ksud` কমান্ড লাইন ব্যবহার করতে পারেন:
+
+<!-- tip -->
+
+`metadata` ও `data` পার্টিশন মাউন্ট করার পর Recovery মোডে
+`/data/adb/ksud` কমান্ড চালিয়ে মডিউল ম্যানেজ করতে পারবেন।
+
+GKI ডিভাইসগুলো যেহেতু একই `init` শেয়ার করে, তাই Recovery মোডেও KernelSU kernel
+মডিউল লোড হবে, এবং `ksud`-এর বেশিরভাগ ফিচার (যেমন feature সেট করা) আপনি
+স্বাভাবিকভাবেই ব্যবহার করতে পারবেন।
+
+<!-- /tip -->
 
 ```
 adb shell
@@ -105,49 +112,48 @@ ksud module uninstall <id> # Or uninstall directly
 reboot
 ```
 
-**Method 2: Manually clean up through Recovery**
+**পদ্ধতি 2: Recovery দিয়ে ম্যানুয়ালি পরিষ্কার করা**
 
-If you cannot enter the system (even ADB cannot be connected), you need a
-third-party Recovery (such as TWRP) on the device.
+সিস্টেমে যদি ঢুকতেই না পারেন (এমনকি ADB-ও কানেক্ট না হয়), তাহলে ডিভাইসে একটি
+থার্ড-পার্টি Recovery (যেমন TWRP) থাকতে হবে।
 
-The module loading of KernelSU depends on the init.rc injection file on the
-kernel side and the ksud process in user space. After deleting these files and
-rebooting, KernelSU will not load any modules.
+KernelSU-এর মডিউল লোডিং নির্ভর করে kernel-এর দিকের init.rc injection ফাইল এবং
+user space-এর ksud প্রসেসের ওপর। এই ফাইলগুলো মুছে রিবুট করলে KernelSU আর কোনো
+মডিউল লোড করবে না।
 
-**Operating steps:**
+**ধাপসমূহ:**
 
-1. Enter Recovery (such as TWRP).
-2. Mount the data partition:
+1. Recovery-তে (যেমন TWRP) ঢুকুন।
+2. data পার্টিশন মাউন্ট করুন:
    ```
    mount /data
    ```
-   (You may need to decrypt the data partition first. The specific operation
-   depends on the device and decryption method.)
-3. Delete ksud to prevent module loading:
+   (আগে data পার্টিশন decrypt করে নিতে হতে পারে। ঠিক কী করতে হবে তা ডিভাইস ও
+   decryption পদ্ধতির ওপর নির্ভর করে।)
+3. মডিউল লোড হওয়া ঠেকাতে ksud মুছে ফেলুন:
    ```
    rm -f /data/adb/ksud
    ```
-4. (Optional) Mount the metadata partition and delete the init.rc injection file
-   generated by the module:
+4. (ঐচ্ছিক) metadata পার্টিশন মাউন্ট করে মডিউলের তৈরি করা init.rc injection
+   ফাইলটি মুছে ফেলুন:
    ```
    mount /metadata
    rm -f /metadata/ksu/modules.rc
    rm -f /metadata/watchdog/ksu/modules.rc
    ```
-5. Reboot the device:
+5. ডিভাইস রিবুট করুন:
    ```
    reboot
    ```
 
-KernelSU will skip the loading of all modules after rebooting. After entering
-the system, you can reopen the KernelSU manager to deal with the module
-problems.
+রিবুটের পর KernelSU সব মডিউলের লোডিং বাদ দেবে। সিস্টেমে ঢোকার পর KernelSU
+ম্যানেজার আবার খুলে মডিউলের সমস্যাগুলো সামলে নিতে পারবেন।
 
-### Format data or other malicious modules
+### ডেটা ফরম্যাট করা বা অন্যান্য ক্ষতিকর মডিউল
 
-If the above methods cannot rescue your device, it's highly likely that the
-module you installed has malicious operations or has damaged your device in some
-other way. In this case, there are only two suggestions:
+ওপরের পদ্ধতিগুলো দিয়ে ডিভাইস উদ্ধার করা না গেলে খুব সম্ভব আপনার ইনস্টল করা
+মডিউলটি ক্ষতিকর কিছু করেছে, অথবা অন্য কোনোভাবে আপনার ডিভাইসের ক্ষতি করেছে। এ
+ক্ষেত্রে পরামর্শ মাত্র দুটি:
 
-1. Wipe the data and flash the official system completely.
-2. Consult the after-sales service.
+1. ডেটা wipe করে অফিসিয়াল সিস্টেম পুরোপুরি নতুন করে ফ্ল্যাশ করুন।
+2. বিক্রয়োত্তর সেবাকেন্দ্রের (after-sales service) সাথে যোগাযোগ করুন।

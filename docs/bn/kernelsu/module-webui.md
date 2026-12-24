@@ -1,23 +1,21 @@
 ---
-sidebar: { parent: /kernelsu/module }
-description: Build a web interface for a KernelSU module with HTML, CSS, and JavaScript, using the webroot directory and the JavaScript API exposed by the manager.
+description: webroot ডিরেক্টরি এবং ম্যানেজারের দেওয়া JavaScript API ব্যবহার করে HTML, CSS ও JavaScript দিয়ে KernelSU মডিউলের জন্য ওয়েব ইন্টারফেস তৈরি করুন।
 ---
 
-# Module WebUI
+# মডিউল WebUI
 
-In addition to executing boot scripts and modifying system files, KernelSU
-modules can display user interfaces and interact directly with users.
+Boot script চালানো এবং সিস্টেম ফাইল পরিবর্তন করার পাশাপাশি KernelSU মডিউল ইউজার
+ইন্টারফেস দেখাতে এবং ব্যবহারকারীর সাথে সরাসরি ইন্টারঅ্যাক্ট করতে পারে।
 
-Modules can define HTML + CSS + JavaScript pages with any web technology.
-KernelSU's manager displays these pages via WebView and exposes APIs for
-interacting with the system, such as executing shell commands.
+মডিউল যেকোনো ওয়েব প্রযুক্তি ব্যবহার করে HTML + CSS + JavaScript পেজ তৈরি করতে
+পারে। KernelSU ম্যানেজার এই পেজগুলো WebView-এর মাধ্যমে দেখায় এবং সিস্টেমের সাথে
+ইন্টারঅ্যাক্ট করার জন্য API দেয়, যেমন shell কমান্ড চালানো।
 
-## `webroot` directory
+## `webroot` ডিরেক্টরি
 
-Web resource files should be placed in the `webroot` subdirectory of the module
-root directory, and there **MUST** be a file named `index.html`, which is the
-module page entry. The simplest module structure containing a web interface is
-as follows:
+ওয়েব রিসোর্স ফাইলগুলো মডিউলের রুট ডিরেক্টরির `webroot` সাবডিরেক্টরিতে রাখতে
+হবে, এবং সেখানে `index.html` নামের একটি ফাইল **অবশ্যই** থাকতে হবে; এটিই মডিউল
+পেজের এন্ট্রি পয়েন্ট। ওয়েব ইন্টারফেসসহ সবচেয়ে সরল মডিউলের কাঠামো এ রকম:
 
 ```txt
 ❯ tree .
@@ -27,25 +25,28 @@ as follows:
     `-- index.html
 ```
 
-::: warning When installing the module, KernelSU will automatically set the
-permissions and SELinux context for this directory. If you don't know what
-you're doing, do not set the permissions for this directory yourself! :::
+<!-- warning -->
 
-If your page contains CSS and JavaScript, you need to place it in this directory
-as well.
+মডিউল ইনস্টল করার সময় KernelSU এই ডিরেক্টরির permission ও SELinux
+context নিজে থেকেই সেট করে দেয়। আপনি কী করছেন তা ভালোভাবে না জানলে এই
+ডিরেক্টরির permission নিজে সেট করবেন না!
+
+<!-- /warning -->
+
+আপনার পেজে CSS ও JavaScript থাকলে সেগুলোও এই ডিরেক্টরিতে রাখতে হবে।
 
 ## JavaScript API
 
-If it's just a display page, it will function like a regular web page. However,
-the most important thing is that KernelSU provides a series of system APIs,
-allowing the implementation of module-specific functions.
+শুধু কিছু দেখানোর পেজ হলে সেটি সাধারণ ওয়েব পেজের মতোই কাজ করবে। তবে সবচেয়ে
+গুরুত্বপূর্ণ বিষয় হলো, KernelSU একগুচ্ছ সিস্টেম API দেয়, যেগুলো দিয়ে মডিউলের
+নিজস্ব ফাংশন বাস্তবায়ন করা যায়।
 
-KernelSU provides a JavaScript library, which is published on
-[npm](https://www.npmjs.com/package/kernelsu) and can be used in the JavaScript
-code of your web pages.
+KernelSU একটি JavaScript লাইব্রেরি দেয়, যা
+[npm](https://www.npmjs.com/package/kernelsu)-এ প্রকাশিত এবং আপনার ওয়েব পেজের
+JavaScript কোডে ব্যবহার করা যায়।
 
-For example, you can execute a shell command to obtain a specific configuration
-or modify a property:
+উদাহরণস্বরূপ, নির্দিষ্ট কোনো কনফিগারেশন জানতে বা কোনো property পরিবর্তন করতে
+আপনি একটি shell কমান্ড চালাতে পারেন:
 
 ```javascript
 import { exec } from 'kernelsu';
@@ -53,20 +54,20 @@ import { exec } from 'kernelsu';
 const { errno, stdout } = exec("getprop ro.product.model");
 ```
 
-You can also make the page full screen or display a toast.
+এ ছাড়া পেজটিকে ফুল স্ক্রিন করতে বা একটি toast দেখাতেও পারেন।
 
-[API documentation](https://www.npmjs.com/package/kernelsu)
+[API ডকুমেন্টেশন](https://www.npmjs.com/package/kernelsu)
 
-If you find that the existing API doesn't meet your needs or is inconvenient to
-use, you're welcome to give us suggestions
-[here](https://github.com/tiann/KernelSU/issues)!
+বিদ্যমান API যদি আপনার প্রয়োজন না মেটায় বা ব্যবহারে অসুবিধাজনক মনে হয়, তাহলে
+[এখানে](https://github.com/tiann/KernelSU/issues) আমাদের পরামর্শ দিতে পারেন!
 
-## Some tips
+## কিছু টিপস
 
-1. You can use `localStorage` as usual to store some data, but keep in mind that
-   it will be lost if the manager app is uninstalled. If you need persistent
-   storage, you will need to manually save the data in a specific directory.
-2. For simple pages, we recommend using [parceljs](https://parceljs.org/) for
-   packaging. It requires no initial configuration and is extremely easy to use.
-   However, if you're a front-end expert or have your own preferences, feel free
-   to use the tool of your choice!
+1. কিছু ডেটা সংরক্ষণের জন্য স্বাভাবিক নিয়মেই `localStorage` ব্যবহার করতে পারেন,
+   তবে মনে রাখবেন, ম্যানেজার অ্যাপ আনইনস্টল করলে তা হারিয়ে যাবে। স্থায়ীভাবে
+   সংরক্ষণ করতে চাইলে ডেটা নিজে থেকে নির্দিষ্ট কোনো ডিরেক্টরিতে সেভ করতে হবে।
+2. সাধারণ পেজের ক্ষেত্রে প্যাকেজিংয়ের জন্য আমরা
+   [parceljs](https://parceljs.org/) ব্যবহারের পরামর্শ দিই। এতে শুরুতে কোনো
+   কনফিগারেশন লাগে না এবং এটি ব্যবহার করা খুবই সহজ। তবে আপনি যদি ফ্রন্ট-এন্ড
+   বিশেষজ্ঞ হন বা আপনার নিজস্ব পছন্দ থাকে, তাহলে নির্দ্বিধায় নিজের পছন্দের টুল
+   ব্যবহার করুন!
