@@ -26,7 +26,7 @@ Except for the **main** branch, all other branches are testing branches. Unless 
 
 Now BakaSU release artifacts have some notes on its filename as follows:
 
-- `arm64`(without `wear`) is recommended for most devices.
+- `arm64`(without `wear`) is recommended for **most devices**.
 - `-wear` is manager for wearable devices (Wear OS). Do not use the `-wear` version for non-wearable devices.
 - `universal` is a universal APK compatible with all supported architectures. However, its file size is significantly larger than architecture-specific builds, so downloading the APK matching your device's architecture is recommended.
 
@@ -43,7 +43,7 @@ This part has been moved to [this page](./install/gki.md#lkm).
 
 ### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
 
-Although the BakaSU Manager has a built-in AnyKernel3 installation method, this option will not be displayed if the Manager does not have ROOT access. You may need to perform the following steps to enable it
+Although the BakaSU Manager has a built-in `AnyKernel3` installation method, this option will not be displayed if the Manager does **NOT** have ROOT access. You may need to perform the following steps to enable it
 
 1. Flash AnyKernel3 after LKM installation to grant root.
 
@@ -62,7 +62,7 @@ The official build of `magiskboot` can only run on Android devices, if you want 
 
 ##### Preparation
 
-1. Get your device's stock boot.img. You can get it from your device manufacturers. You may need [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
+1. Get your device's stock `boot.img`. You can get it from your device manufacturers. You may need [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
 2. Unpack the AnyKernel3 package and get the `Image` file, which is the kernel file of KernelSU.
 
 ##### Using magiskboot on Android devices {#using-magiskboot-on-Android-devices}
