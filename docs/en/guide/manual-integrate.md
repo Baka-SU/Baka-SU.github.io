@@ -1,4 +1,5 @@
 ---
+description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
 sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
 cbf: [4]
 ---

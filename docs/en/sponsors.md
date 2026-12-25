@@ -1,4 +1,5 @@
 ---
+description: "Meet the sponsor who donated the bakasu.org domain and learn how to support BakaSU through sponsorship, bug reports, or code contributions."
 layout: page
 ---
 

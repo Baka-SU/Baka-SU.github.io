@@ -1,4 +1,5 @@
 ---
+description: "Compare LKM installation with custom kernel builds for OPPO devices and learn why OPPO's F2FS changes rule out generic GKI images."
 sidebar:
   { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
 ---

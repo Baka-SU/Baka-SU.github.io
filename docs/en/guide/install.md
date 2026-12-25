@@ -1,4 +1,5 @@
 ---
+description: "Choose the right BakaSU Manager APK for your device, compare LKM and AnyKernel3 installation methods, and learn how to patch boot.img manually."
 sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
 ---
 

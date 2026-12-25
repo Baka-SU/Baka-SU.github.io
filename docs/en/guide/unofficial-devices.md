@@ -1,4 +1,5 @@
 ---
+description: "Browse community-maintained BakaSU kernel projects for GKI and non-GKI devices and learn how to submit your own project for inclusion."
 sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get started" }
 ---
 

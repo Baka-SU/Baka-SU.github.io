@@ -1,4 +1,5 @@
 ---
+description: "Install BakaSU on a GKI device by patching the correct boot image with BakaSU Manager or the online patcher, then flashing it to the matching partition."
 sidebar:
   { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
 ---
