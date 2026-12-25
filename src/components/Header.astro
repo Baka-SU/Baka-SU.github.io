@@ -11,5 +11,53 @@ const control = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounde
   <Brand lang={lang} />
   <nav class="hidden h-full items-center gap-6 pl-4 text-sm min-[1000px]:flex" aria-label={lang === 'zh-Hans' ? '主导航' : 'Main navigation'}>{topNavigation.map(item => item.path ? <a class:list={['inline-flex h-full items-center transition-colors hover:text-zinc-950 dark:hover:text-white', item.path === '/' ? path === '/' ? 'font-medium text-zinc-950 dark:text-white' : 'text-zinc-500' : item.path === '/guide/install' && docs || path === item.path ? 'font-medium text-zinc-950 dark:text-white' : 'text-zinc-500']} href={href(item.path,lang)}>{item.title[index]}</a> : <details class="group relative"><summary class="flex cursor-pointer list-none items-center gap-1.5 text-zinc-500 [&::-webkit-details-marker]:hidden">{item.title[index]}<Icon name="chevron-down" size={12} /></summary><div class="absolute left-0 top-9 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">{item.items?.map(link=><a class="flex items-center justify-between rounded-md px-3 py-2.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800" href={link.path} target="_blank" rel="noopener noreferrer">{link.title[index]}<Icon name="arrow" size={14} /></a>)}</div></details>)}</nav>
   <button class="ml-auto flex h-9 w-9 items-center justify-center gap-3 rounded-lg border border-transparent text-zinc-500 transition-colors hover:bg-zinc-100 sm:w-56 sm:justify-start sm:border-zinc-200 sm:bg-zinc-50 sm:px-3 lg:w-64 dark:hover:bg-zinc-900 dark:sm:border-zinc-800 dark:sm:bg-zinc-900/50" data-search-open aria-label={t.search}><Icon name="search" size={16} /><span class="hidden text-xs sm:block">{t.search}</span><kbd class="ml-auto hidden sm:block">⌘ K</kbd></button>
-  <div class="flex items-center gap-0.5 sm:gap-1">{translations.length > 1 && <details class="relative"><summary class:list={[control,'list-none cursor-pointer [&::-webkit-details-marker]:hidden']} aria-label={lang === 'zh-Hans' ? '选择语言' : 'Language'}><Icon name="globe" size={18} /></summary><div class="absolute right-0 top-10 min-w-36 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">{translations.map(item => <a class="block whitespace-nowrap rounded-lg px-3 py-2 text-sm hover:bg-zinc-100 aria-[current=page]:text-sky-600 dark:hover:bg-zinc-800" href={item.url} lang={item.lang} hreflang={item.lang} aria-current={lang===item.lang?'page':undefined}>{languageName(item.lang)}</a>)}</div></details>}<button class={control} data-theme-toggle aria-label={lang === 'zh-Hans' ? '切换主题' : 'Toggle color theme'}><Icon name="sun" class="theme-sun" size={18} /><Icon name="moon" class="theme-moon" size={18} /></button><a class:list={[control,'max-sm:hidden']} href="https://github.com/Baka-SU" target="_blank" rel="noopener noreferrer" aria-label="BakaSU on GitHub"><Icon name="github" size={19} /></a><a class:list={[control,'max-[1100px]:hidden']} href="https://t.me/BAKASU_grp" target="_blank" rel="noopener noreferrer" aria-label="BakaSU on Telegram"><Icon name="telegram" size={19} /></a><button class:list={[control,'min-[801px]:hidden']} data-menu-toggle aria-label={t.menu} aria-expanded="false" aria-controls="docs-sidebar"><Icon name="menu" size={20} /></button></div>
+  <div class="flex items-center gap-0.5 sm:gap-1">{translations.length > 1 && <details data-language-menu class="relative"><summary class:list={[control,'list-none cursor-pointer [&::-webkit-details-marker]:hidden']} aria-label={lang === 'zh-Hans' ? '选择语言' : 'Language'}><Icon name="globe" size={18} /></summary><div class="absolute right-0 top-10 max-h-[min(24rem,calc(100dvh-5rem))] min-w-36 overflow-y-auto overscroll-y-contain rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">{translations.map(item => <a class="block whitespace-nowrap rounded-lg px-3 py-2 text-sm hover:bg-zinc-100 aria-[current=page]:text-sky-600 dark:hover:bg-zinc-800" href={item.url} lang={item.lang} hreflang={item.lang} aria-current={lang===item.lang?'page':undefined}>{languageName(item.lang)}</a>)}</div></details>}<button class={control} data-theme-toggle aria-label={lang === 'zh-Hans' ? '切换主题' : 'Toggle color theme'}><Icon name="sun" class="theme-sun" size={18} /><Icon name="moon" class="theme-moon" size={18} /></button><a class:list={[control,'max-sm:hidden']} href="https://github.com/Baka-SU" target="_blank" rel="noopener noreferrer" aria-label="BakaSU on GitHub"><Icon name="github" size={19} /></a><a class:list={[control,'max-[1100px]:hidden']} href="https://t.me/BAKASU_grp" target="_blank" rel="noopener noreferrer" aria-label="BakaSU on Telegram"><Icon name="telegram" size={19} /></a><button class:list={[control,'min-[801px]:hidden']} data-menu-toggle aria-label={t.menu} aria-expanded="false" aria-controls="docs-sidebar"><Icon name="menu" size={20} /></button></div>
 </div></header>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-language-menu]::details-content {
+      transition: content-visibility 150ms allow-discrete;
+    }
+
+    [data-language-menu] > div {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+
+    [data-language-menu][open] > div {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @starting-style {
+      [data-language-menu][open] > div {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const menu = document.querySelector<HTMLDetailsElement>('[data-language-menu]');
+    if (!menu) return;
+
+    let closeTimer: number | undefined;
+    menu.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(closeTimer);
+      menu.open = true;
+    });
+    menu.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      // Allow the pointer to cross the gap between the button and the list.
+      closeTimer = window.setTimeout(() => { menu.open = false; }, 120);
+    });
+    menu.querySelector('summary')?.addEventListener('click', event => {
+      if (event instanceof PointerEvent && event.pointerType === 'mouse' && menu.open) event.preventDefault();
+    });
+  });
+</script>

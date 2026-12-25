@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import GithubSlugger from "github-slugger";
 import { defineMdastPlugin } from "satteri";
 import { containerMarker } from "./containers.mjs";
+import { localizedLink } from "./docs-links.mjs";
 import { escapeHtml, rebrand } from "./rebrand.mjs";
 
 const docs = resolve(dirname(fileURLToPath(import.meta.url)), "../docs");
@@ -58,7 +59,8 @@ const html = (value) => ({ type: "html", value });
 // Process directives on the parsed AST so examples in code blocks stay literal.
 export const docsMarkdown = (context) => {
   const path = context.fileURL ? fileURLToPath(context.fileURL) : "";
-  const zh = path.startsWith(resolve(docs, "zh-Hans") + "/");
+  const source = path ? relative(docs, path).split(sep).join("/") : "";
+  const zh = source.startsWith("zh-Hans/");
   const containers = [];
   let pendingTitle;
   let titleRemoved = false;
@@ -156,7 +158,7 @@ export const docsMarkdown = (context) => {
       if (value !== node.value) ctx.setProperty(node, "value", value);
     },
     link(node, ctx) {
-      let url = rebrand(node.url);
+      let url = localizedLink(rebrand(node.url), source, docs);
       if (!ABSOLUTE.test(url) && !url.startsWith("#")) url = url.replace(/\.md(?=#|$)/, "");
       if (url !== node.url) ctx.setProperty(node, "url", url);
     },

@@ -2,10 +2,11 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { markdownToMdast } from "satteri";
 import { containerMarker, portableContainers } from "../../scripts/containers.mjs";
 import { rebrand } from "../../scripts/rebrand.mjs";
+import { localizedLink, SITE } from "../../scripts/docs-links.mjs";
 
 export type Doc = CollectionEntry<"docs">;
 
-export const SITE = "https://bakasu.org";
+export { SITE };
 export const isHome = (doc: Doc) => doc.data.layout === "home";
 // Pages are routed by id; `foo/index` is served as `foo`.
 export const pagePath = (id: string) => "/" + id.replace(/(^|\/)index$/, "");
@@ -192,11 +193,18 @@ function deviceTable(file: string, zh: boolean) {
 
 // Clean Markdown for `.md` exports, llms.txt and search.
 export function portableMarkdown(doc: Doc) {
-  const { title, zh, path } = docMeta(doc);
+  const { title, zh, lang } = docMeta(doc);
+  const source = lang === "en" ? "en/" + doc.id : doc.id;
+  const base = SITE + "/" + doc.id;
+  const absoluteLink = (link: string) => {
+    const target = localizedLink(link, source, "docs");
+    if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(target)) return target;
+    return new URL(target.replace(/\.md(?=[?#]|$)/, ""), base).href;
+  };
   if (isHome(doc)) {
     const { hero, features = [] } = doc.data;
     const actions = hero!.actions
-      .map((a) => `[${a.text}](${a.link.replace("./", SITE + "/")})`)
+      .map((a) => `[${a.text}](${absoluteLink(a.link)})`)
       .join(" · ");
     return (
       rebrand(
@@ -204,7 +212,6 @@ export function portableMarkdown(doc: Doc) {
       ).trim() + "\n"
     );
   }
-  const base = `${SITE}/${doc.id.replace(/\/index$/, "/")}`;
   let titleRemoved = false;
   const body = outsideFences(
     doc.body ?? "",
@@ -218,8 +225,8 @@ export function portableMarkdown(doc: Doc) {
         .replace(/<!-- devices: ([a-zA-Z0-9_-]+\.json) -->/g, (_, file) => deviceTable(file, zh))
         .replace(/<Badge\s+type="[^"]+"\s+text="([^"]+)"\s*\/>/g, "$1")
         .replace(/\s*\{#[^}]+\}/g, "")
-        .replace(/\]\((?!https?:|mailto:|#)([^)\s]+)\)/g, (_, link) =>
-          `](${new URL(link.replace(/\.md(?=#|$)/, ""), base).href})`,
+        .replace(/\]\((?!#)([^)\s]+)\)/g, (_, link) =>
+          `](${absoluteLink(link)})`,
         )
         .replaceAll("#input-hooks", "#input-hook"),
   );
