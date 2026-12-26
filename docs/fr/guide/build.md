@@ -1,25 +1,24 @@
 ---
-sidebar: { "label": "Compilation d'un noyau pour BakaSU", "order": 10, "group": "Introduction", "collapsed": true }
-description: Comment intégrer BakaSU à votre noyau.
+sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
 ---
 
 # How to integrate BakaSU {#introduction}
 
 <!-- info -->
 
-::: info This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org). :::
+This document is adapted from the [KernelSU Official
+Documentation](https://kernelsu.org).
 
 <!-- /info -->
+
 
 BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
 kernels down to <mark>**version 3.4**</mark> and may theoretically support older
 versions.
 
-En raison de la **fragmentation** des noyaux non-GKI, il n'existe pas de méthode
-universelle pour les compiler. Par conséquent, nous ne sommes pas en mesure de
-fournir un fichier boot.img non-GKI. Il est toutefois possible de compiler le
-noyau en y intégrant vous-même BakaSU.
+Due to the fragmentation of non-GKI kernels, we don't have a universal way to
+build them; therefore, we cannot provide a non-GKI boot.img. However, you can
+build the kernel with BakaSU integrated on your own.
 
 First, you should be able to build a bootable kernel from kernel source code. If
 the kernel isn't open source, then it is difficult to run BakaSU for your
@@ -32,9 +31,10 @@ by following this guide.
 
 <!-- warning -->
 
-::: warning This section applies only to GKI devices. :::
+This section applies only to GKI devices.
 
 <!-- /warning -->
+
 
 ### Sync the kernel source code {#sync-kernel-source}
 
@@ -66,13 +66,15 @@ your computer has less than 24 GB of memory.</mark>
 
 <!-- tip -->
 
-::: tip
+
+Starting from Android 13, the kernel is built by `bazel`:
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
 ```
 
 <!-- /tip -->
+
 
 ## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
 
@@ -86,10 +88,11 @@ Choose **one** of the following hook modes to integrate BakaSU into your kernel:
 
 <!-- danger -->
 
-::: danger The three hook modes are mutually exclusive. Do not enable more than
-one. :::
+The three hook modes are mutually exclusive. Do not enable more than
+one.
 
 <!-- /danger -->
+
 
 ### Hook modes {#hook-mode}
 
@@ -130,22 +133,24 @@ Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
 
 <!-- warning -->
 
-SUSFS n’est **plus pris en charge** pour les noyaux non-GKI. Pout utiliser SUSFS
-avec un noyau non-GKI, il est nécessaire de rétroporter manuellement tous les
-correctifs depuis la branche `gki-android12-5.10`.
+SUSFS is no longer supported for non-GKI kernels. If you want to use
+SUSFS on a non-GKI kernel, manually backport the patches from the
+`gki-android12-5.10` branch.
 
 <!-- /warning -->
 
+
 <!-- danger -->
 
-::: danger BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
+BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
 repository**. If you encounter build errors or boot problems, please CHECK the
 update log of the SUSFS repository FIRST.
 
 If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU. :::
+report this issue to BakaSU.
 
 <!-- /danger -->
+
 
 Enable these options in your device's `defconfig`:
 

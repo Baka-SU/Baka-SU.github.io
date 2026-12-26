@@ -1,5 +1,4 @@
 ---
-description: "Install BakaSU on a GKI device by patching the correct boot image with BakaSU Manager or the online patcher, then flashing it to the matching partition."
 sidebar:
   { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
 ---
@@ -24,8 +23,8 @@ image, and writes `KernelSU_patched_*.img` to the download directory.
 
 Tips
 
-Devices that require `vendor_boot` patching are quite rare, so normally only the
-`init_boot` file needs to be patched.
+Devices that require `vendor_boot` patching are quite rare, so
+normally only the `init_boot` file needs to be patched.
 
 <!-- /info -->
 
@@ -45,8 +44,8 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data and prepare
-stock images and recovery tools before flashing.
+The image and target partition must match. Back up important data
+and prepare stock images and recovery tools before flashing.
 
 <!-- /warning -->
 

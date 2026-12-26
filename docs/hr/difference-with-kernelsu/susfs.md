@@ -33,11 +33,11 @@ guide](/guide/build/#susfs) for kernel compatibility and build instructions.
 
 <!-- warning title -->
 
-::: warning Non-GKI kernels Upstream SUSFS no longer supports non-GKI kernels.
-BakaSU's support for older kernels does not mean that SUSFS is available on
-those kernels. :::
+Non-GKI kernels
 
-Izvorni (upstream) SUSFS više ne podržava jezgre koje nisu GKI. To što BakaSU
-pruža podršku za starije jezgre ne znači da je SUSFS dostupan na tim jezgrama.
+Upstream SUSFS no longer supports non-GKI kernels.
+BakaSU's support for older kernels does not mean that SUSFS is available on
+those kernels.
 
 <!-- /warning -->
+

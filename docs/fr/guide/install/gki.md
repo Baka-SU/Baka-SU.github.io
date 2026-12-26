@@ -1,7 +1,6 @@
 ---
-description: "Installer BakaSU sur un appareil GKI en patchant l'image de démarrage appropriée à l'aide du gestionnaire BakaSU ou de l'outil de patch en ligne, puis en flashant cette image patchée dans la partition correspondante."
 sidebar:
-  { "label": "Appareils GKI génériques", "order": 0, "group": "Introduction", "parent": "/guide/install" }
+  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
 ---
 
 # Generic GKI Devices
@@ -22,36 +21,36 @@ image, and writes `KernelSU_patched_*.img` to the download directory.
 
 <!-- info title -->
 
-::: info Tips Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched. :::
+Tips
+
+Devices that require `vendor_boot` patching are quite rare, so
+normally only the `init_boot` file needs to be patched.
+
+<!-- /info -->
+
 
 Flash the patched image to its corresponding partition, reboot, and open the
 Manager again to confirm the installation status.
 
-<!-- /info -->
-
-::: info Tip We also provide an online tool for patching `init_boot`, `boot`, or
-`vendor_boot`. :::
-
 <!-- info title -->
 
-::: warning The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing. :::
+Tip
 
-Nous proposons également un outil en ligne permettant de patcher les fichiers
-`init_boot`, `boot` ou `vendor_boot`.
+We also provide an online tool for patching `init_boot`, `boot`, or
+`vendor_boot`.
 
 <!-- /info -->
+
 
 <!-- patcher -->
 
 <!-- warning -->
 
-Le fichier image doit correspondre à la partition cible. Sauvegarder les données
-importantes et s'assurer de disposer des images d'origine ainsi que des outils
-de restauration avant de procéder au flashage.
+The image and target partition must match. Back up important data
+and prepare stock images and recovery tools before flashing.
 
 <!-- /warning -->
+
 
 ## GKI Installation {#built-in}
 

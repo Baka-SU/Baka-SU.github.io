@@ -1,7 +1,6 @@
 ---
-description: "Install BakaSU on a GKI device by patching the correct boot image with BakaSU Manager or the online patcher, then flashing it to the matching partition."
 sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+  { "label": "一般 GKI 设备", "order": 0, "group": "Get started", "parent": "/guide/install" }
 ---
 
 # 一般 GKI 设备
@@ -19,9 +18,9 @@ sidebar:
 
 <!-- info title -->
 
-提示
+tips
 
-需要修补`vendor_boot`的设备相当少见，所以一般只需要修补`init_boot`文件即可。
+需要修补`vendor_boot`的设备相当少见，所以一般只需要修补`init_boot`文件即可
 
 <!-- /info -->
 
@@ -29,9 +28,9 @@ sidebar:
 
 <!-- info title -->
 
-温馨提示
+提示
 
-我们也同时提供了在线工具来在线修补 `init_boot` / `boot` / `vendor_boot`。
+我们也同时提供了在线工具来在线修补 `init_boot` / `boot` / `vendor_boot`
 
 <!-- /info -->
 

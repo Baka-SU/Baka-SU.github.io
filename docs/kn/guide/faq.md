@@ -1,5 +1,4 @@
 ---
-description: "Troubleshoot MODULE_DEVICE_TABLE build errors and BakaSU modules that stop working because of incompatible kernel and manager versions."
 sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
 ---
 
@@ -18,18 +17,19 @@ document](manual-integrate.md#input-hooks)
 
 <!-- info title -->
 
-::: info Notes This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem. :::
+Notes
 
-Since the BakaSU commit [`436d333`]{1} onwards, due to the refactoring of the
-sepolicy part following the upstream KernelSU, modules may not work **if either
-the kernel or the manager is below version 34634 or from a version prior to this
-commit**.
+This part is only answered for modules which is require sepolicy
+changes. Like LSPosed/ZygiskNext module will have this problem.
 
 <!-- /info -->
 
-Please (https://github.com/BakaSU/BakaSU/commit/436d333)upgrade **both** the
-kernel and the manager to version 34634 or later{2} to resolve the issue.
+
+Since the BakaSU commit
+[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
+refactoring of the sepolicy part following the upstream KernelSU, modules may
+not work **if either the kernel or the manager is below version 34634 or from a
+version prior to this commit**.
 
 Please <mark>upgrade **both** the kernel and the manager to version 34634 or
 later</mark> to resolve the issue.

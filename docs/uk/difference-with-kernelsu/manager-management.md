@@ -3,74 +3,68 @@ sidebar: { group: "Difference with KernelSU", order: 10 }
 description: Use BakaSU Manager alongside other compatible managers and understand what CONFIG_KSU_MULTI_MANAGER_SUPPORT changes.
 ---
 
-# Підтримка кількох менеджерів
+# Multi manager support
 
-За замовчуванням BakaSU дозволяє використовувати\
-**кілька менеджерів одночасно**.
+By default, BakaSU lets you use **multiple managers at the same time**.
 
-Наприклад, якщо ви вже використовуєте офіційний KernelSU Manager, ви можете
-встановити BakaSU Manager разом з ним, не видаляючи та не вимикаючи оригінальний
-додаток.
+For example, if you already use the official KernelSU Manager, you can install
+BakaSU Manager alongside it without uninstalling or disabling the original app.
 
-Усі менеджери використовують один і той самий драйвер ядра BakaSU. Якщо ви
-зміните root-доступ додатка в одному менеджері, зміна застосовуватиметься до
-всіх менеджерів.
+All managers use the same BakaSU kernel driver. If you change an app's root
+permissions in one manager, the change applies across all managers.
 
 <!-- tip title -->
 
-::: tip How BakaSU reports the active manager When several managers are
+How BakaSU reports the active manager
+
+When several managers are
 installed, the UAPI supercall that identifies the manager to userspace reports
 **the manager you used most recently**. If you haven't opened any manager yet,
 it reports **the first manager the driver found during its scan**.
 
-Коли встановлено кілька менеджерів, супервиклик UAPI, який ідентифікує менеджер
-для простору користувача, повідомляє **менеджер, який ви використовували
-останнім**. Якщо ви ще не відкривали жодного менеджера, він повідомляє **перший
-менеджер, знайдений драйвером під час сканування**.
-
-BakaSU не повідомляє простору користувача, чи вбудовано завантажуваний модуль
-ядра (LKM). Це допомагає запобігти запитам сторонніх менеджерів щодо оновлення
-вбудованого LKM.
+BakaSU does not tell userspace whether the loadable kernel module (LKM) is
+embedded. This helps prevent third-party managers from prompting you to update
+the embedded LKM.
 
 <!-- /tip -->
 
-## Увімкнено {#enabled}
 
-Збережіть налаштування за замовчуванням,`CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`,
-якщо ви хочете використовувати менеджер, відмінний від BakaSU Manager.
+## Enabled {#enabled}
 
-Драйвер за замовчуванням розпізнає сертифікати підпису **BakaSU Manager**,
-**офіційного KernelSU Manager** та **KOWSU Manager**. Він може розпізнавати
-кілька відповідних додатків одночасно.
+Keep the default setting, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, if you want to
+use a manager other than BakaSU Manager.
+
+The driver recognizes the signing certificates of **BakaSU Manager**, **the
+official KernelSU Manager**, and **KOWSU Manager** by default. It can recognize
+several matching apps at once.
 
 <!-- warning title -->
 
-::: warning KernelSU signing requirements KernelSU signs its manager APK with a
+KernelSU signing requirements
+
+KernelSU signs its manager APK with a
 2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
 support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.** :::
+with another signing scheme.**
+
+<!-- /warning -->
+
 
 You can configure one additional trusted manager signature in BakaSU Manager.
 When the kernel scans for managers, it checks each APK against this signature as
 well as the built-in signatures.
 
-<!-- /warning -->
-
-::: tip BakaSU package name checks Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.** :::
-
 <!-- tip title -->
 
 BakaSU package name checks
 
-Enabling multi-manager support disables the restriction to a fixed set of
-manager package names. This can increase the security risk. **By enabling this
-feature, you acknowledge the risk and accept responsibility for the
-consequences.**
+Enabling multi-manager support disables the
+restriction to a fixed set of manager package names. This can increase the
+security risk. **By enabling this feature, you acknowledge the risk and accept
+responsibility for the consequences.**
 
 <!-- /tip -->
+
 
 ## Disabled {#disabled}
 

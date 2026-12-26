@@ -1,6 +1,5 @@
 ---
 sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
-description: How to integrate BakaSU into your kernel.
 ---
 
 # How to integrate BakaSU {#introduction}
@@ -16,8 +15,8 @@ BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
 kernels down to <mark>**version 3.4**</mark> and may theoretically support older
 versions.
 
-Due to the **fragmentation** of non-GKI kernels, we don't have a universal way
-to build them; therefore, we cannot provide a non-GKI boot.img. However, you can
+Due to the fragmentation of non-GKI kernels, we don't have a universal way to
+build them; therefore, we cannot provide a non-GKI boot.img. However, you can
 build the kernel with BakaSU integrated on your own.
 
 First, you should be able to build a bootable kernel from kernel source code. If
@@ -85,7 +84,8 @@ Choose **one** of the following hook modes to integrate BakaSU into your kernel:
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than one.
+The three hook modes are mutually exclusive. Do not enable more than
+one.
 
 <!-- /danger -->
 
@@ -128,17 +128,17 @@ Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
 
 <!-- warning -->
 
-SUSFS is **no longer supported** for non-GKI kernels. If you want to use SUSFS
-on a non-GKI kernel, manually backport the patches from the `gki-android12-5.10`
-branch.
+SUSFS is no longer supported for non-GKI kernels. If you want to use
+SUSFS on a non-GKI kernel, manually backport the patches from the
+`gki-android12-5.10` branch.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS repository**.
-If you encounter build errors or boot problems, please CHECK the update log of
-the SUSFS repository FIRST.
+BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
+repository**. If you encounter build errors or boot problems, please CHECK the
+update log of the SUSFS repository FIRST.
 
 If you are sure that BakaSU's SUSFS kernel code has not been updated, please
 report this issue to BakaSU.

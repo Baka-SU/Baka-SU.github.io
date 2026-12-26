@@ -1,6 +1,5 @@
 ---
-description: "Troubleshoot MODULE_DEVICE_TABLE build errors and BakaSU modules that stop working because of incompatible kernel and manager versions."
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+sidebar: { "label": "常见问题", "order": 30, "group": "Get started" }
 ---
 
 # 常见问题
@@ -15,7 +14,7 @@ sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
 
 <!-- info title -->
 
-提示
+Notes
 
 这部分仅针对需要修改sepolicy的模块进行解答。如 LSPosed/ZygiskNext 模块会出现此问题。
 
