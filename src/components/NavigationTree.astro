@@ -1,5 +1,5 @@
 ---
-import Icon from './Icon.astro';
+import IconChevronRight from '~icons/solar/alt-arrow-right-bold';
 import { href, type Language, type NavItem } from '../lib/navigation';
 import { navigationLink, navigationIdle, navigationActive } from '../lib/navigation-styles';
 interface Props { items: NavItem[]; lang: Language; path: string }
@@ -11,21 +11,47 @@ const contains = (item: NavItem): boolean => item.path === path || !!item.items?
   const open = !item.collapsed || contains(item);
   const id = `nav-${encodeURIComponent(item.path || item.title[0])}`;
   return <li>
-    <div class:list={['flex items-center rounded-md', item.path===path?navigationActive:navigationIdle]}>
-      {item.path ? <a href={href(item.path,lang)} aria-current={item.path===path?'page':undefined} class:list={[navigationLink,'min-w-0 flex-1']}>{item.title[index]}</a> : <span class:list={[navigationLink,'flex-1']}>{item.title[index]}</span>}
-      {item.items?.length && <button type="button" data-nav-toggle aria-expanded={open?'true':'false'} aria-controls={id} aria-label={`${lang==='zh-Hans'?'展开或折叠':'Toggle'} ${item.title[index]}`} class="group/toggle flex size-9 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"><Icon name="chevron" size={14} class="transition-transform group-aria-expanded/toggle:rotate-90" /></button>}
+    <div class:list={['relative flex items-center rounded-xl transition-colors duration-150', item.path===path?navigationActive:navigationIdle]} data-nav-row>
+      {item.path ? <a href={href(item.path,lang)} aria-current={item.path===path?'page':undefined} class:list={['focus-ring relative flex min-h-9 min-w-0 flex-1 items-center rounded-xl px-3 py-1.5 text-[13px] leading-5 transition-colors duration-150', item.path===path && 'before:absolute before:start-0 before:inset-y-2 before:w-[3px] before:rounded-full before:bg-sky-600 dark:before:bg-sky-400']}>{item.title[index]}</a> : <span class:list={['flex min-h-9 flex-1 items-center px-3 py-1.5 text-[13px] leading-5']}>{item.title[index]}</span>}
+      {item.items?.length && <button type="button" data-nav-toggle aria-expanded={open?'true':'false'} aria-controls={id} aria-label={`${lang==='zh-Hans'?'展开或折叠':'Toggle'} ${item.title[index]}`} class="focus-ring group/toggle flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"><IconChevronRight width={14} height={14} aria-hidden="true" class="transition-transform duration-200 [transition-timing-function:var(--ease-spring)] group-aria-expanded/toggle:rotate-90" /></button>}
     </div>
-    {item.items?.length && <div id={id} data-nav-children data-initial-open={open?'true':'false'} class="mt-1 ml-3 border-l border-zinc-200 pl-3 dark:border-zinc-800"><Astro.self items={item.items} lang={lang} path={path} /></div>}
+    {item.items?.length && <div id={id} data-nav-children data-initial-open={open?'true':'false'} class="mt-1 ms-3 border-s border-zinc-200 ps-3 dark:border-zinc-800"><Astro.self items={item.items} lang={lang} path={path} /></div>}
   </li>;
 })}</ul>
 <script>
   const groupStates = new Map<string, boolean>();
-  let sidebarScroll = 0;
-  document.addEventListener('astro:before-swap', () => {
-    sidebarScroll = document.getElementById('docs-sidebar')?.scrollTop ?? 0;
+  const idleRow = ['text-zinc-600', 'hover:bg-zinc-100', 'hover:text-zinc-950', 'dark:text-zinc-400', 'dark:hover:bg-zinc-900', 'dark:hover:text-zinc-100'];
+  const activeRow = ['bg-sky-50', 'font-medium', 'text-sky-600', 'dark:bg-sky-950/50', 'dark:text-sky-400'];
+  const activeBar = ['before:absolute', 'before:start-0', 'before:inset-y-2', 'before:w-[3px]', 'before:rounded-full', 'before:bg-sky-600', 'dark:before:bg-sky-400'];
+  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+    const sidebar = document.getElementById('docs-sidebar');
+    if (!sidebar) return;
+    const nextHref = newDocument.querySelector('#docs-sidebar a[aria-current="page"]')?.getAttribute('href');
+    for (const link of sidebar.querySelectorAll<HTMLAnchorElement>('nav a[href]')) {
+      const row = link.closest<HTMLElement>('[data-nav-row]');
+      const target = row ?? link;
+      const active = !!nextHref && link.getAttribute('href') === nextHref;
+      if (active) {
+        link.setAttribute('aria-current', 'page');
+        target.classList.remove(...idleRow);
+        target.classList.add(...activeRow);
+        link.classList.add(...activeBar);
+        for (let group = link.closest<HTMLElement>('[data-nav-children]'); group; group = group.parentElement?.closest<HTMLElement>('[data-nav-children]') ?? null) {
+          group.hidden = false;
+          sidebar.querySelector(`[data-nav-toggle][aria-controls="${group.id}"]`)?.setAttribute('aria-expanded', 'true');
+        }
+      } else {
+        link.removeAttribute('aria-current');
+        target.classList.remove(...activeRow);
+        target.classList.add(...idleRow);
+        link.classList.remove(...activeBar);
+      }
+    }
   });
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLButtonElement>('[data-nav-toggle]').forEach(button => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = '1';
       const children = document.getElementById(button.getAttribute('aria-controls')!);
       if (!children) return;
       const setExpanded = (expanded: boolean) => {
@@ -40,7 +66,5 @@ const contains = (item: NavItem): boolean => item.path === path || !!item.items?
         setExpanded(next);
       });
     });
-    const sidebar = document.getElementById('docs-sidebar');
-    if (sidebar) sidebar.scrollTop = sidebarScroll;
   });
 </script>
