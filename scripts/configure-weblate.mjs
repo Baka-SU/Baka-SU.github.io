@@ -87,6 +87,7 @@ if (hasSponsors) {
     language_code_style: "bcp",
     new_lang: "contact",
     edit_template: false,
+    manage_units: false,
     push_on_commit: true,
     allow_translation_propagation: true,
   };
