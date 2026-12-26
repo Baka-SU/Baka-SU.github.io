@@ -1,5 +1,20 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "noUncheckedSideEffectImports": true,
+    "types": ["unplugin-icons/types/astro"]
+  },
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    },
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"]
+    }
+  ],
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "docs/.vitepress", "tools", "node_modules"]
 }
