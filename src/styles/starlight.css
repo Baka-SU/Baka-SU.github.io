@@ -24,7 +24,7 @@
     --sl-color-text: var(--text);
     --sl-color-text-accent: var(--accent);
     --sl-color-bg: var(--bg);
-    --sl-color-bg-nav: color-mix(in oklab, var(--bg) 92%, transparent);
+    --sl-color-bg-nav: color-mix(in oklab, var(--bg) 72%, transparent);
     --sl-color-bg-sidebar: var(--bg);
     --sl-color-hairline: var(--line);
     --sl-color-hairline-light: var(--line);
@@ -49,9 +49,36 @@
 }
 
 @layer components {
-  .header {
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  header.header {
+    background-color: color-mix(in oklab, var(--bg) 72%, transparent);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+  @media (min-width: 50rem) {
+    site-search button[data-open-modal] {
+      background-color: color-mix(in oklab, var(--surface) 78%, transparent);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    header.header {
+      background-color: var(--bg);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    site-search button[data-open-modal] {
+      background-color: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  .brand,
+  .brand:visited,
+  .brand:hover {
+    color: var(--text);
+    text-decoration: none;
   }
 
   /* Sidebar & TOC active pill + slim vertical accent bar */
@@ -121,33 +148,60 @@
   }
 
   /* Markdown tables */
-  .sl-markdown-content table {
-    display: table;
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface-wash-cool);
+    box-shadow: var(--shadow-xs);
+  }
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    display: block;
+    overflow-x: auto;
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     border: 1px solid var(--line);
     border-radius: 1rem;
-    overflow: hidden;
     background: var(--surface-wash-cool);
     box-shadow: var(--shadow-xs);
   }
-  .sl-markdown-content thead th {
+  .sl-markdown-content .table-scroll table:not(:where(.not-content *)) {
+    display: table;
+    width: 100%;
+    min-width: 34rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .sl-markdown-content :is(th, td):not(:where(.not-content *)),
+  .sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)),
+  .sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)) {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+  }
+  .sl-markdown-content thead th:not(:where(.not-content *)) {
     background: var(--surface);
     color: var(--muted);
     font-size: 0.8125rem;
     font-weight: 600;
     text-align: start;
+    white-space: nowrap;
     border-bottom: 1px solid var(--line);
   }
-  .sl-markdown-content tbody td {
+  .sl-markdown-content tbody td:not(:where(.not-content *)) {
     border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+    word-break: break-word;
     transition: background-color 120ms var(--ease-out);
   }
-  .sl-markdown-content tbody tr:last-child td {
+  .sl-markdown-content tbody tr:last-child td:not(:where(.not-content *)) {
     border-bottom: 0;
   }
-  .sl-markdown-content tbody tr:hover td {
+  .sl-markdown-content tbody tr:hover td:not(:where(.not-content *)) {
     background: color-mix(in oklab, var(--accent) 5%, transparent);
   }
 
