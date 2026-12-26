@@ -28,9 +28,9 @@ Cấu trúc đơn giản nhất của một module có giao diện web trông nh
 
 <!-- warning -->
 
-Khi cài đặt module, KernelSU sẽ tự động đặt quyền và ngữ cảnh
-SELinux cho thư mục này. Nếu bạn không chắc mình đang làm gì, đừng tự ý thay đổi
-quyền của thư mục!
+Khi cài đặt module, KernelSU sẽ tự động đặt quyền và ngữ cảnh SELinux cho thư
+mục này. Nếu bạn không chắc mình đang làm gì, đừng tự ý thay đổi quyền của thư
+mục!
 
 <!-- /warning -->
 

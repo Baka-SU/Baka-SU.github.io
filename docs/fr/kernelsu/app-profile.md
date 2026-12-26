@@ -42,14 +42,13 @@ ranging from `10000` to `19999` represent ordinary apps.
 
 <!-- info -->
 
-Here, the UID mentioned isn't the same as the concept of multiple users
-or work profiles in the Android system. Work profiles are actually implemented
-by partitioning the UID range. For example, 10000-19999 represents the main
-user, while 110000-119999 represents a work profile. Each ordinary app among
-them has its own unique UID.
+Here, the UID mentioned isn't the same as the concept of multiple users or work
+profiles in the Android system. Work profiles are actually implemented by
+partitioning the UID range. For example, 10000-19999 represents the main user,
+while 110000-119999 represents a work profile. Each ordinary app among them has
+its own unique UID.
 
 <!-- /info -->
-
 
 Each app can have several groups, with the GID representing the primary group,
 which usually matches the UID. Other groups are known as supplementary groups.
@@ -79,14 +78,13 @@ removed, preventing the `su` command from accessing the network.
 
 NOTE
 
-The App Profile only controls the permissions of the root process
-after using `su` and doesn't control the app's own permissions. If an app has
-requested network access permission, it can still access the network even
-without using `su`. Removing the `inet` group from `su` only prevents `su` from
-accessing the network.
+The App Profile only controls the permissions of the root process after using
+`su` and doesn't control the app's own permissions. If an app has requested
+network access permission, it can still access the network even without using
+`su`. Removing the `inet` group from `su` only prevents `su` from accessing the
+network.
 
 <!-- /tip -->
-
 
 Root Profile is enforced in the kernel and doesn't rely on the voluntary
 behavior of root apps, unlike switching users or groups through `su`. Granting
@@ -133,7 +131,6 @@ this document first.
 
 <!-- /tip -->
 
-
 ### SELinux
 
 SELinux is a powerful Mandatory Access Control (MAC) mechanism. It operates on
@@ -146,13 +143,12 @@ SELinux can run in two global modes:
 
 <!-- warning -->
 
-Modern Android systems heavily rely on SELinux to ensure overall
-system security. It's highly recommended not to use any custom systems running
-in "Permissive mode" since it provides no significant advantages over a
-completely open system.
+Modern Android systems heavily rely on SELinux to ensure overall system
+security. It's highly recommended not to use any custom systems running in
+"Permissive mode" since it provides no significant advantages over a completely
+open system.
 
 <!-- /warning -->
-
 
 Explaining the full concept of SELinux is complex and beyond the scope of this
 document. It's recommended to first understand how it works through the
@@ -204,9 +200,9 @@ obtain full root access by executing the `su` command twice:
 
 tip
 
-You can enable the `NO_NEW_PRIVS` flag in your custom `App Profile`.
-This prevents the process from escaping and escalating privileges again via the
-`su` command.
+You can enable the `NO_NEW_PRIVS` flag in your custom `App Profile`. This
+prevents the process from escaping and escalating privileges again via the `su`
+command.
 
 However, this flag **only** prevents KernelSU from escalating privileges for the
 process; it can still escape using other Linux mechanisms.
@@ -215,15 +211,15 @@ Therefore, please be very careful with your permission settings.
 
 <!-- /tip -->
 
-
 ## Non-root profile
 
 ### Umount modules
 
-KernelSU provides a systemless mechanism to modify system partitions, achieved
-through the mounting of OverlayFS. However, some apps may be sensitive to this
-behavior. In this case, we can unload modules mounted in these apps by setting
-the "Umount modules" option.
+MetaModule propose aussi un mécanisme sans modification du système (systemless)
+pour altérer les partitions système. Toutefois, certaines applications peuvent
+être sensibles à ce comportement. Dans ce cas, il est possible de décharger les
+modules montés au sein de ces applications en activant l'option « Démontage de
+modules ».
 
 Additionally, the KernelSU manager's settings interface provides the "Umount
 modules by default". By default, this option is **enabled**, which means that

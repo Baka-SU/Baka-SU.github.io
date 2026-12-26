@@ -183,9 +183,9 @@ como un campo `managedFeatures` (cadena separada por comas). Esto permite:
 
 SOLO FUNCIONES ADMITIDAS
 
-Solo deben usarse los nombres de funciones
-predefinidos indicados arriba (`su_compat`, `kernel_umount`). Estos corresponden
-a funciones internas reales de KernelSU. Usar otros nombres de funciones no
-provocará errores, pero no tiene ningún efecto funcional.
+Solo deben usarse los nombres de funciones predefinidos indicados arriba
+(`su_compat`, `kernel_umount`). Estos corresponden a funciones internas reales
+de KernelSU. Usar otros nombres de funciones no provocará errores, pero no tiene
+ningún efecto funcional.
 
 <!-- /warning -->

@@ -41,11 +41,10 @@ aplikasi biasa.
 
 <!-- info -->
 
-UID yang dimaksud di sini berbeda dengan konsep multi-user atau work
-profile di Android. Work profile sebenarnya diimplementasikan dengan mempartisi
-rentang UID. Contohnya, 10000-19999 adalah pengguna utama, sementara
-110000-119999 adalah work profile. Setiap aplikasi biasa di dalamnya tetap
-mempunyai UID unik.
+UID yang dimaksud di sini berbeda dengan konsep multi-user atau work profile di
+Android. Work profile sebenarnya diimplementasikan dengan mempartisi rentang
+UID. Contohnya, 10000-19999 adalah pengguna utama, sementara 110000-119999
+adalah work profile. Setiap aplikasi biasa di dalamnya tetap mempunyai UID unik.
 
 <!-- /info -->
 
@@ -77,11 +76,10 @@ aplikasi root dapat mengatur UID menjadi `2000`, sehingga ketika menggunakan
 
 CATATAN
 
-App Profile hanya mengendalikan hak proses root setelah
-menggunakan `su`, bukan izin asli aplikasi. Jika aplikasi meminta izin akses
-jaringan, ia tetap dapat mengakses jaringan meski tidak menggunakan `su`.
-Menghapus grup `inet` dari `su` hanya membuat `su` tidak bisa mengakses
-jaringan.
+App Profile hanya mengendalikan hak proses root setelah menggunakan `su`, bukan
+izin asli aplikasi. Jika aplikasi meminta izin akses jaringan, ia tetap dapat
+mengakses jaringan meski tidak menggunakan `su`. Menghapus grup `inet` dari `su`
+hanya membuat `su` tidak bisa mengakses jaringan.
 
 <!-- /tip -->
 
@@ -140,9 +138,9 @@ SELinux memiliki dua mode global:
 
 <!-- warning -->
 
-Android modern sangat bergantung pada SELinux untuk menjaga keamanan
-sistem secara keseluruhan. Sangat disarankan untuk tidak memakai sistem kustom
-yang berjalan dalam mode “Permissive”, karena hampir tidak menawarkan keuntungan
+Android modern sangat bergantung pada SELinux untuk menjaga keamanan sistem
+secara keseluruhan. Sangat disarankan untuk tidak memakai sistem kustom yang
+berjalan dalam mode “Permissive”, karena hampir tidak menawarkan keuntungan
 dibanding sistem yang sepenuhnya terbuka.
 
 <!-- /warning -->
@@ -197,8 +195,8 @@ perintah `su` dua kali:
 
 CATATAN
 
-Perilaku ini sepenuhnya sesuai ekspektasi dan bukan bug.
-Karena itu kami menyarankan hal berikut:
+Perilaku ini sepenuhnya sesuai ekspektasi dan bukan bug. Karena itu kami
+menyarankan hal berikut:
 
 Jika Anda benar-benar perlu memberikan izin root kepada ADB (misalnya sebagai
 pengembang), jangan mengubah UID menjadi `2000` saat mengonfigurasi Root
@@ -212,10 +210,10 @@ Therefore, please be very careful with your permission settings.
 
 ### Umount modules
 
-KernelSU menyediakan mekanisme systemless untuk memodifikasi partisi sistem
-dengan memasang OverlayFS. Namun beberapa aplikasi peka terhadap perilaku ini.
-Dalam kasus tersebut, kita dapat membongkar (umount) modul yang dimuat di
-aplikasi tertentu dengan mengaktifkan opsi “Umount modules”.
+Even MetaModule provides a systemless mechanism to modify system
+partitions.However, some apps may be sensitive to this behavior. In this case,
+we can unload modules mounted in these apps by setting the "Umount modules"
+option.
 
 Selain itu, antarmuka pengaturan KernelSU Manager menyediakan opsi “Umount
 modules by default”. Secara bawaan opsi ini **aktif**, artinya KernelSU atau

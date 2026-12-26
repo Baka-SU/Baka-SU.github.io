@@ -1,5 +1,6 @@
 ---
-sidebar: { "label": "About BakaSU", "order": -1, "group": false }
+description: "Découvrir comment BakaSU gère les permissions root au niveau du noyau sous Android, et pourquoi ce projet vise à simplifier les versions pour tous les noyaux, qu'ils soient récents ou plus anciens."
+sidebar: { "label": "À propos de BakaSU", "order": -1, "group": false }
 ---
 
 # About BakaSU

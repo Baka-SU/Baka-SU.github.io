@@ -1,6 +1,7 @@
 ---
+description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
 sidebar:
-  { "label": "Non-GKI 设备", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
 ---
 
 # Non-GKI 设备

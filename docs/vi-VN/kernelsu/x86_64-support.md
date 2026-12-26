@@ -56,9 +56,9 @@ qua cơ chế syscall hardening cụ thể này.
 
 CẢNH BÁO BẢO MẬT
 
-Khi sử dụng một trong hai giải pháp này, bạn đang
-chủ động bỏ qua hoặc làm suy yếu một cơ chế giảm thiểu được thiết kế để chống
-lại các lỗ hổng speculative execution.
+Khi sử dụng một trong hai giải pháp này, bạn đang chủ động bỏ qua hoặc làm suy
+yếu một cơ chế giảm thiểu được thiết kế để chống lại các lỗ hổng speculative
+execution.
 
 Điều này sẽ mở lại bề mặt tấn công nhánh gián tiếp cho system call. **Không sử
 dụng một trong hai giải pháp này nếu bạn đang chạy máy chủ production hoặc hệ
@@ -71,7 +71,6 @@ giảm thiểu lỗ hổng phần cứng cụ thể này.
 Hãy chọn và áp dụng các bản vá phù hợp với phiên bản kernel của bạn dưới đây.
 Các bản vá này tạo ra một tính năng có tên `X86_FEATURE_INDIRECT_SAFE` và có thể
 được kích hoạt bằng tham số dòng lệnh kernel `syscall_hardening=off`.
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

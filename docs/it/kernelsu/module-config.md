@@ -115,7 +115,6 @@ BEST PRACTICES
 
 <!-- /tip -->
 
-
 ## Advanced Features
 
 The module configuration system provides special configuration keys for advanced
@@ -175,10 +174,8 @@ field (comma-separated string). This allows:
 
 SUPPORTED FEATURES ONLY
 
-Only use the predefined feature names listed
-above (`su_compat`, `kernel_umount`). These correspond to actual KernelSU
-internal features. Using other feature names will not cause errors but serves no
-functional purpose.
+Only use the predefined feature names listed above (`su_compat`,
+`kernel_umount`). These correspond to actual KernelSU internal features. Using
+other feature names will not cause errors but serves no functional purpose.
 
 <!-- /warning -->
-

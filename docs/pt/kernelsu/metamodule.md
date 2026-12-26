@@ -75,9 +75,9 @@ preocupações.
 
 IMPORTANTE
 
-Sem um metamódulo instalado, os módulos **NÃO** serão
-montados. Instalações novas do KernelSU requerem a instalação de um metamódulo
-(como `meta-overlayfs`) para que os módulos funcionem.
+Sem um metamódulo instalado, os módulos **NÃO** serão montados. Instalações
+novas do KernelSU requerem a instalação de um metamódulo (como `meta-overlayfs`)
+para que os módulos funcionem.
 
 <!-- /warning -->
 
@@ -109,9 +109,8 @@ módulos com sua designação especial.
 
 AVISO
 
-Desinstalar um metamódulo afetará **TODOS** os módulos. Após a
-remoção, os módulos não serão mais montados até que você instale outro
-metamódulo.
+Desinstalar um metamódulo afetará **TODOS** os módulos. Após a remoção, os
+módulos não serão mais montados até que você instale outro metamódulo.
 
 <!-- /danger -->
 
@@ -156,9 +155,9 @@ metamódulo compatível (como `meta-overlayfs`) instalado.
 
 <!-- tip -->
 
-Se você está familiarizado com o desenvolvimento de módulos Magisk, seus
-módulos funcionarão da mesma forma no KernelSU quando o metamódulo estiver
-instalado, pois ele fornece montagem compatível com Magisk.
+Se você está familiarizado com o desenvolvimento de módulos Magisk, seus módulos
+funcionarão da mesma forma no KernelSU quando o metamódulo estiver instalado,
+pois ele fornece montagem compatível com Magisk.
 
 <!-- /tip -->
 
@@ -244,9 +243,9 @@ de módulo ser executado.
 
 REQUISITO CRÍTICO
 
-Ao realizar operações de montagem, você **DEVE**
-definir o nome da origem/dispositivo como `"KSU"`. Isso identifica as montagens
-como pertencentes ao KernelSU.
+Ao realizar operações de montagem, você **DEVE** definir o nome da
+origem/dispositivo como `"KSU"`. Isso identifica as montagens como pertencentes
+ao KernelSU.
 
 **Exemplo (correto):**
 
@@ -315,7 +314,6 @@ Este script herda todas as variáveis e funções do `install.sh` embutido:
   - `set_perm <target> <owner> <group> <permission> [context]` - Define
     permissões de arquivo
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - Define permissões recursivamente
   - `install_module` - Chama o processo de instalação de módulo embutido
 
 **Casos de uso:**

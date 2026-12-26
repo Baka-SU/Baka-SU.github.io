@@ -1,4 +1,5 @@
 ---
+description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
 sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
 cbf: [4]
 ---
@@ -11,11 +12,10 @@ cbf: [4]
 
 Notice：
 
-BakaSU will check every hook here, and if any are missing, it
-will **cause compilation to fail**.
+BakaSU will check every hook here, and if any are missing, it will **cause
+compilation to fail**.
 
 <!-- /danger -->
-
 
 ### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
 
@@ -25,7 +25,7 @@ will **cause compilation to fail**.
 --- a/fs/stat.c
 +++ b/fs/stat.c
 @@ -353,6 +353,17 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
- 	return cp_new_stat(&stat, statbuf);
+ 	return cp_new_stat(&amp;stat, statbuf);
  }
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
@@ -47,18 +47,18 @@ will **cause compilation to fail**.
  	int error;
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_stat(&dfd, &filename, &flag);
++	ksu_handle_stat(&amp;dfd, &amp;filename, &amp;flag);
 +#endif
 +
- 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	error = vfs_fstatat(dfd, filename, &amp;stat, flag);
  	if (error)
  		return error;
 @@ -375,6 +390,10 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
  	if (!error)
- 		error = cp_new_stat(&stat, statbuf);
+ 		error = cp_new_stat(&amp;stat, statbuf);
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_newfstat_ret(&fd, &statbuf);
++	ksu_handle_newfstat_ret(&amp;fd, &amp;statbuf);
 +#endif
 +
  	return error;
@@ -66,10 +66,10 @@ will **cause compilation to fail**.
 
 @@ -501,6 +520,10 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
  	if (!error)
- 		error = cp_new_stat64(&stat, statbuf);
+ 		error = cp_new_stat64(&amp;stat, statbuf);
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK // for 32-bit
-+	ksu_handle_fstat64_ret(&fd, &statbuf);
++	ksu_handle_fstat64_ret(&amp;fd, &amp;statbuf);
 +#endif
 +
  	return error;
@@ -80,16 +80,15 @@ will **cause compilation to fail**.
  	int error;
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK // 32-bit su
-+	ksu_handle_stat(&dfd, &filename, &flag);
++	ksu_handle_stat(&amp;dfd, &amp;filename, &amp;flag);
 +#endif
 +
- 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	error = vfs_fstatat(dfd, filename, &amp;stat, flag);
  	if (error)
  		return error;
 ```
 
 <!-- /code-group -->
-
 
 In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
 hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
@@ -103,7 +102,6 @@ All three functions use the same hook pattern: call the pre-hook before the exec
 starts, and call the matching post-hook before returning.
 
 <!-- code-group -->
-
 
 ```diff [do_execve_common (≤ 3.13)]
 diff --git a/fs/exec.c b/fs/exec.c
@@ -131,7 +129,7 @@ index 91d238f..e419562 100644
  	const struct cred *cred = current_cred();
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
++	ksu_handle_execve_common((int *)AT_FDCWD, &amp;filename, &amp;argv, &amp;envp, 0);
 +#endif
 +
  	/*
@@ -145,13 +143,13 @@ index 91d238f..e419562 100644
 +	goto out_ret;
 
  out:
- 	if (bprm->mm) {
+ 	if (bprm-&gt;mm) {
 @@ -1614,6 +1627,9 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++	ksu_handle_post_execve_common((int *)AT_FDCWD, &amp;filename, &amp;argv, &amp;envp, 0, &amp;retval);
 +#endif
  	return retval;
  }
@@ -184,7 +182,7 @@ index fb9430f..df747b1 100644
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	if (filename)
-+		ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++		ksu_handle_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags);
 +#endif
 +
  	/*
@@ -202,14 +200,14 @@ index fb9430f..df747b1 100644
 +	goto out_ret;
 
  out:
- 	if (bprm->mm) {
+ 	if (bprm-&gt;mm) {
 @@ -1890,6 +1902,10 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	if (filename)
-+		ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++		ksu_handle_post_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags, &amp;retval);
 +#endif
  	if (filename)
  		putname(filename);
@@ -242,7 +240,7 @@ index 3f30113..85274e7 100644
  		return PTR_ERR(filename);
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++	ksu_handle_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags);
 +#endif
 +
  	/*
@@ -253,7 +251,7 @@ index 3f30113..85274e7 100644
 
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++	ksu_handle_post_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags, &amp;retval);
 +#endif
  	putname(filename);
  	return retval;
@@ -283,10 +281,10 @@ index 9ea3a77..8d172be 100644
  			      struct user_arg_ptr envp,
 @@ -1796,36 +1805,42 @@ static int do_execveat_common(int fd, struct filename *filename,
  	 * further execve() calls fail. */
- 	current->flags &= ~PF_NPROC_EXCEEDED;
+ 	current-&gt;flags &amp;= ~PF_NPROC_EXCEEDED;
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++	ksu_handle_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags);
 +#endif
 +
  	CLASS(bprm, bprm)(fd, filename, flags);
@@ -298,57 +296,57 @@ index 9ea3a77..8d172be 100644
 +	}
 
  	retval = count(argv, MAX_ARG_STRINGS);
- 	if (retval < 0)
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
- 	bprm->argc = retval;
+ 	bprm-&gt;argc = retval;
 
  	retval = count(envp, MAX_ARG_STRINGS);
- 	if (retval < 0)
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
- 	bprm->envc = retval;
+ 	bprm-&gt;envc = retval;
 
  	retval = bprm_stack_limits(bprm);
- 	if (retval < 0)
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
 
- 	retval = copy_string_kernel(bprm->filename, bprm);
- 	if (retval < 0)
+ 	retval = copy_string_kernel(bprm-&gt;filename, bprm);
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
- 	bprm->exec = bprm->p;
+ 	bprm-&gt;exec = bprm-&gt;p;
 
- 	retval = copy_strings(bprm->envc, envp, bprm);
- 	if (retval < 0)
+ 	retval = copy_strings(bprm-&gt;envc, envp, bprm);
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
 
- 	retval = copy_strings(bprm->argc, argv, bprm);
- 	if (retval < 0)
+ 	retval = copy_strings(bprm-&gt;argc, argv, bprm);
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
 
  	/*
  	 * When argv is empty, add an empty string ("") as argv[0] to
 @@ -1836,14 +1851,19 @@ static int do_execveat_common(int fd, struct filename *filename,
- 	if (bprm->argc == 0) {
+ 	if (bprm-&gt;argc == 0) {
  		retval = copy_string_kernel("", bprm);
- 		if (retval < 0)
+ 		if (retval &lt; 0)
 -			return retval;
 +			goto out_ret;
- 		bprm->argc = 1;
+ 		bprm-&gt;argc = 1;
 
  		pr_warn_once("process '%s' launched '%s' with NULL argv: empty string added\n",
- 			     current->comm, bprm->filename);
+ 			     current-&gt;comm, bprm-&gt;filename);
  	}
 
 -	return bprm_execve(bprm);
 +	retval = bprm_execve(bprm);
 +out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++	ksu_handle_post_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags, &amp;retval);
 +#endif
 +	return retval;
  }
@@ -357,7 +355,6 @@ index 9ea3a77..8d172be 100644
 ```
 
 <!-- /code-group -->
-
 
 - `do_execve_common` (≤ 3.13): takes `const char *filename`; use
   `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
@@ -382,7 +379,6 @@ For this hook, different kernel versions are inconsistent, so it is explained
 separately here
 
 <!-- code-group -->
-
 
 ```diff [4.19+]
 --- a/fs/open.c
@@ -436,7 +432,6 @@ separately here
 
 <!-- /code-group -->
 
-
 In this part, you should find `faccessat` in `fs/open.c` and hook it.
 
 ### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
@@ -445,7 +440,6 @@ For this hook, different kernel versions are inconsistent, so it is explained
 separately here
 
 <!-- code-group -->
-
 
 ```diff [3.11+]
 --- a/kernel/reboot.c
@@ -505,7 +499,6 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-
 In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
 Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
 instead.
@@ -516,12 +509,11 @@ instead.
 
 This manual hook is generally not required
 
-For kernels where the
-input handler is not corrupted, this hook can be automatically applied via the
-input handler as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+For kernels where the input handler is not corrupted, this hook can be
+automatically applied via the input handler as long as
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
 
 <!-- /warning -->
-
 
 <!-- code-group -->
 
@@ -555,7 +547,6 @@ input handler as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
 
 <!-- /code-group -->
 
-
 In this part, you should find `input_event` in `drivers/input/input.c` and hook
 it.
 
@@ -565,12 +556,10 @@ it.
 
 Most versions doesn't require this manual hook.
 
-For kernel 6.8 (not
-included 6.8) and below, This hook can be automatically applied via LSM as long
-as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+For kernel 6.8 (not included 6.8) and below, This hook can be automatically
+applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
 
 <!-- /warning -->
-
 
 <!-- code-group -->
 
@@ -633,7 +622,6 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-
 In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
 Note that for 4.17- kernels, you need to hook `setresuid` instead.
 
@@ -643,12 +631,10 @@ Note that for 4.17- kernels, you need to hook `setresuid` instead.
 
 Most versions doesn't require this manual hook.
 
-For kernel 6.8 (not
-included 6.8) and below, This hook can be automatically applied via LSM as long
-as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+For kernel 6.8 (not included 6.8) and below, This hook can be automatically
+applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /warning -->
-
 
 <!-- code-group -->
 
@@ -704,7 +690,6 @@ as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-
 In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
 for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
 as it is implemented via `read` in those versions.
@@ -715,22 +700,18 @@ as it is implemented via `read` in those versions.
 
 Tip
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these
-changes.
+You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
 
 <!-- /tip -->
-
 
 <!-- danger title -->
 
 Notice：
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig,
-BakaSU will check every exports here, if any are missing, it will **cause
-compilation to fail**.
+When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
+every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /danger -->
-
 
 ### write_op <Badge type="danger" text="Required"/>
 
@@ -757,7 +738,6 @@ compilation to fail**.
 ```
 
 <!-- /code-group -->
-
 
 Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
 the `static` keyword before it. Starting with 4.19 the definition has `const`;
@@ -818,7 +798,6 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-
 Remove `static` from the definition of `security_dump_masked_av` in
 `security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
 `struct policydb *policydb`; kernels 4.16 and earlier do not have this
@@ -872,7 +851,6 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-
 Remove `static` from the definition of `context_struct_compute_av` in
 `security/selinux/ss/services.c`. Starting with 4.3 it adds the
 `struct extended_perms *xperms` parameter; starting with 4.17 it adds
@@ -915,7 +893,6 @@ well:
 
 <!-- /code-group -->
 
-
 ### inode_doinit_with_dentry <Badge type="danger" text="Required"/>
 
 ```diff
@@ -948,7 +925,6 @@ definition of `latest_granting`
 
 <!-- /info -->
 
-
 ```diff
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
@@ -971,7 +947,6 @@ definition of `sidtab`.
 
 <!-- /info -->
 
-
 ```diff
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
@@ -993,7 +968,6 @@ When kernel does not have `selinux_state` struct, you should modify the
 definitions of `selinux_status_page` and `selinux_status_lock`.
 
 <!-- /info -->
-
 
 ```diff
 --- a/security/selinux/ss/status.c
@@ -1021,7 +995,6 @@ When kernel does not have `selinux_state` struct, you should modify the
 definition of `policy_rwlock`.
 
 <!-- /info -->
-
 
 ```diff
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
@@ -1052,7 +1025,6 @@ When kernel does not have `selinux_state` struct, you should modify the
 definition of `sel_mutex`.
 
 <!-- /info -->
-
 
 ```diff
 --- a/security/selinux/selinuxfs.c

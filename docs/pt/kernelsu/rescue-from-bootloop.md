@@ -75,13 +75,13 @@ isso, consulte a documentação oficial para orientações.
 
 <!-- warning -->
 
-O KernelSU registra o ouvinte da tecla de volume durante a
-inicialização do módulo do kernel (carregado quando o kernel executa o processo
-init no modo LKM) e cancela o registro no estágio `on_post_fs_data` (antes da
-animação de inicialização). Você precisa entender o momento e pressionar
-rapidamente a tecla de diminuir o volume três vezes após a primeira tela de
-inicialização. Se o dispositivo inicializar rápido ou a operação não for
-oportuna, o modo de segurança pode não ser ativado.
+O KernelSU registra o ouvinte da tecla de volume durante a inicialização do
+módulo do kernel (carregado quando o kernel executa o processo init no modo LKM)
+e cancela o registro no estágio `on_post_fs_data` (antes da animação de
+inicialização). Você precisa entender o momento e pressionar rapidamente a tecla
+de diminuir o volume três vezes após a primeira tela de inicialização. Se o
+dispositivo inicializar rápido ou a operação não for oportuna, o modo de
+segurança pode não ser ativado.
 
 Se o módulo gravar códigos não razoáveis no initrc que façam com que o
 dispositivo não consiga inicializar, esses códigos ainda serão executados mesmo
@@ -102,8 +102,8 @@ comando `ksud` diretamente para desativar ou desinstalar o módulo problemático
 
 <!-- tip -->
 
-Após montar as partições `metadata` e `data`, você pode executar o
-comando `/data/adb/ksud` no modo de Recuperação para gerenciar os módulos.
+Após montar as partições `metadata` e `data`, você pode executar o comando
+`/data/adb/ksud` no modo de Recuperação para gerenciar os módulos.
 
 Como os dispositivos GKI compartilham o `init`, o módulo do kernel do KernelSU
 ainda será carregado no modo de Recuperação, e você deve conseguir usar a

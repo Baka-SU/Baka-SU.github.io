@@ -55,9 +55,8 @@ KernelSU 3.3.0-তে `x86_64`-এর জন্য একটি অফিসি�
 
 নিরাপত্তা সতর্কতা
 
-এই দুই সমাধানের যেকোনোটি ব্যবহার করলে আপনি
-speculative execution দুর্বলতা থেকে সুরক্ষার জন্য তৈরি একটি mitigation-কে
-জেনেশুনে bypass বা দুর্বল করছেন।
+এই দুই সমাধানের যেকোনোটি ব্যবহার করলে আপনি speculative execution দুর্বলতা থেকে
+সুরক্ষার জন্য তৈরি একটি mitigation-কে জেনেশুনে bypass বা দুর্বল করছেন।
 
 এতে system call-এর ক্ষেত্রে indirect branch-ভিত্তিক আক্রমণের সুযোগ (attack
 surface) আবার খুলে যায়। **আপনি যদি production সার্ভার চালান, অথবা এমন সিস্টেম
@@ -71,7 +70,6 @@ surface) আবার খুলে যায়। **আপনি যদি prod
 নিচ থেকে আপনার kernel ভার্সনের সাথে মেলে এমন প্যাচগুলো বেছে নিয়ে প্রয়োগ করুন।
 এই প্যাচগুলো `X86_FEATURE_INDIRECT_SAFE` নামে একটি ফিচার তৈরি করে, যা kernel
 cmdline `syscall_hardening=off` দিয়ে সক্রিয় করা যায়।
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

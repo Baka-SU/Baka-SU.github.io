@@ -18,16 +18,14 @@ similar. You can skip the introduction of modules below and just read
 
 METAMODULE ONLY NEEDED FOR SYSTEM FILE MODIFICATION
 
-KernelSU uses a
-[metamodule](/kernelsu/metamodule) architecture for mounting the `system`
-directory. **Only if your module needs to modify `/system` files** (via the
-`system` directory) do you need to install a metamodule (such as
+KernelSU uses a [metamodule](/kernelsu/metamodule) architecture for mounting the
+`system` directory. **Only if your module needs to modify `/system` files** (via
+the `system` directory) do you need to install a metamodule (such as
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Other module
 features like scripts, sepolicy rules, and system.prop work without a
 metamodule.
 
 <!-- /warning -->
-
 
 ## WebUI
 
@@ -83,13 +81,12 @@ processes.
 
 DIFFERENCE WITH MAGISK
 
-KernelSU's BusyBox is now using the binary file
-compiled directly from the Magisk project. **Thanks to Magisk!** Therefore, you
-don't need to worry about compatibility issues between BusyBox scripts in Magisk
-and KernelSU, as they're exactly the same!
+KernelSU's BusyBox is now using the binary file compiled directly from the
+Magisk project. **Thanks to Magisk!** Therefore, you don't need to worry about
+compatibility issues between BusyBox scripts in Magisk and KernelSU, as they're
+exactly the same!
 
 <!-- /tip -->
-
 
 ## KernelSU modules
 
@@ -158,14 +155,13 @@ below:
 
 DIFFERENCE WITH MAGISK
 
-KernelSU doesn't have built-in support for
-Zygisk, so there is no content related to Zygisk in the module. However, you can
-use [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) to support Zygisk
-modules. In this case, the content of the Zygisk module is identical to that
-supported by Magisk.
+KernelSU doesn't have built-in support for Zygisk, so there is no content
+related to Zygisk in the module. However, you can use
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) to support Zygisk modules.
+In this case, the content of the Zygisk module is identical to that supported by
+Magisk.
 
 <!-- /tip -->
-
 
 ### module.prop
 
@@ -202,13 +198,11 @@ webuiIcon=<path> (optional)
 
 DYNAMIC DESCRIPTION
 
-The `description` field can be dynamically
-overridden at runtime using the module configuration system. See [Overriding
-Module Description](/kernelsu/module-config#overriding-module-description) for
-details.
+The `description` field can be dynamically overridden at runtime using the
+module configuration system. See [Overriding Module
+Description](/kernelsu/module-config#overriding-module-description) for details.
 
 <!-- /tip -->
-
 
 ### Shell scripts
 
@@ -226,23 +220,19 @@ base directory path; do **NOT** hardcode your module path in scripts.
 
 DIFFERENCE WITH MAGISK
 
-You can use the environment variable `KSU` to
-determine if a script is running in KernelSU or Magisk. If running in KernelSU,
-this value will be set to `true`.
+You can use the environment variable `KSU` to determine if a script is running
+in KernelSU or Magisk. If running in KernelSU, this value will be set to `true`.
 
 <!-- /tip -->
-
 
 <!-- tip title -->
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
-
 
 ### `system` directory
 
@@ -303,13 +293,11 @@ will be replaced with empty directories.
 
 DIFFERENCE WITH MAGISK
 
-KernelSU lets the installed metamodule decide how
-to mount files. Magisk uses its built-in Magic Mount mechanism (bind mounts).
-Both change the files visible under `/system` without modifying the underlying
-partition.
+KernelSU lets the installed metamodule decide how to mount files. Magisk uses
+its built-in Magic Mount mechanism (bind mounts). Both change the files visible
+under `/system` without modifying the underlying partition.
 
 <!-- /tip -->
-
 
 For more on how KernelSU handles mounting, see the [Metamodule
 Guide](/kernelsu/metamodule).
@@ -365,7 +353,6 @@ files there:
 
 <!-- /tip -->
 
-
 #### General initrc Files
 
 In addition to module-level RC files, you can place `.rc` files in the global
@@ -381,13 +368,11 @@ directory:
 
 General initrc files require executable permission
 
-Unlike the module
-`initrc/` directory, files in `/data/adb/initrc.d/` **must have executable
-permissions** to be included. Non-executable `.rc` files will be silently
-skipped.
+Unlike the module `initrc/` directory, files in `/data/adb/initrc.d/` **must
+have executable permissions** to be included. Non-executable `.rc` files will be
+silently skipped.
 
 <!-- /warning -->
-
 
 General `initrc.d/` files are processed before any module RC files.
 
@@ -432,7 +417,6 @@ ksud initrc refresh
   when patching the image with ksud.
 
 <!-- /tip -->
-
 
 ### preinit {#preinit}
 
@@ -514,7 +498,6 @@ LIMITATIONS
 
 <!-- /warning -->
 
-
 #### Space on /metadata
 
 `/metadata` is small (often around 10 MB) and also holds encryption keys and OTA
@@ -559,7 +542,6 @@ from recovery, or `fastboot boot` the stock image and delete it there.
 
 <!-- /tip -->
 
-
 ## Module installer
 
 A KernelSU module installer is a KernelSU module packaged in a ZIP file that can
@@ -578,11 +560,9 @@ module.zip
 
 <!-- warning -->
 
-KernelSU module is **NOT** compatible for installation in a custom
-Recovery!
+KernelSU module is **NOT** compatible for installation in a custom Recovery!
 
 <!-- /warning -->
-
 
 ### Customization
 
@@ -637,12 +617,11 @@ Mode enabled. The following variables and functions are available:
 
 <!-- warning -->
 
-In KernelSU, `MAGISK_VER_CODE` is always `25200`, and `MAGISK_VER`
-is always `v25.2`. Please don't use these two variables to determine whether
-KernelSU is running or not.
+In KernelSU, `MAGISK_VER_CODE` is always `25200`, and `MAGISK_VER` is always
+`v25.2`. Please don't use these two variables to determine whether KernelSU is
+running or not.
 
 <!-- /warning -->
-
 
 #### Functions
 
@@ -908,23 +887,23 @@ unavailable or unnecessary.
 
 | Behavior                                          | Standard boot |        Late-load mode         |
 | ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
-| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
-| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
-| Magisk coexistence check                          |      Yes      |            Skipped            |
-| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
-| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Yes      |              Yes              |
-| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
-| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
-| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
-| Kernel info flag `0x4`                            |    Not set    |              Set              |
+| Kernel module loaded by init (PID 1)              |      Oui      |    No (loaded after boot)     |
+| initrc injection (module `.rc` files to init.rc)  |      Oui      |         Indisponible          |
+| preinit (module `preinit/preinit.conf`)           |      Oui      |         Indisponible          |
+| kprobe hooks for ksud (execve/read/fstat/input)   |      Oui      |            Ignoré             |
+| Safe mode detection (volume key)                  |      Oui      |        Always disabled        |
+| Boot log capture (logcat/dmesg)                   |      Oui      |            Ignoré             |
+| Magisk coexistence check                          |      Oui      |            Ignoré             |
+| `post-fs-data` event reported to kernel           |      Oui      |            Ignoré             |
+| `boot-completed` event reported to kernel         |      Oui      |   Set directly during init    |
+| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Oui      | Replaced by `late-load` stage |
+| `system.prop` loading                             |      Oui      |              Oui              |
+| OverlayFS mount (metamodule)                      |      Oui      |              Oui              |
+| `post-mount.sh` / `post-mount.d/` scripts         |      Oui      |              Oui              |
+| `service.sh` / `service.d/` scripts               |      Oui      |              Oui              |
+| `boot-completed.sh` / `boot-completed.d/` scripts |      Oui      |              Oui              |
+| `KSU_LATE_LOAD` environment variable              |  Non activé   |          Set to `1`           |
+| Kernel info flag `0x4`                            |  Non activé   |              Set              |
 
 ### Script execution order
 

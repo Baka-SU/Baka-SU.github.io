@@ -62,17 +62,17 @@ cd <目录> && <环境变量> /data/adb/ksu/bin/busybox sh ./action.sh </dev/nul
 
 ### 环境变量
 
-| 变量                                             | 值                                                        |
-| ---------------------------------------------- | -------------------------------------------------------- |
-| `ASH_STANDALONE`                               | `1`                                                      |
-| `KSU`                                          | `true`                                                   |
-| `KSU_VER`、`KSU_VER_CODE`、`KSU_KERNEL_VER_CODE` | KernelSU 版本，与模块相同                                        |
-| `KSU_LATE_LOAD`                                | 仅在 [late-load 模式](/kernelsu/module#late-load-mode)下为 `1` |
-| `KSU_MODULE`                                   | 脚本 ID                                                    |
-| `KSU_ONESHOT`                                  | `1`，用于区分一次性运行和已安装模块的 Action 按钮                           |
-| `MODPATH`                                      | 解压目录；从这里读取你的数据文件                                         |
-| `PATH`                                         | `$PATH:/data/adb/ksu/bin`                                |
-| `KSU_PARAM_<KEY>`                              | 每个参数一个，见 [`params.json`](#params-json)                   |
+| 变量                                               | 值                                                        |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| `ASH_STANDALONE`                                 | `1`                                                      |
+| `KSU`                                            | `true`                                                   |
+| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | KernelSU 版本，与模块相同                                        |
+| `KSU_LATE_LOAD`                                  | 仅在 [late-load 模式](/kernelsu/module#late-load-mode)下为 `1` |
+| `KSU_MODULE`                                     | 脚本 ID                                                    |
+| `KSU_ONESHOT`                                    | `1`，用于区分一次性运行和已安装模块的 Action 按钮                           |
+| `MODPATH`                                        | 解压目录；从这里读取你的数据文件                                         |
+| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                |
+| `KSU_PARAM_<KEY>`                                | 每个参数一个，见 [`params.json`](#params-json)                   |
 
 标准输入是 `/dev/null`，脚本无法交互式读取输入；请改用参数。
 
@@ -129,12 +129,10 @@ cd <目录> && <环境变量> /data/adb/ksu/bin/busybox sh ./action.sh </dev/nul
 
 每个参数的 `default` 都必须满足自身的约束。`params.json` 无效时，管理器会拒绝运行该脚本。
 
-<!-- warning title -->
+<!-- warning -->
 
-注意
-
-`string` 类型的值没有格式校验。每个值都以单引号传入，所以启动 `action.sh` 的 shell 不会展开它，但
-`action.sh` 仍需自行校验，并在使用时加引号。
+对于 `string` 类型的值，系统不会进行格式检查。每个值在传递时都会被单引号包裹，因此它不会被启动 `action.sh` 的 Shell
+所展开；不过，`action.sh` 在使用这些值时，仍需对其进行校验并添加引号。
 
 <!-- /warning -->
 

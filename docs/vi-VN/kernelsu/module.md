@@ -18,10 +18,9 @@ Bạn có thể bỏ qua phần giới thiệu các mô-đun bên dưới và ch
 
 METAMODULE CHỈ CẦN THIẾT ĐỂ SỬA ĐỔI TỆP HỆ THỐNG
 
-KernelSU sử dụng
-kiến trúc [metamodule](/kernelsu/metamodule) để mount thư mục `system`. **Chỉ
-khi module của bạn cần sửa đổi tệp `/system`** (thông qua thư mục `system`), bạn
-mới cần cài đặt metamodule (như
+KernelSU sử dụng kiến trúc [metamodule](/kernelsu/metamodule) để mount thư mục
+`system`. **Chỉ khi module của bạn cần sửa đổi tệp `/system`** (thông qua thư
+mục `system`), bạn mới cần cài đặt metamodule (như
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Các tính năng
 module khác như scripts, quy tắc sepolicy và system.prop hoạt động mà không cần
 metamodule.
@@ -82,7 +81,9 @@ con.
 
 sự khác biệt với Magisk
 
-BusyBox của KernelSU hiện sử dụng tệp nhị phân được biên dịch trực tiếp từ dự án Magisk. **Cảm ơn Magisk!** Bạn không cần lo về tính tương thích của các tập lệnh BusyBox giữa Magisk và KernelSU vì cả hai dùng cùng một bản BusyBox.
+BusyBox của KernelSU hiện sử dụng tệp nhị phân được biên dịch trực tiếp từ dự án
+Magisk. **Cảm ơn Magisk!** Bạn không cần lo về tính tương thích của các tập lệnh
+BusyBox giữa Magisk và KernelSU vì cả hai dùng cùng một bản BusyBox.
 
 <!-- /tip -->
 
@@ -150,11 +151,11 @@ bên dưới:
 
 sự khác biệt với Magisk
 
-KernelSU không có hỗ trợ tích hợp cho Zygisk nên
-không có nội dung liên quan đến Zygisk trong mô-đun. Tuy nhiên, bạn có thể sử
-dụng [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) để hỗ trợ các mô-đun
-Zygisk. Trong trường hợp này, nội dung của mô-đun Zygisk giống hệt với nội dung
-được Magisk hỗ trợ.
+KernelSU không có hỗ trợ tích hợp cho Zygisk nên không có nội dung liên quan đến
+Zygisk trong mô-đun. Tuy nhiên, bạn có thể sử dụng
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) để hỗ trợ các mô-đun Zygisk.
+Trong trường hợp này, nội dung của mô-đun Zygisk giống hệt với nội dung được
+Magisk hỗ trợ.
 
 <!-- /tip -->
 
@@ -195,8 +196,8 @@ webuiIcon=<path> (optional)
 
 MÔ TẢ ĐỘNG
 
-Trường `description` có thể được ghi đè động khi chạy bằng hệ
-thống cấu hình mô-đun. Xem [Ghi đè Mô tả
+Trường `description` có thể được ghi đè động khi chạy bằng hệ thống cấu hình
+mô-đun. Xem [Ghi đè Mô tả
 Mô-đun](/kernelsu/module-config#overriding-module-description) để biết chi tiết.
 
 <!-- /tip -->
@@ -217,9 +218,9 @@ dẫn mô-đun của bạn trong tập lệnh.
 
 sự khác biệt với Magisk
 
-Bạn có thể sử dụng biến môi trường KSU để xác
-định xem tập lệnh đang chạy trong KernelSU hay Magisk. Nếu chạy trong KernelSU,
-giá trị này sẽ được đặt thành true.
+Bạn có thể sử dụng biến môi trường KSU để xác định xem tập lệnh đang chạy trong
+KernelSU hay Magisk. Nếu chạy trong KernelSU, giá trị này sẽ được đặt thành
+true.
 
 <!-- /tip -->
 
@@ -227,9 +228,8 @@ giá trị này sẽ được đặt thành true.
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -243,22 +243,11 @@ khi hệ thống được khởi động. Điều này có nghĩa rằng:
 2. Các thư mục có cùng tên với thư mục tương ứng trong hệ thống sẽ được gộp với
    các thư mục trong thư mục này.
 
-<!-- tip title -->
-
 YÊU CẦU METAMODULE
 
-Thư mục `system` chỉ được mount nếu bạn đã cài đặt
-metamodule cung cấp chức năng mounting (như `meta-overlayfs`). Metamodule xử lý
-cách các module được mount. Xem [Hướng dẫn Metamodule]{1} để biết thêm thông
-tin.
-
-<!-- /tip -->
-
-Nếu bạn muốn xóa một tập tin hoặc thư mục trong thư mục hệ thống gốc, bạn cần
-tạo một tập tin có cùng tên với tập tin/thư mục trong thư mục mô-đun bằng cách
-sử dụng `mknod filename c 0 0`. Bằng cách này, hệ thống lớp phủ sẽ tự động
-"whiteout" (Xóa trắng) tệp này như thể nó đã bị xóa (phân vùng /system không
-thực sự bị thay đổi).
+Thư mục `system` chỉ được mount nếu bạn đã cài đặt metamodule cung cấp chức năng
+mounting (như `meta-overlayfs`). Metamodule xử lý cách các module được mount.
+Xem [Hướng dẫn Metamodule]{1} để biết thêm thông tin.
 
 ```sh
 REMOVE="
@@ -266,6 +255,12 @@ REMOVE="
 /system/app/Bloatware
 "
 ```
+
+Nếu bạn muốn xóa một tập tin hoặc thư mục trong thư mục hệ thống gốc, bạn cần
+tạo một tập tin có cùng tên với tập tin/thư mục trong thư mục mô-đun bằng cách
+sử dụng `mknod filename c 0 0`. Bằng cách này, hệ thống lớp phủ sẽ tự động
+"whiteout" (Xóa trắng) tệp này như thể nó đã bị xóa (phân vùng /system không
+thực sự bị thay đổi).
 
 Bạn cũng có thể khai báo một biến có tên `REMOVE` chứa danh sách các thư mục
 trong `customize.sh` để thực hiện các thao tác xóa và KernelSU sẽ tự động thực
@@ -275,12 +270,6 @@ Danh sách trên sẽ thực thi `mknod $MODPATH/system/app/YouTuBe c 0 0` và
 `mknod $MODPATH/system/app/Bloatware c 0 0`; và `/system/app/YouTube` và
 `/system/app/Bloatware` sẽ bị xóa sau khi mô-đun này có hiệu lực.
 
-Nếu bạn muốn thay thế một thư mục trong hệ thống, bạn cần tạo một thư mục có
-cùng đường dẫn trong thư mục mô-đun của mình, sau đó đặt thuộc tính
-`setfattr -ntrust.overlay.opaque -v y <TARGET>` cho thư mục này. Bằng cách này,
-hệ thống Overlayfs sẽ tự động thay thế thư mục tương ứng trong hệ thống (mà
-không thay đổi phân vùng /system).
-
 ```sh
 REPLACE="
 /system/app/YouTube
@@ -288,11 +277,21 @@ REPLACE="
 "
 ```
 
+Nếu bạn muốn thay thế một thư mục trong hệ thống, bạn cần tạo một thư mục có
+cùng đường dẫn trong thư mục mô-đun của mình, sau đó đặt thuộc tính
+`setfattr -ntrust.overlay.opaque -v y <TARGET>` cho thư mục này. Bằng cách này,
+hệ thống Overlayfs sẽ tự động thay thế thư mục tương ứng trong hệ thống (mà
+không thay đổi phân vùng /system).
+
+<!-- tip title -->
+
 Bạn có thể khai báo một biến có tên `REPLACE` trong tệp `customize.sh` của mình,
 bao gồm danh sách các thư mục sẽ được thay thế và KernelSU sẽ tự động thực hiện
 các thao tác tương ứng trong thư mục mô-đun của bạn. Ví dụ:
 
 REPLACE=" /system/app/YouTube /system/app/Bloatware "
+
+<!-- /tip -->
 
 Danh sách này sẽ tự động tạo các thư mục `$MODPATH/system/app/YouTube` và
 `$MODPATH/system/app/Bloatware`, sau đó thực thi
@@ -367,10 +366,9 @@ cầu:
 
 Các tệp initrc chung yêu cầu quyền thực thi
 
-Khác với thư mục
-`initrc/` của mô-đun, các tệp trong `/data/adb/initrc.d/` **phải có quyền thực
-thi** để được bao gồm. Các tệp `.rc` không thực thi được sẽ bị bỏ qua một cách
-âm thầm.
+Khác với thư mục `initrc/` của mô-đun, các tệp trong `/data/adb/initrc.d/`
+**phải có quyền thực thi** để được bao gồm. Các tệp `.rc` không thực thi được sẽ
+bị bỏ qua một cách âm thầm.
 
 <!-- /warning -->
 
@@ -560,8 +558,7 @@ module.zip
 
 <!-- warning -->
 
-Mô-đun KernelSU KHÔNG được hỗ trợ để cài đặt trong khôi phục tùy
-chỉnh!!
+Mô-đun KernelSU KHÔNG được hỗ trợ để cài đặt trong khôi phục tùy chỉnh!!
 
 <!-- /warning -->
 
@@ -620,9 +617,9 @@ Tập lệnh `customize.sh` chạy trong shell `ash` BusyBox của KernelSU vớ
 
 <!-- warning -->
 
-Trong KernelSU, MAGISK_VER_CODE luôn là 25200 và MAGISK_VER luôn là
-v25.2. Vui lòng không sử dụng hai biến này để xác định xem nó có chạy trên
-KernelSU hay không.
+Trong KernelSU, MAGISK_VER_CODE luôn là 25200 và MAGISK_VER luôn là v25.2. Vui
+lòng không sử dụng hai biến này để xác định xem nó có chạy trên KernelSU hay
+không.
 
 <!-- /warning -->
 

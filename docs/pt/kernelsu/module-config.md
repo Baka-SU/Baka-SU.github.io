@@ -181,9 +181,9 @@ campo `managedFeatures` (string separada por vírgulas). Isso permite:
 
 APENAS RECURSOS SUPORTADOS
 
-Use apenas os nomes de recursos
-predefinidos listados acima (`su_compat`, `kernel_umount`). Eles correspondem
-aos recursos internos reais do KernelSU. Usar outros nomes de recursos não
-causará erros, mas não terá nenhum propósito funcional.
+Use apenas os nomes de recursos predefinidos listados acima (`su_compat`,
+`kernel_umount`). Eles correspondem aos recursos internos reais do KernelSU.
+Usar outros nomes de recursos não causará erros, mas não terá nenhum propósito
+funcional.
 
 <!-- /warning -->

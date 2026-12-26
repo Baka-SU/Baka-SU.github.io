@@ -27,44 +27,40 @@ UID 為 0 的使用者稱為 root 使用者，GID 為 0 的群組稱為 root 群
 對於 Android 系統來說，每個應用程式都是一個單獨的使用者（不考慮 share uid 的情況），擁有一個唯一的 UID。例如 `0` 是 root
 使用者，`1000` 是 `system`，`2000` 是 ADB shell，10000-19999 的是一般使用者。
 
-<!-- info title -->
+<!-- info -->
 
 補充
 
-此處的 UID 跟 Android 系統的多使用者，或者說工作資料（Work Profile），是不同概念。工作資料實際上是對 UID
-進行分片實現的，例如 10000-19999 是主使用者，110000-119999 是工作資料；他們中的任何一個普通應用都擁有自己獨有的 UID。
-
 <!-- /info -->
+
+此處的 UID 跟 Android 系統的多使用者，或者說工作資料（Work Profile），是不同概念。工作資料實際上是對 UID 進行分片實現的，例如
+10000-19999 是主使用者，110000-119999 是工作資料；他們中的任何一個普通應用都擁有自己獨有的 UID。
 
 每一個應用程式可以有若干個群組，GID 是其主要的群組，通常與 UID
 一致；其他的群組稱為補充群組(groups)。某些權限是透過群組控制的，例如網路訪問，藍牙等。
 
-例如，如果我們在 ADB shell 中執行 `id` 指令，會得到以下輸出：
-
 ```sh
 oriole:/ $ id
-uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_ww) (ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readreadtracefs:s05:
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
 ```
+
+例如，如果我們在 ADB shell 中執行 `id` 指令，會得到以下輸出：
 
 其中，UID 為`2000`，GID 也即主要組 ID 也為 `2000`；除此之外它還在許多補充組裡面，例如 `inet` 組代表可以創建 `AF_INET`
 和 `AF_INET6` 的 socket（存取網路），`sdcard_rw` 代表可以讀寫 sdcard 等。
+
+<!-- tip title -->
 
 KernelSU 的 Root Profile 可以自訂執行 `su` 後 root 程式的 UID, GID 和 groups。例如，你可以設定某個 root
 應用程式的Root Profile 其UID 為`2000`，這表示此應用程式在使用`su` 的時候，它的實際權限是ADB Shell
 等級；你可以去掉groups 中的`inet` ，這樣這個`su` 就無法存取網路。
 
-<!-- tip title -->
-
 注意
-
-App Profile 只是控制 root 應用程式使用 `su`
-後的權限，它並非控制應用程式本身的權限！如果應用程式本身申請了網路存取權限，那麼它即使不使用 `su` 也可以存取網路；為 `su` 去掉 `inet`
-群組只是讓 `su` 無法存取網路。
 
 <!-- /tip -->
 
-與應用程式透過 `su` 主動切換使用者或群組不同，Root Profile 是在核心中強制實施的，不依賴 root 應用程式的自覺行為，`su`
-權限的授予完全取決於使用者而非開發者。
+App Profile 只是控制 root 應用程式使用 `su` 後的權限，它並非控制應用程式本身的權限！如果應用程式本身申請了網路存取權限，那麼它即使不使用
+`su` 也可以存取網路；為 `su` 去掉 `inet` 群組只是讓 `su` 無法存取網路。
 
 ### Capabilities
 
@@ -103,27 +99,23 @@ SELinux 可依兩種全域模式運作：
 1. 寬容模式：權限拒絕事件會被記錄下來，但不會被強制執行。
 2. 強制模式：權限拒絕事件會被記錄下來**並且**強制執行。
 
-<!-- warning title -->
+<!-- warning -->
 
 警告
 
-現代的 Android 系統極度依賴 SELinux
-來保障整個系統的安全性，我們強烈建議您不要使用任何以「寬容模式」運作的自訂系統，因為那樣與裸奔沒什麼區別。
-
 <!-- /warning -->
+
+現代的 Android 系統極度依賴 SELinux 來保障整個系統的安全性，我們強烈建議您不要使用任何以「寬容模式」運作的自訂系統，因為那樣與裸奔沒什麼區別。
+
+1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
+2. [Red Hat: What Is
+   SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
+3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
 SELinux 的完整概念比較複雜，我們這裡不打算講解它的具體運作方式，建議你先透過以下資料來了解其運作原理：
 
-1. [wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
-2. [Redhat:
-   what-is-selinux](https://www.redhat.com/en/topics/linux/what-is-selinux)
-3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
-
 KernelSU 的 Root Profile 可以自訂執行 `su` 後 root 程式的 SELinux context，並且可以針對這個 context
 設定特定的存取控制規則，從而更精細地控制 root 權限。
-
-通常情況下，應用程式執行 `su` 後，會將進程切換到一個**不受任何限制** 的 SELinux 域，例如`u:r:ksu:s0`，透過 Root
-Profile，我們可以將它切換到一個自訂的作用域，例如 `u:r:app1:s0`，然後為這個作用域制定一系列規則：
 
 ```sh
 type app1
@@ -132,7 +124,8 @@ typeattribute app1 mlstrustedsubject
 allow app1 * * *
 ```
 
-注意：此處的 `allow app1 * * *` 僅僅作為示範方便而使用，實際過程中不應使用這個規則，因為它跟寬容模式區別不大。
+通常情況下，應用程式執行 `su` 後，會將進程切換到一個**不受任何限制** 的 SELinux 域，例如`u:r:ksu:s0`，透過 Root
+Profile，我們可以將它切換到一個自訂的作用域，例如 `u:r:app1:s0`，然後為這個作用域制定一系列規則：
 
 ### 逃逸
 
@@ -158,12 +151,14 @@ profile 中的 UID 為 2000（ADB shell 使用者的UID）；那麼此時，這�
 
 <!-- /tip -->
 
-## Non Root Profile
+## Non-root profile
 
 ### 卸載模組
 
-KernelSU 提供了一種無須直接修改系統分區的方式 (systemless) 來修改系統分區，這是透過掛載 overlayfs
-來實現的。但有些情況下，App 可能會對這種行為比較敏感；因此，我們可以透過設定「卸載模組」來卸載掛載在這些應用程式上的模組。
+Even MetaModule provides a systemless mechanism to modify system
+partitions.However, some apps may be sensitive to this behavior. In this case,
+we can unload modules mounted in these apps by setting the "Umount modules"
+option.
 
 另外，KernelSU 管理器的設定介面還提供了一個「預設卸載模組」的開關，這個開關預設是**開啟**的，這表示**如果不對應用程式做額外的設定**，預設情況下
 KernelSU 或某些模組會對此應用程式執行卸載操作。當然，如果你不喜歡這個設定或這個設定會影響某些 App，你可以有以下選擇：

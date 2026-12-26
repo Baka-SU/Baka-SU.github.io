@@ -1,4 +1,5 @@
 ---
+description: "Compare LKM installation with custom kernel builds for OPPO devices and learn why OPPO's F2FS changes rule out generic GKI images."
 sidebar:
   { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
 ---
@@ -9,8 +10,8 @@ This page covers the BakaSU installation process for OPPO devices.
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your
-current system version before flashing.
+Back up important data and prepare the stock images matching your current system
+version before flashing.
 
 <!-- /warning -->
 

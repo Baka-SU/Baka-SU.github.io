@@ -59,9 +59,9 @@ permita contornar esse hardening específico de syscall.
 
 AVISO DE SEGURANÇA
 
-Ao usar qualquer uma dessas duas soluções, você
-está intencionalmente contornando ou enfraquecendo uma mitigação projetada para
-proteger contra vulnerabilidades de execução especulativa.
+Ao usar qualquer uma dessas duas soluções, você está intencionalmente
+contornando ou enfraquecendo uma mitigação projetada para proteger contra
+vulnerabilidades de execução especulativa.
 
 Isso reabre a superfície de ataque de desvios indiretos para system calls. **Não
 use nenhuma dessas soluções se você estiver executando um servidor de produção
@@ -75,7 +75,6 @@ hardware.
 Escolha e aplique os patches correspondentes à versão do seu kernel abaixo.
 Esses patches criam um recurso chamado `X86_FEATURE_INDIRECT_SAFE` e podem ser
 ativados com o parâmetro de linha de comando do kernel `syscall_hardening=off`.
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

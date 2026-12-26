@@ -5,7 +5,7 @@ description: KernelSU 的一些鲜为人知的功能，例如从 /data/adb/ksu/.
 
 # 隐藏功能
 
-## ksurc
+## .ksurc
 
 默认情况下，`/system/bin/sh` 会加载 `/system/etc/mkshrc`。
 

@@ -70,12 +70,12 @@ thức để được hướng dẫn.
 
 <!-- warning -->
 
-KernelSU đăng ký bộ lắng nghe phím âm lượng trong quá trình khởi tạo
-mô-đun hạt nhân (được tải khi hạt nhân thực thi quy trình init ở chế độ LKM), và
-hủy đăng ký ở giai đoạn `on_post_fs_data` (trước hoạt ảnh khởi động). Bạn cần
-nắm bắt thời gian và nhanh chóng nhấn phím giảm âm lượng ba lần sau màn hình
-khởi động đầu tiên. Nếu thiết bị khởi động nhanh hoặc thao tác không kịp thời,
-chế độ an toàn có thể không được kích hoạt.
+KernelSU đăng ký bộ lắng nghe phím âm lượng trong quá trình khởi tạo mô-đun hạt
+nhân (được tải khi hạt nhân thực thi quy trình init ở chế độ LKM), và hủy đăng
+ký ở giai đoạn `on_post_fs_data` (trước hoạt ảnh khởi động). Bạn cần nắm bắt
+thời gian và nhanh chóng nhấn phím giảm âm lượng ba lần sau màn hình khởi động
+đầu tiên. Nếu thiết bị khởi động nhanh hoặc thao tác không kịp thời, chế độ an
+toàn có thể không được kích hoạt.
 
 Nếu mô-đun viết mã không hợp lý trong initrc khiến thiết bị không thể khởi động,
 những mã này vẫn sẽ được thực thi ngay cả trong chế độ an toàn.

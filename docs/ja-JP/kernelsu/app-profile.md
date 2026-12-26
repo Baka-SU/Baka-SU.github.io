@@ -111,8 +111,8 @@ SELinux には 2 つのグローバルモードがあります。
 
 <!-- warning -->
 
-近年の Android は SELinux
-に大きく依存してシステム全体の安全性を保っています。何のメリットもないので、「Permissive モード」で動作するカスタムシステムの利用は強く非推奨です。
+近年の Android は SELinux に大きく依存してシステム全体の安全性を保っています。何のメリットもないので、「Permissive
+モード」で動作するカスタムシステムの利用は強く非推奨です。
 
 <!-- /warning -->
 
@@ -162,13 +162,14 @@ root を得られます。
 
 <!-- /tip -->
 
-## 非 root プロファイル
+## Non-root profile
 
 ### モジュールのアンマウント
 
-KernelSU は OverlayFS をマウントすることで systemless
-な形でシステムパーティションを変更します。しかしこの挙動に敏感なアプリもあります。そのような場合は「Umount
-modules」オプションを設定して、対象アプリではモジュールをアンマウントさせることができます。
+Even MetaModule provides a systemless mechanism to modify system
+partitions.However, some apps may be sensitive to this behavior. In this case,
+we can unload modules mounted in these apps by setting the "Umount modules"
+option.
 
 KernelSU マネージャーの設定画面には「Umount modules by
 default」という項目もあります。デフォルトではこのオプションは**有効**で、追加設定をしない限り KernelSU

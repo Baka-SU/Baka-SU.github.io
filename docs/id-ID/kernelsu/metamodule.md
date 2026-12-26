@@ -73,9 +73,9 @@ perhatian.
 
 PENTING
 
-Tanpa metamodul yang diinstal, modul **TIDAK** akan
-dipasang. Instalasi KernelSU yang baru memerlukan pemasangan metamodul (seperti
-`meta-overlayfs`) agar modul berfungsi.
+Tanpa metamodul yang diinstal, modul **TIDAK** akan dipasang. Instalasi KernelSU
+yang baru memerlukan pemasangan metamodul (seperti `meta-overlayfs`) agar modul
+berfungsi.
 
 <!-- /warning -->
 
@@ -106,9 +106,8 @@ dengan penunjukan khususnya.
 
 PERINGATAN
 
-Menghapus instalasi metamodul akan memengaruhi **SEMUA**
-modul. Setelah dihapus, modul tidak akan lagi dipasang hingga Anda menginstal
-metamodul lain.
+Menghapus instalasi metamodul akan memengaruhi **SEMUA** modul. Setelah dihapus,
+modul tidak akan lagi dipasang hingga Anda menginstal metamodul lain.
 
 <!-- /danger -->
 
@@ -154,9 +153,9 @@ yang kompatibel (seperti `meta-overlayfs`) yang diinstal.
 
 <!-- tip -->
 
-Jika Anda terbiasa dengan pengembangan modul Magisk, modul Anda akan
-berfungsi dengan cara yang sama di KernelSU ketika metamodul diinstal, karena
-menyediakan pemasangan kompatibel Magisk.
+Jika Anda terbiasa dengan pengembangan modul Magisk, modul Anda akan berfungsi
+dengan cara yang sama di KernelSU ketika metamodul diinstal, karena menyediakan
+pemasangan kompatibel Magisk.
 
 <!-- /tip -->
 
@@ -242,9 +241,8 @@ berjalan.
 
 PERSYARATAN KRITIS
 
-Saat melakukan operasi mount, Anda **HARUS**
-mengatur nama sumber/perangkat ke `"KSU"`. Ini mengidentifikasi mount sebagai
-milik KernelSU.
+Saat melakukan operasi mount, Anda **HARUS** mengatur nama sumber/perangkat ke
+`"KSU"`. Ini mengidentifikasi mount sebagai milik KernelSU.
 
 **Contoh (benar):**
 
@@ -287,9 +285,9 @@ done
 
 <!-- warning -->
 
-Jika metamodul menyediakan `metainstall.sh`, skrip tersebut **harus
-memanggil `install_module`**. Jika tidak, installer tidak akan menjalankan
-`customize.sh` dari paket modul biasa.
+Jika metamodul menyediakan `metainstall.sh`, skrip tersebut **harus memanggil
+`install_module`**. Jika tidak, installer tidak akan menjalankan `customize.sh`
+dari paket modul biasa.
 
 <!-- /warning -->
 
@@ -310,7 +308,6 @@ Skrip ini mewarisi semua variabel dan fungsi dari `install.sh` bawaan:
   - `abort <msg>` - Cetak error dan hentikan instalasi
   - `set_perm <target> <owner> <group> <permission> [context]` - Atur izin file
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - Atur izin secara rekursif
   - `install_module` - Panggil proses instalasi modul bawaan
 
 **Kasus penggunaan:**

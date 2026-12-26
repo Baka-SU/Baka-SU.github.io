@@ -174,9 +174,9 @@ phép:
 
 CHỈ CÁC TÍNH NĂNG ĐƯỢC HỖ TRỢ
 
-Chỉ sử dụng các tên tính năng được xác
-định trước được liệt kê ở trên (`su_compat`, `kernel_umount`). Chúng tương ứng
-với các tính năng nội bộ thực tế của KernelSU. Sử dụng các tên tính năng khác sẽ
-không gây lỗi nhưng không có mục đích chức năng nào.
+Chỉ sử dụng các tên tính năng được xác định trước được liệt kê ở trên
+(`su_compat`, `kernel_umount`). Chúng tương ứng với các tính năng nội bộ thực tế
+của KernelSU. Sử dụng các tên tính năng khác sẽ không gây lỗi nhưng không có mục
+đích chức năng nào.
 
 <!-- /warning -->

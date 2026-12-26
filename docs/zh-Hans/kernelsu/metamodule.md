@@ -50,8 +50,7 @@ description: 元模块是一类可插拔的 KernelSU 模块，用于控制常规
 
 重要
 
-如果没有安装元模块，依赖挂载的模块，其挂载功能将不会生效。新安装的 KernelSU 需要安装元模块(如
-`meta-overlayfs`)才能使模块正常工作。
+如果没有安装元模块，依赖挂载的模块，其挂载功能将不会生效。新安装的 KernelSU 需要安装元模块(如 `meta-overlayfs`)才能使模块正常工作。
 
 <!-- /warning -->
 
@@ -238,8 +237,8 @@ done
 
 <!-- warning -->
 
-如果元模块提供了 `metainstall.sh`，**必须在该脚本中调用
-`install_module`**，否则安装程序不会执行常规模块安装包中的 `customize.sh`。
+如果元模块提供了 `metainstall.sh`，**必须在该脚本中调用 `install_module`**，否则安装程序不会执行常规模块安装包中的
+`customize.sh`。
 
 <!-- /warning -->
 
@@ -259,7 +258,6 @@ done
   - `abort <msg>` - 打印错误并终止安装
   - `set_perm <target> <owner> <group> <permission> [context]` - 设置文件权限
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - 递归设置权限
   - `install_module` - 调用内置模块安装过程
 
 **用例:**

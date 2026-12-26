@@ -154,10 +154,10 @@ Per tipe:
 
 <!-- warning -->
 
-Tidak ada pemeriksaan format untuk nilai `string`. Setiap nilai
-diteruskan dalam tanda kutip tunggal, sehingga tidak pernah diekspansi oleh
-shell yang menjalankan `action.sh`, tetapi `action.sh` tetap harus
-memvalidasinya dan memberi tanda kutip saat menggunakannya.
+Tidak ada pemeriksaan format untuk nilai `string`. Setiap nilai diteruskan dalam
+tanda kutip tunggal, sehingga tidak pernah diekspansi oleh shell yang
+menjalankan `action.sh`, tetapi `action.sh` tetap harus memvalidasinya dan
+memberi tanda kutip saat menggunakannya.
 
 <!-- /warning -->
 

@@ -74,13 +74,13 @@ manualmente. Para ello, consultar la documentación oficial.
 
 <!-- warning -->
 
-KernelSU registra el listener de las teclas de volumen durante la
-inicialización del módulo del kernel (que en modo LKM se carga cuando el kernel
-ejecuta el proceso init) y lo da de baja en la etapa `on_post_fs_data` (antes de
-la animación de arranque). Hay que acertar con el momento y pulsar rápidamente
-tres veces la tecla de bajar volumen después de la primera pantalla de arranque.
-Si el dispositivo arranca rápido o la operación no se hace a tiempo, es posible
-que el modo seguro no se active.
+KernelSU registra el listener de las teclas de volumen durante la inicialización
+del módulo del kernel (que en modo LKM se carga cuando el kernel ejecuta el
+proceso init) y lo da de baja en la etapa `on_post_fs_data` (antes de la
+animación de arranque). Hay que acertar con el momento y pulsar rápidamente tres
+veces la tecla de bajar volumen después de la primera pantalla de arranque. Si
+el dispositivo arranca rápido o la operación no se hace a tiempo, es posible que
+el modo seguro no se active.
 
 Si el módulo escribe código inadecuado en initrc que impide que el dispositivo
 arranque, ese código se seguirá ejecutando incluso en modo seguro.
@@ -101,8 +101,8 @@ módulo problemático:
 
 <!-- tip -->
 
-Después de montar las particiones `metadata` y `data`, se puede ejecutar
-el comando `/data/adb/ksud` en modo Recovery para gestionar los módulos.
+Después de montar las particiones `metadata` y `data`, se puede ejecutar el
+comando `/data/adb/ksud` en modo Recovery para gestionar los módulos.
 
 Como los dispositivos GKI comparten `init`, el módulo del kernel de KernelSU
 también se carga en modo Recovery, por lo que debería ser posible usar con

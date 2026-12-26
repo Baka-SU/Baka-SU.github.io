@@ -1,41 +1,42 @@
 ---
+description: "Install BakaSU on a GKI device by patching the correct boot image with BakaSU Manager or the online patcher, then flashing it to the matching partition."
 sidebar:
   { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# Các thiết bị GKI Chung
 
-This page covers the BakaSU installation process for generic GKI devices.
+Trang này đề cập đến quy trình cài đặt BakaSU cho các thiết bị GKI chung.
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+Trước khi bắt đầu, hãy xác định phiên bản kernel và KMI của thiết bị, sau đó đọc
+[hướng dẫn cài đặt chung](/guide/install).
 
-## LKM Installation {#lkm}
+## Cài đặt LKM {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+Sau khi cài đặt Trình quản lý BakaSU, hãy nhấn vào `Chưa Cài đặt` để mở màn hình
+cài đặt, sau đó chọn **Vá LKM/cài đặt**.
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+Chọn tệp ảnh `boot`, `init_boot` hoặc `vendor_boot` khớp với firmware đã được
+cài đặt. Trình quản lý sẽ chọn tệp LKM từ KMI của hệ thống, vá tệp ảnh đó, rồi
+ghi `KernelSU_patched_*.img` vào thư mục tải xuống.
 
 <!-- info title -->
 
-Tips
+Các mẹo
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+Các thiết bị yêu cầu vá `vendor_boot` khá là hiếm, vì vậy thông thường chỉ có
+tệp `init_boot` là cần được vá.
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+Ghi tệp ảnh đã vá vào phân vùng tương ứng của nó, khởi động lại, và mở Trình
+quản lý lần nữa để xác nhận trạng thái cài đặt.
 
 <!-- info title -->
 
-Tip
+Mẹo
 
-We also provide an online tool for patching `init_boot`, `boot`, or
+Chúng tôi cũng cung cấp một công cụ trực tuyến để vá `init_boot`, `boot` hoặc
 `vendor_boot`.
 
 <!-- /info -->
@@ -44,13 +45,13 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+Tệp ảnh và phân vùng đích phải khớp. Hãy sao lưu dữ liệu quan trọng và chuẩn bị
+sẵn các tệp ảnh gốc và công cụ khôi phục trước khi flash.
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## Cài đặt GKI {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+Xem [Tài liệu của
+Google](https://source.android.com/docs/setup/build/building-kernels) và [Hướng
+dẫn xây dựng của BakaSU](/guide/build/#introduction) để biết thông tin chi tiết.

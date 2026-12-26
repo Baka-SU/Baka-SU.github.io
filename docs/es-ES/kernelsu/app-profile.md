@@ -44,11 +44,11 @@ aplicaciones normales.
 
 <!-- info -->
 
-El UID mencionado aquí no es lo mismo que el concepto de múltiples
-usuarios o perfiles de trabajo del sistema Android. Los perfiles de trabajo en
-realidad se implementan particionando el rango de UID. Por ejemplo, 10000-19999
-representa al usuario principal, mientras que 110000-119999 representa un perfil
-de trabajo. Cada aplicación normal dentro de ellos tiene su propio UID único.
+El UID mencionado aquí no es lo mismo que el concepto de múltiples usuarios o
+perfiles de trabajo del sistema Android. Los perfiles de trabajo en realidad se
+implementan particionando el rango de UID. Por ejemplo, 10000-19999 representa
+al usuario principal, mientras que 110000-119999 representa un perfil de
+trabajo. Cada aplicación normal dentro de ellos tiene su propio UID único.
 
 <!-- /info -->
 
@@ -80,11 +80,10 @@ puede quitar el grupo `inet`, lo que impide que el comando `su` acceda a la red.
 
 NOTA
 
-El App Profile solo controla los permisos del proceso root tras
-usar `su`; no controla los permisos propios de la aplicación. Si una aplicación
-ha solicitado el permiso de acceso a la red, podrá seguir accediendo a ella
-incluso sin usar `su`. Quitar el grupo `inet` de `su` solo impide que `su`
-acceda a la red.
+El App Profile solo controla los permisos del proceso root tras usar `su`; no
+controla los permisos propios de la aplicación. Si una aplicación ha solicitado
+el permiso de acceso a la red, podrá seguir accediendo a ella incluso sin usar
+`su`. Quitar el grupo `inet` de `su` solo impide que `su` acceda a la red.
 
 <!-- /tip -->
 
@@ -149,10 +148,10 @@ SELinux puede funcionar en dos modos globales:
 
 <!-- warning -->
 
-Los sistemas Android modernos dependen en gran medida de SELinux
-para garantizar la seguridad general del sistema. Se recomienda encarecidamente
-no usar ningún sistema personalizado que funcione en "modo Permissive", ya que
-no ofrece ventajas significativas frente a un sistema completamente abierto.
+Los sistemas Android modernos dependen en gran medida de SELinux para garantizar
+la seguridad general del sistema. Se recomienda encarecidamente no usar ningún
+sistema personalizado que funcione en "modo Permissive", ya que no ofrece
+ventajas significativas frente a un sistema completamente abierto.
 
 <!-- /warning -->
 
@@ -209,9 +208,9 @@ ADB), la aplicación puede obtener acceso root completo ejecutando el comando
 
 consejo
 
-Se puede activar el indicador `NO_NEW_PRIVS` en el `App Profile`
-personalizado. Esto impide que el proceso escape y vuelva a escalar privilegios
-mediante el comando `su`.
+Se puede activar el indicador `NO_NEW_PRIVS` en el `App Profile` personalizado.
+Esto impide que el proceso escape y vuelva a escalar privilegios mediante el
+comando `su`.
 
 Sin embargo, este indicador **solo** impide que KernelSU escale privilegios para
 el proceso; este aún puede escapar mediante otros mecanismos de Linux.
@@ -220,15 +219,14 @@ Por lo tanto, hay que ser muy cuidadoso con la configuración de permisos.
 
 <!-- /tip -->
 
-## Perfil sin root
+## Non-root profile
 
 ### Desmontar módulos
 
-KernelSU proporciona un mecanismo systemless para modificar las particiones del
-sistema, que se logra mediante el montaje de OverlayFS. Sin embargo, algunas
-aplicaciones pueden ser sensibles a este comportamiento. En ese caso, se pueden
-desmontar los módulos montados en estas aplicaciones activando la opción
-"Desmontar módulos".
+Even MetaModule provides a systemless mechanism to modify system
+partitions.However, some apps may be sensitive to this behavior. In this case,
+we can unload modules mounted in these apps by setting the "Umount modules"
+option.
 
 Además, la interfaz de ajustes del gestor de KernelSU ofrece la opción
 "Desmontar módulos por defecto". Por defecto, esta opción está **activada**, lo

@@ -52,7 +52,6 @@ BakaSU 为 `x86_64` 提供了编译选项 `KSU_X86_PATCH_SYSCALL_DISPATCHER`。
 
 请根据你的内核版本选择并应用下面对应的补丁。这些补丁会创建一个名为 `X86_FEATURE_INDIRECT_SAFE` 的特性，并可通过内核命令行参数
 `syscall_hardening=off` 启用。
-
 ```
 对于 6.6 内核:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

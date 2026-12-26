@@ -59,9 +59,9 @@ parche que permita omitir este endurecimiento específico de las syscalls.
 
 ADVERTENCIA DE SEGURIDAD
 
-Al usar cualquiera de estas dos soluciones,
-se está omitiendo o debilitando intencionalmente una mitigación diseñada para
-proteger contra vulnerabilidades de ejecución especulativa.
+Al usar cualquiera de estas dos soluciones, se está omitiendo o debilitando
+intencionalmente una mitigación diseñada para proteger contra vulnerabilidades
+de ejecución especulativa.
 
 Esto vuelve a abrir la superficie de ataque de saltos indirectos en las llamadas
 al sistema. **No debe usarse ninguna de las dos soluciones en un servidor de
@@ -76,7 +76,6 @@ A continuación, hay que elegir y aplicar los parches que correspondan a la
 versión del kernel. Estos parches crean una característica llamada
 `X86_FEATURE_INDIRECT_SAFE`, que puede activarse mediante el parámetro de la
 línea de comandos del kernel `syscall_hardening=off`.
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

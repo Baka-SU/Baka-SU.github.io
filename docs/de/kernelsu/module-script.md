@@ -155,7 +155,6 @@ single-quoted, so it is never expanded by the shell that starts `action.sh`, but
 
 <!-- /warning -->
 
-
 ## Example
 
 ```sh

@@ -18,12 +18,11 @@ melewati pengenalan modul di bawah ini dan hanya perlu membaca
 
 METAMODULE HANYA DIPERLUKAN UNTUK MODIFIKASI FILE SISTEM
 
-KernelSU
-menggunakan arsitektur [metamodule](/kernelsu/metamodule) untuk me-mount
-direktori `system`. **Hanya jika modul Anda perlu memodifikasi file `/system`**
-(melalui direktori `system`) Anda perlu menginstal metamodule (seperti
-[meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Fitur modul
-lainnya seperti skrip, aturan sepolicy, dan system.prop bekerja tanpa
+KernelSU menggunakan arsitektur [metamodule](/kernelsu/metamodule) untuk
+me-mount direktori `system`. **Hanya jika modul Anda perlu memodifikasi file
+`/system`** (melalui direktori `system`) Anda perlu menginstal metamodule
+(seperti [meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Fitur
+modul lainnya seperti skrip, aturan sepolicy, dan system.prop bekerja tanpa
 metamodule.
 
 <!-- /warning -->
@@ -84,7 +83,9 @@ diwariskan ke proses anak.
 
 perbedaan dengan Magisk
 
-BusyBox di KernelSU kini menggunakan berkas biner yang dikompilasi langsung dari proyek Magisk. **Terima kasih, Magisk!** Karena keduanya identik, Anda tidak perlu mengkhawatirkan kompatibilitas skrip BusyBox antara Magisk dan KernelSU.
+BusyBox di KernelSU kini menggunakan berkas biner yang dikompilasi langsung dari
+proyek Magisk. **Terima kasih, Magisk!** Karena keduanya identik, Anda tidak
+perlu mengkhawatirkan kompatibilitas skrip BusyBox antara Magisk dan KernelSU.
 
 <!-- /tip -->
 
@@ -150,11 +151,11 @@ struktur di bawah ini:
 
 perbedaan dengan Magisk
 
-KernelSU tidak memiliki dukungan bawaan untuk
-Zygisk, jadi tidak ada konten terkait Zygisk dalam modul. Namun, Anda dapat
-menggunakan [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) untuk mendukung
-modul Zygisk. Dalam hal ini, konten modul Zygisk identik dengan yang didukung
-oleh Magisk.
+KernelSU tidak memiliki dukungan bawaan untuk Zygisk, jadi tidak ada konten
+terkait Zygisk dalam modul. Namun, Anda dapat menggunakan
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) untuk mendukung modul
+Zygisk. Dalam hal ini, konten modul Zygisk identik dengan yang didukung oleh
+Magisk.
 
 <!-- /tip -->
 
@@ -194,8 +195,8 @@ webuiIcon=<path> (opsional)
 
 DESKRIPSI DINAMIS
 
-Field `description` dapat diganti secara dinamis saat
-runtime menggunakan sistem konfigurasi modul. Lihat [Mengganti Deskripsi
+Field `description` dapat diganti secara dinamis saat runtime menggunakan sistem
+konfigurasi modul. Lihat [Mengganti Deskripsi
 Modul](/kernelsu/module-config#overriding-module-description) untuk detailnya.
 
 <!-- /tip -->
@@ -214,9 +215,9 @@ dalam skrip.
 
 perbedaan dengan Magisk
 
-Anda dapat menggunakan variabel lingkungan KSU
-untuk menentukan apakah skrip berjalan di KernelSU atau Magisk. Jika berjalan di
-KernelSU, nilai ini akan disetel ke true.
+Anda dapat menggunakan variabel lingkungan KSU untuk menentukan apakah skrip
+berjalan di KernelSU atau Magisk. Jika berjalan di KernelSU, nilai ini akan
+disetel ke true.
 
 <!-- /tip -->
 
@@ -224,9 +225,8 @@ KernelSU, nilai ini akan disetel ke true.
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -240,22 +240,12 @@ di-boot. Ini berarti bahwa:
 2. Folder dengan nama yang sama dengan yang ada di direktori terkait di sistem
    akan digabungkan dengan folder di direktori ini.
 
-<!-- tip title -->
-
 PERSYARATAN METAMODULE
 
-Direktori `system` hanya di-mount jika Anda telah
-menginstal metamodule yang menyediakan fungsionalitas mounting (seperti
-`meta-overlayfs`). Metamodule menangani bagaimana modul di-mount. Lihat [Panduan
-Metamodule]{1} untuk informasi lebih lanjut.
-
-<!-- /tip -->
-
-Jika Anda ingin menghapus file atau folder di direktori sistem asli, Anda perlu
-membuat file dengan nama yang sama dengan file/folder di direktori modul
-menggunakan `mknod filename c 0 0`. Dengan cara ini, sistem overlayfs akan
-secara otomatis "memutihkan" file ini seolah-olah telah dihapus (partisi /
-sistem sebenarnya tidak diubah).
+Direktori `system` hanya di-mount jika Anda telah menginstal metamodule yang
+menyediakan fungsionalitas mounting (seperti `meta-overlayfs`). Metamodule
+menangani bagaimana modul di-mount. Lihat [Panduan Metamodule]{1} untuk
+informasi lebih lanjut.
 
 ```sh
 HAPUS = "
@@ -263,6 +253,12 @@ HAPUS = "
 /system/app/Bloatware
 "
 ```
+
+Jika Anda ingin menghapus file atau folder di direktori sistem asli, Anda perlu
+membuat file dengan nama yang sama dengan file/folder di direktori modul
+menggunakan `mknod filename c 0 0`. Dengan cara ini, sistem overlayfs akan
+secara otomatis "memutihkan" file ini seolah-olah telah dihapus (partisi /
+sistem sebenarnya tidak diubah).
 
 Anda juga dapat mendeklarasikan variabel bernama `REMOVE` yang berisi daftar
 direktori di `customize.sh` untuk menjalankan operasi penghapusan, dan KernelSU
@@ -273,12 +269,6 @@ Daftar di atas akan mengeksekusi `mknod $MODPATH/system/app/YouTuBe c 0 0` dan
 `mknod $MODPATH/system/app/Bloatware c 0 0`; dan `/system/app/YouTube` dan
 `/system/app/Bloatware` akan dihapus setelah modul berlaku.
 
-Jika Anda ingin mengganti direktori di sistem, Anda perlu membuat direktori
-dengan jalur yang sama di direktori modul Anda, lalu atur atribut
-`setfattr -n trusted.overlay.opaque -v y <TARGET>` untuk direktori ini. Dengan
-cara ini, sistem overlayfs akan secara otomatis mengganti direktori terkait di
-sistem (tanpa mengubah partisi /sistem).
-
 ```sh
 REPLACE="
 /system/app/YouTube
@@ -286,11 +276,21 @@ REPLACE="
 "
 ```
 
+Jika Anda ingin mengganti direktori di sistem, Anda perlu membuat direktori
+dengan jalur yang sama di direktori modul Anda, lalu atur atribut
+`setfattr -n trusted.overlay.opaque -v y <TARGET>` untuk direktori ini. Dengan
+cara ini, sistem overlayfs akan secara otomatis mengganti direktori terkait di
+sistem (tanpa mengubah partisi /sistem).
+
+<!-- tip title -->
+
 Anda dapat mendeklarasikan variabel bernama `REPLACE` di file `customize.sh`
 Anda, yang menyertakan daftar direktori yang akan diganti, dan KernelSU akan
 secara otomatis melakukan operasi yang sesuai di direktori modul Anda. Misalnya:
 
 REPLACE=" /system/app/YouTube /system/app/Bloatware "
+
+<!-- /tip -->
 
 Daftar ini akan secara otomatis membuat direktori `$MODPATH/system/app/YouTube`
 dan `$MODPATH/system/app/Bloatware`, lalu jalankan
@@ -366,10 +366,9 @@ global:
 
 File initrc umum memerlukan izin eksekusi
 
-Tidak seperti direktori
-`initrc/` modul, file di `/data/adb/initrc.d/` **harus memiliki izin eksekusi**
-untuk disertakan. File `.rc` yang tidak dapat dieksekusi akan dilewati secara
-diam-diam.
+Tidak seperti direktori `initrc/` modul, file di `/data/adb/initrc.d/` **harus
+memiliki izin eksekusi** untuk disertakan. File `.rc` yang tidak dapat
+dieksekusi akan dilewati secara diam-diam.
 
 <!-- /warning -->
 
@@ -559,8 +558,7 @@ module.zip
 
 <!-- warning -->
 
-Modul KernelSU TIDAK didukung untuk diinstal dalam pemulihan
-kustom!!
+Modul KernelSU TIDAK didukung untuk diinstal dalam pemulihan kustom!!
 
 <!-- /warning -->
 
@@ -616,9 +614,9 @@ Mandiri" diaktifkan. Variabel dan fungsi berikut tersedia:
 
 <!-- warning -->
 
-Di KernelSU, MAGISK_VER_CODE selalu 25200 dan MAGISK_VER selalu
-v25.2. Tolong jangan gunakan kedua variabel ini untuk menentukan apakah itu
-berjalan di KernelSU atau tidak.
+Di KernelSU, MAGISK_VER_CODE selalu 25200 dan MAGISK_VER selalu v25.2. Tolong
+jangan gunakan kedua variabel ini untuk menentukan apakah itu berjalan di
+KernelSU atau tidak.
 
 <!-- /warning -->
 

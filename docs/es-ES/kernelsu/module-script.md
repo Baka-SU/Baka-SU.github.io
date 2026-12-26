@@ -154,10 +154,9 @@ El `default` de cada parámetro debe cumplir sus propias restricciones. Si
 
 <!-- warning -->
 
-No hay ninguna comprobación de formato para los valores `string`.
-Cada valor se pasa entre comillas simples, por lo que el shell que inicia
-`action.sh` nunca lo expande, pero `action.sh` debe igualmente validarlo y
-entrecomillarlo al usarlo.
+No hay ninguna comprobación de formato para los valores `string`. Cada valor se
+pasa entre comillas simples, por lo que el shell que inicia `action.sh` nunca lo
+expande, pero `action.sh` debe igualmente validarlo y entrecomillarlo al usarlo.
 
 <!-- /warning -->
 

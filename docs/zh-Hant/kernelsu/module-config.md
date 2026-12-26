@@ -151,7 +151,7 @@ ksud module config delete manage.su_compat
 
 僅支援預定義功能
 
-僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的
-KernelSU 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。
+僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的 KernelSU
+內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。
 
 <!-- /warning -->

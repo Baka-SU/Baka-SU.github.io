@@ -47,8 +47,7 @@ KernelSU 3.3.0 では、`x86_64` 向けの新しい公式メカニズムとし�
 
 セキュリティ警告
 
-この 2 つの方法のいずれかを使うことは、speculative execution
-脆弱性への対策を意図的に回避または弱めることを意味します。
+この 2 つの方法のいずれかを使うことは、speculative execution 脆弱性への対策を意図的に回避または弱めることを意味します。
 
 これにより、system call に対する間接分岐の攻撃面が再び開かれます。**本番サーバーや、厳格な side-channel
 セキュリティが重要なシステムでは、これら 2 つの方法のいずれも使わないでください。** これらの方法は、特定のハードウェア脆弱性対策よりも KernelSU
@@ -58,7 +57,6 @@ KernelSU 3.3.0 では、`x86_64` 向けの新しい公式メカニズムとし�
 
 以下からカーネルバージョンに一致するパッチを選んで適用してください。これらのパッチは `X86_FEATURE_INDIRECT_SAFE`
 という機能を作成し、カーネルコマンドライン `syscall_hardening=off` で有効化できます。
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

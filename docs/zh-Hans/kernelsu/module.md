@@ -15,9 +15,8 @@ KernelSU 的模块运作机制与 Magisk 几乎是一样的，如果你熟悉 Ma
 
 仅修改系统文件需要 METAMODULE
 
-KernelSU 使用 [metamodule](/kernelsu/metamodule)
-架构来挂载 `system` 目录。**只有当您的模块需要修改 `/system` 文件**（通过 `system` 目录）时，才需要安装
-metamodule（例如
+KernelSU 使用 [metamodule](/kernelsu/metamodule) 架构来挂载 `system` 目录。**只有当您的模块需要修改
+`/system` 文件**（通过 `system` 目录）时，才需要安装 metamodule（例如
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases)）。其他模块功能如脚本、sepolicy
 规则和 system.prop 无需 metamodule 即可工作。
 
@@ -62,7 +61,8 @@ BusyBox，你必须使用完整路径调用可执行文件。
 
 与 Magisk 的差异
 
-KernelSU 的 BusyBox 现在直接使用 Magisk 项目编译的二进制文件。**感谢 Magisk！** 两者的 BusyBox 完全相同，因此你不必担心脚本在 Magisk 和 KernelSU 之间的兼容性问题。
+KernelSU 的 BusyBox 现在直接使用 Magisk 项目编译的二进制文件。**感谢 Magisk！** 两者的 BusyBox
+完全相同，因此你不必担心脚本在 Magisk 和 KernelSU 之间的兼容性问题。
 
 <!-- /tip -->
 
@@ -183,8 +183,7 @@ webuiIcon=<path> (可选)
 
 与 Magisk 的差异
 
-你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在
-KernelSU，这个值会被设置为 `true`。
+你可以通过环境变量 `KSU` 来判断脚本是运行在 KernelSU 还是 Magisk 中，如果运行在 KernelSU，这个值会被设置为 `true`。
 
 <!-- /tip -->
 
@@ -192,9 +191,8 @@ KernelSU，这个值会被设置为 `true`。
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -250,6 +248,9 @@ mount)，二者实现方式有着巨大的差异，但最终的目标实际上�
 
 <!-- /tip -->
 
+For more on how KernelSU handles mounting, see the [Metamodule
+Guide](/kernelsu/metamodule).
+
 ### system.prop
 
 这个文件的格式与 `build.prop` 完全相同：每一行都是 `[key]=[value]` 的形式。
@@ -304,8 +305,8 @@ KernelSU 提供了一种将自定义 Android Init RC 指令注入系统 `init.rc
 
 全局 initrc 文件需要可执行权限
 
-与模块 `initrc/` 目录不同，`/data/adb/initrc.d/`
-中的文件**必须设置可执行权限**才会被包含。不具有可执行权限的 `.rc` 文件会被静默跳过。
+与模块 `initrc/` 目录不同，`/data/adb/initrc.d/` 中的文件**必须设置可执行权限**才会被包含。不具有可执行权限的 `.rc`
+文件会被静默跳过。
 
 <!-- /warning -->
 

@@ -1,23 +1,24 @@
 ---
-sidebar: { "label": "安装", "order": 0, "group": "Get started", "collapsed": false }
+description: "Choose the right BakaSU Manager APK for your device, compare LKM and AnyKernel3 installation methods, and learn how to patch boot.img manually."
+sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
 ---
 
 # 安装 BakaSU {#install}
 
 <!-- tip -->
 
-我们默认你已经拥有一定的刷机基础能力，和基本的救砖知识，所以这一部分的文档并不会写得很详细
+我们默认你已经拥有一定的刷机基础能力，和基本的救砖知识，所以这一部分的文档并不会写得很详细。
 
 <!-- /tip -->
 
-## 下载管理器 {#Get-manager}
+## 获取管理器 {#Get-manager}
 
 最新的Release Manager版本：[![Latest
 release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
 
 <!-- tip -->
 
-当然，你也可以通过[`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
+除此之外，你也可以通过[`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
 或者
 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main)来获取目前仍在开发中的管理器。
 
@@ -27,7 +28,7 @@ release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&lo
 
 <!-- warning -->
 
-除**main**分支外其他分支均为测试分支，除非你受到要求，否则在使用这些分支时不要进行任何反馈
+除**main**分支外其他分支均为测试分支，除非你受到要求，否则在使用这些分支时不要进行任何反馈。
 
 <!-- /warning -->
 
@@ -35,7 +36,7 @@ release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&lo
 
 BakaSU 的管理器文件有如下注意事项：
 
-- `arm64`(without `wear`) is recommended for **most devices**.
+- 对于**大多数设备**，建议使用 `arm64`（不含 `wear` 标记）。
 - `-wear`适用于可穿戴设备(Wear OS)。请勿在非可穿戴设备上使用`-wear`版本。
 - `universal`是 universal APK，兼容所有支持架构的包。但是，它的文件大小比架构特定的包要大很多，因此建议使用架构特定的包。
 
@@ -47,15 +48,14 @@ BakaSU 提供了以下两种安装方式：
 
 <!-- tip -->
 
-这一部分已转移至[该页面](./install/gki.md#lkm)
+这一部分已转移至[该页面](./install/gki.md#lkm)。
 
 <!-- /tip -->
 
 ### GKI2/GKI1/非GKI内核（AnyKernel3）安装 {#builtin}
 
-Although the BakaSU Manager has a built-in `AnyKernel3` installation method,
-this option will not be displayed if the Manager does **NOT** have ROOT access.
-You may need to perform the following steps to enable it
+尽管 BakaSU Manager 内置了 `AnyKernel3` 安装方式，但如果该管理器**未**获得 ROOT
+权限，此选项将不会显示。您可能需要执行以下步骤来启用它
 
 1. 通过 LKM 安装获取root后再进行刷入 AnyKernel3 包。
 
@@ -65,7 +65,7 @@ You may need to perform the following steps to enable it
 
 <!-- info title -->
 
-Note
+提示
 
 这一部分取自 [KernelSU官方文档](https://kernelsu.org)
 
@@ -79,9 +79,8 @@ Magisk 官方提供的 `magiskboot` 只能运行在 Android/Linux 设备上，�
 
 ##### 准备
 
-1. Get your device's stock `boot.img`. You can get it from your device
-   manufacturers. You may need
-   [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
+1. 获取您设备原厂的 `boot.img` 文件。您可以从设备制造商处获取该文件。在此过程中，您可能需要用到
+   [payload-dumper-go](https://github.com/ssut/payload-dumper-go)。
 2. 解压 AnyKernel3 压缩包并获取 `Image` 文件，该文件即为 KernelSU 的内核文件。
 
 ##### 在 Android 设备上使用 magiskboot {#using-magiskboot-on-Android-devices}
@@ -105,7 +104,7 @@ Magisk 官方提供的 `magiskboot` 只能运行在 Android/Linux 设备上，�
    [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
    下载适合你操作系统的 `magiskboot` 二进制文件。
 2. 在你的 PC 上准备好设备原厂的 `boot.img` 和 KernelSU 的` Image`。
-3. 执行 `chmod +x magiskboot`
+3. 执行 `chmod +x magiskboot`。
 4. 在你的计算机合适的目录中执行 `./magiskboot unpack boot.img` 来解包 `boot.img`, 你会得到一个 `kernel`
    文件，这个文件是你设备原厂的 kernel。
 5. 使用 `Image` 替换 `kernel`: `mv -f Image kernel`。

@@ -86,10 +86,10 @@ ambiente são herdadas para os subprocesso.
 
 DIFERENÇAS COM MAGISK
 
-O BusyBox do KernelSU agora está usando o arquivo
-binário compilado diretamente do projeto Magisk. **Obrigado ao Magisk!**
-Portanto, você não precisa se preocupar com problemas de compatibilidade entre
-scripts BusyBox no Magisk e KernelSU porque eles são exatamente iguais!
+O BusyBox do KernelSU agora está usando o arquivo binário compilado diretamente
+do projeto Magisk. **Obrigado ao Magisk!** Portanto, você não precisa se
+preocupar com problemas de compatibilidade entre scripts BusyBox no Magisk e
+KernelSU porque eles são exatamente iguais!
 
 <!-- /tip -->
 
@@ -158,11 +158,11 @@ abaixo:
 
 DIFERENÇAS COM MAGISK
 
-O KernelSU não possui suporte integrado para o
-Zygisk, portanto não há conteúdo relacionado ao Zygisk no módulo. No entanto,
-você pode usar [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) para suportar
-módulos Zygisk. Neste caso, o conteúdo do módulo Zygisk é idêntico ao suportado
-pelo Magisk.
+O KernelSU não possui suporte integrado para o Zygisk, portanto não há conteúdo
+relacionado ao Zygisk no módulo. No entanto, você pode usar
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) para suportar módulos
+Zygisk. Neste caso, o conteúdo do módulo Zygisk é idêntico ao suportado pelo
+Magisk.
 
 <!-- /tip -->
 
@@ -205,9 +205,8 @@ webuiIcon=<path> (opcional)
 
 DESCRIÇÃO DINÂMICA
 
-O campo `description` pode ser substituído
-dinamicamente em tempo de execução usando o sistema de configuração de módulos.
-Veja [Substituindo a Descrição do
+O campo `description` pode ser substituído dinamicamente em tempo de execução
+usando o sistema de configuração de módulos. Veja [Substituindo a Descrição do
 Módulo](/kernelsu/module-config#overriding-module-description) para detalhes.
 
 <!-- /tip -->
@@ -229,9 +228,9 @@ scripts.
 
 DIFERENÇAS COM MAGISK
 
-Você pode usar a variável de ambiente `KSU` para
-determinar se um script está sendo executado no KernelSU ou Magisk. Se estiver
-executando no KernelSU, esse valor será definido como `true`.
+Você pode usar a variável de ambiente `KSU` para determinar se um script está
+sendo executado no KernelSU ou Magisk. Se estiver executando no KernelSU, esse
+valor será definido como `true`.
 
 <!-- /tip -->
 
@@ -239,9 +238,8 @@ executando no KernelSU, esse valor será definido como `true`.
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -306,11 +304,11 @@ substituídos por diretórios vazios.
 
 DIFERENÇAS COM MAGISK
 
-O mecanismo sem sistema do KernelSU é implementado
-através do OverlayFS do kernel, enquanto o Magisk atualmente usa montagem mágica
-(montagem de ligação). Os dois métodos de implementação têm diferenças
-significativas, mas o objetivo final é o mesmo: modificar os arquivos `/system`
-sem modificar fisicamente a partição `/system`.
+O mecanismo sem sistema do KernelSU é implementado através do OverlayFS do
+kernel, enquanto o Magisk atualmente usa montagem mágica (montagem de ligação).
+Os dois métodos de implementação têm diferenças significativas, mas o objetivo
+final é o mesmo: modificar os arquivos `/system` sem modificar fisicamente a
+partição `/system`.
 
 <!-- /tip -->
 
@@ -385,10 +383,9 @@ diretório global:
 
 Arquivos initrc gerais requerem permissão de execução
 
-Diferente do
-diretório `initrc/` do módulo, arquivos em `/data/adb/initrc.d/` **devem ter
-permissões de execução** para serem incluídos. Arquivos `.rc` não executáveis
-serão ignorados silenciosamente.
+Diferente do diretório `initrc/` do módulo, arquivos em `/data/adb/initrc.d/`
+**devem ter permissões de execução** para serem incluídos. Arquivos `.rc` não
+executáveis serão ignorados silenciosamente.
 
 <!-- /warning -->
 
@@ -581,12 +578,9 @@ module.zip
 │
 ```
 
-<!-- warning title -->
+<!-- warning -->
 
 AVISO
-
-O módulo KernelSU **NÃO** é compatível para instalação no
-Recovery personalizado!
 
 <!-- /warning -->
 
@@ -645,13 +639,9 @@ Modo Autônomo ativado. As seguintes variáveis ​​e funções estão dispon�
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-<!-- warning title -->
+<!-- warning -->
 
 AVISO
-
-No KernelSU, `MAGISK_VER_CODE` é sempre `25200` e `MAGISK_VER`
-é sempre `v25.2`. Por favor, não use essas duas variáveis ​​para determinar se
-ele está sendo executado no KernelSU ou não.
 
 <!-- /warning -->
 

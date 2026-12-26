@@ -59,9 +59,9 @@ memungkinkan Anda melewati syscall hardening khusus ini.
 
 PERINGATAN KEAMANAN
 
-Dengan menggunakan salah satu dari dua solusi
-ini, Anda secara sengaja melewati atau melemahkan mekanisme mitigasi yang
-dirancang untuk melindungi dari kerentanan speculative execution.
+Dengan menggunakan salah satu dari dua solusi ini, Anda secara sengaja melewati
+atau melemahkan mekanisme mitigasi yang dirancang untuk melindungi dari
+kerentanan speculative execution.
 
 Ini kembali membuka permukaan serangan indirect branch untuk system call.
 **Jangan gunakan salah satu dari dua solusi ini jika Anda menjalankan server
@@ -75,7 +75,6 @@ keras tertentu ini.
 Pilih dan terapkan patch yang sesuai dengan versi kernel Anda di bawah ini.
 Patch ini membuat fitur bernama `X86_FEATURE_INDIRECT_SAFE` dan dapat diaktifkan
 menggunakan parameter kernel cmdline `syscall_hardening=off`.
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

@@ -17,13 +17,13 @@ KernelSU का मॉड्यूल मैकेनिज़्म लगभ�
 
 METAMODULE सिर्फ़ सिस्टम फ़ाइलों में बदलाव के लिए ज़रूरी है
 
-KernelSU
-`system` डायरेक्टरी को माउंट करने के लिए [metamodule](/kernelsu/metamodule)
-आर्किटेक्चर इस्तेमाल करता है। **सिर्फ़ तब, जब आपके मॉड्यूल को `/system` की
-फ़ाइलों में बदलाव करना हो** (`system` डायरेक्टरी के ज़रिए), आपको कोई metamodule
-(जैसे [meta-overlayfs](https://github.com/tiann/KernelSU/releases)) इंस्टॉल करना
-होगा। मॉड्यूल के बाक़ी फ़ीचर, जैसे स्क्रिप्ट, sepolicy नियम और system.prop,
-metamodule के बिना भी काम करते हैं।
+KernelSU `system` डायरेक्टरी को माउंट करने के लिए
+[metamodule](/kernelsu/metamodule) आर्किटेक्चर इस्तेमाल करता है। **सिर्फ़ तब, जब
+आपके मॉड्यूल को `/system` की फ़ाइलों में बदलाव करना हो** (`system` डायरेक्टरी के
+ज़रिए), आपको कोई metamodule (जैसे
+[meta-overlayfs](https://github.com/tiann/KernelSU/releases)) इंस्टॉल करना होगा।
+मॉड्यूल के बाक़ी फ़ीचर, जैसे स्क्रिप्ट, sepolicy नियम और system.prop, metamodule
+के बिना भी काम करते हैं।
 
 <!-- /warning -->
 
@@ -83,10 +83,10 @@ Standalone Mode चालू रखकर चलाई जाती है। Th
 
 MAGISK से अंतर
 
-KernelSU का BusyBox अब सीधे Magisk प्रोजेक्ट से compile
-की गई binary फ़ाइल इस्तेमाल कर रहा है। **Magisk का शुक्रिया!** इसलिए आपको Magisk
-और KernelSU में BusyBox स्क्रिप्ट की compatibility समस्याओं की चिंता करने की
-ज़रूरत नहीं है, क्योंकि दोनों बिलकुल एक जैसे हैं!
+KernelSU का BusyBox अब सीधे Magisk प्रोजेक्ट से compile की गई binary फ़ाइल
+इस्तेमाल कर रहा है। **Magisk का शुक्रिया!** इसलिए आपको Magisk और KernelSU में
+BusyBox स्क्रिप्ट की compatibility समस्याओं की चिंता करने की ज़रूरत नहीं है,
+क्योंकि दोनों बिलकुल एक जैसे हैं!
 
 <!-- /tip -->
 
@@ -156,11 +156,10 @@ KernelSU मॉड्यूल `/data/adb/modules` में रखा गया
 
 MAGISK से अंतर
 
-KernelSU में Zygisk का बिल्ट-इन सपोर्ट नहीं है, इसलिए
-मॉड्यूल में Zygisk से जुड़ी कोई सामग्री नहीं होती। फिर भी, Zygisk मॉड्यूल सपोर्ट
-करने के लिए आप [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) इस्तेमाल कर
-सकते हैं। ऐसे में Zygisk मॉड्यूल की सामग्री ठीक वैसी ही होती है जैसी Magisk में
-सपोर्टेड है।
+KernelSU में Zygisk का बिल्ट-इन सपोर्ट नहीं है, इसलिए मॉड्यूल में Zygisk से
+जुड़ी कोई सामग्री नहीं होती। फिर भी, Zygisk मॉड्यूल सपोर्ट करने के लिए आप
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) इस्तेमाल कर सकते हैं। ऐसे
+में Zygisk मॉड्यूल की सामग्री ठीक वैसी ही होती है जैसी Magisk में सपोर्टेड है।
 
 <!-- /tip -->
 
@@ -202,9 +201,8 @@ webuiIcon=<path> (optional)
 
 डायनामिक DESCRIPTION
 
-`description` फ़ील्ड को मॉड्यूल कॉन्फ़िगरेशन सिस्टम
-की मदद से रनटाइम पर डायनामिक रूप से override किया जा सकता है। विवरण के लिए
-[मॉड्यूल का description ओवरराइड
+`description` फ़ील्ड को मॉड्यूल कॉन्फ़िगरेशन सिस्टम की मदद से रनटाइम पर डायनामिक
+रूप से override किया जा सकता है। विवरण के लिए [मॉड्यूल का description ओवरराइड
 करना](/kernelsu/module-config#overriding-module-description) देखें।
 
 <!-- /tip -->
@@ -226,9 +224,9 @@ webuiIcon=<path> (optional)
 
 MAGISK से अंतर
 
-कोई स्क्रिप्ट KernelSU में चल रही है या Magisk में, यह
-पता करने के लिए आप environment variable `KSU` इस्तेमाल कर सकते हैं। KernelSU में
-चलने पर इसकी वैल्यू `true` सेट होगी।
+कोई स्क्रिप्ट KernelSU में चल रही है या Magisk में, यह पता करने के लिए आप
+environment variable `KSU` इस्तेमाल कर सकते हैं। KernelSU में चलने पर इसकी
+वैल्यू `true` सेट होगी।
 
 <!-- /tip -->
 
@@ -236,9 +234,8 @@ MAGISK से अंतर
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -252,21 +249,11 @@ will be set to `true`.
 2. सिस्टम की संबंधित डायरेक्टरी में मौजूद फ़ोल्डरों जैसे ही नाम वाले फ़ोल्डर इस
    डायरेक्टरी के फ़ोल्डरों के साथ merge हो जाएँगे।
 
-<!-- tip title -->
-
 METAMODULE की ज़रूरत
 
-`system` डायरेक्टरी तभी माउंट होती है जब आपने
-माउंटिंग की सुविधा देने वाला कोई metamodule (जैसे `meta-overlayfs`) इंस्टॉल किया
-हो। मॉड्यूल कैसे माउंट होंगे, यह metamodule ही संभालता है। ज़्यादा जानकारी के
-लिए [Metamodule गाइड]{1} देखें।
-
-<!-- /tip -->
-
-अगर आप मूल system डायरेक्टरी की कोई फ़ाइल या फ़ोल्डर डिलीट करना चाहते हैं, तो
-आपको मॉड्यूल डायरेक्टरी में `mknod filename c 0 0` से उसी फ़ाइल/फ़ोल्डर के नाम
-की एक फ़ाइल बनानी होगी। इस तरह OverlayFS सिस्टम इस फ़ाइल को अपने-आप "whiteout"
-कर देगा, मानो उसे डिलीट कर दिया गया हो (/system पार्टीशन असल में नहीं बदलता)।
+`system` डायरेक्टरी तभी माउंट होती है जब आपने माउंटिंग की सुविधा देने वाला कोई
+metamodule (जैसे `meta-overlayfs`) इंस्टॉल किया हो। मॉड्यूल कैसे माउंट होंगे, यह
+metamodule ही संभालता है। ज़्यादा जानकारी के लिए [Metamodule गाइड]{1} देखें।
 
 ```sh
 REMOVE="
@@ -274,6 +261,11 @@ REMOVE="
 /system/app/Bloatware
 "
 ```
+
+अगर आप मूल system डायरेक्टरी की कोई फ़ाइल या फ़ोल्डर डिलीट करना चाहते हैं, तो
+आपको मॉड्यूल डायरेक्टरी में `mknod filename c 0 0` से उसी फ़ाइल/फ़ोल्डर के नाम
+की एक फ़ाइल बनानी होगी। इस तरह OverlayFS सिस्टम इस फ़ाइल को अपने-आप "whiteout"
+कर देगा, मानो उसे डिलीट कर दिया गया हो (/system पार्टीशन असल में नहीं बदलता)।
 
 हटाने का काम करने के लिए आप `customize.sh` में `REMOVE` नाम का एक variable भी
 declare कर सकते हैं, जिसमें डायरेक्टरी की सूची हो; KernelSU मॉड्यूल की संबंधित
@@ -283,18 +275,20 @@ declare कर सकते हैं, जिसमें डायरेक्�
 `mknod $MODPATH/system/app/Bloatware c 0 0` चलाएगी; मॉड्यूल के लागू होने के बाद
 `/system/app/YouTube` और `/system/app/Bloatware` हट जाएँगे।
 
-अगर आप सिस्टम की किसी डायरेक्टरी को replace करना चाहते हैं, तो आपको अपनी मॉड्यूल
-डायरेक्टरी में उसी path वाली एक डायरेक्टरी बनानी होगी, और फिर उस डायरेक्टरी पर
-`setfattr -n trusted.overlay.opaque -v y <TARGET>` से attribute सेट करना होगा।
-इस तरह OverlayFS सिस्टम अपने-आप सिस्टम की संबंधित डायरेक्टरी को replace कर देगा
-(/system पार्टीशन को बदले बिना)।
-
 ```sh
 REPLACE="
 /system/app/YouTube
 /system/app/Bloatware
 "
 ```
+
+अगर आप सिस्टम की किसी डायरेक्टरी को replace करना चाहते हैं, तो आपको अपनी मॉड्यूल
+डायरेक्टरी में उसी path वाली एक डायरेक्टरी बनानी होगी, और फिर उस डायरेक्टरी पर
+`setfattr -n trusted.overlay.opaque -v y <TARGET>` से attribute सेट करना होगा।
+इस तरह OverlayFS सिस्टम अपने-आप सिस्टम की संबंधित डायरेक्टरी को replace कर देगा
+(/system पार्टीशन को बदले बिना)।
+
+<!-- tip title -->
 
 आप अपनी `customize.sh` फ़ाइल में `REPLACE` नाम का एक variable declare कर सकते
 हैं, जिसमें replace की जाने वाली डायरेक्टरी की सूची हो; KernelSU आपकी मॉड्यूल
@@ -307,20 +301,9 @@ REPLACE="
 मॉड्यूल के लागू होने के बाद `/system/app/YouTube` और `/system/app/Bloatware`
 ख़ाली डायरेक्टरी से replace हो जाएँगी।
 
-<!-- tip title -->
+<!-- /tip -->
 
 MAGISK से अंतर
-
-KernelSU एक [metamodule
-आर्किटेक्चर](/kernelsu/metamodule) इस्तेमाल करता है, जिसमें माउंटिंग का काम प्लग
-करने योग्य metamodule को सौंपा जाता है। आधिकारिक `meta-overlayfs` metamodule
-systemless बदलावों के लिए kernel का OverlayFS इस्तेमाल करता है, जबकि Magisk अपने
-कोर में ही बना हुआ magic mount (bind mount) इस्तेमाल करता है। दोनों का मक़सद एक
-ही है: `/system` पार्टीशन को भौतिक रूप से बदले बिना `/system` की फ़ाइलों में
-बदलाव करना। KernelSU का तरीक़ा ज़्यादा flexibility देता है और detection surface
-को कम करता है।
-
-<!-- /tip -->
 
 ### system.prop
 
@@ -588,8 +571,7 @@ module.zip
 
 <!-- warning -->
 
-KernelSU मॉड्यूल को custom Recovery में इंस्टॉल **नहीं** किया जा
-सकता!
+KernelSU मॉड्यूल को custom Recovery में इंस्टॉल **नहीं** किया जा सकता!
 
 <!-- /warning -->
 
@@ -646,8 +628,8 @@ permissions/secontext सेट करने हों।
 
 <!-- warning -->
 
-KernelSU में `MAGISK_VER_CODE` हमेशा `25200` होता है और `MAGISK_VER`
-हमेशा `v25.2`। कृपया इन दोनों variables का इस्तेमाल यह तय करने के लिए न करें कि
+KernelSU में `MAGISK_VER_CODE` हमेशा `25200` होता है और `MAGISK_VER` हमेशा
+`v25.2`। कृपया इन दोनों variables का इस्तेमाल यह तय करने के लिए न करें कि
 KernelSU चल रहा है या नहीं।
 
 <!-- /warning -->

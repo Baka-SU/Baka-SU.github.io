@@ -1,4 +1,5 @@
 ---
+description: "BakaSU is a KernelSU-based Android root solution with enhanced support for non-GKI kernels, minimal hooks, and a choice of root managers."
 layout: home
 
 hero:

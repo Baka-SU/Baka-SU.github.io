@@ -29,18 +29,15 @@ interface web é a seguinte:
     `-- index.html
 ```
 
-<!-- warning title -->
+<!-- warning -->
 
 AVISO
 
-Ao instalar o módulo, KernelSU definirá automaticamente as
-permissões e o contexto do SELinux deste diretório. Se você não sabe o que está
-fazendo, não defina você mesmo as permissões deste diretório!
-
 <!-- /warning -->
 
-Se sua página contém CSS e JavaScript, você também precisa colocá-la neste
-diretório.
+Ao instalar o módulo, KernelSU definirá automaticamente as permissões e o
+contexto do SELinux deste diretório. Se você não sabe o que está fazendo, não
+defina você mesmo as permissões deste diretório!
 
 ## API JavaScript
 

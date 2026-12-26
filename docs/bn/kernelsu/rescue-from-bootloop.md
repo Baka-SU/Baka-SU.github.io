@@ -70,12 +70,12 @@ Safe Mode-এ ঢোকার পর KernelSU ম্যানেজারের 
 
 <!-- warning -->
 
-KernelSU kernel মডিউল initialization-এর সময় (LKM মোডে kernel যখন
-init প্রসেস চালায় তখন এটি লোড হয়) volume key listener রেজিস্টার করে, এবং
-`on_post_fs_data` ধাপে (boot animation-এর আগে) সেটি আনরেজিস্টার করে দেয়। তাই
-আপনাকে সময়টা ঠিকমতো ধরতে হবে এবং প্রথম boot স্ক্রিনের পর দ্রুত তিনবার Volume
-down বাটন চাপতে হবে। ডিভাইস খুব দ্রুত boot হলে বা সময়মতো চাপতে না পারলে Safe
-Mode চালু না-ও হতে পারে।
+KernelSU kernel মডিউল initialization-এর সময় (LKM মোডে kernel যখন init প্রসেস
+চালায় তখন এটি লোড হয়) volume key listener রেজিস্টার করে, এবং `on_post_fs_data`
+ধাপে (boot animation-এর আগে) সেটি আনরেজিস্টার করে দেয়। তাই আপনাকে সময়টা ঠিকমতো
+ধরতে হবে এবং প্রথম boot স্ক্রিনের পর দ্রুত তিনবার Volume down বাটন চাপতে হবে।
+ডিভাইস খুব দ্রুত boot হলে বা সময়মতো চাপতে না পারলে Safe Mode চালু না-ও হতে
+পারে।
 
 মডিউলটি যদি initrc-তে এমন অসংগত কোড লিখে থাকে যার কারণে ডিভাইস boot হতে পারছে
 না, তাহলে Safe Mode-এও সেই কোড চলবে।
@@ -94,8 +94,8 @@ Safe Mode দিয়ে সমস্যার সমাধান না হল
 
 <!-- tip -->
 
-`metadata` ও `data` পার্টিশন মাউন্ট করার পর Recovery মোডে
-`/data/adb/ksud` কমান্ড চালিয়ে মডিউল ম্যানেজ করতে পারবেন।
+`metadata` ও `data` পার্টিশন মাউন্ট করার পর Recovery মোডে `/data/adb/ksud`
+কমান্ড চালিয়ে মডিউল ম্যানেজ করতে পারবেন।
 
 GKI ডিভাইসগুলো যেহেতু একই `init` শেয়ার করে, তাই Recovery মোডেও KernelSU kernel
 মডিউল লোড হবে, এবং `ksud`-এর বেশিরভাগ ফিচার (যেমন feature সেট করা) আপনি

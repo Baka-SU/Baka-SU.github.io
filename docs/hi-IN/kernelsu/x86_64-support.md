@@ -55,9 +55,9 @@ syscall hardening को बायपास करने दे।
 
 सुरक्षा चेतावनी
 
-इन दोनों में से कोई भी समाधान इस्तेमाल करके आप
-जानबूझकर उस mitigation को बायपास या कमज़ोर कर रहे हैं, जिसे speculative
-execution की कमज़ोरियों (vulnerabilities) से बचाने के लिए बनाया गया है।
+इन दोनों में से कोई भी समाधान इस्तेमाल करके आप जानबूझकर उस mitigation को बायपास
+या कमज़ोर कर रहे हैं, जिसे speculative execution की कमज़ोरियों (vulnerabilities)
+से बचाने के लिए बनाया गया है।
 
 इससे system call के लिए indirect branch का attack surface दोबारा खुल जाता है।
 **अगर आप कोई production सर्वर या ऐसा सिस्टम चला रहे हैं जहाँ सख्त side-channel
@@ -70,7 +70,6 @@ execution की कमज़ोरियों (vulnerabilities) से बच�
 नीचे से अपने kernel वर्शन से मेल खाने वाले पैच चुनें और लागू करें। ये पैच
 `X86_FEATURE_INDIRECT_SAFE` नाम का एक फ़ीचर बनाते हैं, जिसे kernel cmdline
 `syscall_hardening=off` से चालू किया जा सकता है।
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

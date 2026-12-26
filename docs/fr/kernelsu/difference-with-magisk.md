@@ -9,7 +9,7 @@ KernelSU and Magisk modules share a common format, but the two systems handle
 installation, mounting, and startup differently. If you want your module to work
 with both, account for the differences below.
 
-## Similarities {#similarities}
+## Similitudes {#similarities}
 
 - **Module format**: Both package modules as ZIP files with nearly identical
   layouts.
@@ -24,7 +24,7 @@ with both, account for the differences below.
 - Both use the same `sepolicy.rule` format.
 - **BusyBox**: Both run scripts in BusyBox's standalone mode.
 
-## Differences {#differences}
+## Différences {#differences}
 
 To tell which system is running your module, check the `KSU` environment
 variable. KernelSU sets it to `true` in module scripts, including

@@ -15,9 +15,8 @@ KernelSU 的模組運作機制與 Magisk 幾乎相同，如果您熟悉 Magisk �
 
 METAMODULE 僅在修改系統檔案時需要
 
-KernelSU 使用
-[metamodule](/kernelsu/metamodule) 架構來掛載 `system` 目錄。**僅當您的模組需要修改 `/system`
-檔案時**(透過 `system` 目錄)，您才需要安裝 metamodule(如
+KernelSU 使用 [metamodule](/kernelsu/metamodule) 架構來掛載 `system` 目錄。**僅當您的模組需要修改
+`/system` 檔案時**(透過 `system` 目錄)，您才需要安裝 metamodule(如
 [meta-overlayfs](https://github.com/tiann/KernelSU/releases))。其他模組功能如腳本、sepolicy
 規則和 system.prop 無需 metamodule 即可運作。
 
@@ -61,8 +60,8 @@ BusyBox，您必須使用完整路徑呼叫可執行檔。
 
 與 Magisk 的差異
 
-KernelSU 的 BusyBox 現在是直接使用 Magisk 專案編譯的二進位檔案，**感謝 Magisk！**
-因此，您完全不必擔心 BusyBox 腳本與在 Magisk 和 KernelSU 之間的相容性問題，因為它們完全相同！
+KernelSU 的 BusyBox 現在是直接使用 Magisk 專案編譯的二進位檔案，**感謝 Magisk！** 因此，您完全不必擔心 BusyBox
+腳本與在 Magisk 和 KernelSU 之間的相容性問題，因為它們完全相同！
 
 <!-- /tip -->
 
@@ -179,8 +178,7 @@ webuiIcon=<path> (optional)
 
 與 Magisk 的差異
 
-您可以透過環境變數 `KSU` 來判斷腳本是執行在 KernelSU 還是 Magisk 中，如果執行在
-KernelSU，這個值會被設為 `true`。
+您可以透過環境變數 `KSU` 來判斷腳本是執行在 KernelSU 還是 Magisk 中，如果執行在 KernelSU，這個值會被設為 `true`。
 
 <!-- /tip -->
 
@@ -188,9 +186,8 @@ KernelSU，這個值會被設為 `true`。
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -246,6 +243,9 @@ mount)，兩者的實作方式有很大的差別，但最終的目標是一致�
 
 <!-- /tip -->
 
+For more on how KernelSU handles mounting, see the [Metamodule
+Guide](/kernelsu/metamodule).
+
 ### system.prop
 
 這個檔案的格式與 `build.prop` 完全相同：每一行都是由 `[key]=[value]` 組成。
@@ -300,8 +300,8 @@ Android 服務、設定屬性觸發器或執行其他 Init 語言操作。
 
 全域 initrc 檔案需要可執行權限
 
-與模組 `initrc/` 目錄不同，`/data/adb/initrc.d/`
-中的檔案**必須設定可執行權限**才會被包含。不具有可執行權限的 `.rc` 檔案會被靜默跳過。
+與模組 `initrc/` 目錄不同，`/data/adb/initrc.d/` 中的檔案**必須設定可執行權限**才會被包含。不具有可執行權限的 `.rc`
+檔案會被靜默跳過。
 
 <!-- /warning -->
 
@@ -480,11 +480,9 @@ module.zip
 │
 ```
 
-<!-- warning title -->
+<!-- warning -->
 
 警告
-
-KernelSU 模組不支援在 Recovery 中安裝！！
 
 <!-- /warning -->
 
@@ -521,12 +519,9 @@ KernelSU 模組不支援在 Recovery 中安裝！！
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-<!-- warning title -->
+<!-- warning -->
 
 警告
-
-`MAGISK_VER_CODE` 在 KernelSU 永遠為 `25200`，`MAGISK_VER` 則為
-`v25.2`，請不要透過這兩個變數來判斷是否為 KernelSU！
 
 <!-- /warning -->
 

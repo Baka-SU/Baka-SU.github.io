@@ -1,5 +1,6 @@
 ---
-sidebar: { "label": "关于 BakaSU", "order": -1, "group": false }
+description: "Learn how BakaSU manages Android root permissions at the kernel level and why the project aims to simplify builds for both older and newer kernels."
+sidebar: { "label": "About BakaSU", "order": -1, "group": false }
 ---
 
 # 关于 BakaSU

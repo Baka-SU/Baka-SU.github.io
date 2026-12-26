@@ -30,9 +30,9 @@ adalah sebagai berikut:
 
 <!-- warning -->
 
-Saat modul dipasang, KernelSU otomatis mengatur izin serta konteks
-SELinux untuk direktori ini. Jika Anda tidak paham benar apa yang dilakukan,
-jangan mengubah izin direktori ini sendiri!
+Saat modul dipasang, KernelSU otomatis mengatur izin serta konteks SELinux untuk
+direktori ini. Jika Anda tidak paham benar apa yang dilakukan, jangan mengubah
+izin direktori ini sendiri!
 
 <!-- /warning -->
 

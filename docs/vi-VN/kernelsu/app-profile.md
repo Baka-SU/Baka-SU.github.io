@@ -42,9 +42,9 @@ ADB shell và các UID từ 10000 đến 19999 đại diện cho các ứng dụ
 
 <!-- info -->
 
-Ở đây, UID được đề cập không giống với khái niệm nhiều người dùng hoặc
-hồ sơ công việc (Work profile) trong hệ thống Android. Hồ sơ công việc thực sự
-được triển khai bằng cách phân vùng phạm vi UID. Ví dụ: 10000-19999 đại diện cho
+Ở đây, UID được đề cập không giống với khái niệm nhiều người dùng hoặc hồ sơ
+công việc (Work profile) trong hệ thống Android. Hồ sơ công việc thực sự được
+triển khai bằng cách phân vùng phạm vi UID. Ví dụ: 10000-19999 đại diện cho
 người dùng chính, trong khi 110000-119999 đại diện cho hồ sơ công việc. Mỗi ứng
 dụng thông thường trong số đó đều có UID riêng.
 
@@ -77,10 +77,10 @@ mạng.
 
 Ghi chú
 
-Hồ sơ ứng dụng chỉ kiểm soát các quyền của tiến trình gốc sau khi
-sử dụng `su`; nó không kiểm soát các quyền của ứng dụng. Nếu một ứng dụng đã yêu
-cầu quyền truy cập mạng, ứng dụng đó vẫn có thể truy cập mạng ngay cả khi không
-sử dụng `su`. Việc xóa nhóm `inet` khỏi `su` chỉ ngăn `su` truy cập mạng.
+Hồ sơ ứng dụng chỉ kiểm soát các quyền của tiến trình gốc sau khi sử dụng `su`;
+nó không kiểm soát các quyền của ứng dụng. Nếu một ứng dụng đã yêu cầu quyền
+truy cập mạng, ứng dụng đó vẫn có thể truy cập mạng ngay cả khi không sử dụng
+`su`. Việc xóa nhóm `inet` khỏi `su` chỉ ngăn `su` truy cập mạng.
 
 <!-- /tip -->
 
@@ -141,35 +141,29 @@ SELinux có thể chạy ở hai chế độ chung:
 2. Chế độ thực thi (Enforcing mode): Các sự kiện từ chối được ghi lại và thực
    thi.
 
-<!-- warning title -->
+<!-- warning -->
 
 Cảnh báo
 
-Các hệ thống Android hiện đại phụ thuộc rất nhiều vào
-SELinux để đảm bảo an ninh hệ thống tổng thể. Chúng tôi khuyên bạn không nên sử
-dụng bất kỳ hệ thống tùy chỉnh nào chạy ở "chế độ cho phép" vì nó không mang lại
-lợi thế đáng kể nào so với hệ thống mở hoàn toàn.
-
 <!-- /warning -->
 
-Việc giải thích khái niệm đầy đủ về SELinux rất phức tạp và nằm ngoài phạm vi
-của tài liệu này. Trước tiên nên hiểu hoạt động của nó thông qua các tài nguyên
-sau:
+Các hệ thống Android hiện đại phụ thuộc rất nhiều vào SELinux để đảm bảo an ninh
+hệ thống tổng thể. Chúng tôi khuyên bạn không nên sử dụng bất kỳ hệ thống tùy
+chỉnh nào chạy ở "chế độ cho phép" vì nó không mang lại lợi thế đáng kể nào so
+với hệ thống mở hoàn toàn.
 
 1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
 2. [Red Hat: What Is
    SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
 3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
+Việc giải thích khái niệm đầy đủ về SELinux rất phức tạp và nằm ngoài phạm vi
+của tài liệu này. Trước tiên nên hiểu hoạt động của nó thông qua các tài nguyên
+sau:
+
 Root Profile của KernelSU cho phép tùy chỉnh ngữ cảnh SELinux của tiến trình gốc
 sau khi thực thi `su`. Các quy tắc kiểm soát truy cập cụ thể có thể được đặt cho
 bối cảnh này để cho phép kiểm soát chi tiết hơn các quyền .
-
-Trong các trường hợp điển hình, khi một ứng dụng thực thi `su`, nó sẽ chuyển quy
-trình sang miền SELinux với **quyền truy cập không hạn chế**, chẳng hạn như
-`u:r:ksu:s0`. Thông qua Root Profile, miền này có thể được chuyển sang miền tùy
-chỉnh, chẳng hạn như `u:r:app1:s0` và một loạt quy tắc có thể được xác định cho
-miền này:
 
 ```sh
 type app1
@@ -178,9 +172,11 @@ typeattribute app1 mlstrustedsubject
 allow app1 * * *
 ```
 
-Lưu ý rằng quy tắc `allow app1 * * *` chỉ được sử dụng cho mục đích minh họa.
-Trong thực tế, quy tắc này không nên được sử dụng rộng rãi vì nó không khác
-nhiều so với chế độ cho phép.
+Trong các trường hợp điển hình, khi một ứng dụng thực thi `su`, nó sẽ chuyển quy
+trình sang miền SELinux với **quyền truy cập không hạn chế**, chẳng hạn như
+`u:r:ksu:s0`. Thông qua Root Profile, miền này có thể được chuyển sang miền tùy
+chỉnh, chẳng hạn như `u:r:app1:s0` và một loạt quy tắc có thể được xác định cho
+miền này:
 
 ### Escalation
 
@@ -203,8 +199,7 @@ lần:
 
 mẹo
 
-Bạn có thể bật cờ `NO_NEW_PRIVS` trong `App Profile` tùy chỉnh của
-mình.
+Bạn có thể bật cờ `NO_NEW_PRIVS` trong `App Profile` tùy chỉnh của mình.
 
 Điều này ngăn tiến trình thoát ra và leo thang đặc quyền một lần nữa thông qua
 lệnh `su`.
@@ -214,14 +209,14 @@ vẫn có thể thoát ra bằng các cơ chế Linux khác.
 
 <!-- /tip -->
 
-## Non-Root Profile
+## Non-root profile
 
 ### Umount Modules
 
-KernelSU cung cấp một cơ chế systemless để sửa đổi các phân vùng hệ thống, đạt
-được thông qua việc gắn overlayfs. Tuy nhiên, một số ứng dụng có thể nhạy cảm
-với hành vi đó. Do đó, chúng ta có thể dỡ bỏ các mô-đun được gắn trên các ứng
-dụng này bằng cách đặt tùy chọn "umount modules".
+Even MetaModule provides a systemless mechanism to modify system
+partitions.However, some apps may be sensitive to this behavior. In this case,
+we can unload modules mounted in these apps by setting the "Umount modules"
+option.
 
 Ngoài ra, giao diện cài đặt của trình quản lý KernelSU cung cấp một công tắc cho
 "umount modules by default". Theo mặc định, công tắc này được **bật**, có nghĩa

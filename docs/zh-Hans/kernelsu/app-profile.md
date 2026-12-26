@@ -10,7 +10,7 @@ App Profile 是 KernelSU 提供的一种针对各种应用自定义其使用配�
 对授予了 root 权限（也即可以使用 `su`）的应用来说，App Profile 也可以称之为 Root Profile，它可以自定义 `su` 的
 `uid`, `gid`, `groups`, `capabilities` 以及 `SELinux` 规则，从而限制 root
 用户的权限；比如可以针对防火墙应用仅授予网络权限，而不授予文件访问权限，针对冻结类应用仅授予 shell 权限而不是直接给
-root；通过最小化权限原则**把权力关进笼子里**。
+root；通过最小化权限原则**把权力关进笼子里**
 
 对于没有被授予 root 权限的普通应用，App Profile
 可以控制内核以及模块系统对此应用的行为；比如是否需要针对此应用卸载模块造成的修改等。内核和模块系统可以通过此配置决定是否要做一些类似“隐藏痕迹”类的操作。
@@ -29,8 +29,8 @@ UID 为 0 的用户被称之为 root 用户，GID 为 0 的组被称之为 root 
 
 <!-- info -->
 
-此处的 UID 跟 Android 系统的多用户，或者说工作资料（Work Profile），不是一个概念。工作资料实际上是对 UID
-进行分片实现的，比如 10000-19999 是主用户，110000-119999 是工作资料；他们中的任何一个普通应用都拥有自己独有的 UID。
+此处的 UID 跟 Android 系统的多用户，或者说工作资料（Work Profile），不是一个概念。工作资料实际上是对 UID 进行分片实现的，比如
+10000-19999 是主用户，110000-119999 是工作资料；他们中的任何一个普通应用都拥有自己独有的 UID。
 
 <!-- /info -->
 
@@ -63,11 +63,11 @@ App Profile 仅仅是控制 root 应用使用 `su` 后的权限，它并非控�
 与应用通过 `su` 主动切换用户或者组不同，Root Profile 是在内核中强制实施的，不依赖 root 应用的自觉行为，`su`
 权限的授予完全取决于用户而非开发者。
 
-### Capabilities
+### 权能
 
-Capabilities 是 Linux 的一种分权机制。
+权能是 Linux 的一种分权机制。
 
-传统的 UNIX 系统为了执行权限检查，将进程分为两类：特权进程（其有效用户 ID 为 0，称为超级用户或 root）和非特权进程（其有效 UID
+传统的 UNIX 系统为了执行权限检查，将进程分为两类：特权进程（其有效用户 ID 为 `0`，称为超级用户或 root）和非特权进程（其有效 UID
 为非零）。特权进程会绕过所有内核权限检查，而非特权进程则根据其凭据（通常是有效 UID、有效 GID 和补充组列表）进行完整的权限检查。
 
 从 Linux 2.2 开始，Linux 将传统上与超级用户关联的特权分解为独立的单元，称为
@@ -98,11 +98,9 @@ SELinux 是一种强大的强制性权限访问控制（MAC）机制。它按照
 SELinux 可按两种全局模式运行：
 
 1. 宽容模式：权限拒绝事件会被记录下来，但不会被强制执行。
-2. 强制模式：权限拒绝事件会被记录下来**并**强制执行。
+2. 强制模式：权限拒绝事件会被记录下来并强制执行。
 
-<!-- warning title -->
-
-警告
+<!-- warning -->
 
 现代的 Android 系统极度依赖 SELinux
 来保障整个系统的安全性，我们强烈建议您不要使用任何以“宽容模式”运行的自定义系统，因为那样与裸奔没什么区别。
@@ -111,9 +109,9 @@ SELinux 可按两种全局模式运行：
 
 SELinux 的完整概念比较复杂，我们这里不打算讲解它的具体工作方式，建议你先通过以下资料来了解其工作原理：
 
-1. [wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
-2. [Redhat:
-   what-is-selinux](https://www.redhat.com/en/topics/linux/what-is-selinux)
+1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
+2. [Red Hat: What Is
+   SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
 3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
 KernelSU 的 Root Profile 可以自定义执行 `su` 后 root 进程的 SELinux context，并且可以针对这个 context
@@ -141,26 +139,28 @@ profile 中的 UID 为 2000（ADB shell 用户的 UID）；那么此时，这个
 
 1. 第一次执行 `su`，由于 App Profile 强制生效，会正常切换到 UID 为 `2000(adb shell)` 而非 `0(root)`。
 2. 第二次执行 `su`，由于此时它 UID 是 `2000`，而你给 `2000(adb shell)` 配置了允许 root，它会获得完整的 root
-   权限！
+   权限。
 
 <!-- tip title -->
 
 提示
 
-你可以在自定义 `App Profile` 中启用 `NO_NEW_PRIVS` 标志。
+你可以在自定义 `App Profile` 中启用 `NO_NEW_PRIVS` 标志。这样可以防止该进程再次通过 `su` 命令逃逸并提升权限。
 
-这样可以防止该进程再次通过 `su` 命令逃逸并提升权限。
+但是，此标志**仅**阻止 KernelSU 为该进程提升权限，它仍然可以利用其他 Linux 机制来逃逸。
 
-但是，此标志**仅**阻止 KernelSU 为该进程提升权限，它仍然可以利用其他 Linux 机制来逃逸。 因此，请务必注意你的权限设置。
+因此，请务必注意你的权限设置。
 
 <!-- /tip -->
 
-## Non Root Profile
+## Non-root profile
 
 ### 卸载模块
 
-KernelSU 提供了一种 systemless 的方式来修改系统分区，这是通过挂载 overlayfs 来实现的。但有些情况下，App
-可能会对这种行为比较敏感；因此，我们可以通过设置“卸载模块”来卸载挂载在这些 App 上的模块。
+Even MetaModule provides a systemless mechanism to modify system
+partitions.However, some apps may be sensitive to this behavior. In this case,
+we can unload modules mounted in these apps by setting the "Umount modules"
+option.
 
 另外，KernelSU 管理器的设置界面还提供了一个“默认卸载模块”的开关，这个开关默认情况下是**开启**的，这意味着**如果不对 App
 做额外的设置**，默认情况下 KernelSU 或者某些模块会对此 App 执行卸载操作。当然，如果你不喜欢这个设置或者这个设置会影响某些

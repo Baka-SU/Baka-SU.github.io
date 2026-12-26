@@ -16,9 +16,9 @@ KernelSU のモジュール機構は、Magisk とほぼ同じです。Magisk の
 
 METAMODULE はシステムファイル変更時のみ必要
 
-KernelSU は
-[metamodule](/kernelsu/metamodule) アーキテクチャを使用して `system` ディレクトリをマウントします。**モジュールが
-`/system` ファイルを変更する必要がある場合のみ**（`system` ディレクトリ経由で）、metamodule
+KernelSU は [metamodule](/kernelsu/metamodule) アーキテクチャを使用して `system`
+ディレクトリをマウントします。**モジュールが `/system` ファイルを変更する必要がある場合のみ**（`system`
+ディレクトリ経由で）、metamodule
 ([meta-overlayfs](https://github.com/tiann/KernelSU/releases)など)
 をインストールする必要があります。スクリプト、sepolicy ルール、system.propなどの他のモジュール機能は metamodule
 なしで動作します。
@@ -68,7 +68,8 @@ KernelSU のコンテキストで実行されるすべてのシェルスクリ�
 
 Magisk との違い
 
-KernelSU の BusyBox は現在、Magisk プロジェクトから直接ビルドされたバイナリを使用しています。**Magisk に感謝します！** 両者の BusyBox はまったく同じなので、Magisk と KernelSU の間でスクリプトの互換性を心配する必要はありません。
+KernelSU の BusyBox は現在、Magisk プロジェクトから直接ビルドされたバイナリを使用しています。**Magisk に感謝します！**
+両者の BusyBox はまったく同じなので、Magisk と KernelSU の間でスクリプトの互換性を心配する必要はありません。
 
 <!-- /tip -->
 
@@ -133,9 +134,9 @@ KernelSU モジュールは、`/data/adb/modules` に配置された以下の構
 
 Magisk との違い
 
-KernelSU は Zygisk をビルトインでサポートしていないため、モジュール内に Zygisk
-に関連するコンテンツは存在しません。 しかし、[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)
-をインストールすれば Zygisk モジュールを使えます。その場合の Zygisk モジュールのコンテンツは Magisk と同じです。
+KernelSU は Zygisk をビルトインでサポートしていないため、モジュール内に Zygisk に関連するコンテンツは存在しません。
+しかし、[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) をインストールすれば Zygisk
+モジュールを使えます。その場合の Zygisk モジュールのコンテンツは Magisk と同じです。
 
 <!-- /tip -->
 
@@ -188,8 +189,8 @@ webuiIcon=<path> (optional)
 
 Magisk との違い
 
-環境変数 `KSU` を使用すると、スクリプトが KernelSU と Magisk
-どちらで実行されているかを判断できます。KernelSU で実行されている場合、この値は `true` に設定されます。
+環境変数 `KSU` を使用すると、スクリプトが KernelSU と Magisk どちらで実行されているかを判断できます。KernelSU
+で実行されている場合、この値は `true` に設定されます。
 
 <!-- /tip -->
 
@@ -197,9 +198,8 @@ Magisk との違い
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -243,6 +243,8 @@ REPLACE="
 
 REPLACE=" /system/app/YouTube /system/app/Bloatware "
 
+<!-- tip title -->
+
 このリストは、自動的に `$MODPATH/system/app/YouTube` と `$MODPATH/system/app/Bloatware`
 というディレクトリを作成し、
 `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/YouTube` と
@@ -250,13 +252,12 @@ REPLACE=" /system/app/YouTube /system/app/Bloatware "
 を実行します。モジュールが有効になると、`/system/app/YouTube` と `/system/app/Bloatware`
 は空のディレクトリに置き換えられます。
 
-<!-- tip title -->
-
 Magisk との違い
 
-KernelSU では、インストールされたメタモジュールがファイルのマウント方法を決めます。Magisk は組み込みの Magic Mount（バインドマウント）を使います。どちらも実際のパーティションを変更せずに、`/system` 内の見えるファイルを変更します。
-
 <!-- /tip -->
+
+KernelSU では、インストールされたメタモジュールがファイルのマウント方法を決めます。Magisk は組み込みの Magic
+Mount（バインドマウント）を使います。どちらも実際のパーティションを変更せずに、`/system` 内の見えるファイルを変更します。
 
 ### system.prop
 
@@ -315,9 +316,8 @@ initプロセスが `/system/etc/init/hw/init.rc`
 
 一般的な initrc ファイルには実行権限が必要です
 
-モジュールの `initrc/`
-ディレクトリとは異なり、`/data/adb/initrc.d/` 内のファイルを含めるには**実行権限が必要**です。実行不可能な `.rc`
-ファイルは静かにスキップされます。
+モジュールの `initrc/` ディレクトリとは異なり、`/data/adb/initrc.d/`
+内のファイルを含めるには**実行権限が必要**です。実行不可能な `.rc` ファイルは静かにスキップされます。
 
 <!-- /warning -->
 
@@ -499,11 +499,9 @@ module.zip
 │
 ```
 
-<!-- warning title -->
+<!-- warning -->
 
 警告
-
-KernelSU モジュールは、カスタムリカバリーからのインストールには非対応です！
 
 <!-- /warning -->
 
@@ -549,12 +547,9 @@ KernelSU モジュールは、カスタムリカバリーからのインスト�
 - `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
   install](#hot-install).
 
-<!-- warning title -->
+<!-- warning -->
 
 警告
-
-KernelSU では、MAGISK_VER_CODE は常に25200、MAGISK_VER
-は常にv25.2です。この2つの変数で KernelSU 上で動作しているかどうかを判断するのはやめてください。
 
 <!-- /warning -->
 

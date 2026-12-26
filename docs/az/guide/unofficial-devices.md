@@ -1,4 +1,5 @@
 ---
+description: "Browse community-maintained BakaSU kernel projects for GKI and non-GKI devices and learn how to submit your own project for inclusion."
 sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get started" }
 ---
 
@@ -6,11 +7,10 @@ sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get s
 
 <!-- warning -->
 
-In this page, there are kernels/projects for GKI/non-GKI devices
-supporting BakaSU maintained by other developers.
+In this page, there are kernels/projects for GKI/non-GKI devices supporting
+BakaSU maintained by other developers.
 
 <!-- /warning -->
-
 
 <!-- warning -->
 
@@ -20,14 +20,11 @@ has been reviewed by BakaSU developers. You should use it at your own risk.
 
 <!-- /warning -->
 
-
 <!-- info -->
 
-You can [submit a
-issue](https://github.com/Baka-SU/Baka-SU.github.io/issues) to the document repo
-to add devices you maintaining.
+You can [submit a issue](https://github.com/Baka-SU/Baka-SU.github.io/issues) to
+the document repo to add devices you maintaining.
 
 <!-- /info -->
-
 
 <!-- devices: repos.json -->

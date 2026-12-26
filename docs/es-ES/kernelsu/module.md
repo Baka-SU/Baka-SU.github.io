@@ -83,10 +83,10 @@ de entorno se heredan en los procesos hijo.
 
 DIFERENCIA CON MAGISK
 
-El BusyBox de KernelSU usa ahora el binario
-compilado directamente a partir del proyecto Magisk. **¡Gracias a Magisk!** Por
-lo tanto, no tienes que preocuparte por problemas de compatibilidad entre los
-scripts de BusyBox en Magisk y en KernelSU, ya que son exactamente iguales.
+El BusyBox de KernelSU usa ahora el binario compilado directamente a partir del
+proyecto Magisk. **¡Gracias a Magisk!** Por lo tanto, no tienes que preocuparte
+por problemas de compatibilidad entre los scripts de BusyBox en Magisk y en
+KernelSU, ya que son exactamente iguales.
 
 <!-- /tip -->
 
@@ -156,11 +156,11 @@ siguiente estructura:
 
 DIFERENCIA CON MAGISK
 
-KernelSU no incluye soporte integrado para Zygisk,
-por lo que el módulo no contiene nada relacionado con Zygisk. Sin embargo,
-puedes usar [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) para dar soporte
-a los módulos de Zygisk. En ese caso, el contenido del módulo de Zygisk es
-idéntico al que admite Magisk.
+KernelSU no incluye soporte integrado para Zygisk, por lo que el módulo no
+contiene nada relacionado con Zygisk. Sin embargo, puedes usar
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) para dar soporte a los
+módulos de Zygisk. En ese caso, el contenido del módulo de Zygisk es idéntico al
+que admite Magisk.
 
 <!-- /tip -->
 
@@ -201,11 +201,10 @@ webuiIcon=<path> (optional)
 
 DESCRIPCIÓN DINÁMICA
 
-El campo `description` puede sobrescribirse
-dinámicamente en tiempo de ejecución mediante el sistema de configuración de
-módulos. Consulta [Sobrescribir la descripción del
-módulo](/kernelsu/module-config#overriding-module-description) para más
-detalles.
+El campo `description` puede sobrescribirse dinámicamente en tiempo de ejecución
+mediante el sistema de configuración de módulos. Consulta [Sobrescribir la
+descripción del módulo](/kernelsu/module-config#overriding-module-description)
+para más detalles.
 
 <!-- /tip -->
 
@@ -226,9 +225,9 @@ en los scripts.
 
 DIFERENCIA CON MAGISK
 
-Puedes usar la variable de entorno `KSU` para
-determinar si un script se está ejecutando en KernelSU o en Magisk. Si se
-ejecuta en KernelSU, su valor será `true`.
+Puedes usar la variable de entorno `KSU` para determinar si un script se está
+ejecutando en KernelSU o en Magisk. Si se ejecuta en KernelSU, su valor será
+`true`.
 
 <!-- /tip -->
 
@@ -236,9 +235,8 @@ ejecuta en KernelSU, su valor será `true`.
 
 DIFFERENCE WITH KERNELSU
 
-You can use the environment variable `BAKASU`
-to determine if a script is running in BakaSU. If running in BakaSU, this value
-will be set to `true`.
+You can use the environment variable `BAKASU` to determine if a script is
+running in BakaSU. If running in BakaSU, this value will be set to `true`.
 
 <!-- /tip -->
 
@@ -254,22 +252,12 @@ sistema una vez que este haya arrancado. Esto significa que:
    correspondiente del sistema se fusionarán con las carpetas de este
    directorio.
 
-<!-- tip title -->
-
 REQUISITO DE METAMÓDULO
 
-El directorio `system` solo se monta si tienes
-instalado un metamódulo que proporcione la funcionalidad de montaje (como
-`meta-overlayfs`). El metamódulo se encarga de cómo se montan los módulos.
-Consulta la [Guía de metamódulos]{1} para más información.
-
-<!-- /tip -->
-
-Si quieres eliminar un archivo o una carpeta del directorio original del
-sistema, debes crear en el directorio del módulo un archivo con el mismo nombre
-que ese archivo o carpeta usando `mknod filename c 0 0`. De este modo, OverlayFS
-aplicará automáticamente un "whiteout" a ese archivo, como si se hubiera
-eliminado (la partición /system no se modifica realmente).
+El directorio `system` solo se monta si tienes instalado un metamódulo que
+proporcione la funcionalidad de montaje (como `meta-overlayfs`). El metamódulo
+se encarga de cómo se montan los módulos. Consulta la [Guía de metamódulos]{1}
+para más información.
 
 ```sh
 REMOVE="
@@ -277,6 +265,12 @@ REMOVE="
 /system/app/Bloatware
 "
 ```
+
+Si quieres eliminar un archivo o una carpeta del directorio original del
+sistema, debes crear en el directorio del módulo un archivo con el mismo nombre
+que ese archivo o carpeta usando `mknod filename c 0 0`. De este modo, OverlayFS
+aplicará automáticamente un "whiteout" a ese archivo, como si se hubiera
+eliminado (la partición /system no se modifica realmente).
 
 También puedes declarar en `customize.sh` una variable llamada `REMOVE` que
 contenga una lista de directorios sobre los que ejecutar operaciones de
@@ -287,18 +281,20 @@ La lista anterior ejecutará `mknod $MODPATH/system/app/YouTube c 0 0` y
 `mknod $MODPATH/system/app/Bloatware c 0 0`; `/system/app/YouTube` y
 `/system/app/Bloatware` se eliminarán cuando el módulo surta efecto.
 
-Si quieres reemplazar un directorio del sistema, debes crear un directorio con
-la misma ruta en el directorio de tu módulo y, a continuación, establecer en él
-el atributo `setfattr -n trusted.overlay.opaque -v y <TARGET>`. De este modo,
-OverlayFS reemplazará automáticamente el directorio correspondiente del sistema
-(sin modificar la partición /system).
-
 ```sh
 REPLACE="
 /system/app/YouTube
 /system/app/Bloatware
 "
 ```
+
+Si quieres reemplazar un directorio del sistema, debes crear un directorio con
+la misma ruta en el directorio de tu módulo y, a continuación, establecer en él
+el atributo `setfattr -n trusted.overlay.opaque -v y <TARGET>`. De este modo,
+OverlayFS reemplazará automáticamente el directorio correspondiente del sistema
+(sin modificar la partición /system).
+
+<!-- tip title -->
 
 Puedes declarar en tu archivo `customize.sh` una variable llamada `REPLACE` que
 incluya una lista de directorios que se van a reemplazar, y KernelSU realizará
@@ -312,20 +308,9 @@ y `$MODPATH/system/app/Bloatware`, y después ejecutará
 el módulo surta efecto, `/system/app/YouTube` y `/system/app/Bloatware` quedarán
 reemplazados por directorios vacíos.
 
-<!-- tip title -->
+<!-- /tip -->
 
 DIFERENCIA CON MAGISK
-
-KernelSU usa una [arquitectura de
-metamódulos](/kernelsu/metamodule) en la que el montaje se delega en metamódulos
-conectables. El metamódulo oficial `meta-overlayfs` usa el OverlayFS del kernel
-para las modificaciones systemless, mientras que Magisk usa magic mount (bind
-mount) integrado directamente en su núcleo. Ambos logran el mismo objetivo:
-modificar archivos de `/system` sin modificar físicamente la partición
-`/system`. El enfoque de KernelSU aporta más flexibilidad y reduce la superficie
-de detección.
-
-<!-- /tip -->
 
 ### system.prop
 
@@ -396,8 +381,7 @@ directorio global:
 
 Los archivos initrc generales requieren permiso de ejecución
 
-A
-diferencia del directorio `initrc/` de los módulos, los archivos de
+A diferencia del directorio `initrc/` de los módulos, los archivos de
 `/data/adb/initrc.d/` **deben tener permisos de ejecución** para ser incluidos.
 Los archivos `.rc` no ejecutables se omitirán sin aviso.
 
@@ -602,8 +586,8 @@ module.zip
 
 <!-- warning -->
 
-Los módulos de KernelSU **NO** son compatibles con la instalación
-desde un Recovery personalizado.
+Los módulos de KernelSU **NO** son compatibles con la instalación desde un
+Recovery personalizado.
 
 <!-- /warning -->
 
@@ -663,9 +647,9 @@ funciones:
 
 <!-- warning -->
 
-En KernelSU, `MAGISK_VER_CODE` siempre es `25200` y `MAGISK_VER`
-siempre es `v25.2`. No uses estas dos variables para determinar si se está
-ejecutando KernelSU o no.
+En KernelSU, `MAGISK_VER_CODE` siempre es `25200` y `MAGISK_VER` siempre es
+`v25.2`. No uses estas dos variables para determinar si se está ejecutando
+KernelSU o no.
 
 <!-- /warning -->
 

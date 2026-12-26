@@ -127,8 +127,8 @@ KernelSU Manager
 
 <!-- tip -->
 
-Magisk モジュール開発に精通している場合、メタモジュールをインストールすると、Magisk 互換のマウントを提供するため、モジュールは
-KernelSU でも同じように動作します。
+Magisk モジュール開発に精通している場合、メタモジュールをインストールすると、Magisk 互換のマウントを提供するため、モジュールは KernelSU
+でも同じように動作します。
 
 <!-- /tip -->
 
@@ -210,8 +210,8 @@ my_metamodule/
 
 重要な要件
 
-マウント操作を実行する際、ソース/デバイス名を `"KSU"` に**設定する必要があります**。これにより、マウントが
-KernelSU に属していることが識別されます。
+マウント操作を実行する際、ソース/デバイス名を `"KSU"` に**設定する必要があります**。これにより、マウントが KernelSU
+に属していることが識別されます。
 
 **例(正しい):**
 
@@ -275,7 +275,6 @@ done
   - `abort <msg>` - エラーを出力してインストールを終了
   - `set_perm <target> <owner> <group> <permission> [context]` - ファイルパーミッションを設定
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - 再帰的にパーミッションを設定
   - `install_module` - 組み込みモジュールインストールプロセスを呼び出す
 
 **ユースケース:**

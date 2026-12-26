@@ -56,9 +56,9 @@ bypass this specific syscall hardening.
 
 SECURITY WARNING
 
-By using either of these two solutions, you are
-intentionally bypassing or weakening a mitigation designed to protect against
-speculative execution vulnerabilities.
+By using either of these two solutions, you are intentionally bypassing or
+weakening a mitigation designed to protect against speculative execution
+vulnerabilities.
 
 This re-opens the indirect branch attack surface for system calls. **Do not use
 either solution if you are running a production server or a system where strict
@@ -68,11 +68,9 @@ hardware vulnerability mitigation.
 
 <!-- /danger -->
 
-
 Choose and apply the patches that match your kernel version below. These patches
 create a feature called `X86_FEATURE_INDIRECT_SAFE` and can be activated using
 the kernel cmdline `syscall_hardening=off`.
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec

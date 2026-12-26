@@ -1,6 +1,7 @@
 ---
+description: "Comparer l'installation de type LKM avec des versions de noyau personnalisées pour les appareils OPPO, et découvrir pourquoi les modifications apportées par OPPO au système de fichiers F2FS rendent impossible l'utilisation d'images GKI génériques."
 sidebar:
-  { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Appareils OPPO", "order": 20, "group": "Introduction", "parent": "/guide/install" }
 ---
 
 # OPPO Devices
@@ -9,11 +10,10 @@ This page covers the BakaSU installation process for OPPO devices.
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your
-current system version before flashing.
+Back up important data and prepare the stock images matching your current system
+version before flashing.
 
 <!-- /warning -->
-
 
 ## LKM Installation
 

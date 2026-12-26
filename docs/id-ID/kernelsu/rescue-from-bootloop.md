@@ -72,12 +72,12 @@ dokumentasi resmi untuk mendapatkan panduan.
 
 <!-- warning -->
 
-KernelSU mendaftarkan pendengar tombol volume selama inisialisasi
-modul kernel (dimuat saat kernel menjalankan proses init dalam mode LKM), dan
-membatalkan pendaftarannya pada tahap `on_post_fs_data` (sebelum animasi boot).
-Anda perlu memahami waktunya dan dengan cepat menekan tombol volume turun tiga
-kali setelah layar boot pertama. Jika perangkat boot dengan cepat atau
-operasinya tidak tepat waktu, safe mode mungkin tidak terpicu.
+KernelSU mendaftarkan pendengar tombol volume selama inisialisasi modul kernel
+(dimuat saat kernel menjalankan proses init dalam mode LKM), dan membatalkan
+pendaftarannya pada tahap `on_post_fs_data` (sebelum animasi boot). Anda perlu
+memahami waktunya dan dengan cepat menekan tombol volume turun tiga kali setelah
+layar boot pertama. Jika perangkat boot dengan cepat atau operasinya tidak tepat
+waktu, safe mode mungkin tidak terpicu.
 
 Jika modul menulis kode yang tidak masuk akal di initrc yang menyebabkan
 perangkat gagal boot, kode-kode ini masih akan dijalankan bahkan dalam safe
@@ -98,8 +98,8 @@ bermasalah:
 
 <!-- tip -->
 
-Setelah memasang partisi `metadata` dan `data`, Anda bisa menjalankan
-perintah `/data/adb/ksud` di bawah mode Recovery untuk mengelola modul.
+Setelah memasang partisi `metadata` dan `data`, Anda bisa menjalankan perintah
+`/data/adb/ksud` di bawah mode Recovery untuk mengelola modul.
 
 Karena perangkat GKI berbagi `init`, modul kernel KernelSU masih akan dimuat di
 bawah mode Recovery, Anda seharusnya bisa menggunakan sebagian besar fitur

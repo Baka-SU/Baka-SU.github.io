@@ -175,9 +175,9 @@ Fitur yang dikelola diekspos melalui API daftar modul sebagai field
 
 HANYA FITUR YANG DIDUKUNG
 
-Gunakan hanya nama fitur yang telah
-ditentukan sebelumnya yang tercantum di atas (`su_compat`, `kernel_umount`). Ini
-sesuai dengan fitur internal KernelSU yang sebenarnya. Menggunakan nama fitur
-lain tidak akan menyebabkan error, tetapi tidak memiliki tujuan fungsional.
+Gunakan hanya nama fitur yang telah ditentukan sebelumnya yang tercantum di atas
+(`su_compat`, `kernel_umount`). Ini sesuai dengan fitur internal KernelSU yang
+sebenarnya. Menggunakan nama fitur lain tidak akan menyebabkan error, tetapi
+tidak memiliki tujuan fungsional.
 
 <!-- /warning -->

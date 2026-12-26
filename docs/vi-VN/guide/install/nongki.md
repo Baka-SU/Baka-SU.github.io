@@ -1,30 +1,32 @@
 ---
+description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
 sidebar:
   { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Các thiết bị Không phải GKI
 
-This page covers the BakaSU installation process for Non-GKI devices.
+Trang này đề cập đến quy trình cài đặt BakaSU cho các thiết bị Không phải GKI.
 
 <!-- warning -->
 
-Non-GKI kernels are highly fragmented and require device-specific
-integration and compilation. Generic images cannot be used directly.
+Các kernel Không phải GKI bị phân mảnh ở mức độ cao và đòi hỏi quá trình tích
+hợp và biên dịch dành riêng cho từng thiết bị. Các tệp ảnh không thể được sử
+dụng trực tiếp.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-You generally need to find a bootable kernel before you can continue.
-This may be difficult on devices with incomplete or entirely unavailable source
-code.
+Bạn thông thường cần tìm một kernel có thể khởi động được trước khi bạn có thể
+tiếp tục. Việc này có thể khó khăn trên các thiết bị có mã nguồn không đầy đủ
+hoặc hoàn toàn không khả dụng.
 
 <!-- /danger -->
 
-See [Building Kernel](/guide/build) and [Manual Hooks](/guide/manual-integrate)
-for the integration workflow.
+Xem [Xây dựng Kernel](/guide/build) và [Các hook Thủ
+công](/guide/manual-integrate) để biết quy trình tích hợp.
 
-You can also look for kernels built by other developers, such as those listed
-under [Unofficial BakaSU-supported devices and
-projects](/guide/unofficial-devices).
+Bạn cũng có thể tìm các kernel được xây dựng bởi những nhà phát triển khác,
+chẳng hạn như những cái được liệt kê ở [Các thiết bị và dự án được BakaSU hỗ trợ
+không chính thức](/guide/unofficial-devices).

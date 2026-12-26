@@ -72,9 +72,9 @@ giải quyết những vấn đề này thông qua việc tách biệt các mố
 
 QUAN TRỌNG
 
-Nếu không cài đặt metamodule, các module sẽ **KHÔNG**
-được mount. Các cài đặt KernelSU mới yêu cầu cài đặt một metamodule (như
-`meta-overlayfs`) để các module hoạt động.
+Nếu không cài đặt metamodule, các module sẽ **KHÔNG** được mount. Các cài đặt
+KernelSU mới yêu cầu cài đặt một metamodule (như `meta-overlayfs`) để các module
+hoạt động.
 
 <!-- /warning -->
 
@@ -105,9 +105,8 @@ sách module của bạn với chỉ định đặc biệt.
 
 CẢNH BÁO
 
-Gỡ cài đặt metamodule sẽ ảnh hưởng đến **TẤT CẢ** các
-module. Sau khi gỡ bỏ, các module sẽ không còn được mount cho đến khi bạn cài
-đặt một metamodule khác.
+Gỡ cài đặt metamodule sẽ ảnh hưởng đến **TẤT CẢ** các module. Sau khi gỡ bỏ, các
+module sẽ không còn được mount cho đến khi bạn cài đặt một metamodule khác.
 
 <!-- /danger -->
 
@@ -151,9 +150,9 @@ nhiều về metamodule. Các module của bạn sẽ hoạt động miễn là 
 
 <!-- tip -->
 
-Nếu bạn quen thuộc với phát triển module Magisk, các module của bạn sẽ
-hoạt động tương tự trong KernelSU khi cài đặt metamodule, vì nó cung cấp mount
-tương thích với Magisk.
+Nếu bạn quen thuộc với phát triển module Magisk, các module của bạn sẽ hoạt động
+tương tự trong KernelSU khi cài đặt metamodule, vì nó cung cấp mount tương thích
+với Magisk.
 
 <!-- /tip -->
 
@@ -240,8 +239,8 @@ nào chạy.
 
 YÊU CẦU QUAN TRỌNG
 
-Khi thực hiện các thao tác mount, bạn **PHẢI** đặt
-tên nguồn/thiết bị thành `"KSU"`. Điều này xác định các mount thuộc về KernelSU.
+Khi thực hiện các thao tác mount, bạn **PHẢI** đặt tên nguồn/thiết bị thành
+`"KSU"`. Điều này xác định các mount thuộc về KernelSU.
 
 **Ví dụ (đúng):**
 
@@ -285,9 +284,9 @@ done
 
 <!-- warning -->
 
-Nếu metamodule cung cấp `metainstall.sh`, script đó **bắt buộc phải
-gọi `install_module`**. Nếu không, trình cài đặt sẽ không thực thi
-`customize.sh` của gói module thông thường.
+Nếu metamodule cung cấp `metainstall.sh`, script đó **bắt buộc phải gọi
+`install_module`**. Nếu không, trình cài đặt sẽ không thực thi `customize.sh`
+của gói module thông thường.
 
 <!-- /warning -->
 
@@ -308,7 +307,6 @@ Script này kế thừa tất cả các biến và hàm từ `install.sh` tích 
   - `abort <msg>` - In lỗi và kết thúc cài đặt
   - `set_perm <target> <owner> <group> <permission> [context]` - Đặt quyền tệp
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - Đặt quyền đệ quy
   - `install_module` - Gọi quy trình cài đặt module tích hợp
 
 **Trường hợp sử dụng:**

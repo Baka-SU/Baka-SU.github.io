@@ -1,5 +1,6 @@
 ---
-sidebar: { "label": "参考钩子", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
+sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
 cbf: [4]
 ---
 
@@ -9,9 +10,9 @@ cbf: [4]
 
 <!-- danger title -->
 
-Notice：
+提示：
 
-BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败**
+BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失败**。
 
 <!-- /danger -->
 
@@ -23,7 +24,7 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
 --- a/fs/stat.c
 +++ b/fs/stat.c
 @@ -353,6 +353,17 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
- 	return cp_new_stat(&stat, statbuf);
+ 	return cp_new_stat(&amp;stat, statbuf);
  }
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
@@ -45,18 +46,18 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
  	int error;
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_stat(&dfd, &filename, &flag);
++	ksu_handle_stat(&amp;dfd, &amp;filename, &amp;flag);
 +#endif
 +
- 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	error = vfs_fstatat(dfd, filename, &amp;stat, flag);
  	if (error)
  		return error;
 @@ -375,6 +390,10 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
  	if (!error)
- 		error = cp_new_stat(&stat, statbuf);
+ 		error = cp_new_stat(&amp;stat, statbuf);
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_newfstat_ret(&fd, &statbuf);
++	ksu_handle_newfstat_ret(&amp;fd, &amp;statbuf);
 +#endif
 +
  	return error;
@@ -64,10 +65,10 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
 
 @@ -501,6 +520,10 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
  	if (!error)
- 		error = cp_new_stat64(&stat, statbuf);
+ 		error = cp_new_stat64(&amp;stat, statbuf);
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK // for 32-bit
-+	ksu_handle_fstat64_ret(&fd, &statbuf);
++	ksu_handle_fstat64_ret(&amp;fd, &amp;statbuf);
 +#endif
 +
  	return error;
@@ -78,10 +79,10 @@ BakaSU 将会检查此处每一条 hook，如果缺少，将会**导致编译失
  	int error;
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK // 32-bit su
-+	ksu_handle_stat(&dfd, &filename, &flag);
++	ksu_handle_stat(&amp;dfd, &amp;filename, &amp;flag);
 +#endif
 +
- 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	error = vfs_fstatat(dfd, filename, &amp;stat, flag);
  	if (error)
  		return error;
 ```
@@ -123,7 +124,7 @@ index 91d238f..e419562 100644
  	const struct cred *cred = current_cred();
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0);
++	ksu_handle_execve_common((int *)AT_FDCWD, &amp;filename, &amp;argv, &amp;envp, 0);
 +#endif
 +
  	/*
@@ -137,13 +138,13 @@ index 91d238f..e419562 100644
 +	goto out_ret;
 
  out:
- 	if (bprm->mm) {
+ 	if (bprm-&gt;mm) {
 @@ -1614,6 +1627,9 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execve_common((int *)AT_FDCWD, &filename, &argv, &envp, 0, &retval);
++	ksu_handle_post_execve_common((int *)AT_FDCWD, &amp;filename, &amp;argv, &amp;envp, 0, &amp;retval);
 +#endif
  	return retval;
  }
@@ -176,7 +177,7 @@ index fb9430f..df747b1 100644
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	if (filename)
-+		ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++		ksu_handle_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags);
 +#endif
 +
  	/*
@@ -194,14 +195,14 @@ index fb9430f..df747b1 100644
 +	goto out_ret;
 
  out:
- 	if (bprm->mm) {
+ 	if (bprm-&gt;mm) {
 @@ -1890,6 +1902,10 @@ out_files:
  	if (displaced)
  		reset_files_struct(displaced);
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +	if (filename)
-+		ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++		ksu_handle_post_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags, &amp;retval);
 +#endif
  	if (filename)
  		putname(filename);
@@ -234,7 +235,7 @@ index 3f30113..85274e7 100644
  		return PTR_ERR(filename);
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++	ksu_handle_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags);
 +#endif
 +
  	/*
@@ -245,7 +246,7 @@ index 3f30113..85274e7 100644
 
  out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++	ksu_handle_post_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags, &amp;retval);
 +#endif
  	putname(filename);
  	return retval;
@@ -275,10 +276,10 @@ index 9ea3a77..8d172be 100644
  			      struct user_arg_ptr envp,
 @@ -1796,36 +1805,42 @@ static int do_execveat_common(int fd, struct filename *filename,
  	 * further execve() calls fail. */
- 	current->flags &= ~PF_NPROC_EXCEEDED;
+ 	current-&gt;flags &amp;= ~PF_NPROC_EXCEEDED;
 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++	ksu_handle_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags);
 +#endif
 +
  	CLASS(bprm, bprm)(fd, filename, flags);
@@ -290,57 +291,57 @@ index 9ea3a77..8d172be 100644
 +	}
 
  	retval = count(argv, MAX_ARG_STRINGS);
- 	if (retval < 0)
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
- 	bprm->argc = retval;
+ 	bprm-&gt;argc = retval;
 
  	retval = count(envp, MAX_ARG_STRINGS);
- 	if (retval < 0)
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
- 	bprm->envc = retval;
+ 	bprm-&gt;envc = retval;
 
  	retval = bprm_stack_limits(bprm);
- 	if (retval < 0)
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
 
- 	retval = copy_string_kernel(bprm->filename, bprm);
- 	if (retval < 0)
+ 	retval = copy_string_kernel(bprm-&gt;filename, bprm);
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
- 	bprm->exec = bprm->p;
+ 	bprm-&gt;exec = bprm-&gt;p;
 
- 	retval = copy_strings(bprm->envc, envp, bprm);
- 	if (retval < 0)
+ 	retval = copy_strings(bprm-&gt;envc, envp, bprm);
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
 
- 	retval = copy_strings(bprm->argc, argv, bprm);
- 	if (retval < 0)
+ 	retval = copy_strings(bprm-&gt;argc, argv, bprm);
+ 	if (retval &lt; 0)
 -		return retval;
 +		goto out_ret;
 
  	/*
  	 * When argv is empty, add an empty string ("") as argv[0] to
 @@ -1836,14 +1851,19 @@ static int do_execveat_common(int fd, struct filename *filename,
- 	if (bprm->argc == 0) {
+ 	if (bprm-&gt;argc == 0) {
  		retval = copy_string_kernel("", bprm);
- 		if (retval < 0)
+ 		if (retval &lt; 0)
 -			return retval;
 +			goto out_ret;
- 		bprm->argc = 1;
+ 		bprm-&gt;argc = 1;
 
  		pr_warn_once("process '%s' launched '%s' with NULL argv: empty string added\n",
- 			     current->comm, bprm->filename);
+ 			     current-&gt;comm, bprm-&gt;filename);
  	}
 
 -	return bprm_execve(bprm);
 +	retval = bprm_execve(bprm);
 +out_ret:
 +#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++	ksu_handle_post_execveat(&amp;fd, &amp;filename, &amp;argv, &amp;envp, &amp;flags, &amp;retval);
 +#endif
 +	return retval;
  }
@@ -496,9 +497,8 @@ hook `reboot`，而不是在 `kernel/reboot.c` 中。
 
 一般无需此手动 hook
 
-对于 input handler 未损坏的内核，只需保证
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` 处于启用状态，此 hook 即可通过 Linux 内核的
-`input_handler` 特性自动应用
+对于 input handler 未损坏的内核，只需保证 `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` 处于启用状态，此
+hook 即可通过 Linux 内核的 `input_handler` 特性自动应用。
 
 <!-- /warning -->
 
@@ -540,10 +540,10 @@ hook `reboot`，而不是在 `kernel/reboot.c` 中。
 
 <!-- warning title -->
 
-大部分版本不需要此手动 hook
+大部分版本不需要此手动 hook。
 
-对于 6.8(不包括6.8)以下 的内核，只需保证
-`CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用
+对于 6.8(不包括6.8)以下 的内核，只需保证 `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` 处于启用状态，此
+hook 即可通过 LSM 自动应用。
 
 <!-- /warning -->
 
@@ -615,10 +615,10 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- warning title -->
 
-大部分版本不需要此手动 hook
+大部分版本不需要此手动 hook。
 
-对于 6.8(不包括6.8)以下 的内核，只需保证
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` 处于启用状态，此 hook 即可通过 LSM 自动应用
+对于 6.8(不包括6.8)以下 的内核，只需保证 `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` 处于启用状态，此
+hook 即可通过 LSM 自动应用。
 
 <!-- /warning -->
 
@@ -684,16 +684,15 @@ index a3bef5bd..0b116d7c 100644
 
 温馨提示
 
-您可选择启用 `CONFIG_KALLSYMS_ALL` 内核配置，来避免需要进行此部分操作
+您可选择启用 `CONFIG_KALLSYMS_ALL` 内核配置，来避免需要进行此部分操作。
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+提示：
 
-在内核未开启 `CONFIG_KALLSYMS_ALL` 配置下，BakaSU 将会检查此处每一条
-export，如果缺少，将会**导致编译失败**
+在内核未开启 `CONFIG_KALLSYMS_ALL` 配置下，BakaSU 将会检查此处每一条 export，如果缺少，将会**导致编译失败**。
 
 <!-- /danger -->
 
@@ -919,7 +918,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- info -->
 
-在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `sidtab` 定义进行修改。
 
 <!-- /info -->
 
@@ -939,8 +938,8 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- info -->
 
-在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和
-`selinux_status_lock` 定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `selinux_status_page` 和 `selinux_status_lock`
+定义进行修改。
 
 <!-- /info -->
 
@@ -966,7 +965,7 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- info -->
 
-在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `policy_rwlock` 定义进行修改。
 
 <!-- /info -->
 
@@ -994,7 +993,7 @@ index b818410d2418..ea2f3022744f 100644
 
 <!-- info -->
 
-在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改
+在内核没有 `selinux_state` 结构体下，你需要对 `sel_mutex` 定义进行修改。
 
 <!-- /info -->
 

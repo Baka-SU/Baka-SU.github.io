@@ -50,8 +50,7 @@ description: Metamodules are pluggable KernelSU modules that control how regular
 
 重要
 
-如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如
-`meta-overlayfs`)才能使模組正常運作。
+如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如 `meta-overlayfs`)才能使模組正常運作。
 
 <!-- /warning -->
 
@@ -241,8 +240,8 @@ done
 
 <!-- warning -->
 
-如果元模組提供 `metainstall.sh`，**必須在該腳本中呼叫
-`install_module`**，否則安裝程式不會執行常規模組安裝包中的 `customize.sh`。
+如果元模組提供 `metainstall.sh`，**必須在該腳本中呼叫 `install_module`**，否則安裝程式不會執行常規模組安裝包中的
+`customize.sh`。
 
 <!-- /warning -->
 
@@ -261,7 +260,6 @@ done
   - `abort <msg>` - 列印錯誤並終止安裝
   - `set_perm <target> <owner> <group> <permission> [context]` - 設定檔案權限
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - 遞迴設定權限
   - `install_module` - 呼叫內建模組安裝程序
 
 **用例:**

@@ -68,12 +68,11 @@ these problems through separation of concerns.
 
 IMPORTANT
 
-Without a metamodule installed, modules will **NOT** be
-mounted. Fresh KernelSU installations require installing a metamodule (such as
-`meta-overlayfs`) for modules to function.
+Without a metamodule installed, modules will **NOT** be mounted. Fresh KernelSU
+installations require installing a metamodule (such as `meta-overlayfs`) for
+modules to function.
 
 <!-- /warning -->
-
 
 ## For Users
 
@@ -102,11 +101,10 @@ its special designation.
 
 WARNING
 
-Uninstalling a metamodule will affect **ALL** modules. After
-removal, modules will no longer be mounted until you install another metamodule.
+Uninstalling a metamodule will affect **ALL** modules. After removal, modules
+will no longer be mounted until you install another metamodule.
 
 <!-- /danger -->
-
 
 To uninstall:
 
@@ -149,12 +147,11 @@ metamodule installed (like `meta-overlayfs`).
 
 <!-- tip -->
 
-If you're familiar with Magisk module development, your modules will
-work the same way in KernelSU when metamodule is installed, as it provides
+If you're familiar with Magisk module development, your modules will work the
+same way in KernelSU when metamodule is installed, as it provides
 Magisk-compatible mounting.
 
 <!-- /tip -->
-
 
 ## For Metamodule Developers
 
@@ -236,9 +233,8 @@ Metamodules can provide up to three special hook scripts:
 
 CRITICAL REQUIREMENT
 
-When performing mount operations, you **MUST**
-set the source/device name to `"KSU"`. This identifies mounts as belonging to
-KernelSU.
+When performing mount operations, you **MUST** set the source/device name to
+`"KSU"`. This identifies mounts as belonging to KernelSU.
 
 **Example (correct):**
 
@@ -255,7 +251,6 @@ fsconfig_set_string(fs, "source", "KSU")?;
 This is essential for KernelSU to identify and manage its mounts properly.
 
 <!-- /danger -->
-
 
 **Example script:**
 
@@ -282,12 +277,11 @@ done
 
 <!-- warning -->
 
-If the metamodule provides `metainstall.sh`, it **must call
-`install_module`** in that script. Otherwise, the installer will not execute the
-regular module package's `customize.sh`.
+If the metamodule provides `metainstall.sh`, it **must call `install_module`**
+in that script. Otherwise, the installer will not execute the regular module
+package's `customize.sh`.
 
 <!-- /warning -->
-
 
 **When executed**: During module installation, after files are extracted but
 before installation completes. This script is **sourced** (not executed) by the
@@ -307,7 +301,6 @@ This script inherits all variables and functions from the built-in `install.sh`:
   - `set_perm <target> <owner> <group> <permission> [context]` - Set file
     permissions
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-    - Set permissions recursively
   - `install_module` - Call the built-in module installation process
 
 **Use cases:**

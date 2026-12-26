@@ -54,7 +54,6 @@ KernelSU 3.3.0 為 `x86_64` 新增了官方機制，也就是編譯選項 `KSU_X
 
 請根據你的核心版本選擇並套用下列對應補丁。這些補丁會建立一個名為 `X86_FEATURE_INDIRECT_SAFE` 的特性，並可透過核心命令列參數
 `syscall_hardening=off` 啟用。
-
 ```
 For kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec
