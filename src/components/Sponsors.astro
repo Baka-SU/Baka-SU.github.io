@@ -9,7 +9,7 @@ import IconGitHub from '~icons/simple-icons/github';
 import { type Language } from '../lib/navigation';
 const { lang = 'en' } = Astro.props as { lang: Language };
 const zh = lang === 'zh-Hans';
-const text = zh ? { title:'感谢支持', intro:'感谢帮助 BakaSU 持续发展的每一位朋友。', domain:'域名赞助者', donated:'捐赠了 resukisu.org 域名', support:'支持 BakaSU', description:'喜欢这个项目？欢迎赞助，支持后续开发。', action:'成为赞助者', other:'分享项目、报告问题和贡献代码，同样是宝贵的支持。' } : { title:'Our sponsors', intro:'Thank you to the people helping BakaSU grow.', domain:'Domain sponsor', donated:'Donated the resukisu.org domain', support:'Support BakaSU', description:'Enjoy the project? Become a sponsor and support continued development.', action:'Become a sponsor', other:'Sharing the project, reporting issues, and contributing code matter too.' };
+const text = zh ? { title:'感谢支持', intro:'感谢帮助 BakaSU 持续发展的每一位朋友。', domain:'域名赞助者', donated:'捐赠了 bakasu.org 域名', support:'支持 BakaSU', description:'喜欢这个项目？欢迎赞助，支持后续开发。', action:'成为赞助者', other:'分享项目、报告问题和贡献代码，同样是宝贵的支持。' } : { title:'Our sponsors', intro:'Thank you to the people helping BakaSU grow.', domain:'Domain sponsor', donated:'Donated the bakasu.org domain', support:'Support BakaSU', description:'Enjoy the project? Become a sponsor and support continued development.', action:'Become a sponsor', other:'Sharing the project, reporting issues, and contributing code matter too.' };
 ---
 <Base title={text.title} description={text.intro} lang={lang} path="/sponsors">
   <div class="min-[801px]:hidden"><Sidebar lang={lang} path="/sponsors" /></div>
