@@ -1,4 +1,5 @@
 ---
+description: "Troubleshoot MODULE_DEVICE_TABLE build errors and BakaSU modules that stop working because of incompatible kernel and manager versions."
 sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
 ---
 
@@ -19,8 +20,8 @@ document](manual-integrate.md#input-hooks)
 
 Notes
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+This part is only answered for modules which is require sepolicy changes. Like
+LSPosed/ZygiskNext module will have this problem.
 
 <!-- /info -->
 
