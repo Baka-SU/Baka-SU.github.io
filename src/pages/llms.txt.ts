@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { SITE, getAllPortable, llmsSummary } from "../lib/docs";
+import { languageName } from "../../scripts/locales.mjs";
 
 export const GET: APIRoute = async () => {
   const entries = await getAllPortable();
@@ -7,10 +8,10 @@ export const GET: APIRoute = async () => {
   const list = (lang: string) =>
     entries
       .filter((e) => e.lang === lang)
-      .map((e) => `- [${e.content.match(/^# (.+)$/m)?.[1]}](${SITE}/${e.id}.md)`)
+      .map((e) => `- [${e.content.match(/^# (.+)$/m)?.[1] ?? e.id}](${SITE}/${e.id}.md)`)
       .join("\n");
   return new Response(
-    llmsSummary + languages.map(lang => `\n## Documentation (${new Intl.DisplayNames([lang], { type: "language" }).of(lang)})\n\n${list(lang)}\n`).join(""),
+    llmsSummary + languages.map(lang => `\n## Documentation (${languageName(lang)})\n\n${list(lang)}\n`).join(""),
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   );
 };

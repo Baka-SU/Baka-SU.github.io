@@ -3,87 +3,16 @@ import { markdownToMdast } from "satteri";
 import { containerMarker, portableContainers } from "../../scripts/containers.mjs";
 import { rebrand } from "../../scripts/rebrand.mjs";
 import { localizedLink, SITE } from "../../scripts/docs-links.mjs";
+import { normalizeLocale } from "../../scripts/locales.mjs";
 
 export type Doc = CollectionEntry<"docs">;
 
-export { SITE };
+export { SITE, normalizeLocale };
 export const isHome = (doc: Doc) => doc.data.layout === "home";
 // Pages are routed by id; `foo/index` is served as `foo`.
 export const pagePath = (id: string) => "/" + id.replace(/(^|\/)index$/, "");
 
-// Weblate can emit either BCP 47 directory names (`es-ES`, `zh-Hant`) or its
-// own defaults (`es`, `pt_BR`, `zh_Hant`). Normalize both to the canonical
-// locale used by the site and existing routes.
-const LOCALES = [
-  "en",
-  "ar",
-  "az",
-  "be",
-  "bn",
-  "bs",
-  "da",
-  "de",
-  "es-ES",
-  "et",
-  "fa",
-  "fil",
-  "fr",
-  "gl",
-  "gv",
-  "he",
-  "hi-IN",
-  "hr",
-  "hu",
-  "id-ID",
-  "it",
-  "ja-JP",
-  "kn",
-  "ko",
-  "lt",
-  "lv",
-  "mr",
-  "ms",
-  "nl",
-  "pl",
-  "pt",
-  "ro",
-  "ru-RU",
-  "sl",
-  "sr",
-  "te",
-  "th",
-  "tk",
-  "tr",
-  "uk",
-  "vi-VN",
-  "zh-Hans",
-  "zh-Hant",
-] as const;
-const LOCALE_BY_KEY = new Map(LOCALES.map((locale) => [locale.toLowerCase(), locale]));
-const LOCALE_ALIASES = new Map([
-  // Chosen directory codes differ from some Weblate/BCP variants; keep both
-  // spellings working so pending Weblate commits cannot recreate duplicates.
-  ["bn-bd", "bn"],
-  ["es", "es-ES"],
-  ["es-gt", "es-ES"],
-  ["hi", "hi-IN"],
-  ["id", "id-ID"],
-  ["ja", "ja-JP"],
-  ["jp", "ja-JP"],
-  ["jp-jp", "ja-JP"],
-  ["pt-br", "pt"],
-  ["ru", "ru-RU"],
-  ["vi", "vi-VN"],
-  ["zh", "zh-Hans"],
-  ["zh-cn", "zh-Hans"],
-  ["zh-tw", "zh-Hant"],
-  ["zh-hant-hk", "zh-Hant"],
-  ["hr-ba", "hr"],
-]);
-export const normalizeLocale = (value: string): string | undefined => {
-  const key = value.replace(/_/g, "-").toLowerCase();
-  return LOCALE_BY_KEY.get(key) ?? LOCALE_ALIASES.get(key);
-};
+const normalizeText = (value: string) => value.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
 export const localeOf = (doc: Doc) => {
   const first = doc.id.split("/")[0];
   // English entries have no locale prefix because `en/` is stripped by the
@@ -111,7 +40,7 @@ const plain = (node: Node): string =>
 const cache = new WeakMap<Doc, ReturnType<typeof extract>>();
 
 function extract(doc: Doc) {
-  const tree = markdownToMdast(doc.body ?? "") as unknown as Node;
+  const tree = markdownToMdast(normalizeText(doc.body ?? "")) as unknown as Node;
   const heading = tree.children?.find((node) => node.type === "heading" && node.depth === 1);
   const headingText = heading ? plain(heading) : "";
   const title = rebrand(
@@ -153,7 +82,7 @@ function outsideFences(text: string, fn: (chunk: string) => string) {
     if (prose.length) out.push(fn(prose.join("\n")));
     prose = [];
   };
-  for (const line of text.split("\n")) {
+  for (const line of normalizeText(text).split("\n")) {
     if (fence) {
       out.push(line);
       const close = line.match(/^ {0,3}(`+|~+)[ \t]*$/);
@@ -194,21 +123,31 @@ function deviceTable(file: string, zh: boolean) {
 // Clean Markdown for `.md` exports, llms.txt and search.
 export function portableMarkdown(doc: Doc) {
   const { title, zh, lang } = docMeta(doc);
-  const source = lang === "en" ? "en/" + doc.id : doc.id;
+  const filePath = (doc.filePath ?? "").replaceAll("\\", "/");
+  const source = filePath.startsWith("docs/")
+    ? filePath.slice("docs/".length)
+    : lang === "en"
+      ? "en/" + doc.id
+      : doc.id;
   const base = SITE + "/" + doc.id;
   const absoluteLink = (link: string) => {
     const target = localizedLink(link, source, "docs");
     if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(target)) return target;
-    return new URL(target.replace(/\.md(?=[?#]|$)/, ""), base).href;
+    try {
+      return new URL(target.replace(/\.md(?=[?#]|$)/, ""), base).href;
+    } catch {
+      return target;
+    }
   };
   if (isHome(doc)) {
-    const { hero, features = [] } = doc.data;
-    const actions = hero!.actions
+    const { bakaHero: hero, features = [] } = doc.data;
+    if (!hero) return `# ${title}\n`;
+    const actions = hero.actions
       .map((a) => `[${a.text}](${absoluteLink(a.link)})`)
       .join(" · ");
     return (
       rebrand(
-        `# ${hero!.name}\n\n${hero!.text}\n\n${hero!.tagline}\n\n${actions}\n\n${features.map((f) => `## ${f.title}\n\n${f.details}\n`).join("\n")}`,
+        `# ${hero.name}\n\n${hero.text}\n\n${hero.tagline}\n\n${actions}\n\n${features.map((f) => `## ${f.title}\n\n${f.details}\n`).join("\n")}`,
       ).trim() + "\n"
     );
   }
@@ -221,9 +160,12 @@ export function portableMarkdown(doc: Doc) {
           titleRemoved ? chunk : chunk.replace(/^#[ \t]+.+\n?/m, () => ((titleRemoved = true), "")),
         ),
       )
-        .replace(/<!-- patcher -->/g, `[Online LKM patching](${SITE}/${doc.id}#lkm)`)
-        .replace(/<!-- devices: ([a-zA-Z0-9_-]+\.json) -->/g, (_, file) => deviceTable(file, zh))
-        .replace(/<Badge\s+type="[^"]+"\s+text="([^"]+)"\s*\/>/g, "$1")
+        .replace(/<!--\s*patcher\s*-->/g, `[Online LKM patching](${SITE}/${doc.id}#lkm)`)
+        .replace(/<!--\s*devices:\s*([a-zA-Z0-9_-]+\.json)\s*-->/g, (_, file) => deviceTable(file, zh))
+        .replace(/<Badge\b([^>]*)\/?>/g, (match, attrs) => {
+          const m = attrs.match(/\btext\s*=\s*(?:"([^"]*)"|'([^']*)')/);
+          return m?.[1] ?? m?.[2] ?? match;
+        })
         .replace(/\s*\{#[^}]+\}/g, "")
         .replace(/\]\((?!#)([^)\s]+)\)/g, (_, link) =>
           `](${absoluteLink(link)})`,

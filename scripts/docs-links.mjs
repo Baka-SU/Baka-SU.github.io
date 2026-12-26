@@ -3,12 +3,21 @@ import { join } from "node:path";
 
 export const SITE = "https://bakasu.org";
 
+function parseUrl(input, base) {
+  try {
+    return new URL(input, base);
+  } catch {
+    return null;
+  }
+}
+
 // Resolve Weblate's English links relative to the Markdown source, even when
 // the generated HTML is served with a trailing slash.
 export function localizedLink(url, source, root) {
-  const [locale, ...parts] = source.split("/");
+  const normalizedSource = source.replaceAll("\\", "/");
+  const [locale, ...parts] = normalizedSource.split("/");
   if (!locale || locale === "en" || !parts.length || !url || /^[#?]/.test(url)) return url;
-  const target = URL.parse(url, SITE + "/" + parts.join("/"));
+  const target = parseUrl(url, SITE + "/" + parts.join("/"));
   if (!target || target.origin !== SITE) return url;
 
   const path = target.pathname.replace(/^\/en(?=\/|$)/, "").replace(/\.md$/, "");

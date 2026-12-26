@@ -20,9 +20,13 @@ let patcherIcons;
 const icons = () =>
   (patcherIcons ??= (() => {
     const { icons } = JSON.parse(
-      readFileSync(require.resolve("@iconify-json/tabler/icons.json"), "utf8"),
+      readFileSync(require.resolve("@iconify-json/solar/icons.json"), "utf8"),
     );
-    return { upload: icons.upload.body, check: icons.check.body, loader: icons["loader-2"].body };
+    return {
+      upload: icons["cloud-upload-bold-duotone"].body,
+      check: icons["check-circle-bold-duotone"].body,
+      loader: icons["restart-bold-duotone"].body,
+    };
   })());
 
 const defaults = (zh) => ({
@@ -56,9 +60,28 @@ function deviceTable(file, zh) {
 
 const html = (value) => ({ type: "html", value });
 
+const toPath = (value) => {
+  if (!value) return "";
+  if (value instanceof URL) return fileURLToPath(value);
+  return String(value).startsWith("file:") ? fileURLToPath(value) : String(value);
+};
+
+// Replace VitePress `<Badge>` components regardless of attribute order or quote style.
+const replaceBadges = (value) =>
+  value.replace(/<Badge\b([^>]*)\/?>/g, (match, attrs) => {
+    const pick = (name) => {
+      const m = attrs.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`));
+      return m?.[1] ?? m?.[2];
+    };
+    const type = pick("type");
+    const text = pick("text");
+    if (!text) return match;
+    return `<span class="badge${type ? ` badge-${escapeHtml(type)}` : ""}">${escapeHtml(text)}</span>`;
+  });
+
 // Process directives on the parsed AST so examples in code blocks stay literal.
 export const docsMarkdown = (context) => {
-  const path = context.fileURL ? fileURLToPath(context.fileURL) : "";
+  const path = toPath(context?.fileURL);
   const source = path ? relative(docs, path).split(sep).join("/") : "";
   const zh = source.startsWith("zh-Hans/");
   const containers = [];
@@ -116,12 +139,13 @@ export const docsMarkdown = (context) => {
       ]);
     },
     html(node, ctx) {
-      const marker = node.value.match(containerMarker);
+      const trimmed = node.value.replace(/\r?\n/g, "").trim();
+      const marker = trimmed.match(containerMarker);
       if (marker) {
         const [, close, type, titled] = marker;
-        if (pendingTitle) throw new Error(`${path}: missing title for ${pendingTitle}`);
+        if (pendingTitle) throw new Error(`${source || path}: missing title for ${pendingTitle}`);
         if (close) {
-          if (titled || containers.pop() !== type) throw new Error(`${path}: unexpected ${node.value}`);
+          if (titled || containers.pop() !== type) throw new Error(`${source || path}: unexpected ${trimmed}`);
           return ctx.replaceNode(node, html(closing(type)));
         }
         containers.push(type);
@@ -131,19 +155,16 @@ export const docsMarkdown = (context) => {
         }
         return ctx.replaceNode(node, html(opening(type, "", zh)));
       }
-      const device = node.value.match(/^<!-- devices: ([a-zA-Z0-9_-]+\.json) -->$/);
+      const device = trimmed.match(/^<!--\s*devices:\s*([a-zA-Z0-9_-]+\.json)\s*-->$/);
       if (device) return ctx.replaceNode(node, html(deviceTable(device[1], zh)));
-      if (/^<!-- patcher -->$/.test(node.value))
+      if (/^<!--\s*patcher\s*-->$/.test(trimmed))
         return ctx.replaceNode(
           node,
           html(
             `<div class="patcher-slot" data-patcher data-lang="${zh ? "zh-CN" : "en"}" data-icons="${escapeHtml(JSON.stringify(icons()))}"></div>`,
           ),
         );
-      const value = rebrand(node.value).replace(
-        /<Badge\s+type="([^"]+)"\s+text="([^"]+)"\s*\/>/g,
-        '<span class="badge badge-$1">$2</span>',
-      );
+      const value = replaceBadges(rebrand(node.value));
       if (value !== node.value) ctx.replaceNode(node, html(value));
     },
     text(node, ctx) {

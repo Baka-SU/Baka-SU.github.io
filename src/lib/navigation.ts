@@ -1,6 +1,8 @@
 import { docMeta, isChinese, pagePath, localeOf, isHome, sharedPath } from "./docs";
 import { buildNavigation } from "./navigation-tree.mjs";
+import { languageName } from "../../scripts/locales.mjs";
 export { topNavigation } from "./top-navigation";
+export { languageName };
 import { getCollection } from "astro:content";
 export type Language = string;
 export const prefix = (lang: Language) => lang === "en" ? "" : "/" + lang;
@@ -33,7 +35,6 @@ export const href = (path: string, lang: Language) => routeFor(path, lang) ?? pa
 export const alternatives = (path: string) => languages
   .map(lang => ({ lang, url: routeFor(path, lang) }))
   .filter((item): item is { lang: Language; url: string } => Boolean(item.url));
-export const languageName = (lang: string) => new Intl.DisplayNames([lang], { type: "language" }).of(lang);
 export interface NavItem {
   title: [string, string];
   path?: string;
@@ -46,7 +47,7 @@ export const navigation: NavItem[] = buildNavigation(
     title: docMeta(page).title,
     zh: isChinese(page),
     hidden: !page.data.nav || page.data.layout === "page",
-    ...page.data.sidebar,
+    ...page.data.bakaSidebar,
   })),
 );
 function flatten(items: NavItem[]): { path: string; label: [string, string] }[] {
