@@ -5,7 +5,10 @@ import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
 <DefaultFooter />
 <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-(--line) pt-5 text-xs text-(--faint)" data-pagefind-ignore>
   <p class="m-0">Documented with ❤️ by BakaSU Development · Copyright © 2025–2026 BakaSU (MIT)</p>
-  <a href="/llms.txt" class="text-(--faint) no-underline transition-colors hover:text-(--accent)">AI docs</a>
+  <div class="flex items-center gap-4">
+    <a href="/translations/" class="text-(--faint) no-underline transition-colors hover:text-(--accent)">Translations</a>
+    <a href="/llms.txt" class="text-(--faint) no-underline transition-colors hover:text-(--accent)">AI docs</a>
+  </div>
 </div>
 
 <script>

@@ -135,6 +135,7 @@ src/wasm/
 # Astro generated content and caches
 .astro/
 .firecrawl/
+.lunaria/
 
 # generated files
 .generated/*

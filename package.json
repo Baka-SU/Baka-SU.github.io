@@ -10,11 +10,13 @@
     "dev": "bun run docs:dev",
     "docs:dev": "bun run wasm:build && astro dev",
     "build": "bun run docs:build",
-    "docs:build": "bun run wasm:build && astro build",
+    "docs:build": "bun run wasm:build && astro build && bun run lunaria:build",
     "generate": "bun run docs:build",
     "preview": "bun run docs:preview",
     "docs:preview": "astro preview",
     "check": "node scripts/check-callouts.mjs && astro sync && tsc --noEmit --runExternalCode",
+    "lunaria:build": "lunaria build && node -e \"import('node:fs').then(f=>f.rmSync('dist/translations/status.json',{force:true}))\"",
+    "lunaria:preview": "lunaria preview",
     "postinstall": "cargo install wasm-pack --version 0.15.2 --locked"
   },
   "dependencies": {
@@ -37,6 +39,7 @@
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "^0.2.1",
+    "@lunariajs/core": "^0.3.0",
     "@vue/content-mapper": "^4.0.0-alpha.0",
     "typescript": "^7.1.2",
     "unplugin-icons": "^24.0.1"
