@@ -1,4 +1,5 @@
 ---
+description: "Choose the right BakaSU Manager APK for your device, compare LKM and AnyKernel3 installation methods, and learn how to patch boot.img manually."
 sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
 ---
 
@@ -6,9 +7,8 @@ sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": 
 
 <!-- tip -->
 
-We assume you already have basic firmware flashing skills and bricking
-recovery knowledge, so this section of the documentation will not be overly
-detailed.
+We assume you already have basic firmware flashing skills and bricking recovery
+knowledge, so this section of the documentation will not be overly detailed.
 
 <!-- /tip -->
 
@@ -30,9 +30,8 @@ or
 
 <!-- warning -->
 
-Except for the **main** branch, all other branches are testing
-branches. Unless requested, please do not provide any feedback when working with
-these branches.
+Except for the **main** branch, all other branches are testing branches. Unless
+requested, please do not provide any feedback when working with these branches.
 
 <!-- /warning -->
 
@@ -76,8 +75,7 @@ You may need to perform the following steps to enable it
 
 Note
 
-This part picked from [KernelSU official
-Documentation](https://kernelsu.org)
+This part picked from [KernelSU official Documentation](https://kernelsu.org)
 
 <!-- /info -->
 
@@ -126,7 +124,7 @@ to run it on PC, you can try the second option.
 
 <!-- info -->
 
-Official `magiskboot` can run in `Linux` environments normally, if
-you're a Linux user, you can use the official build.
+Official `magiskboot` can run in `Linux` environments normally, if you're a
+Linux user, you can use the official build.
 
 <!-- /info -->

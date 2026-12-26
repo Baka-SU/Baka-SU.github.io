@@ -887,23 +887,23 @@ unavailable or unnecessary.
 
 | Behavior                                          | Standard boot |        Late-load mode         |
 | ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Oui      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Oui      |         Indisponible          |
-| preinit (module `preinit/preinit.conf`)           |      Oui      |         Indisponible          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Oui      |            Ignoré             |
-| Safe mode detection (volume key)                  |      Oui      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Oui      |            Ignoré             |
-| Magisk coexistence check                          |      Oui      |            Ignoré             |
-| `post-fs-data` event reported to kernel           |      Oui      |            Ignoré             |
-| `boot-completed` event reported to kernel         |      Oui      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Oui      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Oui      |              Oui              |
-| OverlayFS mount (metamodule)                      |      Oui      |              Oui              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Oui      |              Oui              |
-| `service.sh` / `service.d/` scripts               |      Oui      |              Oui              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Oui      |              Oui              |
-| `KSU_LATE_LOAD` environment variable              |  Non activé   |          Set to `1`           |
-| Kernel info flag `0x4`                            |  Non activé   |              Set              |
+| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
+| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
+| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
+| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
+| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
+| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
+| Magisk coexistence check                          |      Yes      |            Skipped            |
+| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
+| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
+| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
+| `system.prop` loading                             |      Yes      |              Yes              |
+| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
+| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
+| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
+| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
+| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
+| Kernel info flag `0x4`                            |    Not set    |              Set              |
 
 ### Script execution order
 

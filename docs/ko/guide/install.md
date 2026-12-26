@@ -1,4 +1,5 @@
 ---
+description: "Choose the right BakaSU Manager APK for your device, compare LKM and AnyKernel3 installation methods, and learn how to patch boot.img manually."
 sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
 ---
 
@@ -6,12 +7,11 @@ sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": 
 
 <!-- tip -->
 
-We assume you already have basic firmware flashing skills and bricking
+::: tip We assume you already have basic firmware flashing skills and bricking
 recovery knowledge, so this section of the documentation will not be overly
-detailed.
+detailed. :::
 
 <!-- /tip -->
-
 
 ## Get Manager {#Get-manager}
 
@@ -20,24 +20,23 @@ release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&lo
 
 <!-- tip -->
 
-Besides,you can obtain the manager currently under development via
+::: tip Besides,you can obtain the manager currently under development via
 [`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
 or
 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
 
 (Nightly.link allows downloading files without logging into a GitHub account.)
+:::
 
 <!-- /tip -->
 
-
 <!-- warning -->
 
-Except for the **main** branch, all other branches are testing
+::: warning Except for the **main** branch, all other branches are testing
 branches. Unless requested, please do not provide any feedback when working with
-these branches.
+these branches. :::
 
 <!-- /warning -->
-
 
 ### Manager Files {#manager-files}
 
@@ -59,10 +58,9 @@ BakaSU provides the following two installation methods:
 
 <!-- tip -->
 
-This part has been moved to [this page](./install/gki.md#lkm).
+::: tip This part has been moved to [this page](./install/gki.md#lkm). :::
 
 <!-- /tip -->
-
 
 ### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
 
@@ -78,13 +76,12 @@ You may need to perform the following steps to enable it
 
 <!-- info title -->
 
-Note
+::: info Note This part picked from [KernelSU official Documentation]{1} :::
 
-This part picked from [KernelSU official
-Documentation](https://kernelsu.org)
+The official build of `magiskboot` can only run on Android devices, if you want
+to run it on PC, you can try the second option.
 
 <!-- /info -->
-
 
 1. [magiskboot](https://github.com/topjohnwu/Magisk/releases)
 2. [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
@@ -131,8 +128,7 @@ to run it on PC, you can try the second option.
 
 <!-- info -->
 
-Official `magiskboot` can run in `Linux` environments normally, if
-you're a Linux user, you can use the official build.
+::: info Official `magiskboot` can run in `Linux` environments normally, if
+you're a Linux user, you can use the official build. :::
 
 <!-- /info -->
-
