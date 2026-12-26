@@ -1,0 +1,13 @@
+---
+import DefaultPageFrame from '@astrojs/starlight/components/PageFrame.astro';
+import Aurora from '../Aurora.astro';
+---
+
+<div class="relative isolate overflow-x-clip">
+  <Aurora />
+  <DefaultPageFrame>
+    <slot name="header" slot="header" />
+    <slot name="sidebar" slot="sidebar" />
+    <slot />
+  </DefaultPageFrame>
+</div>

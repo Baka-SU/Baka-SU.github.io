@@ -1,0 +1,94 @@
+---
+import DefaultToc from '@astrojs/starlight/components/TableOfContents.astro';
+const { toc } = Astro.locals.starlightRoute;
+const lang = Astro.locals.starlightRoute.lang || 'en';
+const zh = lang.startsWith('zh');
+---
+
+{toc && (
+  <div class="baka-sl-toc grid gap-2.5">
+    <div class="baka-toc-progress" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke-width="2.75" class="-rotate-90 shrink-0">
+        <circle cx="10" cy="10" r="8" stroke="var(--strong-line)" />
+        <circle
+          cx="10"
+          cy="10"
+          r="8"
+          stroke="var(--accent)"
+          stroke-linecap="round"
+          pathLength="100"
+          stroke-dasharray="100"
+          stroke-dashoffset="100"
+          data-toc-ring
+        />
+      </svg>
+      <span class="text-xs font-medium text-(--faint)" data-toc-percent>0%</span>
+    </div>
+    <DefaultToc />
+    <a
+      href="#_top"
+      data-toc-top
+      hidden
+      class="focus-ring inline-flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-(--faint) no-underline transition-colors hover:text-(--accent)"
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+      <span>{zh ? '返回顶部' : 'Back to top'}</span>
+    </a>
+  </div>
+)}
+
+<style>
+  .baka-toc-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-inline: 0.25rem;
+  }
+  .baka-sl-toc :global(h2) {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  [data-toc-ring] {
+    transition: stroke-dashoffset 120ms linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-toc-ring] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function bindTocProgress() {
+    const controller = new AbortController();
+    const { signal } = controller;
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+
+    const rings = Array.from(document.querySelectorAll<SVGCircleElement>('[data-toc-ring]'));
+    const pct = document.querySelector<HTMLElement>('[data-toc-percent]');
+    const topLink = document.querySelector<HTMLAnchorElement>('[data-toc-top]');
+    if (!rings.length) return;
+
+    let pending = false;
+    const update = () => {
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = range > 0 ? Math.min(Math.max(window.scrollY / range, 0), 1) : 0;
+      const dash = String(100 * (1 - ratio));
+      for (const ring of rings) ring.style.strokeDashoffset = dash;
+      if (pct) pct.textContent = `${Math.round(ratio * 100)}%`;
+      if (topLink) topLink.hidden = window.scrollY < 320;
+    };
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { update(); pending = false; });
+    };
+    window.addEventListener('scroll', schedule, { passive: true, signal });
+    window.addEventListener('resize', schedule, { signal });
+    update();
+  }
+  document.addEventListener('astro:page-load', bindTocProgress);
+</script>

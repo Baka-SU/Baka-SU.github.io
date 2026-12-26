@@ -1,0 +1,17 @@
+---
+import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import PageActions from '../PageActions.astro';
+
+const { entry, locale, lang } = Astro.locals.starlightRoute;
+const effectiveLang = locale || lang || 'en';
+const rawPath = '/' + entry.id.replace(/(^|\/)index$/, '').replace(new RegExp(`^${effectiveLang}(?:/|$)`), '');
+const pagePath = rawPath === '' ? '/' : rawPath.startsWith('/') ? rawPath : '/' + rawPath;
+const isSplash = entry.data.template === 'splash';
+---
+
+{!isSplash && (
+  <div class="mb-3 flex justify-end" data-pagefind-ignore>
+    <PageActions path={pagePath} lang={effectiveLang} />
+  </div>
+)}
+<DefaultPageTitle />

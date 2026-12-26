@@ -1,0 +1,95 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+---
+
+<DefaultFooter />
+<div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-(--line) pt-5 text-xs text-(--faint)" data-pagefind-ignore>
+  <p class="m-0">Documented with ❤️ by BakaSU Development · Copyright © 2025–2026 BakaSU (MIT)</p>
+  <a href="/llms.txt" class="text-(--faint) no-underline transition-colors hover:text-(--accent)">AI docs</a>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+
+    // Hydrate the Vue + WASM patcher when scrolled near view.
+    const patcherSlot = document.querySelector<HTMLElement>('[data-patcher]');
+    if (patcherSlot && !patcherSlot.dataset.bound) {
+      patcherSlot.dataset.bound = '1';
+      import('../../scripts/patcher').then(({ mountPatcherWhenVisible }) => {
+        if (!signal.aborted) mountPatcherWhenVisible(patcherSlot, signal);
+      });
+    }
+
+    // Enhance BakaSU HTML-comment `<!-- code-group -->` tabs.
+    const zh = document.documentElement.lang.startsWith('zh');
+    document.querySelectorAll<HTMLElement>('.code-group').forEach((group, groupIndex) => {
+      if (group.classList.contains('enhanced')) return;
+      const panels = Array.from(group.querySelectorAll<HTMLElement>('.code-panel'));
+      if (panels.length < 2) return;
+      const tabs = document.createElement('div');
+      tabs.className = 'code-tabs';
+      tabs.setAttribute('role', 'tablist');
+      tabs.setAttribute('aria-label', zh ? '代码示例' : 'Code examples');
+      const select = (index: number, focus = false) =>
+        panels.forEach((panel, i) => {
+          panel.hidden = i !== index;
+          const tab = tabs.children[i] as HTMLButtonElement;
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          if (focus && i === index) tab.focus();
+        });
+      panels.forEach((panel, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = panel.dataset.tabLabel || `Example ${index + 1}`;
+        button.id = `sl-code-tab-${groupIndex}-${index}`;
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-controls', `sl-code-panel-${groupIndex}-${index}`);
+        panel.id = `sl-code-panel-${groupIndex}-${index}`;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', button.id);
+        panel.tabIndex = 0;
+        button.addEventListener('click', () => select(index));
+        button.addEventListener('keydown', (event) => {
+          let next = index;
+          if (event.key === 'ArrowRight') next = (index + 1) % panels.length;
+          else if (event.key === 'ArrowLeft') next = (index + panels.length - 1) % panels.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = panels.length - 1;
+          else return;
+          event.preventDefault();
+          select(next, true);
+        });
+        tabs.append(button);
+      });
+      group.prepend(tabs);
+      group.classList.add('enhanced');
+      select(0);
+    });
+
+    // Enhance live search inside `<!-- devices: *.json -->` directory tables.
+    document.querySelectorAll<HTMLElement>('.device-directory').forEach((directory) => {
+      const input = directory.querySelector<HTMLInputElement>('[data-device-filter]');
+      const count = directory.querySelector<HTMLElement>('[data-device-count]');
+      const empty = directory.querySelector<HTMLElement>('[data-device-empty]');
+      if (!input || !count || !empty || input.dataset.bound) return;
+      input.dataset.bound = '1';
+      const rows = Array.from(directory.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+      input.addEventListener('input', () => {
+        const query = input.value.trim().toLocaleLowerCase();
+        let shown = 0;
+        rows.forEach((row) => {
+          row.hidden = !row.textContent?.toLocaleLowerCase().includes(query);
+          if (!row.hidden) shown++;
+        });
+        count.textContent = zh
+          ? `${shown} / ${rows.length} 个社区项目`
+          : `${shown} of ${rows.length} community projects`;
+        empty.hidden = shown !== 0;
+      });
+    });
+  });
+</script>

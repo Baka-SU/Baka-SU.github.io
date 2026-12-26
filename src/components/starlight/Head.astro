@@ -1,0 +1,38 @@
+---
+import StarlightHead from '@astrojs/starlight/components/Head.astro';
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@fontsource-variable/noto-sans-sc/wght.css';
+---
+
+<StarlightHead />
+<ClientRouter fallback="swap" />
+<script is:inline>
+  (() => {
+    const syncTheme = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('bakasu-theme', dark ? 'dark' : 'light'); } catch {}
+    };
+    syncTheme();
+    new MutationObserver(syncTheme).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  })();
+</script>
+<style is:global>
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>
