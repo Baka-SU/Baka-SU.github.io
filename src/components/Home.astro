@@ -173,7 +173,7 @@ const secondaryAction = hero.actions[1];
                 <button
                   type="button"
                   role="tab"
-                  class="apple-seg-btn focus-ring"
+                  class="apple-seg-btn"
                   data-seg-btn={wf.id}
                   data-seg-index={index}
                   aria-selected={index === 0 ? 'true' : 'false'}
@@ -360,6 +360,7 @@ const secondaryAction = hero.actions[1];
         <div class="flex flex-wrap items-center gap-5">
           <a href={href('/guide/install', lang)} class="focus-ring rounded-md transition-colors hover:text-(--text)">{zh ? '安装' : 'Install'}</a>
           <a href={href('/sponsors', lang)} class="focus-ring rounded-md transition-colors hover:text-(--text)">{zh ? '赞助者' : 'Sponsors'}</a>
+          <a href="/translations/" class="focus-ring rounded-md transition-colors hover:text-(--text)">{zh ? '翻译进度' : 'Translations'}</a>
           <a href="/llms.txt" class="focus-ring rounded-md transition-colors hover:text-(--text)">AI docs</a>
           <a href="https://github.com/Baka-SU" aria-label="GitHub" class="focus-ring rounded-md transition-colors hover:text-(--text)"><IconGitHub width={18} height={18} aria-hidden="true" /></a>
           <a href="https://t.me/BAKASU_grp" aria-label="Telegram" class="focus-ring rounded-md transition-colors hover:text-(--text)"><IconTelegram width={18} height={18} aria-hidden="true" /></a>
@@ -550,47 +551,66 @@ const secondaryAction = hero.actions[1];
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     align-items: center;
+    max-width: 100%;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: color-mix(in oklab, var(--surface-hover) 80%, transparent);
-    padding: 3px;
+    background: color-mix(in oklab, var(--surface-hover) 82%, transparent);
+    padding: 4px;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
   }
   .apple-seg-thumb {
     position: absolute;
-    inset-block: 3px;
-    inset-inline-start: 3px;
+    inset-block: 4px;
+    left: 0;
     border-radius: 999px;
     background: var(--bg);
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 4px rgba(24, 24, 27, 0.08), 0 1px 1px rgba(24, 24, 27, 0.04);
+    border: 1px solid var(--strong-line);
+    box-shadow: 0 1px 4px rgba(24, 24, 27, 0.1), 0 1px 1px rgba(24, 24, 27, 0.04);
     pointer-events: none;
     transform: translate3d(0, 0, 0);
   }
   :global(html.dark) .apple-seg-thumb {
     background: var(--color-zinc-800);
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.44);
   }
   .apple-seg-btn {
     position: relative;
     z-index: 1;
+    display: inline-flex;
+    min-height: 2.375rem;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    padding: 0.45rem 1rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.84375rem;
+    font-weight: 550;
+    line-height: 1.2;
+    text-align: center;
     white-space: nowrap;
     color: var(--muted);
     cursor: pointer;
     transition: color 140ms ease-out;
   }
+  @media (max-width: 480px) {
+    .apple-seg-btn {
+      padding: 0.475rem 0.75rem;
+      font-size: 0.78125rem;
+    }
+  }
+  .apple-seg-btn:hover:not([aria-selected='true']) {
+    color: var(--text);
+  }
+  .apple-seg-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   .apple-seg-btn[aria-selected='true'] {
     color: var(--text);
-    font-weight: 600;
   }
 
   .apple-cmd {
@@ -707,20 +727,14 @@ const secondaryAction = hero.actions[1];
     let dragStartX = 0;
     let thumbStartX = 0;
     let moved = false;
+    let suppressClick = false;
     let history: { x: number; t: number }[] = [];
 
-    const slotWidth = () => {
-      const first = buttons[0];
-      return first ? first.offsetWidth : 0;
-    };
-    const slotOffset = (index: number) => {
-      const sign = isRtl() ? -1 : 1;
-      return index * slotWidth() * sign;
-    };
-    const maxOffset = () => (buttons.length - 1) * slotWidth();
+    const slotOffset = (index: number) => buttons[index]?.offsetLeft ?? 0;
+    const slotWidth = (index = activeIndex) => buttons[index]?.offsetWidth ?? buttons[0]?.offsetWidth ?? 0;
 
-    const applyThumb = (pos: number) => {
-      thumb.style.width = `${slotWidth()}px`;
+    const applyThumb = (pos: number, width = slotWidth(activeIndex)) => {
+      thumb.style.width = `${width}px`;
       thumb.style.transform = `translate3d(${pos}px, 0, 0)`;
     };
 
@@ -790,45 +804,51 @@ const secondaryAction = hero.actions[1];
       });
     };
 
-    // Initial placement without motion.
-    x = targetX = slotOffset(0);
-    applyThumb(x);
-
-    const onResize = () => {
+    const snapThumb = () => {
       x = targetX = slotOffset(activeIndex);
       applyThumb(x);
     };
-    window.addEventListener('resize', onResize, { passive: true });
+
+    // Initial placement without motion (re-sync once webfont metrics settle).
+    snapThumb();
+    document.fonts?.ready.then(snapThumb);
+
+    window.addEventListener('resize', snapThumb, { passive: true });
     document.addEventListener('astro:before-swap', () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', snapThumb);
     }, { once: true });
 
     // Interruptible 1:1 drag + rubber-band + momentum projection on the segmented control.
+    // Capture pointer only once dragged past threshold so button clicks always hit the button.
     track.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       cancelAnimationFrame(raf);
       raf = 0;
       dragging = true;
       moved = false;
+      suppressClick = false;
       dragStartX = e.clientX;
       thumbStartX = x;
       history = [{ x: e.clientX, t: e.timeStamp }];
-      track.setPointerCapture(e.pointerId);
     });
 
     track.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 6) moved = true;
-      if (!moved) return;
+      if (!moved) {
+        if (Math.abs(dx) <= 6) return;
+        moved = true;
+        track.setPointerCapture(e.pointerId);
+      }
       history.push({ x: e.clientX, t: e.timeStamp });
       if (history.length > 5) history.shift();
 
+      const offsets = buttons.map((b) => b.offsetLeft);
+      const min = Math.min(...offsets);
+      const max = Math.max(...offsets);
       const raw = thumbStartX + dx;
-      const min = isRtl() ? -maxOffset() : 0;
-      const max = isRtl() ? 0 : maxOffset();
-      const width = slotWidth() || 100;
+      const width = slotWidth(activeIndex) || 100;
       if (raw < min) x = min - rubberband(min - raw, width);
       else if (raw > max) x = max + rubberband(raw - max, width);
       else x = raw;
@@ -840,6 +860,9 @@ const secondaryAction = hero.actions[1];
       dragging = false;
       if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
       if (!moved) return;
+      moved = false;
+      suppressClick = true;
+      queueMicrotask(() => { suppressClick = false; });
 
       let v = 0;
       if (history.length >= 2) {
@@ -848,17 +871,24 @@ const secondaryAction = hero.actions[1];
         const dt = (last.t - first.t) / 1000;
         if (dt > 0) v = (last.x - first.x) / dt;
       }
-      const projected = x + project(v);
-      const step = slotWidth() || 1;
-      const rawIdx = Math.round((isRtl() ? -projected : projected) / step);
-      select(rawIdx, v);
+      const projectedCenter = x + project(v) + slotWidth(activeIndex) / 2;
+      let nearest = 0;
+      let bestDist = Infinity;
+      buttons.forEach((btn, i) => {
+        const dist = Math.abs(btn.offsetLeft + btn.offsetWidth / 2 - projectedCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearest = i;
+        }
+      });
+      select(nearest, v);
     };
     track.addEventListener('pointerup', release);
     track.addEventListener('pointercancel', release);
 
     buttons.forEach((btn, index) => {
       btn.addEventListener('click', () => {
-        if (moved) { moved = false; return; }
+        if (suppressClick) return;
         select(index);
       });
       btn.addEventListener('keydown', (event) => {
