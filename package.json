@@ -20,7 +20,7 @@
     "postinstall": "cargo install wasm-pack --version 0.15.2 --locked"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.6",
+    "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/sitemap": "3.7.4",
     "@astrojs/starlight": "^0.43.4",
     "@astrojs/vue": "7.1.7",
