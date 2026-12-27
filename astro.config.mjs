@@ -42,9 +42,13 @@ export default defineConfig({
       description:
         "KernelSU-based ROOT with enhanced Non-GKI compatibility, minimal hooks, and multi-manager support.",
       locales: starlightLocales,
+      defaultLocale: "root",
       disable404Route: true,
       pagefind: true,
       lastUpdated: false,
+      markdown: {
+        processedDirs: ["./docs"],
+      },
       editLink: {
         baseUrl: "https://github.com/Baka-SU/Baka-SU.github.io/edit/main/",
       },

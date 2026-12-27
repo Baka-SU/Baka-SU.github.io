@@ -3,9 +3,11 @@ import { join, relative, sep } from "node:path";
 import { markdownToMdast } from "satteri";
 import { parse as parseYaml } from "yaml";
 import { buildNavigation } from "../src/lib/navigation-tree.mjs";
+import { bcp47Locale } from "./locales.mjs";
 import { rebrand } from "./rebrand.mjs";
 
 const docsRoot = join(process.cwd(), "docs");
+const zhTranslationKey = bcp47Locale("zh-Hans");
 
 function walkMarkdown(dir) {
   const out = [];
@@ -64,7 +66,10 @@ function loadLocalePages(locale, zh) {
 
 function toStarlightItems(items) {
   return items.map((item) => {
-    const translations = item.title[1] && item.title[1] !== item.title[0] ? { "zh-Hans": item.title[1] } : undefined;
+    const translations =
+      item.title[1] && item.title[1] !== item.title[0]
+        ? { [zhTranslationKey]: item.title[1] }
+        : undefined;
     if (item.items?.length) {
       return {
         label: item.title[0],

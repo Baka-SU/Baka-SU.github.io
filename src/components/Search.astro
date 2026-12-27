@@ -15,9 +15,13 @@ const zh = lang === 'zh-Hans';
   interface SearchResult { data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }
   interface SearchIndex { search: (query: string) => Promise<{ results: SearchResult[] }> }
   document.addEventListener('astro:page-load', () => {
-    const dialog = document.querySelector<HTMLDialogElement>('#search-dialog')!;
-    const input = document.querySelector<HTMLInputElement>('#docs-search')!;
-    const results = document.querySelector<HTMLElement>('#search-results')!;
+    const dialogEl = document.querySelector<HTMLDialogElement>('#search-dialog');
+    const inputEl = document.querySelector<HTMLInputElement>('#docs-search');
+    const resultsEl = document.querySelector<HTMLElement>('#search-results');
+    if (!dialogEl || !inputEl || !resultsEl) return;
+    const dialog = dialogEl;
+    const input = inputEl;
+    const results = resultsEl;
     const zh = dialog.dataset.lang === 'zh-Hans';
     let index: Promise<SearchIndex> | undefined;
     let generation = 0;

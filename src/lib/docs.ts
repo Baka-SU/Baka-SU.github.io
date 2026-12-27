@@ -21,8 +21,15 @@ export const localeOf = (doc: Doc) => {
 };
 export const isChinese = (doc: Doc) => localeOf(doc) === "zh-Hans";
 // Route without the language prefix, shared by both translations.
-export const sharedPath = (doc: Doc) =>
-  pagePath(localeOf(doc) === "en" ? doc.id : doc.id.slice(doc.id.indexOf("/") + 1)).replace(/\/$/, "") || "/";
+export const sharedPath = (doc: Doc) => {
+  if (localeOf(doc) === "en") return pagePath(doc.id).replace(/\/$/, "") || "/";
+  const slash = doc.id.indexOf("/");
+  return slash === -1 ? "/" : pagePath(doc.id.slice(slash + 1)).replace(/\/$/, "") || "/";
+};
+
+// Keep locale root Markdown exports at `/<locale>/index.md`.
+export const markdownExportSlug = (id: string) =>
+  id !== "index" && !id.includes("/") && normalizeLocale(id) ? `${id}/index` : id;
 
 export async function getPages() {
   return (await getCollection("docs")).filter((doc) => !isHome(doc));

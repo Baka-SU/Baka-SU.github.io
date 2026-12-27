@@ -17,11 +17,13 @@ const markdown = `${route}.md`;
 <script>
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLButtonElement>('[data-copy-page]').forEach(button => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = '1';
       const label = button.querySelector('span')!; const original = label.textContent;
       button.addEventListener('click', async () => {
         button.disabled = true;
         try { const response = await fetch(button.dataset.markdown!); if (!response.ok) throw new Error('Markdown unavailable'); await navigator.clipboard.writeText(await response.text()); label.textContent = document.documentElement.lang.startsWith('zh') ? '已复制' : 'Copied'; }
-        catch { label.textContent = document.documentElement.lang.startsWith('zh-Hans') ? '查看 Markdown' : 'View Markdown'; window.open(button.dataset.markdown, '_blank', 'noopener'); }
+        catch { label.textContent = document.documentElement.lang.startsWith('zh') ? '查看 Markdown' : 'View Markdown'; window.open(button.dataset.markdown, '_blank', 'noopener'); }
         finally { button.disabled = false; setTimeout(() => label.textContent = original, 2000); }
       });
     });

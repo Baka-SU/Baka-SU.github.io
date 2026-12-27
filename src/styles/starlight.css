@@ -1,4 +1,4 @@
-@layer starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.utils, theme, base, components, utilities;
+@layer starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.components.icon, starlight.components.aside, starlight.utils, theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./tokens.css";

@@ -5,6 +5,7 @@ import { docsSchema } from "@astrojs/starlight/schema";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { markdownToMdast } from "satteri";
+import { normalizeLocale } from "../scripts/locales.mjs";
 import { rebrand } from "../scripts/rebrand.mjs";
 
 const homeAction = z.object({ text: z.string(), link: z.string(), theme: z.string().optional() });
@@ -29,6 +30,17 @@ function extractTitleFromFile(filePath: string, fallback: string) {
   } catch {
     return rebrand(fallback);
   }
+}
+
+function localizeHeroLink(id: string, link: string) {
+  if (/^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(link)) return link;
+  const firstSegment = id.split("/")[0];
+  const locale = normalizeLocale(firstSegment);
+  const clean = link.replace(/^\.\//, "/").replace(/\.md(?=[?#]|$)/, "");
+  const rooted = clean.startsWith("/") ? clean : `/${clean}`;
+  if (!locale || locale === "en") return rooted;
+  if (rooted === `/${locale}` || rooted.startsWith(`/${locale}/`)) return rooted;
+  return `/${locale}${rooted}`;
 }
 
 function normalizeEntryData(id: string, filePath: string, raw: Record<string, unknown>) {
@@ -79,7 +91,7 @@ function normalizeEntryData(id: string, filePath: string, raw: Record<string, un
       tagline: rawHero.tagline || rawHero.text || "",
       actions: (rawHero.actions ?? []).map((action) => ({
         text: action.text,
-        link: action.link,
+        link: localizeHeroLink(id, rebrand(action.link)),
         variant: action.theme === "brand" ? "primary" : "secondary",
       })),
     };
@@ -95,7 +107,11 @@ function bakasuDocsLoader() {
   const inner = glob({
     pattern: ["*/**/*.md", "!public/**"],
     base: "./docs",
-    generateId: ({ entry }) => entry.replace(/^en\//, "").replace(/\.md$/, ""),
+    generateId: ({ entry }) =>
+      entry
+        .replace(/^en\//, "")
+        .replace(/\.md$/, "")
+        .replace(/^([^/]+)\/index$/, "$1"),
   });
   return {
     name: "bakasu-docs-loader",

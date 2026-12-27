@@ -98,18 +98,22 @@ export const ogLocale = (lang) => {
   return lang.replaceAll("-", "_");
 };
 
+/** @param {string} lang */
+export const bcp47Locale = (lang) => {
+  if (lang === "zh-Hans") return "zh-CN";
+  if (lang === "zh-Hant") return "zh-TW";
+  return lang;
+};
+
 // `@astrojs/sitemap` requires valid BCP 47 values containing only ASCII letters and hyphens.
 export const sitemapLocales = Object.fromEntries(
-  LOCALES.map((locale) => [
-    locale,
-    locale === "zh-Hans" ? "zh-CN" : locale === "zh-Hant" ? "zh-TW" : locale,
-  ]),
+  LOCALES.map((locale) => [locale, bcp47Locale(locale)]),
 );
 
 // `@astrojs/starlight` `locales` config (English served at root `/`).
 export const starlightLocales = Object.fromEntries(
   LOCALES.map((locale) => {
-    const lang = locale === "zh-Hans" ? "zh-CN" : locale === "zh-Hant" ? "zh-TW" : locale;
+    const lang = bcp47Locale(locale);
     if (locale === "en") return ["root", { label: "English", lang: "en" }];
     return [
       locale,

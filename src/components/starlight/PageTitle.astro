@@ -2,10 +2,14 @@
 import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
 import PageActions from '../PageActions.astro';
 
-const { entry, locale, lang } = Astro.locals.starlightRoute;
-const effectiveLang = locale || lang || 'en';
-const rawPath = '/' + entry.id.replace(/(^|\/)index$/, '').replace(new RegExp(`^${effectiveLang}(?:/|$)`), '');
-const pagePath = rawPath === '' ? '/' : rawPath.startsWith('/') ? rawPath : '/' + rawPath;
+const { entry, locale, isFallback } = Astro.locals.starlightRoute;
+const effectiveLang = isFallback ? 'en' : locale || 'en';
+const entryId =
+  !isFallback && locale && entry.id.startsWith(`${locale}/`)
+    ? entry.id.slice(locale.length + 1)
+    : entry.id;
+const rawPath = '/' + entryId.replace(/(^|\/)index$/, '');
+const pagePath = rawPath === '' ? '/' : rawPath;
 const isSplash = entry.data.template === 'splash';
 ---
 

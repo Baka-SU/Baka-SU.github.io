@@ -1,6 +1,6 @@
 ---
 import Brand from '../Brand.astro';
-const lang = Astro.locals.starlightRoute.lang || 'en';
+const { lang, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
-<Brand lang={lang} />
+<Brand lang={lang || 'en'} homeHref={siteTitleHref} />
