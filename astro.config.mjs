@@ -80,6 +80,7 @@ export default defineConfig({
         Head: "./src/components/starlight/Head.astro",
         SiteTitle: "./src/components/starlight/SiteTitle.astro",
         PageFrame: "./src/components/starlight/PageFrame.astro",
+        Sidebar: "./src/components/starlight/Sidebar.astro",
         PageTitle: "./src/components/starlight/PageTitle.astro",
         TableOfContents: "./src/components/starlight/TableOfContents.astro",
         Footer: "./src/components/starlight/Footer.astro",

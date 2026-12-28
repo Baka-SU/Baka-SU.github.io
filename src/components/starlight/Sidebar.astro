@@ -1,0 +1,58 @@
+---
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import Chevron from '~icons/solar/alt-arrow-right-linear';
+
+type Entries = typeof Astro.locals.starlightRoute.sidebar;
+interface Props { entries?: Entries }
+const { entries } = Astro.props;
+const hasCurrent = (items: Entries): boolean => items.some((item) =>
+  item.type === 'link' ? item.isCurrent : hasCurrent(item.entries)
+);
+---
+
+{!entries ? (
+  <SidebarPersister><Astro.self entries={Astro.locals.starlightRoute.sidebar} /></SidebarPersister>
+) : (
+  <ul>
+    {entries.map((entry) => {
+      if (entry.type === 'link') return (
+        <li><a {...entry.attrs} href={entry.href} aria-current={entry.isCurrent ? 'page' : undefined}>{entry.label}</a></li>
+      );
+      // Keep the parent in Starlight's pagination, but render it only in the heading.
+      const first = entry.entries[0];
+      const page = first?.type === 'link' && first.attrs['data-group-page'] ? first : null;
+      return (
+        <li>
+          <details open={!entry.collapsed || hasCurrent(entry.entries)}>
+            <summary>
+              {page ? (
+                <a {...page.attrs} href={page.href} aria-current={page.isCurrent ? 'page' : undefined}>{entry.label}</a>
+              ) : <span>{entry.label}</span>}
+              <Chevron width={14} height={14} aria-hidden="true" />
+            </summary>
+            <SidebarRestorePoint />
+            <Astro.self entries={page ? entry.entries.slice(1) : entry.entries} />
+          </details>
+        </li>
+      );
+    })}
+  </ul>
+)}
+{!entries && <div class="md:sl-hidden"><MobileMenuFooter /></div>}
+
+<style>
+  @layer starlight.core {
+    ul { list-style: none; padding: 0; overflow-wrap: anywhere; }
+    ul ul { margin-inline-start: 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--line); }
+    ul:not(ul ul) > li + li { margin-block-start: 0.75rem; }
+    a { display: block; color: var(--sl-color-text); text-decoration: none; font-size: var(--sl-text-sm); }
+    summary { display: flex; align-items: center; cursor: pointer; font-size: var(--sl-text-sm); font-weight: 500; color: var(--sl-color-text); }
+    summary::-webkit-details-marker { display: none; }
+    summary > :is(a, span) { flex: 1; padding: 0.45rem 0.75rem; color: inherit; font-size: inherit; }
+    summary :global(svg) { flex: none; margin-inline: 0.5rem; color: var(--faint); }
+    summary:hover :global(svg) { color: var(--text); }
+    details[open] > summary :global(svg) { transform: rotate(90deg); }
+  }
+</style>

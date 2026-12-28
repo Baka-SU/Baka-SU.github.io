@@ -1,6 +1,23 @@
 ---
 import Brand from '../Brand.astro';
-const { lang, siteTitleHref } = Astro.locals.starlightRoute;
+import TopNavigation from '../TopNavigation.astro';
+const { locale, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
-<Brand lang={lang || 'en'} homeHref={siteTitleHref} />
+<Brand lang={locale || 'en'} homeHref={siteTitleHref} />
+<TopNavigation lang={locale || 'en'} activePath="/guide/install" />
+
+<style>
+  /* Allow the Links dropdown to extend below Starlight's title column. */
+  @media screen and (min-width: 1000px) {
+    :global(header.header .title-wrapper) {
+      overflow: visible;
+      min-width: max-content;
+      align-items: center;
+      gap: 2rem;
+    }
+    :global(header.header > .header) {
+      grid-template-columns: max-content minmax(0, 1fr) auto;
+    }
+  }
+</style>

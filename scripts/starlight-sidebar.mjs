@@ -81,6 +81,7 @@ function toStarlightItems(items) {
                 label: item.title[0],
                 ...(translations ? { translations } : {}),
                 slug: item.path.replace(/^\/+/, ""),
+                attrs: { "data-group-page": "true" },
               },
               ...toStarlightItems(item.items),
             ]
