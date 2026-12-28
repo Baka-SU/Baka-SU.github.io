@@ -30,7 +30,7 @@
     "@iconify-json/simple-icons": "1.2.107",
     "@iconify-json/solar": "^1.2.18",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.10",
+    "astro": "7.5.3",
     "github-slugger": "2.0.0",
     "pagefind": "1.6.0",
     "satteri": "0.10.5",
