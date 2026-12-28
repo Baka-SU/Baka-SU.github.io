@@ -15,9 +15,10 @@ const { locale, siteTitleHref } = Astro.locals.starlightRoute;
       min-width: max-content;
       align-items: center;
       gap: 2rem;
+      padding-inline-end: 2rem;
     }
     :global(header.header > .header) {
-      grid-template-columns: max-content minmax(0, 1fr) auto;
+      grid-template-columns: 1fr minmax(0, 16rem) auto;
     }
   }
 </style>
