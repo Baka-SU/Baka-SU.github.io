@@ -1,26 +1,27 @@
 ---
-description: Los scripts de un solo uso son archivos ZIP con formato de módulo que el gestor de KernelSU ejecuta una vez en un shell root en lugar de instalarlos. Abarca la estructura del paquete, params.json y la publicación.
+sidebar: { parent: /kernelsu/module }
+description: Los scripts de un solo uso son archivos ZIP con formato de módulo que el manager de KernelSU ejecuta una vez en una shell root en lugar de instalarlos. Cubre la estructura del paquete, params.json y la publicación.
 ---
 
 # Scripts de un solo uso
 
-Un script de un solo uso es un ZIP que el gestor de KernelSU **ejecuta una vez**
-en lugar de instalarlo. Se empaqueta como un módulo, pero no queda nada en el
-dispositivo: el gestor extrae el ZIP en un directorio privado, solicita los
-parámetros que este declara, muestra el código fuente de `action.sh` y lo
-ejecuta en un shell root. Sirve para tareas como desbloquear un ajuste oculto o
-exportar un registro; todo lo que deba ejecutarse en el arranque o modificar las
+Un script de un solo uso es un ZIP que el manager de KernelSU **ejecuta una
+vez** en lugar de instalar. Se empaqueta como un módulo, pero nada permanece en
+el dispositivo: el manager extrae el ZIP en un directorio privado, solicita los
+parámetros que declara, muestra el código fuente de `action.sh` y lo ejecuta en
+una shell root. Úsalo para tareas como desbloquear un ajuste oculto o exportar
+un registro; cualquier cosa que deba ejecutarse al arrancar o modificar las
 particiones del sistema debe ser un [módulo](/kernelsu/module).
 
 ## Estructura del paquete
 
 ```txt
 <id>-<version>.zip
-├── module.prop      # los campos habituales de module.prop + oneshot=true
-├── action.sh        # obligatorio: el script que ejecuta el gestor
-├── params.json      # opcional: parámetros que se solicitan antes de ejecutar
-├── customize.sh     # opcional: solo se usa si el ZIP se instala como módulo
-└── other files      # datos que el script lee mediante $MODPATH
+├── module.prop      # the usual module.prop fields + oneshot=true
+├── action.sh        # required: the script the manager runs
+├── params.json      # optional: parameters asked before running
+├── customize.sh     # optional: only used if the ZIP is installed as a module
+└── other files      # data the script reads via $MODPATH
 ```
 
 `module.prop` usa los mismos campos que un
@@ -36,80 +37,77 @@ description=Does a thing once
 oneshot=true
 ```
 
-`oneshot` se lee igual que `metamodule`: el valor, ignorando los espacios en
-blanco que lo rodean, es `1` o `true` (sin distinguir mayúsculas de minúsculas).
-Cualquier otro valor, o la ausencia de la línea `oneshot`, indica un módulo
-normal.
+`oneshot` se lee como `metamodule`: el valor, ignorando el espacio en blanco que
+lo rodea, es `1` o `true` (sin distinguir mayúsculas). Cualquier otro valor, o
+si no hay línea `oneshot`, significa un módulo normal.
 
-No se deben incluir archivos exclusivos de los módulos, como `post-fs-data.sh`,
-`service.sh`, `system.prop`, `sepolicy.rule` o un directorio `system/`: nunca se
-usan en una ejecución de un solo uso. Un script de un solo uso no puede ser un
-metamódulo.
+No incluyas archivos exclusivos de módulos como `post-fs-data.sh`, `service.sh`,
+`system.prop`, `sepolicy.rule` ni un directorio `system/`: nunca se usan en una
+ejecución de un solo uso. Un script de un solo uso no puede ser un metamódulo.
 
-## Ejecución de un script
+## Ejecutar un script
 
 Hay dos formas de ejecutar un script de un solo uso:
 
-- **Desde la tienda de módulos**: las entradas del registro de [KernelSU
+- **Desde la tienda de módulos**: las entradas del registro [KernelSU
   Modules](https://modules.kernelsu.org) con `kind: script` muestran una
-  insignia "Script" y un botón **Ejecutar** en lugar de **Instalar**. La
-  descarga se verifica con el tamaño y el SHA-256 del registro, y `module.prop`
-  debe contener el `id` registrado.
-- **Desde un ZIP local**: si se selecciona un único ZIP del almacenamiento (o se
-  abre uno desde otra aplicación) y su `module.prop` tiene `oneshot=true`, se
-  abre la página de ejecución en lugar del instalador. La página también ofrece
-  la opción **Instalar como módulo de todos modos**.
+  insignia «Script» y un botón **Ejecutar** en lugar de **Instalar**. La
+  descarga se comprueba frente al tamaño y el SHA-256 del registro, y
+  `module.prop` debe llevar el `id` registrado.
+- **Desde un ZIP local**: si eliges un solo ZIP desde el almacenamiento (o abres
+  uno desde otra aplicación) y su `module.prop` tiene `oneshot=true`, se abre la
+  página de ejecución en lugar del instalador. La página también ofrece
+  **Instalar como módulo de todos modos**.
 
-Antes de ejecutar, el gestor comprueba que `module.prop` declare `oneshot` con
-un `id` válido y que `action.sh` exista en la raíz del ZIP, y a continuación
-extrae el ZIP. Se rechazan las rutas absolutas, `..`, los enlaces simbólicos y
-los archivos especiales, y el contenido extraído está limitado a 64 MiB y 4096
-entradas.
+Antes de ejecutar, el manager comprueba que `module.prop` declare `oneshot` con
+un `id` válido y que `action.sh` exista en la raíz del ZIP; después extrae el
+ZIP. Se rechazan las rutas absolutas, `..`, los enlaces simbólicos y los
+archivos especiales, y el contenido extraído se limita a 64 MiB y 4096 entradas.
 
 La página de ejecución muestra el formulario de parámetros, el código fuente de
 `action.sh` y la última ejecución en este dispositivo. Tras una confirmación, el
-gestor ejecuta el script en un nuevo shell root en el espacio de nombres de
-montaje global, igual que el botón de Acción de un módulo:
+manager ejecuta el script en una nueva shell root en el espacio de nombres de
+montaje global, igual que el botón Acción de un módulo:
 
 ```sh
 cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 ```
 
-La salida se muestra igual que la salida de Acción y se puede guardar. Después,
-el directorio extraído se elimina. El gestor solo recuerda la última ejecución
-(versión y código de salida); no existe un estado de instalación ni comprobación
-de actualizaciones.
+La salida se muestra como la salida de Acción y se puede guardar. El directorio
+extraído se elimina después. El manager solo recuerda la última ejecución
+(versión y código de salida); no hay estado instalado ni comprobación de
+actualizaciones.
 
 ### Variables de entorno
 
-| Variable                                         | Valor                                                                                        |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `ASH_STANDALONE`                                 | `1`                                                                                          |
-| `KSU`                                            | `true`                                                                                       |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | versiones de KernelSU, igual que para los módulos                                            |
-| `KSU_LATE_LOAD`                                  | `1` solo en [modo de carga tardía](/kernelsu/module#late-load-mode)                          |
-| `KSU_MODULE`                                     | el ID del script                                                                             |
-| `KSU_ONESHOT`                                    | `1`, para distinguir una ejecución de un solo uso del botón de Acción de un módulo instalado |
-| `MODPATH`                                        | el directorio de extracción; los archivos de datos deben leerse desde aquí                   |
-| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                                    |
-| `KSU_PARAM_<KEY>`                                | una por parámetro, ver [`params.json`](#params-json)                                         |
+| Variable                                         | Valor                                                                                     |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `ASH_STANDALONE`                                 | `1`                                                                                       |
+| `KSU`                                            | `true`                                                                                    |
+| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | Versiones de KernelSU, igual que para los módulos                                         |
+| `KSU_LATE_LOAD`                                  | `1` solo en [modo de carga tardía](/kernelsu/module#late-load-mode)                       |
+| `KSU_MODULE`                                     | el ID del script                                                                          |
+| `KSU_ONESHOT`                                    | `1`, para distinguir una ejecución de un solo uso del botón Acción de un módulo instalado |
+| `MODPATH`                                        | el directorio de extracción; lee tus archivos de datos desde aquí                         |
+| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                                 |
+| `KSU_PARAM_<KEY>`                                | uno por parámetro; consulta [`params.json`](#params-json)                                 |
 
-Stdin es `/dev/null`, por lo que el script no puede leer entradas de forma
-interactiva; en su lugar hay que declarar parámetros.
+La entrada estándar es `/dev/null`, por lo que el script no puede leer entrada
+interactiva; declara parámetros en su lugar.
 
 ### Códigos de salida
 
-| Código de salida | Significado                                                                  |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `0`              | Éxito.                                                                       |
-| `2`              | No aplicable a este dispositivo; se muestra como un aviso, no como un fallo. |
-| cualquier otro   | Fallo.                                                                       |
+| Código de salida     | Significado                                                                  |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `0`                  | Correcto.                                                                    |
+| `2`                  | No aplicable a este dispositivo; se muestra como un aviso, no como un fallo. |
+| cualquier otro valor | Fallo.                                                                       |
 
 ## `params.json` {#params-json}
 
-`params.json` es opcional. Se ubica en la raíz del ZIP, es JSON en UTF-8 y ocupa
-como máximo 64 KiB. El gestor construye un formulario a partir de él y pasa cada
-valor a `action.sh` como `KSU_PARAM_<KEY>`.
+`params.json` es opcional. Está en la raíz del ZIP, es JSON UTF-8 y ocupa como
+máximo 64 KiB. El manager crea un formulario a partir de él y pasa cada valor a
+`action.sh` como `KSU_PARAM_<KEY>`.
 
 ```json
 {
@@ -131,32 +129,32 @@ valor a `action.sh` como `KSU_PARAM_<KEY>`.
 }
 ```
 
-| Campo           | Regla                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | Debe ser `1`.                                                                                           |
-| `params`        | Hasta 16 parámetros.                                                                                    |
-| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, única. El valor llega al script como `KSU_PARAM_<key>`.                       |
-| `type`          | `bool`, `enum`, `string` o `int`.                                                                       |
-| `label`         | Obligatorio, de 1 a 200 caracteres. Las etiquetas se muestran tal como están escritas (un solo idioma). |
-| `description`   | Opcional, mismas reglas que `label`.                                                                    |
+| Campo           | Regla                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | Debe ser `1`.                                                                                              |
+| `params`        | Hasta 16 parámetros.                                                                                       |
+| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, único. El valor llega al script como `KSU_PARAM_<key>`.                          |
+| `type`          | `bool`, `enum`, `string` o `int`.                                                                          |
+| `label`         | Obligatorio, de 1 a 200 caracteres. Las etiquetas se muestran tal como están escritas (en un solo idioma). |
+| `description`   | Opcional, mismas reglas que `label`.                                                                       |
 
-Según el tipo:
+Por tipo:
 
-| Tipo     | Campos                                                                                                                                                                                                                 | Se pasa como          |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `bool`   | `default`: `true` / `false` (por defecto `false`).                                                                                                                                                                     | `true` / `false`      |
-| `enum`   | `options`: de 1 a 32 entradas `{value, label?}`; `value` coincide con `^[A-Za-z0-9._-]{1,64}$` y es único. `default` debe ser uno de los valores (por defecto: la primera opción).                                     | el valor de la opción |
-| `string` | `default` (por defecto `""`), `maxLength` de 1 a 1024 (por defecto 256), `required` (por defecto `false`; se permite un valor vacío salvo que sea obligatorio). Los valores no pueden contener NUL ni saltos de línea. | tal como se introdujo |
-| `int`    | `min` / `max` opcionales y `default` (por defecto `min`, o `0` si no hay `min`); enteros con signo de 32 bits.                                                                                                         | decimal               |
+| Tipo     | Campos                                                                                                                                                                                                                          | Se pasa como          |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `bool`   | `default`: `true` / `false` (predeterminado `false`).                                                                                                                                                                           | `true` / `false`      |
+| `enum`   | `options`: de 1 a 32 entradas `{value, label?}`; `value` coincide con `^[A-Za-z0-9._-]{1,64}$` y es único. `default` debe ser uno de los valores (predeterminado: la primera opción).                                           | el valor de la opción |
+| `string` | `default` (predeterminado `""`), `maxLength` de 1 a 1024 (predeterminado 256), `required` (predeterminado `false`; se permite un valor vacío salvo que sea obligatorio). Los valores no pueden contener NUL ni saltos de línea. | tal como se introdujo |
+| `int`    | `min` / `max` opcionales y `default` (predeterminado `min`, o `0` sin `min`); enteros con signo de 32 bits.                                                                                                                     | decimal               |
 
-El `default` de cada parámetro debe cumplir sus propias restricciones. Si
-`params.json` no es válido, el gestor se niega a ejecutar el script.
+El `default` de cada parámetro debe satisfacer sus propias restricciones. Si
+`params.json` no es válido, el manager se niega a ejecutar el script.
 
 <!-- warning -->
 
-No hay ninguna comprobación de formato para los valores `string`. Cada valor se
-pasa entre comillas simples, por lo que el shell que inicia `action.sh` nunca lo
-expande, pero `action.sh` debe igualmente validarlo y entrecomillarlo al usarlo.
+No hay comprobación de formato para los valores `string`. Cada valor se pasa
+entre comillas simples, por lo que la shell que inicia `action.sh` nunca lo
+expande; aun así, `action.sh` debe validarlo y entrecomillarlo al usarlo.
 
 <!-- /warning -->
 
@@ -179,13 +177,13 @@ fi
 echo "Done"
 ```
 
-## Compatibilidad con gestores anteriores
+## Compatibilidad con managers anteriores
 
-Los gestores sin soporte para scripts de un solo uso instalan el ZIP como un
-módulo normal cuyo botón de Acción ejecuta `action.sh`. Conviene que `action.sh`
-siga funcionando también en ese caso: ahí `KSU_ONESHOT`, `MODPATH` y
-`KSU_PARAM_*` no están definidas y el directorio de trabajo es el directorio del
-módulo. Hay que recurrir a valores por defecto, como en el ejemplo anterior:
+Los managers sin compatibilidad con scripts de un solo uso instalan el ZIP como
+un módulo normal cuyo botón Acción ejecuta `action.sh`. Mantén `action.sh`
+funcionando también en ese caso: allí no se establecen `KSU_ONESHOT`, `MODPATH`
+ni `KSU_PARAM_*`, y el directorio de trabajo es el directorio del módulo.
+Recurre a los valores predeterminados, como en el ejemplo anterior:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
@@ -195,7 +193,6 @@ MODE=${KSU_PARAM_MODE:-a}
 ## Publicación
 
 Para publicar un script de un solo uso en [KernelSU
-Modules](https://modules.kernelsu.org), hay que establecer `kind: script` en
-`module.yaml`. Consultar [Script
-entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)
-para conocer las reglas del registro.
+Modules](https://modules.kernelsu.org), establece `kind: script` en
+`module.yaml`. Consulta las reglas del registro en [Entradas de
+scripts](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script).

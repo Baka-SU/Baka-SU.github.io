@@ -1,6 +1,6 @@
 ---
-description: "Learn how BakaSU manages Android root permissions at the kernel level and why the project aims to simplify builds for both older and newer kernels."
-sidebar: { "label": "About BakaSU", "order": -1, "group": false }
+description: "Дізнайтеся, як BakaSU керує дозволами root в Android на рівні ядра і чому проєкт прагне спростити збірку як для старіших, так і для новіших ядер."
+sidebar: { "label": "Про BakaSU", "order": -1, "group": false }
 ---
 
 # Про BakaSU

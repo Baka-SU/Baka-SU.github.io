@@ -4,25 +4,30 @@ sidebar:
   { "label": "Appareils non-GKI", "order": 10, "group": "Introduction", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Appareils non GKI
 
-This page covers the BakaSU installation process for Non-GKI devices.
+Cette page présente le processus d’installation de BakaSU pour les appareils non
+GKI.
 
 <!-- warning -->
 
-Non-GKI kernels
+Les kernels non GKI sont très fragmentés et nécessitent une intégration et une
+compilation spécifiques à chaque appareil. Les images génériques ne peuvent pas
+être utilisées directement.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-are highly fragmented and require device-specific integration and compilation.
-Generic images cannot be used directly.
+Vous devez généralement trouver un kernel démarrable avant de pouvoir continuer.
+Cela peut s’avérer difficile sur les appareils dont le code source est incomplet
+ou totalement indisponible.
 
 <!-- /danger -->
 
-You generally need to find a bootable kernel before you can continue. This may
-be difficult on devices with incomplete or entirely unavailable source code.
+Consultez [Compilation du kernel](/guide/build) et [Hooks
+manuels](/guide/manual-integrate) pour connaître le flux d’intégration.
 
-See [Building Kernel](/guide/unofficial-devices) and [Manual Hooks]{2} for the
-integration workflow.
+Vous pouvez également rechercher des kernels compilés par d’autres développeurs,
+comme ceux répertoriés dans [Appareils et projets non officiels pris en charge
+par BakaSU](/guide/unofficial-devices).

@@ -1,40 +1,41 @@
 ---
-sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "Membangun Kernel BakaSU", "order": 10, "group": "Memulai", "collapsed": true }
+description: Cara mengintegrasikan BakaSU ke dalam kernel Anda.
 ---
 
-# How to integrate BakaSU {#introduction}
+# Cara mengintegrasikan BakaSU {#introduction}
 
 <!-- info -->
 
-This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org).
+Dokumen ini diadaptasi dari [Dokumentasi Resmi KernelSU](https://kernelsu.org).
 
 <!-- /info -->
 
-BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
-kernels down to <mark>**version 3.4**</mark> and may theoretically support older
-versions.
+BakaSU dapat diintegrasikan ke dalam kernel GKI dan non-GKI. Saat ini BakaSU
+mendukung kernel hingga <mark>**versi 3.4**</mark> ke atas dan secara teoretis
+mungkin mendukung versi yang lebih lama.
 
-Due to the fragmentation of non-GKI kernels, we don't have a universal way to
-build them; therefore, we cannot provide a non-GKI boot.img. However, you can
-build the kernel with BakaSU integrated on your own.
+Karena **fragmentasi** kernel non-GKI, kami tidak memiliki cara universal untuk
+membangunnya; oleh karena itu, kami tidak dapat menyediakan boot.img untuk
+non-GKI. Namun, Anda dapat membangun sendiri kernel dengan BakaSU yang
+terintegrasi.
 
-First, you should be able to build a bootable kernel from kernel source code. If
-the kernel isn't open source, then it is difficult to run BakaSU for your
-device.
+Pertama, Anda harus dapat membangun kernel yang dapat di-boot dari kode sumber
+kernel. Jika kernel tidak bersifat open source, maka akan sulit menjalankan
+BakaSU di perangkat Anda.
 
-If you're able to build a bootable kernel, you can add BakaSU into your kernel
-by following this guide.
+Jika Anda dapat membangun kernel yang dapat di-boot, Anda dapat menambahkan
+BakaSU ke dalam kernel Anda dengan mengikuti panduan ini.
 
-## Build your first kernel {#build-first-kernel}
+## Bangun kernel pertama Anda {#build-first-kernel}
 
 <!-- warning -->
 
-This section applies only to GKI devices.
+Bagian ini hanya berlaku untuk perangkat GKI.
 
 <!-- /warning -->
 
-### Sync the kernel source code {#sync-kernel-source}
+### Sinkronkan kode sumber kernel {#sync-kernel-source}
 
 ```sh
 repo init -u https://android.googlesource.com/kernel/manifest
@@ -43,28 +44,29 @@ repo init -m manifest.xml
 repo sync
 ```
 
-The `<kernel_manifest.xml>` file is a manifest that uniquely identifies a build,
-allowing you to make it reproducible. To do this, you should download the
-manifest file from [GKI release
-builds](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
+File `<kernel_manifest.xml>` adalah manifes yang mengidentifikasi suatu build
+secara unik, sehingga memungkinkan Anda membuatnya dapat direproduksi. Untuk
+melakukan ini, Anda harus mengunduh file manifes dari [build rilis
+GKI](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
 
-### Start building {#start-building}
+### Mulai membangun {#start-building}
 
-Please check the [Building
-kernels](https://source.android.com/docs/setup/build/building-kernels) first.
+Silakan periksa [Membangun
+kernel](https://source.android.com/docs/setup/build/building-kernels) terlebih
+dahulu.
 
-For example, to build an `aarch64` kernel image:
+Misalnya, untuk membangun image kernel `aarch64`:
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 ```
 
-<mark>Don't forget to add the `LTO=thin` flag; otherwise, the build may fail if
-your computer has less than 24 GB of memory.</mark>
+<mark>Jangan lupa menambahkan flag `LTO=thin`; jika tidak, build dapat gagal
+jika komputer Anda memiliki memori kurang dari 24 GB.</mark>
 
 <!-- tip -->
 
-Starting from Android 13, the kernel is built by `bazel`:
+Mulai Android 13, kernel dibangun dengan `bazel`:
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
@@ -72,86 +74,87 @@ tools/bazel build --config=fast //common:kernel_aarch64_dist
 
 <!-- /tip -->
 
-## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
+## Bangun kernel dengan BakaSU terintegrasi {#build-kernel-with-bakasu}
 
-First, add BakaSU to your kernel source tree:
+Pertama, tambahkan BakaSU ke pohon kode sumber kernel Anda:
 
 ```sh
 curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
 ```
 
-Choose **one** of the following hook modes to integrate BakaSU into your kernel:
+Pilih **satu** dari mode hook berikut untuk mengintegrasikan BakaSU ke dalam
+kernel Anda:
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than
-one.
+Ketiga mode hook saling eksklusif. Jangan mengaktifkan lebih dari satu.
 
 <!-- /danger -->
 
-### Hook modes {#hook-mode}
+### Mode hook {#hook-mode}
 
 #### Tracepoint Syscall Redirect {#tracepoint-syscall-redirect}
 
-This is BakaSU’s default hook mode. Upstream KernelSU introduced the change on
-[March 22,
+Ini adalah mode hook default BakaSU. KernelSU upstream memperkenalkan perubahan
+ini pada [22 Maret
 2026](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
-and has used it by default since
-[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). It uses GKI
-tracepoints to redirect system calls, so you don’t need to insert hooks into the
-kernel source manually.
+dan telah menggunakannya secara default sejak
+[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). Mode ini
+menggunakan tracepoint GKI untuk mengalihkan panggilan sistem, sehingga Anda
+tidak perlu menyisipkan hook ke kode sumber kernel secara manual.
 
-This mode is guaranteed compatible only with **GKI 2.0 kernels running Linux
-5.10 or later** on `arm64-v8a` or `x86_64`. The kernel version alone is not
-enough. For non-GKI, GKI 1.0, or 32-bit ARM kernels, use the manual hooks
-described below.
+Mode ini dijamin kompatibel hanya dengan **kernel GKI 2.0 yang menjalankan Linux
+5.10 atau lebih baru** pada `arm64-v8a` atau `x86_64`. Versi kernel saja tidak
+cukup. Untuk kernel non-GKI, GKI 1.0, atau ARM 32-bit, gunakan hook manual yang
+dijelaskan di bawah.
 
-Enable these options in your device's `defconfig`:
+Aktifkan opsi-opsi ini di `defconfig` perangkat Anda:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_TRACEPOINT_HOOK=y
 ```
 
-#### Manual hooks {#manual-hook}
+#### Hook manual {#manual-hook}
 
-Enable these options in your device's `defconfig`:
+Aktifkan opsi-opsi ini di `defconfig` perangkat Anda:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
+Lalu tambahkan [hook BakaSU](manual-integrate.md) ke kernel Anda dan bangun
+ulang.
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS is no longer supported for non-GKI kernels. If you want to use
-SUSFS on a non-GKI kernel, manually backport the patches from the
-`gki-android12-5.10` branch.
+SUSFS **tidak lagi didukung** untuk kernel non-GKI. Jika Anda ingin menggunakan
+SUSFS pada kernel non-GKI, porting balik patch secara manual dari branch
+`gki-android12-5.10`.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
-repository**. If you encounter build errors or boot problems, please CHECK the
-update log of the SUSFS repository FIRST.
+Bagian kode kernel SUSFS milik BakaSU **diperbarui dari repositori SUSFS**. Jika
+Anda mengalami kesalahan build atau masalah boot, harap PERIKSA log pembaruan
+repositori SUSFS TERLEBIH DAHULU.
 
-If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU.
+Jika Anda yakin bahwa kode kernel SUSFS milik BakaSU belum diperbarui, harap
+laporkan masalah ini ke BakaSU.
 
 <!-- /danger -->
 
-Enable these options in your device's `defconfig`:
+Aktifkan opsi-opsi ini di `defconfig` perangkat Anda:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
 ```
 
-Then, in the [SUSFS repository](https://gitlab.com/simonpunk/susfs4ksu), choose
-the branch that matches your kernel version and apply the **kernel-side
-patches** as instructed; after making the changes, rebuild the kernel.
+Kemudian, di [repositori SUSFS](https://gitlab.com/simonpunk/susfs4ksu), pilih
+branch yang sesuai dengan versi kernel Anda dan terapkan **patch sisi kernel**
+sesuai petunjuk; setelah melakukan perubahan, bangun ulang kernel.

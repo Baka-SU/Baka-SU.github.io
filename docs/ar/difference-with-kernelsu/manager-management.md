@@ -15,19 +15,20 @@ permissions in one manager, the change applies across all managers.
 
 <!-- tip title -->
 
-How BakaSU reports the active manager
-
-When several managers are
+::: tip How BakaSU reports the active manager When several managers are
 installed, the UAPI supercall that identifies the manager to userspace reports
 **the manager you used most recently**. If you haven't opened any manager yet,
 it reports **the first manager the driver found during its scan**.
 
 BakaSU does not tell userspace whether the loadable kernel module (LKM) is
 embedded. This helps prevent third-party managers from prompting you to update
+the embedded LKM. :::
+
+BakaSU does not tell userspace whether the loadable kernel module (LKM) is
+embedded. This helps prevent third-party managers from prompting you to update
 the embedded LKM.
 
 <!-- /tip -->
-
 
 ## Enabled {#enabled}
 
@@ -40,31 +41,32 @@ several matching apps at once.
 
 <!-- warning title -->
 
-KernelSU signing requirements
-
-KernelSU signs its manager APK with a
+::: warning KernelSU signing requirements KernelSU signs its manager APK with a
 2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
 support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.**
-
-<!-- /warning -->
-
+with another signing scheme.** :::
 
 You can configure one additional trusted manager signature in BakaSU Manager.
 When the kernel scans for managers, it checks each APK against this signature as
 well as the built-in signatures.
 
+<!-- /warning -->
+
+::: tip BakaSU package name checks Enabling multi-manager support disables the
+restriction to a fixed set of manager package names. This can increase the
+security risk. **By enabling this feature, you acknowledge the risk and accept
+responsibility for the consequences.** :::
+
 <!-- tip title -->
 
 BakaSU package name checks
 
-Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.**
+Enabling multi-manager support disables the restriction to a fixed set of
+manager package names. This can increase the security risk. **By enabling this
+feature, you acknowledge the risk and accept responsibility for the
+consequences.**
 
 <!-- /tip -->
-
 
 ## Disabled {#disabled}
 

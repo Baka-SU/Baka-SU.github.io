@@ -1,106 +1,104 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
+description: Як відновити пристрій Android після зациклення завантаження (bootloop), спричиненого прошиванням образу boot із KernelSU або встановленням зламаного модуля.
 ---
 
-# Rescue from bootloop
+# Відновлення після зациклення завантаження
 
-When updating a device, situations may arise where the device becomes "bricked".
-In theory, if you only use fastboot to flash the boot partition or install
-incompatible modules that cause the device to fail during boot, it can be
-restored through appropriate operations. This document aims to provide emergency
-methods to help you recover a "bricked" device.
+Під час оновлення пристрою можуть виникати ситуації, коли пристрій стає
+«цеглиною». Теоретично, якщо ви лише прошиваєте розділ boot через fastboot або
+встановлюєте несумісні модулі, які спричиняють збій під час завантаження
+пристрою, його можна відновити відповідними операціями. Цей документ має на меті
+надати аварійні методи, які допоможуть вам відновити «цегляний» пристрій.
 
-## Brick by flashing boot partition
+## Цегла через прошивання розділу boot
 
-In KernelSU, the following situations may cause boot brick when flashing the
-boot partition:
+У KernelSU такі ситуації можуть спричинити цеглу під час прошивання розділу
+boot:
 
-1. You flashed a boot image in the wrong format. For example, if your device's
-   boot format is `gz`, but you flashed an image in `lz4` format, the device
-   won't boot.
-2. Your device needs to disable AVB verification to boot correctly, which
-   usually requires wiping all data from the device.
-3. Your kernel contains bugs or isn't compatible with your device's flash.
+1. Ви прошили образ boot у неправильному форматі. Наприклад, якщо формат boot
+   вашого пристрою — `gz`, а ви прошили образ у форматі `lz4`, пристрій не
+   завантажиться.
+2. Вашому пристрою потрібно вимкнути перевірку AVB для коректного завантаження,
+   що зазвичай потребує стирання всіх даних із пристрою.
+3. Ваше ядро містить помилки або несумісне з прошивкою вашого пристрою.
 
-No matter the situation, you can recover by **flashing the stock boot image**.
-Therefore, at the beginning of the installation guide, we strongly recommend
-that you back up your stock boot before flashing. If you didn't back it up, you
-can obtain the original factory boot from other users with the same device or
-from the official firmware.
+Хоч би якою була ситуація, ви можете відновитися, **прошивши стоковий образ
+boot**. Тому на початку посібника зі встановлення ми настійно рекомендуємо
+зробити резервну копію стокового boot перед прошиванням. Якщо ви її не зробили,
+оригінальний заводський boot можна отримати в інших користувачів із таким самим
+пристроєм або з офіційної прошивки.
 
-## Brick by modules
+## Цегла через модулі
 
-The installation of modules can be one of the most common causes of bricking
-your device, but we must seriously warn you: **DO NOT INSTALL MODULES FROM
-UNKNOWN SOURCES!** Since modules have root privileges, they can cause
-irreversible damage to your device!
+Встановлення модулів може бути однією з найпоширеніших причин перетворення
+пристрою на цеглу, але ми мусимо серйозно попередити вас: **НЕ ВСТАНОВЛЮЙТЕ
+МОДУЛІ З НЕВІДОМИХ ДЖЕРЕЛ!** Оскільки модулі мають привілеї root, вони можуть
+завдати непоправної шкоди вашому пристрою!
 
-### Normal modules
+### Звичайні модулі
 
-If you have flashed a module that has been proven to be safe but causes your
-device to fail to boot, then this situation is easily recoverable in KernelSU
-without any worries. KernelSU has built-in mechanisms to rescue your device,
-including the following:
+Якщо ви прошили модуль, який довів свою безпечність, але він спричинив збій
+завантаження пристрою, то цю ситуацію легко виправити в KernelSU без зайвих
+турбот. KernelSU має вбудовані механізми порятунку пристрою, зокрема:
 
-#### Rescue by pressing Volume down button {#volume-down}
+#### Порятунок натисканням кнопки зменшення гучності {#volume-down}
 
-You can try using **Safe Mode** to rescue your device. After entering Safe Mode,
-all modules are disabled.
+Ви можете спробувати використати **Безпечний режим** для порятунку пристрою.
+Після входу в Безпечний режим усі модулі вимикаються.
 
-There are two ways to enter Safe Mode:
+Є два способи увійти в Безпечний режим:
 
-1. The built-in Safe Mode of some systems: Some systems have a built-in Safe
-   Mode that can be accessed by long-pressing the Volume down button. In other
-   systems (such as MIUI/HyperOS), Safe Mode can be activated from the Recovery.
-   When entering the system's Safe Mode, KernelSU will also enter this mode and
-   automatically disable the modules.
-2. The built-in Safe Mode of KernelSU: In this case, the method is to **press
-   the Volume down key continuously more than three times** after the first boot
-   screen. Note that it is press-release, press-release, press-release, not
-   hold.
+1. Вбудований Безпечний режим деяких систем: Деякі системи мають вбудований
+   Безпечний режим, до якого можна отримати доступ довгим натисканням кнопки
+   зменшення гучності. В інших системах (наприклад, MIUI/HyperOS) Безпечний
+   режим можна активувати з Recovery. Під час входу в системний Безпечний режим
+   KernelSU також увійде в цей режим і автоматично вимкне модулі.
+2. Вбудований Безпечний режим KernelSU: У цьому разі потрібно **натиснути кнопку
+   зменшення гучності понад три рази поспіль** після першого екрана
+   завантаження. Зверніть увагу: натиснути й відпустити, натиснути й відпустити,
+   натиснути й відпустити, а не утримувати.
 
-After entering Safe Mode, all modules on the Module page in the KernelSU manager
-will be disabled. However, you can still perform the "uninstall" operation to
-remove any modules that may be causing issues.
+Після входу в Безпечний режим усі модулі на сторінці «Модулі» в менеджері
+KernelSU буде вимкнено. Однак ви все ще можете виконати операцію «видалення»,
+щоб прибрати будь-які модулі, які могли спричинити проблеми.
 
-The built-in Safe Mode is implemented in the kernel, so there is no possibility
-of missing important events due to interception. However, for non-GKI kernels,
-manual code integration may be required. For this, refer to the official
-documentation for guidance.
+Вбудований Безпечний режим реалізовано в ядрі, тому немає ймовірності пропустити
+важливі події через перехоплення. Однак для ядер non-GKI може знадобитися ручна
+інтеграція коду. Щоб дізнатися більше, зверніться до офіційної документації.
 
 <!-- warning -->
 
-KernelSU registers volume key listener during kernel module initialization
-(loaded when the kernel executes the init process in LKM mode), and unregisters
-it at the `on_post_fs_data` stage (before the boot animation). You need to grasp
-the timing and quickly press the volume down key three times after the first
-boot screen. If the device boots fast or the operation is not timely, the safe
-mode may not be triggered.
+KernelSU реєструє слухач клавіш гучності під час ініціалізації модуля ядра (він
+завантажується, коли ядро виконує процес init у режимі LKM) і скасовує
+реєстрацію на етапі `on_post_fs_data` (перед анімацією завантаження). Вам
+потрібно вловити момент і швидко натиснути кнопку зменшення гучності тричі після
+першого екрана завантаження. Якщо пристрій завантажується швидко або дії
+несвоєчасні, безпечний режим може не спрацювати.
 
-If the module writes unreasonable code in initrc causing the device to fail to
-boot, this code will still be executed even in safe mode.
+Якщо модуль пише нерозумний код у initrc, що спричиняє збій завантаження
+пристрою, цей код усе одно виконуватиметься навіть у безпечному режимі.
 
 <!-- /warning -->
 
-#### Manual Rescue {#manual-rescue}
+#### Ручний порятунок {#manual-rescue}
 
-When safe mode cannot solve the problem, you can try manual rescue. Choose the
-following methods according to the device status.
+Коли безпечний режим не може вирішити проблему, ви можете спробувати ручний
+порятунок. Виберіть наведені нижче методи залежно від стану пристрою.
 
-**Method 1: Use ksud to manage modules via ADB**
+**Метод 1: керування модулями через ksud за допомогою ADB**
 
-If the device can get root shell via ADB, you can use the `ksud` command line
-directly to disable or uninstall the problematic module:
+Якщо пристрій може отримати оболонку root через ADB, ви можете скористатися
+командним рядком `ksud` напряму, щоб вимкнути або видалити проблемний модуль:
 
 <!-- tip -->
 
-After mounting `metadata` and `data` partitions, you can run `/data/adb/ksud`
-command under Recovery mode to manage modules.
+Після монтування розділів `metadata` і `data` ви можете виконати команду
+`/data/adb/ksud` у режимі Recovery для керування модулями.
 
-Since GKI devices share `init`, KernelSU kernel module will still be loaded
-under Recovery mode, you should be able to use most features of `ksud` (like
-setting features) normally.
+Оскільки пристрої GKI спільно використовують `init`, модуль ядра KernelSU все
+одно завантажуватиметься в режимі Recovery, тож більшість функцій `ksud`
+(наприклад, установлення функцій) мають працювати як зазвичай.
 
 <!-- /tip -->
 
@@ -113,49 +111,49 @@ ksud module uninstall <id> # Or uninstall directly
 reboot
 ```
 
-**Method 2: Manually clean up through Recovery**
+**Метод 2: ручне очищення через Recovery**
 
-If you cannot enter the system (even ADB cannot be connected), you need a
-third-party Recovery (such as TWRP) on the device.
+Якщо ви не можете увійти в систему (навіть ADB не підключається), вам
+знадобиться сторонній Recovery (наприклад, TWRP) на пристрої.
 
-The module loading of KernelSU depends on the init.rc injection file on the
-kernel side and the ksud process in user space. After deleting these files and
-rebooting, KernelSU will not load any modules.
+Завантаження модулів у KernelSU залежить від файлу ін'єкції init.rc на боці ядра
+та процесу ksud у просторі користувача. Після видалення цих файлів і
+перезавантаження KernelSU не завантажуватиме жодних модулів.
 
-**Operating steps:**
+**Кроки виконання:**
 
-1. Enter Recovery (such as TWRP).
-2. Mount the data partition:
+1. Увійдіть у Recovery (наприклад, TWRP).
+2. Змонтуйте розділ data:
    ```
    mount /data
    ```
-   (You may need to decrypt the data partition first. The specific operation
-   depends on the device and decryption method.)
-3. Delete ksud to prevent module loading:
+   (Можливо, спершу потрібно розшифрувати розділ data. Конкретна операція
+   залежить від пристрою та способу шифрування.)
+3. Видаліть ksud, щоб запобігти завантаженню модулів:
    ```
    rm -f /data/adb/ksud
    ```
-4. (Optional) Mount the metadata partition and delete the init.rc injection file
-   generated by the module:
+4. (Необов'язково) Змонтуйте розділ metadata й видаліть файл ін'єкції init.rc,
+   створений модулем:
    ```
    mount /metadata
    rm -f /metadata/ksu/modules.rc
    rm -f /metadata/watchdog/ksu/modules.rc
    ```
-5. Reboot the device:
+5. Перезавантажте пристрій:
    ```
    reboot
    ```
 
-KernelSU will skip the loading of all modules after rebooting. After entering
-the system, you can reopen the KernelSU manager to deal with the module
-problems.
+Після перезавантаження KernelSU пропустить завантаження всіх модулів. Після
+входу в систему ви можете знову відкрити менеджер KernelSU, щоб розібратися з
+проблемами модулів.
 
-### Format data or other malicious modules
+### Форматування даних або інші зловмисні модулі
 
-If the above methods cannot rescue your device, it's highly likely that the
-module you installed has malicious operations or has damaged your device in some
-other way. In this case, there are only two suggestions:
+Якщо наведені вище методи не можуть врятувати ваш пристрій, цілком імовірно, що
+встановлений вами модуль виконує зловмисні дії або пошкодив пристрій іншим
+чином. У такому разі є лише дві поради:
 
-1. Wipe the data and flash the official system completely.
-2. Consult the after-sales service.
+1. Стерти дані й повністю прошити офіційну систему.
+2. Звернутися до сервісного центру.

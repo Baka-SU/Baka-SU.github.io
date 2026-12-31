@@ -1,172 +1,169 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: App Profile restricts the uid, gid, groups, capabilities, and SELinux rules of root apps, and controls whether modules are unmounted for non-root apps.
+description: Профіль застосунку обмежує uid, gid, групи, можливості та правила SELinux для root-застосунків, а також керує тим, чи розмонтовуються модулі для застосунків без root.
 ---
 
 # App Profile
 
-The App Profile is a mechanism provided by KernelSU for customizing the
-configuration of various apps.
+Профіль застосунку (App Profile) — це механізм, який надає KernelSU для
+налаштування конфігурації різних застосунків.
 
-For apps granted root permissions (i.e., able to use `su`), the App Profile can
-also be referred to as the Root Profile. It allows customization of the `uid`,
-`gid`, `groups`, `capabilities`, and `SELinux` rules of the `su` command,
-thereby restricting the privileges of the root user. For example, it can grant
-network permissions only to firewall apps while denying file access permissions,
-or it can grant shell permissions instead of full root access for freeze apps:
-**keeping the power confined with the principle of least privilege.**
+Для застосунків, яким надано права root (тобто вони можуть використовувати
+`su`), профіль застосунку також можна назвати профілем root. Він дає змогу
+налаштовувати `uid`, `gid`, `groups`, `capabilities` і правила `SELinux` для
+команди `su`, обмежуючи привілеї користувача root. Наприклад, він може надати
+мережеві дозволи лише застосункам брандмауера, відмовивши в доступі до файлів,
+або надати дозволи оболонки замість повного доступу root для застосунків
+заморожування: **обмеження влади за принципом найменших привілеїв.**
 
-For ordinary apps without root permissions, the App Profile can control the
-behavior of the kernel and module system towards these apps. For instance, it
-can determine whether modifications resulting from modules should be addressed.
-The kernel and module system can make decisions based on this configuration,
-such as performing operations akin to "hiding".
+Для звичайних застосунків без прав root профіль застосунку може керувати
+поведінкою ядра та системи модулів щодо цих застосунків. Наприклад, він
+визначає, чи мають застосовуватися зміни, внесені модулями. Ядро та система
+модулів можуть ухвалювати рішення на основі цієї конфігурації, наприклад
+виконувати операції, подібні до «приховування».
 
 ## Root Profile
 
-### UID, GID, and Groups
+### UID, GID і групи
 
-Linux systems have two concepts: users and groups. Each user has a user ID
-(UID), and a user can belong to multiple groups, each with its own group ID
-(GID). These IDs are used to identify users in the system and determine which
-system resources they can access.
+У системах Linux є два поняття: користувачі та групи. Кожен користувач має
+ідентифікатор користувача (UID) і може належати до кількох груп, кожна з яких
+має власний ідентифікатор групи (GID). Ці ідентифікатори використовуються для
+розпізнавання користувачів у системі та визначення, до яких системних ресурсів
+вони мають доступ.
 
-Users with a UID of 0 are known as root users, and groups with a GID of 0 are
-known as root groups. The root user group generally has the highest system
-privileges.
+Користувачі з UID 0 відомі як користувачі root, а групи з GID 0 — як групи root.
+Група користувача root зазвичай має найвищі системні привілеї.
 
-In the case of the Android system, each app functions as a separate user (except
-in cases of shared UIDs) with a unique UID. For example, `0` represents the root
-user, `1000` represents `system`, `2000` represents the ADB shell, and UIDs
-ranging from `10000` to `19999` represent ordinary apps.
+В Android кожен застосунок функціонує як окремий користувач (крім випадків
+спільних UID) з унікальним UID. Наприклад, `0` означає користувача root, `1000`
+— `system`, `2000` — оболонку ADB, а UID від `10000` до `19999` відповідають
+звичайним застосункам.
 
 <!-- info -->
 
-Here, the UID mentioned isn't the same as the concept of multiple users or work
-profiles in the Android system. Work profiles are actually implemented by
-partitioning the UID range. For example, 10000-19999 represents the main user,
-while 110000-119999 represents a work profile. Each ordinary app among them has
-its own unique UID.
+Тут UID — це не те саме, що кілька користувачів або робочі профілі в Android.
+Робочі профілі насправді реалізовано шляхом розподілу діапазону UID. Наприклад,
+10000-19999 відповідає основному користувачу, а 110000-119999 — робочому
+профілю. Кожен звичайний застосунок серед них має власний унікальний UID.
 
 <!-- /info -->
 
-Each app can have several groups, with the GID representing the primary group,
-which usually matches the UID. Other groups are known as supplementary groups.
-Certain permissions are controlled through groups, such as network access
-permissions or Bluetooth access.
+Кожен застосунок може мати кілька груп, причому GID представляє основну групу,
+яка зазвичай збігається з UID. Інші групи називаються додатковими. Певні дозволи
+контролюються через групи, наприклад дозвіл на доступ до мережі або Bluetooth.
 
-For example, if we execute the `id` command in ADB shell, the output might look
-like this:
+Наприклад, якщо виконати команду `id` в оболонці ADB, вивід може виглядати так:
 
 ```sh
 oriole:/ $ id
 uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
 ```
 
-Here, the UID is `2000`, and the GID (primary group ID) is also `2000`.
-Additionally, it belongs to several supplementary groups, such as `inet`
-(indicating the ability to create `AF_INET` and `AF_INET6` sockets) and
-`sdcard_rw` (indicating read/write permissions for the SD card).
+Тут UID — `2000`, і GID (ідентифікатор основної групи) також `2000`. Крім того,
+процес належить до кількох додаткових груп, зокрема `inet` (що вказує на
+здатність створювати сокети `AF_INET` і `AF_INET6`) та `sdcard_rw` (що вказує на
+дозволи читання й запису для SD-картки).
 
-KernelSU's Root Profile allows customization of the UID, GID, and groups for the
-root process after executing `su`. For example, the Root Profile of a root app
-can set its UID to `2000`, which means that when using `su`, the app's actual
-permissions are at the ADB shell level. Additionally, the `inet` group can be
-removed, preventing the `su` command from accessing the network.
+Профіль root у KernelSU дає змогу налаштовувати UID, GID і групи для процесу
+root після виконання `su`. Наприклад, профіль root застосунку може встановити
+його UID у `2000`, тобто під час використання `su` фактичні дозволи застосунку
+будуть на рівні оболонки ADB. Крім того, можна вилучити групу `inet`,
+заборонивши команді `su` доступ до мережі.
 
 <!-- tip title -->
 
-NOTE
+ПРИМІТКА
 
-The App Profile only controls the permissions of the root process after using
-`su` and doesn't control the app's own permissions. If an app has requested
-network access permission, it can still access the network even without using
-`su`. Removing the `inet` group from `su` only prevents `su` from accessing the
-network.
+Профіль застосунку керує лише дозволами процесу root після використання `su` й
+не керує власними дозволами застосунку. Якщо застосунок запитав дозвіл на доступ
+до мережі, він усе одно може підключатися до мережі без використання `su`.
+Вилучення групи `inet` з `su` лише забороняє `su` доступ до мережі.
 
 <!-- /tip -->
 
-Root Profile is enforced in the kernel and doesn't rely on the voluntary
-behavior of root apps, unlike switching users or groups through `su`. Granting
-`su` permissions is entirely controlled by the user, not the developer.
+Профіль root реалізується в ядрі й не покладається на добровільну поведінку
+root-застосунків, на відміну від перемикання користувачів або груп через `su`.
+Надання дозволів `su` повністю контролює користувач, а не розробник.
 
-### Capabilities
+### Можливості (capabilities)
 
-Capabilities are a mechanism for privilege separation in Linux.
+Capabilities (можливості) — це механізм розмежування привілеїв у Linux.
 
-For the purpose of performing permission checks, traditional `UNIX`
-implementations distinguish two categories of processes: privileged processes
-(whose effective user ID is `0`, referred to as superuser or root) and
-unprivileged processes (whose effective UID is nonzero). Privileged processes
-bypass all kernel permission checks, while unprivileged processes are subject to
-full permission checking based on the process's credentials (usually: effective
-UID, effective GID, and supplementary group list).
+З метою перевірки дозволів традиційні реалізації `UNIX` розрізняють дві
+категорії процесів: привілейовані процеси (їхній ефективний ідентифікатор
+користувача дорівнює `0`, їх називають суперкористувачем або root) та
+непривілейовані процеси (їхній ефективний UID відмінний від нуля). Привілейовані
+процеси обходять усі перевірки дозволів ядра, тоді як непривілейовані процеси
+підлягають повній перевірці дозволів на основі своїх облікових даних (зазвичай
+ефективний UID, ефективний GID і список додаткових груп).
 
-Starting with Linux 2.2, Linux divides the privileges traditionally associated
-with superuser into distinct units, known as capabilities, which can be
-independently enabled and disabled.
+Починаючи з Linux 2.2, Linux поділяє привілеї, традиційно пов'язані із
+суперкористувачем, на окремі одиниці, відомі як capabilities (можливості), які
+можна незалежно вмикати й вимикати.
 
-Each capability represents one or more privileges. For example,
-`CAP_DAC_READ_SEARCH` represents the ability to bypass permission checks for
-file reading, as well as directory read and execute permissions. If a user with
-an effective UID of `0` (root user) doesn't have the `CAP_DAC_READ_SEARCH`
-capability or higher, this means that even as root, they cannot freely read
-files.
+Кожна можливість (capability) представляє один або кілька привілеїв. Наприклад,
+`CAP_DAC_READ_SEARCH` означає здатність обходити перевірки дозволів на читання
+файлів, а також на читання й виконання каталогів. Якщо користувач з ефективним
+UID `0` (користувач root) не має можливості `CAP_DAC_READ_SEARCH` або вищої, це
+означає, що навіть як root він не може вільно читати файли.
 
-KernelSU's Root Profile allows customization of the capabilities of the root
-process after executing `su`, thus granting partial "root privileges". Unlike
-the UID and GID mentioned above, certain root apps require a UID of `0` after
-using `su`. In such cases, limiting the capabilities of this root user with UID
-`0` can restrict the operations they're allowed to perform.
+Профіль root у KernelSU дає змогу налаштовувати можливості (capabilities)
+процесу root після виконання `su`, таким чином надаючи часткові «привілеї root».
+На відміну від згаданих вище UID і GID, деяким root-застосункам потрібен UID `0`
+після використання `su`. У таких випадках обмеження можливостей цього
+користувача root з UID `0` може обмежити операції, які йому дозволено
+виконувати.
 
 <!-- tip title -->
 
-STRONG RECOMMENDATION
+НАСТІЙНА РЕКОМЕНДАЦІЯ
 
-Linux's capability [official
-documentation](https://man7.org/linux/man-pages/man7/capabilities.7.html)
-provides detailed explanations of the abilities represented by each capability.
-If you intend to customize capabilities, it's strongly recommended that you read
-this document first.
+[Офіційна
+документація](https://man7.org/linux/man-pages/man7/capabilities.7.html) Linux
+щодо можливостей (capabilities) містить докладні пояснення здібностей, які
+представляє кожна можливість. Якщо ви плануєте налаштовувати можливості,
+настійно рекомендуємо спершу прочитати цей документ.
 
 <!-- /tip -->
 
 ### SELinux
 
-SELinux is a powerful Mandatory Access Control (MAC) mechanism. It operates on
-the principle of **default deny**. Any action not explicitly allowed is denied.
+SELinux — потужний механізм обов'язкового контролю доступу (MAC). Він працює за
+принципом **заборони за замовчуванням**. Будь-яка дія, не дозволена явно,
+забороняється.
 
-SELinux can run in two global modes:
+SELinux може працювати в двох глобальних режимах:
 
-1. Permissive mode: Denial events are logged, but not enforced.
-2. Enforcing mode: Denial events are logged and enforced.
+1. Дозвільний режим: події відмови реєструються, але не застосовуються.
+2. Примусовий режим: події відмови реєструються й застосовуються.
 
 <!-- warning -->
 
-Modern Android systems heavily rely on SELinux to ensure overall system
-security. It's highly recommended not to use any custom systems running in
-"Permissive mode" since it provides no significant advantages over a completely
-open system.
+Сучасні системи Android значною мірою покладаються на SELinux для забезпечення
+загальної безпеки системи. Настійно не рекомендується використовувати будь-які
+власні системи в «дозвільному режимі», оскільки він не дає істотних переваг
+порівняно з повністю відкритою системою.
 
 <!-- /warning -->
 
-Explaining the full concept of SELinux is complex and beyond the scope of this
-document. It's recommended to first understand how it works through the
-following resources:
+Пояснення повної концепції SELinux є складним і виходить за межі цього
+документа. Рекомендуємо спочатку ознайомитися з тим, як він працює, за допомогою
+таких ресурсів:
 
 1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
 2. [Red Hat: What Is
    SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
 3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
-KernelSU's Root Profile allows customization of the SELinux context of the root
-process after executing `su`. Specific access control rules can be set for this
-context, enabling fine-grained control over root permissions.
+Профіль root у KernelSU дає змогу налаштовувати контекст SELinux процесу root
+після виконання `su`. Для цього контексту можна задати конкретні правила
+контролю доступу, що забезпечує детальний контроль над привілеями root.
 
-In typical scenarios, when an app executes `su`, it switches the process to a
-SELinux domain with **unrestricted access**, such as `u:r:ksu:s0`. Through the
-Root Profile, this domain can be switched to a custom domain, such as
-`u:r:app1:s0`, and a series of rules can be defined for this domain:
+У типових сценаріях, коли застосунок виконує `su`, він перемикає процес у домен
+SELinux із **необмеженим доступом**, наприклад `u:r:ksu:s0`. Через профіль root
+цей домен можна перемкнути на власний домен, наприклад `u:r:app1:s0`, і
+визначити для нього низку правил:
 
 ```sh
 type app1
@@ -175,60 +172,59 @@ typeattribute app1 mlstrustedsubject
 allow app1 * * *
 ```
 
-Note that the `allow app1 * * *` rule is used for demonstration purposes only.
-In practice, this rule shouldn't be used extensively, as it isn't much different
-from Permissive mode.
+Зверніть увагу, що правило `allow app1 * * *` наведено лише для демонстрації. На
+практиці його не слід широко використовувати, оскільки воно мало чим
+відрізняється від дозвільного режиму.
 
-### Escalation
+### Підвищення привілеїв
 
-If the configuration of the Root Profile isn't set properly, an escalation
-scenario may occur. The restrictions imposed by the Root Profile can
-unintentionally fail.
+Якщо конфігурацію профілю root налаштовано неправильно, може виникнути сценарій
+підвищення привілеїв. Обмеження, накладені профілем root, можуть ненавмисно не
+спрацювати.
 
-For example, if you grant root permission to an ADB shell user (which is a
-common case) and then grant root permission to a regular app, but configure its
-Root Profile with UID 2000 (which is the UID of the ADB shell user), the app can
-obtain full root access by executing the `su` command twice:
+Наприклад, якщо ви надаєте дозвіл root користувачеві оболонки ADB (це поширений
+випадок), а потім надаєте дозвіл root звичайному застосунку, але налаштовуєте
+його профіль root з UID 2000 (це UID користувача оболонки ADB), застосунок може
+отримати повний доступ root, виконавши команду `su` двічі:
 
-1. The first execution of `su` will be subject to the App Profile and will
-   switch to UID `2000` (ADB shell) instead of `0` (root).
-2. The second execution of `su`, since the UID is `2000` and root access has
-   been granted to UID `2000` (ADB shell) in the configuration, the app will
-   gain full root privileges.
+1. Перше виконання `su` підпаде під дію профілю застосунку й перемкне процес на
+   UID `2000` (оболонка ADB) замість `0` (root).
+2. Під час другого виконання `su`, оскільки UID — `2000`, а в конфігурації
+   користувачеві з UID `2000` (оболонка ADB) уже надано доступ root, застосунок
+   отримає повні привілеї root.
 
 <!-- tip title -->
 
-tip
+Порада
 
-You can enable the `NO_NEW_PRIVS` flag in your custom `App Profile`. This
-prevents the process from escaping and escalating privileges again via the `su`
-command.
+Ви можете ввімкнути прапорець `NO_NEW_PRIVS` у власному `App Profile`. Це
+заважає процесу вирватися й знову підвищити привілеї за допомогою команди `su`.
 
-However, this flag **only** prevents KernelSU from escalating privileges for the
-process; it can still escape using other Linux mechanisms.
+Однак цей прапорець **лише** заважає KernelSU підвищувати привілеї для процесу;
+він усе ще може вирватися за допомогою інших механізмів Linux.
 
-Therefore, please be very careful with your permission settings.
+Тому будьте дуже обережні з налаштуваннями дозволів.
 
 <!-- /tip -->
 
 ## Non-root profile
 
-### Umount modules
+### Розмонтування модулів
 
-Even MetaModule provides a systemless mechanism to modify system
-partitions.However, some apps may be sensitive to this behavior. In this case,
-we can unload modules mounted in these apps by setting the "Umount modules"
-option.
+Навіть MetaModule надає безсистемний механізм зміни системних розділів. Однак
+деякі застосунки можуть чутливо реагувати на цю поведінку. У такому разі ми
+можемо розмонтувати модулі в цих застосунках, установивши параметр «Розмонтувати
+модулі».
 
-Additionally, the KernelSU manager's settings interface provides the "Umount
-modules by default". By default, this option is **enabled**, which means that
-KernelSU or some modules will unload modules for this app unless additional
-settings are applied. If you don't prefer this setting or if it affects certain
-apps, you have the following options:
+Крім того, в інтерфейсі налаштувань менеджера KernelSU є параметр «Розмонтувати
+модулі за замовчуванням». За замовчуванням цей параметр **увімкнено**, тобто
+KernelSU або деякі модулі розмонтовуватимуть модулі для цього застосунку, якщо
+не застосовано додаткових налаштувань. Якщо вам не підходить це налаштування або
+воно впливає на певні застосунки, у вас є такі варіанти:
 
-1. Keep the "Umount modules by default" option enabled and individually disable
-   the "Umount modules" option in the App Profile for apps requiring module
-   loading (acting as a "whitelist").
-2. Disable the "Umount modules by default" option and individually enable the
-   "Umount modules" option in the App Profile for apps requiring module loading
-   (acting as a "blacklist").
+1. Залишити параметр «Розмонтувати модулі за замовчуванням» увімкненим і окремо
+   вимкнути параметр «Розмонтувати модулі» в профілі застосунку для застосунків,
+   яким потрібне завантаження модулів (діє як «білий список»).
+2. Вимкнути параметр «Розмонтувати модулі за замовчуванням» і окремо ввімкнути
+   параметр «Розмонтувати модулі» в профілі застосунку для застосунків, яким
+   потрібне завантаження модулів (діє як «чорний список»).

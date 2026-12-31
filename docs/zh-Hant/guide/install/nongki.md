@@ -1,30 +1,25 @@
 ---
-description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
+description: "瞭解為何 Non-GKI 裝置需要專屬核心，以及何處可以找到社群編譯版本或自行整合 BakaSU 的說明。"
 sidebar:
-  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Non-GKI 裝置", "order": 10, "group": "開始使用", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Non-GKI 裝置
 
-This page covers the BakaSU installation process for Non-GKI devices.
+本頁說明 Non-GKI 裝置的 BakaSU 安裝流程。
 
 <!-- warning -->
 
-Non-GKI kernels are highly fragmented and require device-specific integration
-and compilation. Generic images cannot be used directly.
+Non-GKI 核心高度碎片化，需要針對個別裝置進行整合與編譯。通用映像檔無法直接使用。
 
 <!-- /warning -->
 
 <!-- danger -->
 
-You generally need to find a bootable kernel before you can continue. This may
-be difficult on devices with incomplete or entirely unavailable source code.
+您通常需要先找到可開機的核心才能繼續。對於原始碼不完整或完全不可用的裝置，這可能相當困難。
 
 <!-- /danger -->
 
-See [Building Kernel](/guide/build) and [Manual Hooks](/guide/manual-integrate)
-for the integration workflow.
+整合流程請參閱[編譯核心](/guide/build)與[手動 Hook](/guide/manual-integrate)。
 
-You can also look for kernels built by other developers, such as those listed
-under [Unofficial BakaSU-supported devices and
-projects](/guide/unofficial-devices).
+您也可以尋找其他開發者編譯的核心，例如 [BakaSU 非官方支援的裝置與專案](/guide/unofficial-devices) 中所列出的項目。

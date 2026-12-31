@@ -1,32 +1,32 @@
 ---
-description: "Compare LKM installation with custom kernel builds for OPPO devices and learn why OPPO's F2FS changes rule out generic GKI images."
+description: "So sánh cài đặt LKM với việc tự biên dịch kernel cho thiết bị OPPO và tìm hiểu vì sao các thay đổi F2FS của OPPO khiến ảnh GKI chung không dùng được."
 sidebar:
-  { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Thiết bị OPPO", "order": 20, "group": "Bắt đầu", "parent": "/guide/install" }
 ---
 
-# OPPO Devices
+# Thiết bị OPPO
 
-This page covers the BakaSU installation process for OPPO devices.
+Trang này trình bày quy trình cài đặt BakaSU cho thiết bị OPPO.
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your current system
-version before flashing.
+Hãy sao lưu dữ liệu quan trọng và chuẩn bị các ảnh hệ thống gốc (stock image)
+khớp với phiên bản hệ thống hiện tại của bạn trước khi flash.
 
 <!-- /warning -->
 
 ## Cài đặt LKM
 
-LKM installation is identical to that on a standard GKI device. See [LKM
-installation for generic GKI devices](/guide/install/gki/#lkm).
+Cài đặt LKM giống hệt như trên thiết bị GKI tiêu chuẩn. Xem [Cài đặt LKM cho
+thiết bị GKI thông dụng](/guide/install/gki/#lkm).
 
 ## Cài đặt GKI
 
-Due to OPPO's modifications to `f2fs`, generic GKI images cannot be used. You
-need to compile a kernel yourself from OPPO's open-source code. See the [GKI
-device kernel build guide](/guide/install/gki/#built-in).
+Do những thay đổi của OPPO đối với `f2fs`, không thể sử dụng ảnh GKI chung. Bạn
+cần tự biên dịch kernel từ mã nguồn mở của OPPO. Xem [hướng dẫn biên dịch kernel
+cho thiết bị GKI](/guide/install/gki/#built-in).
 
-The following projects also use `GitHub Actions` to quickly build kernel images
-with `BakaSU`.
+Các dự án sau cũng sử dụng `GitHub Actions` để nhanh chóng biên dịch ảnh kernel
+với `BakaSU`.
 
 <!-- devices: oppo_kernel_action_build.json -->

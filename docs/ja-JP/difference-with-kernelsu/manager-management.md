@@ -1,86 +1,74 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 10 }
-description: Use BakaSU Manager alongside other compatible managers and understand what CONFIG_KSU_MULTI_MANAGER_SUPPORT changes.
+sidebar: { group: "KernelSU との違い", order: 10 }
+description: BakaSU Manager を他の互換性のあるマネージャーと併用する方法と、CONFIG_KSU_MULTI_MANAGER_SUPPORT で変わる内容を説明します。
 ---
 
-# Multi manager support
+# マルチマネージャー対応
 
-By default, BakaSU lets you use **multiple managers at the same time**.
+デフォルトでは、BakaSU は **複数のマネージャーを同時に使用** できます。
 
-For example, if you already use the official KernelSU Manager, you can install
-BakaSU Manager alongside it without uninstalling or disabling the original app.
+たとえば、すでに公式の KernelSU Manager を使用している場合でも、元のアプリをアンインストールしたり無効にしたりせずに、BakaSU
+Manager を併せてインストールできます。
 
-All managers use the same BakaSU kernel driver. If you change an app's root
-permissions in one manager, the change applies across all managers.
+すべてのマネージャーは同じ BakaSU カーネルドライバーを使用します。あるマネージャーでアプリの root
+権限を変更すると、その変更はすべてのマネージャーに適用されます。
 
 <!-- tip title -->
 
-How BakaSU reports the active manager
+BakaSU がアクティブなマネージャーを報告する仕組み
 
-When several managers are
-installed, the UAPI supercall that identifies the manager to userspace reports
-**the manager you used most recently**. If you haven't opened any manager yet,
-it reports **the first manager the driver found during its scan**.
+複数のマネージャーがインストールされている場合、ユーザー空間にマネージャーを識別する UAPI スーパーコールは、**最後に使用したマネージャー**
+を報告します。まだどのマネージャーも開いていない場合は、**ドライバーがスキャン中に最初に見つけたマネージャー** を報告します。
 
-BakaSU does not tell userspace whether the loadable kernel module (LKM) is
-embedded. This helps prevent third-party managers from prompting you to update
-the embedded LKM.
+BakaSU は、ロード可能カーネルモジュール (LKM)
+が組み込まれているかどうかをユーザー空間に伝えません。これにより、サードパーティ製のマネージャーが組み込み LKM の更新を促すのを防ぎます。
 
 <!-- /tip -->
 
-## Enabled {#enabled}
+## 有効 {#enabled}
 
-Keep the default setting, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, if you want to
-use a manager other than BakaSU Manager.
+BakaSU Manager 以外のマネージャーを使用する場合は、デフォルト設定の `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`
+を維持してください。
 
-The driver recognizes the signing certificates of **BakaSU Manager**, **the
-official KernelSU Manager**, and **KOWSU Manager** by default. It can recognize
-several matching apps at once.
+ドライバーはデフォルトで **BakaSU Manager**、**公式 KernelSU Manager**、**KOWSU Manager**
+の署名証明書を認識します。一致する複数のアプリを同時に認識できます。
 
 <!-- warning title -->
 
-KernelSU signing requirements
+KernelSU の署名要件
 
-KernelSU signs its manager APK with a
-2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
-support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.**
+KernelSU はマネージャー APK に 2048 ビット RSA キーで署名し、APK Signature Scheme v2
+のみを使用します。**ドライバーは、異なる種類や長さのキーを使用するマネージャー、v2 を省略するマネージャー、v2
+を別の署名方式と組み合わせるマネージャーには対応しない場合があります。**
 
 <!-- /warning -->
 
-You can configure one additional trusted manager signature in BakaSU Manager.
-When the kernel scans for managers, it checks each APK against this signature as
-well as the built-in signatures.
+BakaSU Manager では、信頼するマネージャー署名を 1 つ追加で設定できます。カーネルがマネージャーをスキャンすると、各 APK
+を組み込みの署名とともにこの署名に対しても確認します。
 
 <!-- tip title -->
 
-BakaSU package name checks
+BakaSU のパッケージ名チェック
 
-Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.**
+マルチマネージャー対応を有効にすると、マネージャーのパッケージ名を固定の集合に制限する制約が解除されます。これによりセキュリティリスクが高まる可能性があります。**この機能を有効にすることで、リスクを認識し、その結果に対する責任を負うことに同意したものとみなされます。**
 
 <!-- /tip -->
 
-## Disabled {#disabled}
+## 無効 {#disabled}
 
-If you maintain a kernel and want to limit manager access to BakaSU Manager,
-disable this option.
+カーネルをメンテナンスしており、マネージャーのアクセスを BakaSU Manager に限定したい場合は、このオプションを無効にしてください。
 
-With `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, the driver checks only
-BakaSU Manager's package name and signature.
+`# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set` の場合、ドライバーは BakaSU Manager
+のパッケージ名と署名のみを確認します。
 
-Third-party managers can stay installed, but the driver no longer recognizes
-them as managers. You also cannot add a manager signature at runtime.
+サードパーティ製のマネージャーはインストールされたまま残せますが、ドライバーはそれらをマネージャーとして認識しなくなります。また、実行時にマネージャー署名を追加することもできません。
 
-## Where to change it {#configuration}
+## 変更する場所 {#configuration}
 
-`CONFIG_KSU_MULTI_MANAGER_SUPPORT` is a **build-time option**, not a switch in
-the manager app.
+`CONFIG_KSU_MULTI_MANAGER_SUPPORT` は **ビルド時のオプション** であり、マネージャーアプリ内のスイッチではありません。
 
-In the kernel's `menuconfig`, go to **KernelSU → Multi KernelSU manager
-support**. You can also set the option in your kernel's `defconfig`.
+カーネルの `menuconfig` で **KernelSU → Multi KernelSU manager support** に移動します。カーネルの
+`defconfig` でこのオプションを設定することもできます。
 
-Setting `CONFIG_KSU_DISABLE_MANAGER=y` **disables manager APK detection
-entirely**. Multi-manager support is then unavailable.
+`CONFIG_KSU_DISABLE_MANAGER=y` を設定すると、**マネージャー APK
+の検出が完全に無効になります**。その場合、マルチマネージャー対応は利用できなくなります。

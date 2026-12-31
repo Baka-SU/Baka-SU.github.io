@@ -1,51 +1,53 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 9 }
-description: Adapt a KernelSU module WebUI to Wear OS with BakaSU's watch detection, display settings, and rotary input APIs.
+sidebar: { group: "KernelSU से अंतर", order: 9 }
+description: BakaSU की घड़ी पहचान, डिस्प्ले सेटिंग्स और रोटरी इनपुट API की सहायता से KernelSU मॉड्यूल WebUI को Wear OS के लिए अनुकूलित करें।
 ---
 
 # WebUI
 
-BakaSU extends [KernelSU's module WebUI](/kernelsu/module-webui/) with four
-JavaScript helpers for Wear OS. You can use the same `webroot/index.html` on a
-phone and a watch. Choose the layout based on **where the WebUI is displayed**,
-not where the module is installed.
+BakaSU, [KernelSU के मॉड्यूल WebUI](/kernelsu/module-webui/) को Wear OS के लिए
+चार JavaScript हेल्पर के साथ विस्तारित करता है। आप फ़ोन और घड़ी दोनों पर वही
+`webroot/index.html` उपयोग कर सकते हैं। लेआउट का चयन इस आधार पर करें कि **WebUI
+कहाँ प्रदर्शित होता है**, न कि इस आधार पर कि मॉड्यूल कहाँ इंस्टॉल है।
 
-## Detect a local watch {#detect-watch}
+## स्थानीय घड़ी की पहचान करें {#detect-watch}
 
-`isRunningInWearOS()` returns `true` only when the WebUI runs directly on a Wear
-OS watch. It returns `false` on a phone, including when the phone displays a
-watch module remotely. It also returns `false` if the manager lacks this API.
+`isRunningInWearOS()` केवल तभी `true` लौटाता है जब WebUI सीधे Wear OS घड़ी पर चल
+रहा हो। यह फ़ोन पर `false` लौटाता है, जब फ़ोन किसी घड़ी मॉड्यूल को दूर से
+प्रदर्शित करता है तो भी। यदि मैनेजर में यह API नहीं है तो भी यह `false` लौटाता
+है।
 
-The helpers on this page come from [BakaSU's JavaScript
-library](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). The [upstream
-`kernelsu` library](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
-does not export them. If you use the upstream library, you can check the
-manager's JavaScript bridge directly:
+इस पेज के हेल्पर [BakaSU की JavaScript
+लाइब्रेरी](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js) से आते हैं।
+[अपस्ट्रीम `kernelsu`
+लाइब्रेरी](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts) इन्हें
+निर्यात नहीं करती। यदि आप अपस्ट्रीम लाइब्रेरी का उपयोग करते हैं, तो आप मैनेजर के
+JavaScript ब्रिज को सीधे जाँच सकते हैं:
 
 ```javascript
 const onWatch = window.ksu?.isRunningInWearOS?.() === true;
 document.documentElement.classList.toggle('watch', onWatch);
 ```
 
-## Adapt to the display {#environment}
+## डिस्प्ले के अनुसार अनुकूलन करें {#environment}
 
-`getWearOSEnvironmentInfo()` returns `null` outside a local watch WebUI or if
-the API is unavailable. Otherwise it returns an object with these fields:
+`getWearOSEnvironmentInfo()` स्थानीय घड़ी WebUI के बाहर या API के अनुपलब्ध होने
+पर `null` लौटाता है। अन्यथा यह इन फ़ील्ड वाला एक ऑब्जेक्ट लौटाता है:
 
-| Field       | Meaning                                                                          |
-| ----------- | -------------------------------------------------------------------------------- |
-| `version`   | Version of the environment data format, currently `1`.                           |
-| `scale`     | Current page scale factor. `1` means native size.                                |
-| `round`     | `true` for a round screen. Keep important controls away from the corners.        |
-| `hourCycle` | The watch's time format: `h12` for a 12-hour clock or `h23` for a 24-hour clock. |
+| फ़ील्ड      | अर्थ                                                                                |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `version`   | एनवायरनमेंट डेटा फ़ॉर्मेट का संस्करण, वर्तमान में `1`।                              |
+| `scale`     | वर्तमान पेज स्केल फ़ैक्टर। `1` का अर्थ मूल आकार है।                                 |
+| `round`     | गोल स्क्रीन के लिए `true`। महत्वपूर्ण नियंत्रणों को कोनों से दूर रखें।              |
+| `hourCycle` | घड़ी का समय फ़ॉर्मेट: 12-घंटे की घड़ी के लिए `h12` या 24-घंटे की घड़ी के लिए `h23`। |
 
-Read the initial values when the page opens. When a value changes, the manager
-dispatches `wear-environment-change` on `window` with the updated object in
-`event.detail`.
+पेज खुलने पर प्रारंभिक मान पढ़ें। जब कोई मान बदलता है, तो मैनेजर
+`wear-environment-change` को `window` पर डिस्पैच करता है और अद्यतन ऑब्जेक्ट
+`event.detail` में होता है।
 
-The example below uses the bridge directly. Unlike the helper,
-`wearWebUi.getWearOSEnvironmentInfo()` returns a JSON string. Parse it once; the
-event already contains an object.
+नीचे दिया गया उदाहरण सीधे ब्रिज का उपयोग करता है। हेल्पर के विपरीत,
+`wearWebUi.getWearOSEnvironmentInfo()` एक JSON स्ट्रिंग लौटाता है। इसे एक बार
+पार्स करें; इवेंट में पहले से ही एक ऑब्जेक्ट होता है।
 
 ```javascript
 function updateLayout(info) {
@@ -67,23 +69,24 @@ if (snapshot) {
 }
 ```
 
-## Control page scaling {#scaling}
+## पेज स्केलिंग नियंत्रित करें {#scaling}
 
-BakaSU enables page scaling by default on watches. If your layout already fits
-the watch at native size, call `setScaleForWebViewEnable(false)`. This sets the
-scale to `1` and hides the page size control without changing text zoom. Pass
-`true` or omit the argument **when using the helper** to restore scaling.
+BakaSU घड़ियों पर डिफ़ॉल्ट रूप से पेज स्केलिंग सक्षम करता है। यदि आपका लेआउट मूल
+आकार में ही घड़ी में फ़िट हो जाता है, तो `setScaleForWebViewEnable(false)` कॉल
+करें। यह स्केल को `1` पर सेट करता है और टेक्स्ट ज़ूम बदले बिना पेज आकार नियंत्रण
+छिपा देता है। स्केलिंग बहाल करने के लिए `true` पास करें या **हेल्पर का उपयोग
+करते समय** तर्क छोड़ दें।
 
 ```javascript
 // The native bridge requires an explicit boolean.
 window.wearWebUi?.setScaleForWebViewEnable?.(false);
 ```
 
-## Reset rotary input {#rotary}
+## रोटरी इनपुट रीसेट करें {#rotary}
 
-After closing a scrollable panel, call `resetRotaryTarget()` to direct the next
-crown or bezel scroll to the center of the viewport. This resets the input
-target, not the page's scroll position.
+स्क्रॉल करने योग्य पैनल बंद करने के बाद, अगले क्राउन या बेज़ल स्क्रॉल को
+व्यूपोर्ट के केंद्र की ओर भेजने के लिए `resetRotaryTarget()` कॉल करें। यह इनपुट
+टारगेट को रीसेट करता है, पेज की स्क्रॉल स्थिति को नहीं।
 
 ```javascript
 document.querySelector('dialog')?.addEventListener('close', () => {
@@ -91,5 +94,5 @@ document.querySelector('dialog')?.addEventListener('close', () => {
 });
 ```
 
-Both control helpers do nothing on phones, in remote companion views, or when
-the manager lacks the corresponding API.
+फ़ोन पर, रिमोट कंपेनियन व्यू में, या जब मैनेजर में संबंधित API न हो, तो दोनों
+नियंत्रण हेल्पर कुछ नहीं करते।

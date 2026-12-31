@@ -1,12 +1,13 @@
 ---
-description: KernelSU के कम जाने-पहचाने फ़ीचर, जैसे /data/adb/ksu/.ksurc से su के लिए कस्टम shell rc फ़ाइल लोड करना।
+sidebar: { group: KernelSU, order: 5 }
+description: KernelSU की कम चर्चित सुविधाएँ, जैसे su के लिए /data/adb/ksu/.ksurc से कस्टम शेल rc फ़ाइल लोड करना।
 ---
 
-# छिपे हुए फ़ीचर
+# छिपी हुई सुविधाएँ
 
 ## .ksurc
 
-डिफ़ॉल्ट रूप से, `/system/bin/sh` `/system/etc/mkshrc` को लोड करता है।
+डिफ़ॉल्ट रूप से, `/system/bin/sh` `/system/etc/mkshrc` लोड करता है।
 
-आप `/data/adb/ksu/.ksurc` फ़ाइल बनाकर su से अपनी कस्टम rc फ़ाइल लोड करवा सकते
+आप `/data/adb/ksu/.ksurc` फ़ाइल बनाकर su को अनुकूलित rc फ़ाइल लोड करने दे सकते
 हैं।

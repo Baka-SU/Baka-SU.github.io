@@ -1,35 +1,37 @@
 ---
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+description: "Résolution des erreurs de compilation de MODULE_DEVICE_TABLE et des problèmes affectant les modules BakaSU qui cessent de fonctionner en raison d'incompatibilités entre les versions du noyau et du gestionnaire."
+sidebar: { "label": "FAQ", "order": 30, "group": "Introduction" }
 ---
 
 # FAQ
 
-## Compilation error when invoking the `MODULE_DEVICE_TABLE` macro {#MODULE-DEVICE-TABLE}
+## Erreur de compilation lors de l'appel de la macro `MODULE_DEVICE_TABLE` {#MODULE-DEVICE-TABLE}
 
-The error occurs because the `input handler` **in the kernel source code** is
-corrupted, which prevents the parameter type verification and syntax parsing
-from executing normally during macro invocation.
+Cette erreur est due à une corruption du
+`gestionnaire d'entrées (input handler)` **dans le code source du noyau**,
+empêchant la vérification des types de paramètres et l'analyse syntaxique de se
+dérouler correctement à l'appel de la macro.
 
-Please add the corresponding calls to the kernel source code according to [the
-document](manual-integrate.md#input-hooks)
+Ajouter au code source du noyau les appels correspondants, conformément à la
+[documentation](manual-integrate.md#input-hooks).
 
-## Module not working {#MODULE-NOT-WORKING}
+## Modules qui ne fonctionnent pas {#MODULE-NOT-WORKING}
 
 <!-- info title -->
 
-Notes
+Remarques
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+Cette section ne concerne que les modules nécessitant des modifications de la
+politique SELinux (sepolicy). Des modules comme LSPosed ou ZygiskNext
+rencontreront par exemple ce problème.
 
 <!-- /info -->
 
+Depuis le commit [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) de
+BakaSU, en raison de la refonte du code de la gestion de sepolicy reprise du
+projet KernelSU d'origine, certains modules peuvent cesser de fonctionner **dès
+lors que le noyau ou le gestionnaire est d'une version antérieure à la version
+34634 ou d'une version précédant ce commit**.
 
-Since the BakaSU commit
-[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
-refactoring of the sepolicy part following the upstream KernelSU, modules may
-not work **if either the kernel or the manager is below version 34634 or from a
-version prior to this commit**.
-
-Please <mark>upgrade **both** the kernel and the manager to version 34634 or
-later</mark> to resolve the issue.
+Mettre à jour **à la fois** le noyau ET le gestionnaire vers la version 34634 ou
+une version ultérieure<mark> afin de résoudre le problème.

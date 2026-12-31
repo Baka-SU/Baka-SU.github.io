@@ -1,29 +1,29 @@
 ---
-description: "Browse community-maintained BakaSU kernel projects for GKI and non-GKI devices and learn how to submit your own project for inclusion."
-sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get started" }
+description: "Khám phá các dự án kernel BakaSU do cộng đồng duy trì cho thiết bị GKI và không GKI, đồng thời tìm hiểu cách gửi dự án của bạn để được đưa vào danh sách."
+sidebar: { "label": "Thiết bị được hỗ trợ không chính thức", "order": 20, "group": "Bắt đầu" }
 ---
 
-# Unofficially supported devices/project
+# Thiết bị/dự án được hỗ trợ không chính thức
 
 <!-- warning -->
 
-In this page, there are kernels/projects for GKI/non-GKI devices supporting
-BakaSU maintained by other developers.
+Trang này tập hợp các kernel/dự án dành cho thiết bị GKI/không GKI hỗ trợ
+BakaSU, được duy trì bởi các nhà phát triển khác.
 
 <!-- /warning -->
 
 <!-- warning -->
 
-This page is intended only to help you find the source code/project
-corresponding to your device. It **DOES NOT** mean that the source code/project
-has been reviewed by BakaSU developers. You should use it at your own risk.
+Trang này chỉ nhằm giúp bạn tìm mã nguồn/dự án tương ứng với thiết bị của mình.
+Điều đó **KHÔNG** có nghĩa là mã nguồn/dự án đã được các nhà phát triển BakaSU
+xem xét. Bạn nên sử dụng nó với rủi ro của riêng mình.
 
 <!-- /warning -->
 
 <!-- info -->
 
-You can [submit a issue](https://github.com/Baka-SU/Baka-SU.github.io/issues) to
-the document repo to add devices you maintaining.
+Bạn có thể [gửi một issue](https://github.com/Baka-SU/Baka-SU.github.io/issues)
+đến kho tài liệu để thêm các thiết bị mà bạn đang duy trì.
 
 <!-- /info -->
 

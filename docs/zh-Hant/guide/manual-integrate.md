@@ -1,19 +1,18 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "尋找將 BakaSU 整合至 Linux 核心所需及選用的 hook，並附上各原始碼檔案的修補範例。"
+sidebar: { "label": "手動 Hook", "order": 0, "group": "開始使用", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# 手動整合參考 {#hooks}
 
-## Manual hooks
+## 手動 hook
 
 <!-- danger title -->
 
-Notice：
+注意：
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+BakaSU 會檢查這裡的每一個 hook，若有任何遺漏，將會 **導致編譯失敗**。
 
 <!-- /danger -->
 
@@ -90,16 +89,13 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+在本部分中，您應該找到 `newfstatat` 與 `newfstat`，並在 `fs/stat.c` 中將它們 hook。若是 32 位元的 su，您還需要
+hook `fstatat64` 與 `fstat64` 的傳回值。
 
 ### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+execve 的 hook 位置因核心版本而異。請選擇與 `fs/exec.c` 中實際存在的函式及原始碼結構相符的修補檔。這三個函式都採用相同的 hook
+模式：在 exec 開始前呼叫 pre-hook，並在傳回前呼叫對應的 post-hook。
 
 <!-- code-group -->
 
@@ -356,27 +352,22 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common`（≤ 3.13）：接收 `const char *filename`；請使用
+  `ksu_handle_execve_common` 與 `ksu_handle_post_execve_common`。
+- `__do_execve_file`（4.18 – 5.8）：此範圍內實際執行 exec 的函式。`do_execveat_common`
+  只是呼叫它的薄封裝，因此不要同時 hook 兩者。
+- `do_execveat_common`（5.9 – 6.19）：使用 `bprm_execve()` 與
+  `alloc_bprm()`；請使用對應的修補檔。
+- `do_execveat_common`（7.0+）：使用 `CLASS(bprm, bprm)` 清理機制。修補檔會將剩餘的 `return`
+  陳述式轉換為 `goto out_ret`，使 post-hook 在每條傳回路徑上都會執行。
+- 過渡版本：在 3.14 – 3.18 中，`do_execve_common` 接收 `struct filename *`；在 3.19 – 4.17
+  中，`do_execveat_common` 仍是直接實作。兩者在結構上都接近 `__do_execve_file`（但沒有 `file` 參數）；請使用
+  `ksu_handle_execveat` 與 `ksu_handle_post_execveat`，並依函式簽章調整 `__do_execve_file`
+  修補檔。
 
 ### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+由於此 hook 在不同核心版本中並不一致，因此在此單獨說明
 
 <!-- code-group -->
 
@@ -432,12 +423,11 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+在本部分中，您應該找到 `faccessat`（位於 `fs/open.c`）並加以 hook。
 
 ### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+由於此 hook 在不同核心版本中並不一致，因此在此單獨說明
 
 <!-- code-group -->
 
@@ -499,19 +489,17 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+在本部分中，您應該找到 `reboot` 系統呼叫（位於 `kernel/reboot.c`）並加以 hook。請注意，對於 3.11 以前的核心，您需要改為
+hook `reboot`（位於 `kernel/sys.c`）。
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### 通常不需要此手動 hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+通常不需要此手動 hook
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+對於輸入處理常式未被損壞的核心，只要啟用 `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK`，此 hook
+就可以透過輸入處理常式自動套用。
 
 <!-- /warning -->
 
@@ -547,17 +535,16 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+在本部分中，您應該找到 `input_event`（位於 `drivers/input/input.c`）並加以 hook。
 
 ### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+大多數版本不需要此手動 hook。
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+對於 6.8 及以下的核心（不含 6.8），只要啟用 `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK`，此 hook
+就可以透過 LSM 自動套用。
 
 <!-- /warning -->
 
@@ -622,17 +609,17 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+在本部分中，您應該找到 `__sys_setresuid`（位於 `kernel/sys.c`）並加以 hook。請注意，對於 4.17 以前的核心，您需要改為
+hook `setresuid`。
 
 ### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+大多數版本不需要此手動 hook。
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+對於 6.8 及以下的核心（不含 6.8），只要啟用 `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK`，此 hook
+就可以透過 LSM 自動套用。
 
 <!-- /warning -->
 
@@ -690,26 +677,25 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+在本部分中，您應該找到 `read`（位於 `fs/read_write.c`）並加以 hook。請注意，對於 4.19 以前的核心，您只需要 hook
+`read`，並可忽略 `ksys_read`，因為在那些版本中它是透過 `read` 實作的。
 
-## Static symbol export {#static-symbol-export}
+## 靜態符號匯出 {#static-symbol-export}
 
 <!-- tip title -->
 
-Tip
+提示
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+您可以選擇啟用 `CONFIG_KALLSYMS_ALL` Kconfig 選項來避免這些變更。
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+注意：
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+當核心未啟用 `CONFIG_KALLSYMS_ALL` Kconfig 選項時，BakaSU 會檢查這裡的每一個匯出項目，若有任何遺漏，將會
+**導致編譯失敗**。
 
 <!-- /danger -->
 
@@ -739,9 +725,8 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+找到 `write_op` 的定義（位於 `security/selinux/selinuxfs.c`），並移除其前面的 `static` 關鍵字。從 4.19
+開始，該定義包含 `const`；請保留 `const`，只移除 `static`。
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,8 +741,7 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
-`security/selinux/selinuxfs.c`.
+將 `static` 從 `sel_handle_status_ops` 的定義中移除（位於 `security/selinux/selinuxfs.c`）。
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
 
@@ -798,10 +782,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+將 `static` 從 `security_dump_masked_av` 的定義中移除（位於
+`security/selinux/ss/services.c`）。從 4.17 開始，第一個參數是
+`struct policydb *policydb`；4.16 及更早的核心沒有這個參數。
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +834,11 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
-`struct policydb *policydb`.
+將 `static` 從 `context_struct_compute_av` 的定義中移除（位於
+`security/selinux/ss/services.c`）。從 4.3 開始新增了 `struct extended_perms *xperms`
+參數；從 4.17 開始新增了 `struct policydb *policydb`。
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+注意：也請將檔案頂端附近的向前宣告中的 `static` 一併移除：
 
 <!-- code-group -->
 
@@ -904,11 +885,9 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
-`security/selinux/hooks.c`.
+將 `static` 從 `inode_doinit_with_dentry` 的定義中移除（位於 `security/selinux/hooks.c`）。
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+注意：也請將檔案頂端附近的向前宣告中的 `static` 一併移除：
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +899,7 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+當核心沒有 `selinux_state` 結構時，您應該修改 `latest_granting` 的定義
 
 <!-- /info -->
 
@@ -935,15 +913,13 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
-`security/selinux/ss/services.c`.
+將 `static` 從 `latest_granting` 的定義中移除（位於 `security/selinux/ss/services.c`）。
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+當核心沒有 `selinux_state` 結構時，您應該修改 `sidtab` 的定義。
 
 <!-- /info -->
 
@@ -955,17 +931,16 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+將 `static` 從 `sidtab` 的定義中移除（位於 `security/selinux/ss/services.c`）
 
-If this definition not found,please ignore this part.
+若找不到此定義，請忽略此部分。
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+當核心沒有 `selinux_state` 結構時，您應該修改 `selinux_status_page` 與 `selinux_status_lock`
+的定義。
 
 <!-- /info -->
 
@@ -982,17 +957,16 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+將 `static` 從 `selinux_status_page` 與 `selinux_status_lock` 的定義中移除（位於
+`security/selinux/ss/status.c`）
 
-If this definition not found,please ignore this part.
+若找不到此定義，請忽略此部分。
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+當核心沒有 `selinux_state` 結構時，您應該修改 `policy_rwlock` 的定義。
 
 <!-- /info -->
 
@@ -1012,17 +986,15 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
-`security/selinux/ss/services.c`
+將 `static` 從 `policy_rwlock` 的定義中移除（位於 `security/selinux/ss/services.c`）
 
-If this definition not found,please ignore this part.
+若找不到此定義，請忽略此部分。
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+當核心沒有 `selinux_state` 結構時，您應該修改 `sel_mutex` 的定義。
 
 <!-- /info -->
 
@@ -1036,10 +1008,9 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
-`security/selinux/selinuxfs.c`
+將 `static` 從 `sel_mutex` 的定義中移除（位於 `security/selinux/selinuxfs.c`）
 
-If this definition not found,please ignore this part.
+若找不到此定義，請忽略此部分。
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1023,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+將 `static` 從 `selinux_ops` 的定義中移除（位於 `security/selinux/hooks.c`）。

@@ -1,40 +1,41 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 8 }
-description: Compare BakaSU and KernelSU, including manager support, kernel compatibility, architectures, SUSFS, and Wear OS.
+sidebar: { group: "Khác biệt với KernelSU", order: 8 }
+description: So sánh BakaSU và KernelSU, bao gồm hỗ trợ trình quản lý, khả năng tương thích kernel, các kiến trúc, SUSFS và Wear OS.
 ---
 
-# Summary
+# Tóm tắt
 
-## Similarities {#common}
+## Điểm tương đồng {#common}
 
-- BakaSU is based on [KernelSU](https://github.com/tiann/KernelSU) and tracks
-  upstream updates.
-- BakaSU aims to match KernelSU's behavior across kernel versions, including how
-  it copies the SELinux policy database.
-- BakaSU keeps the interface between the kernel and userspace (UAPI) stable and
-  identical to KernelSU's.
+- BakaSU được xây dựng dựa trên [KernelSU](https://github.com/tiann/KernelSU) và
+  theo sát các bản cập nhật upstream.
+- BakaSU hướng tới việc mô phỏng hành vi của KernelSU trên các phiên bản kernel,
+  bao gồm cả cách nó sao chép cơ sở dữ liệu chính sách SELinux.
+- BakaSU giữ giao diện giữa kernel và không gian người dùng (UAPI) ổn định và
+  giống hệt với KernelSU.
 
-## Differences {#difference}
+## Điểm khác biệt {#difference}
 
-BakaSU adds the following features to KernelSU:
+BakaSU bổ sung các tính năng sau vào KernelSU:
 
-- **[Multiple managers](/difference-with-kernelsu/manager-management/)**: By
-  default, you can use BakaSU Manager alongside the official KernelSU Manager or
-  KOWSU Manager without uninstalling either app.
-- **Configurable manager signatures**: With multi-manager support enabled, you
-  can save an additional trusted manager signature in BakaSU Manager. The
-  setting persists across reboots.
-- **Support for older kernels**: BakaSU supports Linux kernels from 3.4 through
-  the latest mainline release. On older devices, you need to [integrate BakaSU
-  and build the kernel yourself](/guide/build/).
-- **Multiple architectures**: BakaSU supports ARM32, ARM64, x86-64, and 64-bit
-  RISC-V. Each hook mode has its own [kernel and architecture
-  requirements](/guide/build/#tracepoint-syscall-redirect).
-- **[Built-in SUSFS support](/difference-with-kernelsu/susfs/)**: BakaSU Manager
-  provides a dedicated settings page for kernels with SUSFS support. `ksud`
-  applies the settings.
-- **Manager interface and Wear OS support**: BakaSU Manager uses Material 3
-  Expressive and has a separate interface for Wear OS. On compatible watches,
-  you can also use LKM mode with Tracepoint Syscall Redirect.
-- **Module WebUI**: BakaSU adds [Wear OS APIs](/difference-with-kernelsu/webui/)
-  for watch layouts, page scaling, and rotary input.
+- **[Nhiều trình quản lý](/difference-with-kernelsu/manager-management/)**: Theo
+  mặc định, bạn có thể dùng BakaSU Manager song song với KernelSU Manager chính
+  thức hoặc KOWSU Manager mà không cần gỡ cài đặt ứng dụng nào.
+- **Chữ ký trình quản lý có thể cấu hình**: Khi bật hỗ trợ nhiều trình quản lý,
+  bạn có thể lưu thêm một chữ ký trình quản lý đáng tin cậy trong BakaSU
+  Manager. Cài đặt này được giữ nguyên qua các lần khởi động lại.
+- **Hỗ trợ kernel cũ**: BakaSU hỗ trợ kernel Linux từ phiên bản 3.4 đến bản phát
+  hành mainline mới nhất. Trên các thiết bị cũ, bạn cần [tích hợp BakaSU và tự
+  biên dịch kernel](/guide/build/).
+- **Nhiều kiến trúc**: BakaSU hỗ trợ ARM32, ARM64, x86-64 và RISC-V 64-bit. Mỗi
+  chế độ hook có [yêu cầu về kernel và kiến
+  trúc](/guide/build/#tracepoint-syscall-redirect) riêng.
+- **[Hỗ trợ SUSFS tích hợp](/difference-with-kernelsu/susfs/)**: BakaSU Manager
+  cung cấp trang cài đặt riêng cho các kernel có hỗ trợ SUSFS. `ksud` sẽ áp dụng
+  các cài đặt.
+- **Giao diện trình quản lý và hỗ trợ Wear OS**: BakaSU Manager sử dụng Material
+  3 Expressive và có giao diện riêng cho Wear OS. Trên các đồng hồ tương thích,
+  bạn cũng có thể dùng chế độ LKM với Tracepoint Syscall Redirect.
+- **WebUI module**: BakaSU bổ sung [API Wear
+  OS](/difference-with-kernelsu/webui/) cho bố cục đồng hồ, thay đổi tỉ lệ trang
+  và nhập liệu xoay.

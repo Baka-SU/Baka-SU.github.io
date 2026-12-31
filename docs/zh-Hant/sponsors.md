@@ -1,23 +1,24 @@
 ---
+description: "認識捐贈 bakasu.org 網域的贊助者，並了解如何透過贊助、錯誤回報或程式碼貢獻來支持 BakaSU。"
 layout: page
 ---
 
-# Our sponsors
+# 我們的贊助者
 
-Thank you to the people helping BakaSU grow.
+感謝所有幫助 BakaSU 成長的人。
 
-## Domain sponsor
+## 網域贊助者
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![喵喵機](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[喵喵機](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+捐贈了 bakasu.org 網域
 
-## Support BakaSU
+## 支持 BakaSU
 
-Enjoy the project? Become a sponsor and support continued development.
+喜歡這個專案嗎？成為贊助者，支持專案持續開發。
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[成為贊助者](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+分享專案、回報問題以及貢獻程式碼也同樣重要。

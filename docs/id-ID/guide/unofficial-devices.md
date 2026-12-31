@@ -1,29 +1,30 @@
 ---
-description: "Browse community-maintained BakaSU kernel projects for GKI and non-GKI devices and learn how to submit your own project for inclusion."
-sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get started" }
+description: "Jelajahi proyek kernel BakaSU yang dikelola komunitas untuk perangkat GKI dan non-GKI serta pelajari cara mengirimkan proyek Anda sendiri untuk disertakan."
+sidebar: { "label": "Perangkat yang Didukung Tidak Resmi", "order": 20, "group": "Memulai" }
 ---
 
-# Unofficially supported devices/project
+# Perangkat/proyek yang didukung tidak resmi
 
 <!-- warning -->
 
-In this page, there are kernels/projects for GKI/non-GKI devices supporting
-BakaSU maintained by other developers.
+Di halaman ini, terdapat kernel/proyek untuk perangkat GKI/non-GKI yang
+mendukung BakaSU dan dikelola oleh pengembang lain.
 
 <!-- /warning -->
 
 <!-- warning -->
 
-This page is intended only to help you find the source code/project
-corresponding to your device. It **DOES NOT** mean that the source code/project
-has been reviewed by BakaSU developers. You should use it at your own risk.
+Halaman ini hanya dimaksudkan untuk membantu Anda menemukan kode sumber/proyek
+yang sesuai dengan perangkat Anda. Ini **TIDAK** berarti bahwa kode
+sumber/proyek tersebut telah ditinjau oleh pengembang BakaSU. Anda harus
+menggunakannya dengan risiko Anda sendiri.
 
 <!-- /warning -->
 
 <!-- info -->
 
-You can [submit a issue](https://github.com/Baka-SU/Baka-SU.github.io/issues) to
-the document repo to add devices you maintaining.
+Anda dapat [mengirim issue](https://github.com/Baka-SU/Baka-SU.github.io/issues)
+ke repositori dokumen untuk menambahkan perangkat yang Anda kelola.
 
 <!-- /info -->
 

@@ -1,106 +1,110 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
+description: Hoe je een Android-apparaat herstelt uit een bootloop die is veroorzaakt door het flashen van een KernelSU-bootimage of door het installeren van een kapotte module.
 ---
 
-# Rescue from bootloop
+# Herstellen uit een bootloop
 
-When updating a device, situations may arise where the device becomes "bricked".
-In theory, if you only use fastboot to flash the boot partition or install
-incompatible modules that cause the device to fail during boot, it can be
-restored through appropriate operations. This document aims to provide emergency
-methods to help you recover a "bricked" device.
+Bij het bijwerken van een apparaat kan het gebeuren dat het apparaat "gebrickt"
+raakt. In theorie geldt: als je alleen fastboot gebruikt om de bootpartitie te
+flashen of incompatibele modules installeert waardoor het apparaat niet meer
+opstart, kan het met de juiste handelingen worden hersteld. Dit document beoogt
+noodmethoden te bieden om je te helpen een "gebrickt" apparaat te herstellen.
 
-## Brick by flashing boot partition
+## Brick door het flashen van de bootpartitie
 
-In KernelSU, the following situations may cause boot brick when flashing the
-boot partition:
+In KernelSU kunnen de volgende situaties een boot-brick veroorzaken bij het
+flashen van de bootpartitie:
 
-1. You flashed a boot image in the wrong format. For example, if your device's
-   boot format is `gz`, but you flashed an image in `lz4` format, the device
-   won't boot.
-2. Your device needs to disable AVB verification to boot correctly, which
-   usually requires wiping all data from the device.
-3. Your kernel contains bugs or isn't compatible with your device's flash.
+1. Je hebt een bootimage in het verkeerde formaat geflasht. Als het bootformaat
+   van je apparaat bijvoorbeeld `gz` is, maar je flasht een image in
+   `lz4`-formaat, start het apparaat niet op.
+2. Je apparaat moet AVB-verificatie uitschakelen om correct op te starten,
+   waarvoor meestal alle gegevens van het apparaat moeten worden gewist.
+3. Je kernel bevat fouten of is niet compatibel met de flash van je apparaat.
 
-No matter the situation, you can recover by **flashing the stock boot image**.
-Therefore, at the beginning of the installation guide, we strongly recommend
-that you back up your stock boot before flashing. If you didn't back it up, you
-can obtain the original factory boot from other users with the same device or
-from the official firmware.
+In welke situatie dan ook kun je herstellen door **het fabrieks-bootimage te
+flashen**. Daarom raden we aan het begin van de installatiehandleiding sterk aan
+een back-up van je fabrieks-boot te maken voordat je flasht. Als je geen back-up
+hebt gemaakt, kun je de originele fabrieks-boot verkrijgen bij andere gebruikers
+met hetzelfde apparaat of uit de officiële firmware.
 
-## Brick by modules
+## Brick door modules
 
-The installation of modules can be one of the most common causes of bricking
-your device, but we must seriously warn you: **DO NOT INSTALL MODULES FROM
-UNKNOWN SOURCES!** Since modules have root privileges, they can cause
-irreversible damage to your device!
+Het installeren van modules kan een van de meest voorkomende oorzaken zijn van
+het bricked maken van je apparaat, maar we moeten je ernstig waarschuwen:
+**INSTALLEER GEEN MODULES UIT ONBEKENDE BRONNEN!** Omdat modules rootrechten
+hebben, kunnen ze onherstelbare schade aan je apparaat toebrengen!
 
-### Normal modules
+### Normale modules
 
-If you have flashed a module that has been proven to be safe but causes your
-device to fail to boot, then this situation is easily recoverable in KernelSU
-without any worries. KernelSU has built-in mechanisms to rescue your device,
-including the following:
+Als je een module hebt geflasht waarvan is aangetoond dat die veilig is, maar
+waardoor je apparaat niet meer opstart, dan is deze situatie in KernelSU
+eenvoudig en zorgeloos te herstellen. KernelSU heeft ingebouwde mechanismen om
+je apparaat te redden, waaronder de volgende:
 
-#### Rescue by pressing Volume down button {#volume-down}
+#### Herstellen door op de volume-omlaagknop te drukken {#volume-down}
 
-You can try using **Safe Mode** to rescue your device. After entering Safe Mode,
-all modules are disabled.
+Je kunt proberen **Veilige modus** te gebruiken om je apparaat te redden. Na het
+betreden van de Veilige modus zijn alle modules uitgeschakeld.
 
-There are two ways to enter Safe Mode:
+Er zijn twee manieren om de Veilige modus te betreden:
 
-1. The built-in Safe Mode of some systems: Some systems have a built-in Safe
-   Mode that can be accessed by long-pressing the Volume down button. In other
-   systems (such as MIUI/HyperOS), Safe Mode can be activated from the Recovery.
-   When entering the system's Safe Mode, KernelSU will also enter this mode and
-   automatically disable the modules.
-2. The built-in Safe Mode of KernelSU: In this case, the method is to **press
-   the Volume down key continuously more than three times** after the first boot
-   screen. Note that it is press-release, press-release, press-release, not
-   hold.
+1. De ingebouwde Veilige modus van sommige systemen: Sommige systemen hebben een
+   ingebouwde Veilige modus die kan worden geopend door lang op de
+   volume-omlaagknop te drukken. In andere systemen (zoals MIUI/HyperOS) kan de
+   Veilige modus worden geactiveerd vanuit Recovery. Wanneer het systeem de
+   Veilige modus betreedt, treedt KernelSU ook toe tot deze modus en worden de
+   modules automatisch uitgeschakeld.
+2. De ingebouwde Veilige modus van KernelSU: De methode is in dit geval **de
+   volume-omlaagtoets meer dan drie keer achter elkaar indrukken** na het eerste
+   opstartscherm. Let op: het gaat om indrukken-loslaten, indrukken-loslaten,
+   indrukken-loslaten, niet om ingedrukt houden.
 
-After entering Safe Mode, all modules on the Module page in the KernelSU manager
-will be disabled. However, you can still perform the "uninstall" operation to
-remove any modules that may be causing issues.
+Na het betreden van de Veilige modus worden alle modules op de pagina Modules in
+KernelSU Manager uitgeschakeld. Je kunt echter nog steeds de bewerking
+"verwijderen" uitvoeren om modules te verwijderen die mogelijk problemen
+veroorzaken.
 
-The built-in Safe Mode is implemented in the kernel, so there is no possibility
-of missing important events due to interception. However, for non-GKI kernels,
-manual code integration may be required. For this, refer to the official
-documentation for guidance.
+De ingebouwde Veilige modus is in de kernel geïmplementeerd, dus er is geen kans
+dat belangrijke gebeurtenissen worden gemist door onderschepping. Voor
+niet-GKI-kernels kan echter handmatige code-integratie nodig zijn. Raadpleeg
+hiervoor de officiële documentatie voor richtlijnen.
 
 <!-- warning -->
 
-KernelSU registers volume key listener during kernel module initialization
-(loaded when the kernel executes the init process in LKM mode), and unregisters
-it at the `on_post_fs_data` stage (before the boot animation). You need to grasp
-the timing and quickly press the volume down key three times after the first
-boot screen. If the device boots fast or the operation is not timely, the safe
-mode may not be triggered.
+KernelSU registreert de volumetoets-listener tijdens de initialisatie van de
+kernelmodule (geladen wanneer de kernel het init-proces uitvoert in LKM-modus)
+en meldt die af in de fase `on_post_fs_data` (vóór de opstartanimatie). Je moet
+het juiste moment kennen en snel drie keer op de volume-omlaagknop drukken na
+het eerste opstartscherm. Als het apparaat snel opstart of de handeling niet op
+tijd gebeurt, wordt de veilige modus mogelijk niet geactiveerd.
 
-If the module writes unreasonable code in initrc causing the device to fail to
-boot, this code will still be executed even in safe mode.
+Als de module onredelijke code in initrc schrijft waardoor het apparaat niet
+meer opstart, wordt deze code zelfs in de veilige modus nog uitgevoerd.
 
 <!-- /warning -->
 
-#### Manual Rescue {#manual-rescue}
+#### Handmatig herstel {#manual-rescue}
 
-When safe mode cannot solve the problem, you can try manual rescue. Choose the
-following methods according to the device status.
+Wanneer de veilige modus het probleem niet kan oplossen, kun je handmatig
+herstel proberen. Kies de volgende methoden op basis van de status van het
+apparaat.
 
-**Method 1: Use ksud to manage modules via ADB**
+**Methode 1: Modules beheren met ksud via ADB**
 
-If the device can get root shell via ADB, you can use the `ksud` command line
-directly to disable or uninstall the problematic module:
+Als het apparaat via ADB een rootshell kan verkrijgen, kun je de opdrachtregel
+`ksud` rechtstreeks gebruiken om de problematische module uit te schakelen of te
+verwijderen:
 
 <!-- tip -->
 
-After mounting `metadata` and `data` partitions, you can run `/data/adb/ksud`
-command under Recovery mode to manage modules.
+Nadat je de partities `metadata` en `data` hebt gekoppeld, kun je in de
+herstelmodus de opdracht `/data/adb/ksud` uitvoeren om modules te beheren.
 
-Since GKI devices share `init`, KernelSU kernel module will still be loaded
-under Recovery mode, you should be able to use most features of `ksud` (like
-setting features) normally.
+Omdat GKI-apparaten `init` delen, wordt de KernelSU-kernelmodule ook in de
+herstelmodus geladen; de meeste functies van `ksud` (zoals het instellen van
+functies) zouden normaal moeten werken.
 
 <!-- /tip -->
 
@@ -113,49 +117,51 @@ ksud module uninstall <id> # Or uninstall directly
 reboot
 ```
 
-**Method 2: Manually clean up through Recovery**
+**Methode 2: Handmatig opschonen via Recovery**
 
-If you cannot enter the system (even ADB cannot be connected), you need a
-third-party Recovery (such as TWRP) on the device.
+Als je het systeem niet kunt binnengaan (zelfs geen ADB-verbinding mogelijk is),
+heb je een third-party Recovery (zoals TWRP) op het apparaat nodig.
 
-The module loading of KernelSU depends on the init.rc injection file on the
-kernel side and the ksud process in user space. After deleting these files and
-rebooting, KernelSU will not load any modules.
+Het laden van modules door KernelSU is afhankelijk van het
+init.rc-injectiebestand aan de kernelzijde en het ksud-proces in userspace. Na
+het verwijderen van deze bestanden en het opnieuw opstarten laadt KernelSU geen
+enkele module meer.
 
-**Operating steps:**
+**Stappen:**
 
-1. Enter Recovery (such as TWRP).
-2. Mount the data partition:
+1. Start Recovery (zoals TWRP) op.
+2. Koppel de datapartitie:
    ```
    mount /data
    ```
-   (You may need to decrypt the data partition first. The specific operation
-   depends on the device and decryption method.)
-3. Delete ksud to prevent module loading:
+   (Mogelijk moet je de datapartitie eerst ontsleutelen. De specifieke handeling
+   hangt af van het apparaat en de ontsleutelingsmethode.)
+3. Verwijder ksud om het laden van modules te voorkomen:
    ```
    rm -f /data/adb/ksud
    ```
-4. (Optional) Mount the metadata partition and delete the init.rc injection file
-   generated by the module:
+4. (Optioneel) Koppel de metadatapartitie en verwijder het
+   init.rc-injectiebestand dat door de module is gegenereerd:
    ```
    mount /metadata
    rm -f /metadata/ksu/modules.rc
    rm -f /metadata/watchdog/ksu/modules.rc
    ```
-5. Reboot the device:
+5. Start het apparaat opnieuw op:
    ```
    reboot
    ```
 
-KernelSU will skip the loading of all modules after rebooting. After entering
-the system, you can reopen the KernelSU manager to deal with the module
-problems.
+KernelSU slaat na het opnieuw opstarten het laden van alle modules over. Nadat
+je het systeem hebt betreden, kun je KernelSU Manager opnieuw openen om de
+moduleproblemen aan te pakken.
 
-### Format data or other malicious modules
+### Gegevens formatteren of andere kwaadaardige modules
 
-If the above methods cannot rescue your device, it's highly likely that the
-module you installed has malicious operations or has damaged your device in some
-other way. In this case, there are only two suggestions:
+Als de bovenstaande methoden je apparaat niet kunnen redden, is het zeer
+waarschijnlijk dat de module die je hebt geïnstalleerd kwaadaardige bewerkingen
+uitvoert of je apparaat op een andere manier heeft beschadigd. In dat geval zijn
+er nog maar twee adviezen:
 
-1. Wipe the data and flash the official system completely.
-2. Consult the after-sales service.
+1. Wis de gegevens en flash het officiële systeem volledig.
+2. Raadpleeg de klantenservice.

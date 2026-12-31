@@ -232,10 +232,11 @@ environment variable `KSU` इस्तेमाल कर सकते है�
 
 <!-- tip title -->
 
-DIFFERENCE WITH KERNELSU
+KernelSU से अंतर
 
-You can use the environment variable `BAKASU` to determine if a script is
-running in BakaSU. If running in BakaSU, this value will be set to `true`.
+आप यह निर्धारित करने के लिए `BAKASU` एनवायरनमेंट वेरिएबल का उपयोग कर सकते हैं कि
+कोई स्क्रिप्ट BakaSU में चल रही है या नहीं। यदि BakaSU में चल रही हो, तो यह मान
+`true` पर सेट होगा।
 
 <!-- /tip -->
 
@@ -315,7 +316,7 @@ MAGISK से अंतर
 अगर आपके मॉड्यूल को कुछ अतिरिक्त sepolicy पैच चाहिए, तो वे नियम इस फ़ाइल में
 जोड़ें। इस फ़ाइल की हर लाइन को एक policy statement माना जाएगा।
 
-### initrc Injection {#initrc-injection}
+### initrc इंजेक्शन {#initrc-injection}
 
 KernelSU, सिस्टम के `init.rc` में कस्टम Android Init RC directives inject करने
 का एक मैकेनिज़्म देता है। इससे मॉड्यूल system पार्टीशन को बदले बिना कस्टम
@@ -343,7 +344,7 @@ Userspace की तरफ़, ksud सभी enabled मॉड्यूल क�
 ├── initrc/
 │   ├── myservice.rc
 │   └── another.rc
-└── ...
+└── ..।
 ```
 
 <!-- tip -->
@@ -437,7 +438,7 @@ actions चला सकता है, जैसे कोई kernel module ल�
 │   ├── preinit.conf
 │   ├── kmod/foo.ko
 │   └── bin/fixup
-└── ...
+└── ..।
 ```
 
 ksud हर enabled मॉड्यूल की पूरी `preinit/` डायरेक्टरी को `/metadata` पार्टीशन
@@ -457,7 +458,7 @@ backslash के लिए `\"` / `\\`। Variables expand **नहीं** क�
 मॉड्यूल की preinit डायरेक्टरी के relative होते हैं। एक लाइन ज़्यादा से ज़्यादा 4
 KB और फ़ाइल ज़्यादा से ज़्यादा 64 KB की हो सकती है।
 
-| Action   | Syntax                            | मतलब                                                                                                                                                                                                                                                                                                        |
+| क्रिया   | सिंटैक्स                          | अर्थ                                                                                                                                                                                                                                                                                                        |
 | -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `insmod` | `insmod <ko> [params...]`         | एक kernel module लोड करता है। Undefined symbols को kernel के kallsyms में खोजकर `init_module` से पहले bind किया जाता है, इसलिए module non-exported symbols इस्तेमाल कर सकता है; जिस module को ऐसी binding की ज़रूरत नहीं होती, उसे `finit_module` से लोड किया जाता है। Parameters को space से जोड़ा जाता है |
 | `exec`   | `exec [-t <ms>] <prog> [args...]` | एक प्रोग्राम चलाता है और उसके पूरा होने का इंतज़ार करता है। Non-zero exit status का मतलब failure है। डिफ़ॉल्ट रूप से 5000 ms के बाद इसे kill कर दिया जाता है                                                                                                                                                |
@@ -593,13 +594,13 @@ permissions/secontext सेट करने हों।
 `customize.sh` स्क्रिप्ट KernelSU के BusyBox `ash` shell में Standalone Mode
 चालू रखकर चलती है। इसमें ये variables और functions उपलब्ध हैं:
 
-#### Variables
+#### वेरिएबल्स
 
 - `KSU` (bool): यह बताने वाला variable कि स्क्रिप्ट KernelSU environment में चल
   रही है; इस variable की वैल्यू हमेशा true होगी। आप इसका इस्तेमाल KernelSU और
   Magisk में फ़र्क़ करने के लिए कर सकते हैं।
-- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
-  environment, and the value of this variable will always be true.
+- `BAKASU` (bool): एक वेरिएबल जो दर्शाता है कि स्क्रिप्ट BakaSU वातावरण में चल
+  रही है, और इस वेरिएबल का मान सदैव true रहेगा।
 - `KSU_VER` (string): फ़िलहाल इंस्टॉल KernelSU की वर्शन string (जैसे `v0.4.0`)।
 - `KSU_VER_CODE` (int): फ़िलहाल इंस्टॉल KernelSU का userspace में वर्शन कोड
   (जैसे `10672`)।
@@ -634,7 +635,7 @@ KernelSU चल रहा है या नहीं।
 
 <!-- /warning -->
 
-#### Functions
+#### फ़ंक्शन
 
 ```txt
 ui_print <msg>
@@ -660,7 +661,7 @@ set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> 
        set_perm dir owner group dirpermission context
 ```
 
-### Hot install {#hot-install}
+### हॉट इंस्टॉल {#hot-install}
 
 डिफ़ॉल्ट रूप से, नया इंस्टॉल या अपडेट किया गया मॉड्यूल
 `/data/adb/modules_update` में stage किया जाता है और रीबूट के बाद ही लागू होता
@@ -731,7 +732,7 @@ disabled रहा हो।
 KernelSU में, स्क्रिप्ट को उनके चलने के mode के आधार पर दो प्रकारों में बाँटा
 गया है: post-fs-data mode और late_start service mode।
 
-- post-fs-data mode
+- post-fs-data मोड
   - यह चरण BLOCKING है। Execution पूरा होने तक, या 10 सेकंड बीतने तक, बूट
     प्रक्रिया रुकी रहती है।
   - स्क्रिप्ट किसी भी मॉड्यूल के माउंट होने से पहले चलती हैं। इससे मॉड्यूल
@@ -741,7 +742,7 @@ KernelSU में, स्क्रिप्ट को उनके चलने
   - **चेतावनी:** `setprop` इस्तेमाल करने से बूट प्रक्रिया में deadlock हो जाएगा!
     इसकी जगह `resetprop -n <prop_name> <prop_value>` इस्तेमाल करें।
   - **इस mode में स्क्रिप्ट सिर्फ़ तभी चलाएँ जब ज़रूरी हो**।
-- late_start service mode
+- late_start सेवा मोड
   - यह चरण NON-BLOCKING है। आपकी स्क्रिप्ट बाक़ी बूट प्रक्रिया के साथ parallel
     में चलती है।
   - **ज़्यादातर स्क्रिप्ट चलाने के लिए यही चरण सुझाया जाता है**।
@@ -786,11 +787,11 @@ load kernel:
     - LKM mode: exec ksuinit, insmod kernelsu.ko, exec stock init
 mount /dev, /dev/pts, /proc, /sys, etc.
   *preinit: before loading SELinux policy, the kernel runs modules' preinit.conf
-property-init -> read default props
+property-init -&gt; read default props
 read init.rc
   *initrc injection: Kernel hook appends KernelSU core RC and module modules.rc to init.rc
 ...
-early-init -> init -> late_init
+early-init -&gt; init -&gt; late_init
 early-fs
    start vold
 fs
@@ -810,7 +811,7 @@ post-fs-data
 zygote-start
 load_all_props_action
   *execute resetprop (actual set props for resetprop with -n option)
-... -> boot
+... -&gt; boot
   class_start core
     start-service logd, console, vold, etc.
   class_start main
@@ -859,10 +860,10 @@ ksud soft-reboot:
   7. Wait for sys.boot_completed and run boot-completed stage (non-blocking)
 ```
 
-Because init is not restarted, `preinit` and `initrc` injection do not re-run
-during a soft reboot (changes to them take effect on the next full reboot), and
-previously loaded `sepolicy.rule` statements remain active in the kernel while
-new rules are added.
+चूँकि init पुनः आरंभ नहीं होता, सॉफ़्ट रीबूट के दौरान `preinit` और `initrc`
+इंजेक्शन फिर से नहीं चलते (उनमें किए गए बदलाव अगले पूर्ण रीबूट पर प्रभावी होते
+हैं), और पहले से लोड किए गए `sepolicy.rule` कथन कर्नेल में सक्रिय रहते हैं जबकि
+नए नियम जोड़े जाते हैं।
 
 ### Late-load कब होता है?
 
@@ -871,50 +872,50 @@ Late-load, `ksud late-load` कमांड चलाने से ट्रि�
 चूँकि सिस्टम पहले से पूरी तरह चल रहा होता है, इसलिए बूट के समय वाले कुछ
 मैकेनिज़्म उपलब्ध नहीं होते या उनकी ज़रूरत नहीं होती।
 
-## Late-load mode {#late-load-mode}
+## लेट-लोड मोड {#late-load-mode}
 
-In addition to the standard boot flow described above, KernelSU supports a
-**late-load mode** for LKM (Loadable Kernel Module) scenarios. In this mode, the
-KernelSU kernel module is loaded **after the system has fully booted**, rather
-than during the init process.
+ऊपर वर्णित मानक बूट प्रवाह के अतिरिक्त, KernelSU LKM (Loadable Kernel Module)
+परिदृश्यों के लिए एक **लेट-लोड मोड** का समर्थन करता है। इस मोड में, KernelSU
+कर्नेल मॉड्यूल init प्रक्रिया के दौरान के बजाय **सिस्टम के पूरी तरह बूट होने के
+बाद** लोड होता है।
 
-### When does late-load happen?
+### लेट-लोड कब होता है?
 
-Late-load is triggered by running the `ksud late-load` command. This command:
+लेट-लोड `ksud late-load` कमांड चलाने से ट्रिगर होता है। यह कमांड:
 
-1. Detects the current KMI version and loads the corresponding `kernelsu.ko`
-   from embedded assets.
-2. Performs module initialization (SELinux rules, allowlist, features, etc.)
-   that would normally happen during boot.
+1. वर्तमान KMI संस्करण का पता लगाता है और एम्बेडेड एसेट्स से संबंधित
+   `kernelsu.ko` लोड करता है।
+2. मॉड्यूल इनिशियलाइज़ेशन (SELinux नियम, allowlist, सुविधाएँ आदि) करता है जो
+   सामान्यतः बूट के दौरान होता है।
 
-Since the system is already fully running, certain boot-time mechanisms are
-unavailable or unnecessary.
+चूँकि सिस्टम पहले से पूरी तरह चल रहा है, कुछ बूट-समय की व्यवस्थाएँ अनुपलब्ध या
+अनावश्यक हैं।
 
-### Differences from standard boot
+### मानक बूट से अंतर
 
-| Behavior                                          | Standard boot |        Late-load mode         |
-| ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
-| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
-| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
-| Magisk coexistence check                          |      Yes      |            Skipped            |
-| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
-| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Yes      |              Yes              |
-| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
-| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
-| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
-| Kernel info flag `0x4`                            |    Not set    |              Set              |
+| व्यवहार                                                | मानक बूट |             लेट-लोड मोड             |
+| ------------------------------------------------------ | :------: | :---------------------------------: |
+| init (PID 1) द्वारा लोड किया गया कर्नेल मॉड्यूल        |   हाँ    |    नहीं (बूट के बाद लोड होता है)    |
+| initrc इंजेक्शन (मॉड्यूल की `.rc` फ़ाइलें init.rc में) |   हाँ    |              अनुपलब्ध               |
+| preinit (मॉड्यूल की `preinit/preinit.conf`)            |   हाँ    |              अनुपलब्ध               |
+| ksud के लिए kprobe हुक (execve/read/fstat/input)       |   हाँ    |              छोड़ा गया              |
+| सुरक्षित मोड पहचान (वॉल्यूम कुंजी)                     |   हाँ    |             सदैव अक्षम              |
+| बूट लॉग कैप्चर (logcat/dmesg)                          |   हाँ    |              छोड़ा गया              |
+| Magisk सह-अस्तित्व जाँच                                |   हाँ    |              छोड़ा गया              |
+| कर्नेल को रिपोर्ट किया गया `post-fs-data` इवेंट        |   हाँ    |              छोड़ा गया              |
+| कर्नेल को रिपोर्ट किया गया `boot-completed` इवेंट      |   हाँ    |       init के दौरान सीधे सेट        |
+| `post-fs-data.sh` / `post-fs-data.d/` स्क्रिप्ट        |   हाँ    | `late-load` चरण द्वारा प्रतिस्थापित |
+| `system.prop` लोडिंग                                   |   हाँ    |                 हाँ                 |
+| OverlayFS माउंट (मेटामॉड्यूल)                          |   हाँ    |                 हाँ                 |
+| `post-mount.sh` / `post-mount.d/` स्क्रिप्ट            |   हाँ    |                 हाँ                 |
+| `service.sh` / `service.d/` स्क्रिप्ट                  |   हाँ    |                 हाँ                 |
+| `boot-completed.sh` / `boot-completed.d/` स्क्रिप्ट    |   हाँ    |                 हाँ                 |
+| `KSU_LATE_LOAD` एनवायरनमेंट वेरिएबल                    | सेट नहीं |             `1` पर सेट              |
+| कर्नेल जानकारी फ़्लैग `0x4`                            | सेट नहीं |                 सेट                 |
 
-### Script execution order
+### स्क्रिप्ट निष्पादन क्रम
 
-In late-load mode, the script execution order is:
+लेट-लोड मोड में, स्क्रिप्ट निष्पादन क्रम इस प्रकार है:
 
 ```txt
 ksud late-load:
@@ -928,19 +929,19 @@ ksud late-load:
   8. Execute boot-completed.d/ and module boot-completed.sh (non-blocking)
 ```
 
-### Late-load specific scripts
+### लेट-लोड-विशिष्ट स्क्रिप्ट
 
-Modules can provide a `late-load.sh` script that runs **only** in late-load
-mode, as a replacement for `post-fs-data.sh`. This script runs before OverlayFS
-mounting, similar to `post-fs-data.sh` in the standard flow.
+मॉड्यूल एक `late-load.sh` स्क्रिप्ट प्रदान कर सकते हैं जो **केवल** लेट-लोड मोड
+में चलती है, `post-fs-data.sh` के विकल्प के रूप में। यह स्क्रिप्ट OverlayFS
+माउंटिंग से पहले चलती है, मानक प्रवाह में `post-fs-data.sh` के समान।
 
-Additionally, general scripts can be placed in `/data/adb/late-load.d/` to run
-during this stage.
+इसके अतिरिक्त, सामान्य स्क्रिप्ट इस चरण के दौरान चलाने के लिए
+`/data/adb/late-load.d/` में रखी जा सकती हैं।
 
-### Detecting late-load mode in scripts
+### स्क्रिप्ट में लेट-लोड मोड की पहचान
 
-Modules can detect late-load mode by checking the `KSU_LATE_LOAD` environment
-variable:
+मॉड्यूल `KSU_LATE_LOAD` एनवायरनमेंट वेरिएबल जाँचकर लेट-लोड मोड का पता लगा सकते
+हैं:
 
 ```sh
 if [ "$KSU_LATE_LOAD" = "1" ]; then
@@ -949,5 +950,5 @@ if [ "$KSU_LATE_LOAD" = "1" ]; then
 fi
 ```
 
-This allows modules to adjust their behavior accordingly, for example skipping
-operations that are only needed during early boot.
+इससे मॉड्यूल अपने व्यवहार को तदनुसार समायोजित कर सकते हैं, उदाहरण के लिए उन
+क्रियाओं को छोड़कर जिनकी आवश्यकता केवल शुरुआती बूट के दौरान होती है।

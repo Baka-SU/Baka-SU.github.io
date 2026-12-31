@@ -1,42 +1,42 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 11 }
-description: Learn how BakaSU integrates SUSFS and what support your kernel needs before you can use the manager's SUSFS settings.
+sidebar: { group: "KernelSU से अंतर", order: 11 }
+description: जानें कि BakaSU SUSFS को कैसे एकीकृत करता है और मैनेजर की SUSFS सेटिंग्स उपयोग करने से पहले आपके कर्नेल को किस समर्थन की आवश्यकता है।
 ---
 
 # SUSFS
 
-[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) is an optional set of Linux
-kernel patches for KernelSU. It changes how Android apps see parts of the
-filesystem, including file paths, mount information, and file metadata.
+[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) KernelSU के लिए Linux कर्नेल पैच
+का एक वैकल्पिक समूह है। यह बदल देता है कि Android ऐप फ़ाइलसिस्टम के कुछ हिस्सों
+को कैसे देखते हैं, जिसमें फ़ाइल पथ, माउंट जानकारी और फ़ाइल मेटाडेटा शामिल हैं।
 
-## What BakaSU adds {#integration}
+## BakaSU क्या जोड़ता है {#integration}
 
-BakaSU integrates SUSFS into the driver, the manager, and the userspace daemon.
-On a supported kernel, you can manage SUSFS from a dedicated page in **BakaSU
-Manager**. The daemon (`ksud`) applies your settings to the kernel.
+BakaSU, SUSFS को ड्राइवर, मैनेजर और यूज़रस्पेस डेमन में एकीकृत करता है। समर्थित
+कर्नेल पर, आप **BakaSU Manager** में एक समर्पित पेज से SUSFS प्रबंधित कर सकते
+हैं। डेमन (`ksud`) आपकी सेटिंग्स को कर्नेल पर लागू करता है।
 
-The kernel determines which features are available. Two devices running the same
-version of BakaSU Manager can support different options if their kernels were
-built differently.
+कौन सी सुविधाएँ उपलब्ध हैं, यह कर्नेल तय करता है। BakaSU Manager के समान संस्करण
+चलाने वाले दो डिवाइस अलग-अलग विकल्पों का समर्थन कर सकते हैं यदि उनके कर्नेल अलग
+तरह से बनाए गए हों।
 
-## Kernel requirements {#requirements}
+## कर्नेल आवश्यकताएँ {#requirements}
 
-**Installing or updating BakaSU Manager alone does not add SUSFS to your
-kernel.** If you use a prebuilt kernel, check its release notes for explicit
-SUSFS support. A build that supports BakaSU does not necessarily include SUSFS.
+**केवल BakaSU Manager इंस्टॉल या अपडेट करने से आपके कर्नेल में SUSFS नहीं
+जुड़ता।** यदि आप पहले से बने कर्नेल का उपयोग करते हैं, तो इसके रिलीज़ नोट्स में
+स्पष्ट SUSFS समर्थन जाँचें। BakaSU का समर्थन करने वाले बिल्ड में ज़रूरी नहीं कि
+SUSFS शामिल हो।
 
-For kernel maintainers, BakaSU provides **SUSFS Inline Hook**
-(`CONFIG_KSU_SUSFS`) as an alternative to Tracepoint Syscall Redirect and manual
-hooks. These three modes are mutually exclusive. The SUSFS mode also requires
-the corresponding kernel-side patches. See the [SUSFS section of the build
-guide](/guide/build/#susfs) for kernel compatibility and build instructions.
+कर्नेल अनुरक्षकों के लिए, BakaSU Tracepoint Syscall Redirect और मैनुअल हुक के
+विकल्प के रूप में **SUSFS Inline Hook** (`CONFIG_KSU_SUSFS`) प्रदान करता है। ये
+तीनों मोड परस्पर अनन्य हैं। SUSFS मोड के लिए संबंधित कर्नेल-पक्षीय पैच भी आवश्यक
+हैं। कर्नेल संगतता और बिल्ड निर्देशों के लिए [बिल्ड गाइड का SUSFS
+अनुभाग](/guide/build/#susfs) देखें।
 
 <!-- warning title -->
 
-Non-GKI kernels
+नॉन-GKI कर्नेल
 
-Upstream SUSFS no longer supports non-GKI kernels.
-BakaSU's support for older kernels does not mean that SUSFS is available on
-those kernels.
+अपस्ट्रीम SUSFS अब नॉन-GKI कर्नेल का समर्थन नहीं करता। BakaSU का पुराने कर्नेल
+के लिए समर्थन इसका अर्थ नहीं कि उन कर्नेल पर SUSFS उपलब्ध है।
 
 <!-- /warning -->

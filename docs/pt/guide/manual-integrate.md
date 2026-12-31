@@ -1,23 +1,23 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "Encontre os hooks obrigatórios e opcionais para integrar o BakaSU ao kernel Linux, com exemplos de patch para cada arquivo-fonte."
+sidebar: { "label": "Hooks manuais", "order": 0, "group": "Primeiros passos", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# Referência de integração manual {#hooks}
 
-## Manual hooks
+## Hooks manuais
 
 <!-- danger title -->
 
-Notice：
+Aviso
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+O BakaSU verificará cada hook aqui e, se algum estiver faltando, isso **fará a
+compilação falhar**.
 
 <!-- /danger -->
 
-### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
+### Hook de stat <Badge type="danger" text="Required"/> {#stat-hook}
 
 <!-- code-group -->
 
@@ -90,16 +90,17 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+Nesta parte, você deve localizar `newfstatat` e `newfstat` em `fs/stat.c` e
+aplicar hooks neles. Para su de 32 bits, você também precisa aplicar hooks em
+`fstatat64` e `fstat64` para o valor de retorno.
 
-### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
+### Hook de execve <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+O local do hook para execve varia entre as versões do kernel. Escolha o patch
+que corresponde à função e à estrutura do código-fonte realmente presentes em
+`fs/exec.c`. Todas as três funções usam o mesmo padrão de hook: chamar o
+pré-hook antes de o exec começar e chamar o pós-hook correspondente antes de
+retornar.
 
 <!-- code-group -->
 
@@ -356,27 +357,27 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common` (≤ 3.13): recebe `const char *filename`; use
+  `ksu_handle_execve_common` e `ksu_handle_post_execve_common`.
+- `__do_execve_file` (4.18 – 5.8): a função que realiza o exec nesse intervalo.
+  `do_execveat_common` é apenas um invólucro fino que a chama, portanto não
+  aplique hooks nas duas.
+- `do_execveat_common` (5.9 – 6.19): usa `bprm_execve()` e `alloc_bprm()`; use o
+  patch correspondente.
+- `do_execveat_common` (7.0+): usa a limpeza `CLASS(bprm, bprm)`. O patch
+  converte as instruções `return` restantes em `goto out_ret` para que o
+  pós-hook seja executado em todos os caminhos de retorno.
+- Versões de transição: em 3.14 – 3.18, `do_execve_common` recebe
+  `struct filename *`, e em 3.19 – 4.17, `do_execveat_common` ainda é a
+  implementação direta. Ambas são estruturalmente semelhantes a
+  `__do_execve_file` (sem o parâmetro `file`); use `ksu_handle_execveat` e
+  `ksu_handle_post_execveat` e adapte o patch de `__do_execve_file` à assinatura
+  da função.
 
-### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
+### Hook de faccessat <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Para este hook, versões diferentes do kernel são inconsistentes, por isso ele é
+explicado separadamente aqui
 
 <!-- code-group -->
 
@@ -432,12 +433,13 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+Nesta parte, você deve localizar `faccessat` em `fs/open.c` e aplicar um hook
+nele.
 
-### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
+### Hook de sys_reboot <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Para este hook, versões diferentes do kernel são inconsistentes, por isso ele é
+explicado separadamente aqui
 
 <!-- code-group -->
 
@@ -499,19 +501,19 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+Nesta parte, você deve localizar a SYSCALL `reboot` em `kernel/reboot.c` e
+aplicar um hook nela. Observe que, para kernels 3.11 e anteriores, você precisa
+aplicar o hook em `reboot` em `kernel/sys.c`.
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### Hook de input <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+Normalmente, este hook manual não é necessário
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+Para kernels em que o manipulador de entrada não está corrompido, este hook pode
+ser aplicado automaticamente por meio do manipulador de entrada, desde que
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` esteja ativado.
 
 <!-- /warning -->
 
@@ -547,17 +549,18 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+Nesta parte, você deve localizar `input_event` em `drivers/input/input.c` e
+aplicar um hook nele.
 
-### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
+### Hook de setuid <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+A maioria das versões não requer este hook manual.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+Para kernels 6.8 (não incluindo 6.8) e anteriores, este hook pode ser aplicado
+automaticamente via LSM, desde que `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK`
+esteja ativado.
 
 <!-- /warning -->
 
@@ -622,17 +625,19 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+Nesta parte, você deve localizar `__sys_setresuid` em `kernel/sys.c` e aplicar
+um hook nele. Observe que, para kernels 4.17 e anteriores, você precisa aplicar
+o hook em `setresuid`.
 
-### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
+### Hook de sys_read <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+A maioria das versões não requer este hook manual.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+Para kernels 6.8 (não incluindo 6.8) e anteriores, este hook pode ser aplicado
+automaticamente via LSM, desde que `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK`
+esteja ativado.
 
 <!-- /warning -->
 
@@ -690,26 +695,28 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+Nesta parte, você deve localizar `read` em `fs/read_write.c` e aplicar um hook
+nele. Observe que, para kernels 4.19 e anteriores, você só precisa aplicar o
+hook em `read` e pode ignorar `ksys_read`, pois ele é implementado por meio de
+`read` nessas versões.
 
-## Static symbol export {#static-symbol-export}
+## Exportação de símbolos estáticos {#static-symbol-export}
 
 <!-- tip title -->
 
-Tip
+Dica
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+Você pode ativar o Kconfig `CONFIG_KALLSYMS_ALL` para evitar essas alterações.
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+Aviso
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+Quando o kernel não ativa o Kconfig `CONFIG_KALLSYMS_ALL`, o BakaSU verificará
+cada exportação aqui; se alguma estiver faltando, isso **fará a compilação
+falhar**.
 
 <!-- /danger -->
 
@@ -739,9 +746,9 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+Localize a definição de `write_op` em `security/selinux/selinuxfs.c` e remova a
+palavra-chave `static` antes dela. A partir da versão 4.19, a definição tem
+`const`; mantenha `const` e remova apenas `static`.
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,7 +763,7 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
+Remova `static` da definição de `sel_handle_status_ops` em
 `security/selinux/selinuxfs.c`.
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
@@ -798,10 +805,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+Remova `static` da definição de `security_dump_masked_av` em
+`security/selinux/ss/services.c`. A partir da versão 4.17, o primeiro parâmetro
+é `struct policydb *policydb`; kernels 4.16 e anteriores não têm esse parâmetro.
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +857,13 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
+Remova `static` da definição de `context_struct_compute_av` em
+`security/selinux/ss/services.c`. A partir da versão 4.3, ela adiciona o
+parâmetro `struct extended_perms *xperms`; a partir da versão 4.17, adiciona
 `struct policydb *policydb`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Observação: remova `static` também da declaração antecipada (forward
+declaration) perto do topo do arquivo:
 
 <!-- code-group -->
 
@@ -904,11 +910,11 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
+Remova `static` da definição de `inode_doinit_with_dentry` em
 `security/selinux/hooks.c`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Observação: remova `static` também da declaração antecipada (forward
+declaration) perto do topo do arquivo:
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +926,8 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+Quando o kernel não tiver a estrutura `selinux_state`, você deve modificar a
+definição de `latest_granting`
 
 <!-- /info -->
 
@@ -935,15 +941,15 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
+Remova `static` da definição de `latest_granting` em
 `security/selinux/ss/services.c`.
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+Quando o kernel não tiver a estrutura `selinux_state`, você deve modificar a
+definição de `sidtab`.
 
 <!-- /info -->
 
@@ -955,17 +961,16 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+Remova `static` da definição de `sidtab` em `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Se esta definição não for encontrada, ignore esta parte.
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+Quando o kernel não tiver a estrutura `selinux_state`, você deve modificar as
+definições de `selinux_status_page` e `selinux_status_lock`.
 
 <!-- /info -->
 
@@ -982,17 +987,17 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+Remova `static` das definições de `selinux_status_page` e `selinux_status_lock`
+em `security/selinux/ss/status.c`
 
-If this definition not found,please ignore this part.
+Se esta definição não for encontrada, ignore esta parte.
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+Quando o kernel não tiver a estrutura `selinux_state`, você deve modificar a
+definição de `policy_rwlock`.
 
 <!-- /info -->
 
@@ -1012,17 +1017,17 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
+Remova `static` da definição de `policy_rwlock` em
 `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Se esta definição não for encontrada, ignore esta parte.
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+Quando o kernel não tiver a estrutura `selinux_state`, você deve modificar a
+definição de `sel_mutex`.
 
 <!-- /info -->
 
@@ -1036,10 +1041,9 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
-`security/selinux/selinuxfs.c`
+Remova `static` da definição de `sel_mutex` em `security/selinux/selinuxfs.c`
 
-If this definition not found,please ignore this part.
+Se esta definição não for encontrada, ignore esta parte.
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1056,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+Remova `static` da definição de `selinux_ops` em `security/selinux/hooks.c`.

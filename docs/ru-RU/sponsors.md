@@ -1,23 +1,25 @@
 ---
+description: "Познакомьтесь со спонсором, который пожертвовал домен bakasu.org, и узнайте, как поддержать BakaSU с помощью спонсорства, сообщений об ошибках или вклада в код."
 layout: page
 ---
 
-# Our sponsors
+# Наши спонсоры
 
-Thank you to the people helping BakaSU grow.
+Спасибо людям, помогающим BakaSU развиваться.
 
-## Domain sponsor
+## Спонсор домена
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![MiaoMiaoJi
+(喵喵机)](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[MiaoMiaoJi (喵喵机)](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+Пожертвовал домен bakasu.org
 
-## Support BakaSU
+## Поддержать BakaSU
 
-Enjoy the project? Become a sponsor and support continued development.
+Нравится проект? Станьте спонсором и поддержите дальнейшую разработку.
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[Стать спонсором](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+Делиться проектом, сообщать об ошибках и вносить код тоже важно.

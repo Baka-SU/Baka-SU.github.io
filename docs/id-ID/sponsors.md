@@ -1,23 +1,25 @@
 ---
+description: "Kenali sponsor yang menyumbangkan domain bakasu.org dan pelajari cara mendukung BakaSU melalui sponsorship, laporan bug, atau kontribusi kode."
 layout: page
 ---
 
-# Our sponsors
+# Sponsor kami
 
-Thank you to the people helping BakaSU grow.
+Terima kasih kepada orang-orang yang membantu BakaSU berkembang.
 
-## Domain sponsor
+## Sponsor domain
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![MiaoMiaoJi
+(喵喵机)](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[MiaoMiaoJi (喵喵机)](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+Menyumbangkan domain bakasu.org
 
-## Support BakaSU
+## Dukung BakaSU
 
-Enjoy the project? Become a sponsor and support continued development.
+Menikmati proyek ini? Jadilah sponsor dan dukung pengembangan berkelanjutan.
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[Jadilah sponsor](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+Membagikan proyek, melaporkan masalah, dan berkontribusi kode juga penting.

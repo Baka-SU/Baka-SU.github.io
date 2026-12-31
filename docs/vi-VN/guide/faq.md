@@ -1,34 +1,34 @@
 ---
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+description: "Khắc phục lỗi biên dịch MODULE_DEVICE_TABLE và các module BakaSU ngừng hoạt động do phiên bản kernel và trình quản lý không tương thích."
+sidebar: { "label": "Câu hỏi thường gặp", "order": 30, "group": "Bắt đầu" }
 ---
 
 # FAQ
 
-## Compilation error when invoking the `MODULE_DEVICE_TABLE` macro {#MODULE-DEVICE-TABLE}
+## Lỗi biên dịch khi gọi macro `MODULE_DEVICE_TABLE` {#MODULE-DEVICE-TABLE}
 
-The error occurs because the `input handler` **in the kernel source code** is
-corrupted, which prevents the parameter type verification and syntax parsing
-from executing normally during macro invocation.
+Lỗi xảy ra do `input handler` **trong mã nguồn kernel** bị hỏng, khiến việc kiểm
+tra loại tham số và phân tích cú pháp không thể thực hiện bình thường khi gọi
+macro.
 
-Please add the corresponding calls to the kernel source code according to [the
-document](manual-integrate.md#input-hooks)
+Vui lòng thêm các lời gọi tương ứng vào mã nguồn kernel theo [tài
+liệu](manual-integrate.md#input-hooks)
 
-## Module not working {#MODULE-NOT-WORKING}
+## Module không hoạt động {#MODULE-NOT-WORKING}
 
 <!-- info title -->
 
-Notes
+Ghi chú
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+Phần này chỉ trả lời cho các module yêu cầu thay đổi sepolicy. Các module như
+LSPosed/ZygiskNext sẽ gặp vấn đề này.
 
 <!-- /info -->
 
-Since the BakaSU commit
-[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
-refactoring of the sepolicy part following the upstream KernelSU, modules may
-not work **if either the kernel or the manager is below version 34634 or from a
-version prior to this commit**.
+Kể từ commit [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) của
+BakaSU trở đi, do việc tái cấu trúc phần sepolicy theo KernelSU upstream, module
+có thể không hoạt động **nếu kernel hoặc trình quản lý ở phiên bản thấp hơn
+34634 hoặc thuộc phiên bản trước commit này**.
 
-Please <mark>upgrade **both** the kernel and the manager to version 34634 or
-later</mark> to resolve the issue.
+Vui lòng <mark>**nâng cấp cả kernel và trình quản lý** lên phiên bản 34634 trở
+lên</mark> để giải quyết vấn đề.

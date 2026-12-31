@@ -1,7 +1,7 @@
 ---
-description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
+description: "Tìm hiểu vì sao thiết bị không GKI cần kernel riêng cho từng thiết bị và nơi tìm bản build cộng đồng hoặc hướng dẫn tự tích hợp BakaSU."
 sidebar:
-  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Thiết bị không GKI", "order": 10, "group": "Bắt đầu", "parent": "/guide/install" }
 ---
 
 # Các thiết bị Không phải GKI

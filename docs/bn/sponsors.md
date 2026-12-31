@@ -1,23 +1,25 @@
 ---
+description: "যে স্পনসর bakasu.org ডোমেনটি দান করেছেন তাঁর সঙ্গে পরিচিত হোন এবং স্পনসরশিপ, বাগ রিপোর্ট বা কোড অবদানের মাধ্যমে BakaSU-কে কীভাবে সমর্থন করবেন তা জানুন।"
 layout: page
 ---
 
-# Our sponsors
+# আমাদের স্পনসর
 
-Thank you to the people helping BakaSU grow.
+BakaSU-কে এগিয়ে নিতে সাহায্য করা সকলকে ধন্যবাদ।
 
-## Domain sponsor
+## ডোমেন স্পনসর
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![MiaoMiaoJi
+(喵喵机)](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[MiaoMiaoJi (喵喵机)](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+bakasu.org ডোমেনটি দান করেছেন
 
-## Support BakaSU
+## BakaSU-কে সমর্থন করুন
 
-Enjoy the project? Become a sponsor and support continued development.
+প্রকল্পটি পছন্দ হয়েছে? স্পনসর হয়ে আরও উন্নয়নে সহায়তা করুন।
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[স্পনসর হোন](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+প্রকল্পটি শেয়ার করা, সমস্যা রিপোর্ট করা এবং কোড অবদান রাখাও গুরুত্বপূর্ণ।

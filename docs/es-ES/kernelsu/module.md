@@ -233,10 +233,11 @@ ejecutando en KernelSU o en Magisk. Si se ejecuta en KernelSU, su valor será
 
 <!-- tip title -->
 
-DIFFERENCE WITH KERNELSU
+DIFERENCIA CON KERNELSU
 
-You can use the environment variable `BAKASU` to determine if a script is
-running in BakaSU. If running in BakaSU, this value will be set to `true`.
+Puedes usar la variable de entorno `BAKASU` para determinar si un script se
+ejecuta en BakaSU. Si se ejecuta en BakaSU, esta variable tendrá el valor
+`true`.
 
 <!-- /tip -->
 
@@ -615,8 +616,8 @@ funciones:
 - `KSU` (bool): una variable que indica que el script se está ejecutando en el
   entorno de KernelSU; su valor siempre será true. Puedes usarla para distinguir
   entre KernelSU y Magisk.
-- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
-  environment, and the value of this variable will always be true.
+- `BAKASU` (bool): una variable que indica que el script se ejecuta en el
+  entorno de BakaSU; su valor siempre será true.
 - `KSU_VER` (string): la cadena de versión del KernelSU instalado actualmente
   (p. ej., `v0.4.0`).
 - `KSU_VER_CODE` (int): el código de versión del KernelSU instalado actualmente
@@ -885,10 +886,10 @@ ksud soft-reboot:
   7. Wait for sys.boot_completed and run boot-completed stage (non-blocking)
 ```
 
-Because init is not restarted, `preinit` and `initrc` injection do not re-run
-during a soft reboot (changes to them take effect on the next full reboot), and
-previously loaded `sepolicy.rule` statements remain active in the kernel while
-new rules are added.
+Como init no se reinicia, la inyección de `preinit` e `initrc` no se vuelve a
+ejecutar durante un reinicio suave (sus cambios surten efecto en el siguiente
+reinicio completo), y las sentencias `sepolicy.rule` cargadas previamente siguen
+activas en el kernel mientras se añaden nuevas reglas.
 
 ### ¿Cuándo se produce la carga tardía?
 
@@ -898,50 +899,50 @@ comando:
 Como el sistema ya está completamente en funcionamiento, ciertos mecanismos
 propios del arranque no están disponibles o no son necesarios.
 
-## Late-load mode {#late-load-mode}
+## Modo de carga tardía {#late-load-mode}
 
-In addition to the standard boot flow described above, KernelSU supports a
-**late-load mode** for LKM (Loadable Kernel Module) scenarios. In this mode, the
-KernelSU kernel module is loaded **after the system has fully booted**, rather
-than during the init process.
+Además del flujo de arranque estándar descrito anteriormente, KernelSU admite un
+**modo de carga tardía** para escenarios LKM (módulo del kernel cargable). En
+este modo, el módulo del kernel de KernelSU se carga **después de que el sistema
+haya arrancado por completo**, en lugar de durante el proceso de init.
 
-### When does late-load happen?
+### ¿Cuándo ocurre la carga tardía?
 
-Late-load is triggered by running the `ksud late-load` command. This command:
+La carga tardía se activa al ejecutar el comando `ksud late-load`. Este comando:
 
-1. Detects the current KMI version and loads the corresponding `kernelsu.ko`
-   from embedded assets.
-2. Performs module initialization (SELinux rules, allowlist, features, etc.)
-   that would normally happen during boot.
+1. Detecta la versión actual de KMI y carga el archivo `kernelsu.ko`
+   correspondiente desde los recursos integrados.
+2. Realiza la inicialización del módulo (reglas SELinux, lista de permitidos,
+   funciones, etc.) que normalmente ocurriría durante el arranque.
 
-Since the system is already fully running, certain boot-time mechanisms are
-unavailable or unnecessary.
+Como el sistema ya está completamente en ejecución, ciertos mecanismos de
+arranque no están disponibles o no son necesarios.
 
-### Differences from standard boot
+### Diferencias con el arranque estándar
 
-| Behavior                                          | Standard boot |        Late-load mode         |
-| ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
-| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
-| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
-| Magisk coexistence check                          |      Yes      |            Skipped            |
-| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
-| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Yes      |              Yes              |
-| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
-| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
-| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
-| Kernel info flag `0x4`                            |    Not set    |              Set              |
+| Comportamiento                                             | Arranque estándar |         Modo de carga tardía          |
+| ---------------------------------------------------------- | :---------------: | :-----------------------------------: |
+| Módulo del kernel cargado por init (PID 1)                 |        Sí         |  No (se carga después del arranque)   |
+| Inyección de initrc (archivos `.rc` del módulo en init.rc) |        Sí         |             No disponible             |
+| preinit (archivo `preinit/preinit.conf` del módulo)        |        Sí         |             No disponible             |
+| Hooks kprobe para ksud (execve/read/fstat/input)           |        Sí         |                Omitido                |
+| Detección de modo seguro (tecla de volumen)                |        Sí         |         Siempre deshabilitado         |
+| Captura del registro de arranque (logcat/dmesg)            |        Sí         |                Omitido                |
+| Comprobación de coexistencia con Magisk                    |        Sí         |                Omitido                |
+| Evento `post-fs-data` notificado al kernel                 |        Sí         |                Omitido                |
+| Evento `boot-completed` notificado al kernel               |        Sí         | Establecido directamente durante init |
+| Scripts `post-fs-data.sh` / `post-fs-data.d/`              |        Sí         | Reemplazado por la etapa `late-load`  |
+| Carga de `system.prop`                                     |        Sí         |                  Sí                   |
+| Montaje de OverlayFS (metamódulo)                          |        Sí         |                  Sí                   |
+| Scripts `post-mount.sh` / `post-mount.d/`                  |        Sí         |                  Sí                   |
+| Scripts `service.sh` / `service.d/`                        |        Sí         |                  Sí                   |
+| Scripts `boot-completed.sh` / `boot-completed.d/`          |        Sí         |                  Sí                   |
+| Variable de entorno `KSU_LATE_LOAD`                        |  No establecida   |          Establecida en `1`           |
+| Indicador de información del kernel `0x4`                  |  No establecida   |              Establecido              |
 
-### Script execution order
+### Orden de ejecución de scripts
 
-In late-load mode, the script execution order is:
+En modo de carga tardía, el orden de ejecución de scripts es:
 
 ```txt
 ksud late-load:
@@ -955,19 +956,20 @@ ksud late-load:
   8. Execute boot-completed.d/ and module boot-completed.sh (non-blocking)
 ```
 
-### Late-load specific scripts
+### Scripts específicos de la carga tardía
 
-Modules can provide a `late-load.sh` script that runs **only** in late-load
-mode, as a replacement for `post-fs-data.sh`. This script runs before OverlayFS
-mounting, similar to `post-fs-data.sh` in the standard flow.
+Los módulos pueden proporcionar un script `late-load.sh` que se ejecuta **solo**
+en modo de carga tardía, como sustituto de `post-fs-data.sh`. Este script se
+ejecuta antes del montaje de OverlayFS, de forma similar a `post-fs-data.sh` en
+el flujo estándar.
 
-Additionally, general scripts can be placed in `/data/adb/late-load.d/` to run
-during this stage.
+Además, se pueden colocar scripts generales en `/data/adb/late-load.d/` para que
+se ejecuten durante esta etapa.
 
-### Detecting late-load mode in scripts
+### Detectar el modo de carga tardía en los scripts
 
-Modules can detect late-load mode by checking the `KSU_LATE_LOAD` environment
-variable:
+Los módulos pueden detectar el modo de carga tardía comprobando la variable de
+entorno `KSU_LATE_LOAD`:
 
 ```sh
 if [ "$KSU_LATE_LOAD" = "1" ]; then
@@ -976,5 +978,6 @@ if [ "$KSU_LATE_LOAD" = "1" ]; then
 fi
 ```
 
-This allows modules to adjust their behavior accordingly, for example skipping
-operations that are only needed during early boot.
+Esto permite a los módulos ajustar su comportamiento en consecuencia, por
+ejemplo, omitir operaciones que solo son necesarias durante el arranque
+temprano.

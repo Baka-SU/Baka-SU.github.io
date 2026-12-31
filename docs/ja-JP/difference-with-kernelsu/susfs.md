@@ -1,42 +1,37 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 11 }
-description: Learn how BakaSU integrates SUSFS and what support your kernel needs before you can use the manager's SUSFS settings.
+sidebar: { group: "KernelSU との違い", order: 11 }
+description: BakaSU が SUSFS をどのように統合しているか、またマネージャーの SUSFS 設定を使用するためにカーネルに必要な対応を説明します。
 ---
 
 # SUSFS
 
-[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) is an optional set of Linux
-kernel patches for KernelSU. It changes how Android apps see parts of the
-filesystem, including file paths, mount information, and file metadata.
+[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) は KernelSU 向けのオプションの Linux
+カーネルパッチ群です。ファイルパス、マウント情報、ファイルメタデータなど、Android アプリから見えるファイルシステムの一部を変更します。
 
-## What BakaSU adds {#integration}
+## BakaSU が追加するもの {#integration}
 
-BakaSU integrates SUSFS into the driver, the manager, and the userspace daemon.
-On a supported kernel, you can manage SUSFS from a dedicated page in **BakaSU
-Manager**. The daemon (`ksud`) applies your settings to the kernel.
+BakaSU は SUSFS をドライバー、マネージャー、ユーザー空間デーモンに統合しています。対応カーネルでは、**BakaSU Manager**
+の専用ページから SUSFS を管理できます。デーモン（`ksud`）が設定をカーネルに適用します。
 
-The kernel determines which features are available. Two devices running the same
-version of BakaSU Manager can support different options if their kernels were
-built differently.
+利用できる機能はカーネルが決めます。同じバージョンの BakaSU Manager を実行している 2
+台のデバイスでも、カーネルのビルド方法が異なれば、サポートされるオプションが異なる場合があります。
 
-## Kernel requirements {#requirements}
+## カーネルの要件 {#requirements}
 
-**Installing or updating BakaSU Manager alone does not add SUSFS to your
-kernel.** If you use a prebuilt kernel, check its release notes for explicit
-SUSFS support. A build that supports BakaSU does not necessarily include SUSFS.
+**BakaSU Manager をインストールまたは更新するだけでは、カーネルに SUSFS は追加されません。**
+ビルド済みカーネルを使用する場合は、リリースノートで SUSFS への対応が明記されているかを確認してください。BakaSU に対応したビルドでも、SUSFS
+が含まれているとは限りません。
 
-For kernel maintainers, BakaSU provides **SUSFS Inline Hook**
-(`CONFIG_KSU_SUSFS`) as an alternative to Tracepoint Syscall Redirect and manual
-hooks. These three modes are mutually exclusive. The SUSFS mode also requires
-the corresponding kernel-side patches. See the [SUSFS section of the build
-guide](/guide/build/#susfs) for kernel compatibility and build instructions.
+カーネルメンテナー向けに、BakaSU は Tracepoint Syscall Redirect や手動フックの代替として **SUSFS Inline
+Hook**（`CONFIG_KSU_SUSFS`）を提供しています。これら 3 つのモードは排他的です。SUSFS
+モードでは、対応するカーネル側のパッチも必要です。カーネルの互換性とビルド手順については、[ビルドガイドの SUSFS
+セクション](/guide/build/#susfs)を参照してください。
 
 <!-- warning title -->
 
-Non-GKI kernels
+非 GKI カーネル
 
-Upstream SUSFS no longer supports non-GKI kernels.
-BakaSU's support for older kernels does not mean that SUSFS is available on
-those kernels.
+上流の SUSFS は非 GKI カーネルをサポートしなくなりました。BakaSU が古いカーネルに対応していることは、それらのカーネルで SUSFS
+が利用できることを意味するものではありません。
 
 <!-- /warning -->

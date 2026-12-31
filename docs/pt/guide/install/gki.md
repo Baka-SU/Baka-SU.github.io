@@ -1,42 +1,44 @@
 ---
+description: "Instale o BakaSU em um dispositivo GKI aplicando patch na imagem de boot correta com o BakaSU Manager ou o patcher on-line e, em seguida, fazendo o flash na partição correspondente."
 sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Dispositivos GKI genéricos", "order": 0, "group": "Primeiros passos", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# Dispositivos GKI genéricos
 
-This page covers the BakaSU installation process for generic GKI devices.
+Esta página aborda o processo de instalação do BakaSU em dispositivos GKI
+genéricos.
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+Antes de começar, identifique a versão do kernel do dispositivo e o KMI, depois
+leia o [guia de instalação geral](/guide/install).
 
-## LKM Installation {#lkm}
+## Instalação via LKM {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+Depois de instalar o BakaSU Manager, toque em `Not Installed` para abrir a tela
+de instalação e selecione **Aplicar patch/instalar via LKM**.
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+Selecione a imagem `boot`, `init_boot` ou `vendor_boot` correspondente ao
+firmware instalado. O Manager seleciona o arquivo LKM do KMI do sistema, aplica
+o patch na imagem e grava `KernelSU_patched_*.img` no diretório de downloads.
 
 <!-- info title -->
 
-Tips
+Dicas
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+Dispositivos que exigem patch no `vendor_boot` são bastante raros, então
+normalmente só é necessário aplicar patch no arquivo `init_boot`.
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+Faça o flash da imagem com patch na partição correspondente, reinicie e abra o
+Manager novamente para confirmar o status da instalação.
 
 <!-- info title -->
 
-Tip
+Dica
 
-We also provide an online tool for patching `init_boot`, `boot`, or
-`vendor_boot`.
+Também oferecemos uma ferramenta on-line para aplicar patch em `init_boot`,
+`boot` ou `vendor_boot`.
 
 <!-- /info -->
 
@@ -44,13 +46,14 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+A imagem e a partição de destino devem corresponder. Faça backup de dados
+importantes e prepare imagens originais e ferramentas de recuperação antes de
+fazer o flash.
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## Instalação via GKI {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+Consulte a [documentação do
+Google](https://source.android.com/docs/setup/build/building-kernels) e o [guia
+de compilação do BakaSU](/guide/build/#introduction) para obter detalhes.

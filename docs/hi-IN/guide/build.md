@@ -1,40 +1,40 @@
 ---
-sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "BakaSU कर्नेल बनाना", "order": 10, "group": "शुरुआत करें", "collapsed": true }
+description: अपने कर्नेल में BakaSU को कैसे एकीकृत करें।
 ---
 
-# How to integrate BakaSU {#introduction}
+# BakaSU को कैसे एकीकृत करें {#introduction}
 
 <!-- info -->
 
-This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org).
+यह दस्तावेज़ [KernelSU आधिकारिक दस्तावेज़ीकरण](https://kernelsu.org) से अनुकूलित
+है।
 
 <!-- /info -->
 
-BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
-kernels down to <mark>**version 3.4**</mark> and may theoretically support older
-versions.
+BakaSU को GKI और नॉन-GKI कर्नेल में एकीकृत किया जा सकता है। यह वर्तमान में
+<mark>**संस्करण 3.4**</mark> तक के कर्नेल का समर्थन करता है और सैद्धांतिक रूप से
+पुराने संस्करणों का भी समर्थन कर सकता है।
 
-Due to the fragmentation of non-GKI kernels, we don't have a universal way to
-build them; therefore, we cannot provide a non-GKI boot.img. However, you can
-build the kernel with BakaSU integrated on your own.
+नॉन-GKI कर्नेल के **विखंडन** के कारण, हमारे पास उन्हें बनाने का कोई सार्वभौमिक
+तरीका नहीं है; इसलिए, हम नॉन-GKI boot.img प्रदान नहीं कर सकते। हालाँकि, आप स्वयं
+BakaSU एकीकृत करके कर्नेल बना सकते हैं।
 
-First, you should be able to build a bootable kernel from kernel source code. If
-the kernel isn't open source, then it is difficult to run BakaSU for your
-device.
+पहले, आपको कर्नेल स्रोत कोड से एक बूट करने योग्य कर्नेल बनाना आना चाहिए। यदि
+कर्नेल ओपन-सोर्स नहीं है, तो आपके डिवाइस पर BakaSU चलाना कठिन है।
 
-If you're able to build a bootable kernel, you can add BakaSU into your kernel
-by following this guide.
+यदि आप एक बूट करने योग्य कर्नेल बना सकते हैं, तो आप इस गाइड का पालन करके अपने
+कर्नेल में BakaSU जोड़ सकते हैं।
 
-## Build your first kernel {#build-first-kernel}
+## अपना पहला कर्नेल बनाएँ {#build-first-kernel}
 
 <!-- warning -->
 
-This section applies only to GKI devices.
+यह अनुभाग केवल GKI डिवाइसों पर लागू होता है।
 
 <!-- /warning -->
 
-### Sync the kernel source code {#sync-kernel-source}
+### कर्नेल स्रोत कोड सिंक करें {#sync-kernel-source}
 
 ```sh
 repo init -u https://android.googlesource.com/kernel/manifest
@@ -43,28 +43,29 @@ repo init -m manifest.xml
 repo sync
 ```
 
-The `<kernel_manifest.xml>` file is a manifest that uniquely identifies a build,
-allowing you to make it reproducible. To do this, you should download the
-manifest file from [GKI release
-builds](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
+`<kernel_manifest.xml>` फ़ाइल एक मैनिफ़ेस्ट है जो किसी बिल्ड को विशिष्ट रूप से
+पहचानता है, जिससे आप उसे पुनरुत्पादन योग्य बना सकते हैं। ऐसा करने के लिए, आपको
+[GKI रिलीज़
+बिल्ड](https://source.android.com/docs/core/architecture/kernel/gki-release-builds)
+से मैनिफ़ेस्ट फ़ाइल डाउनलोड करनी होगी।
 
-### Start building {#start-building}
+### बिल्ड शुरू करें {#start-building}
 
-Please check the [Building
-kernels](https://source.android.com/docs/setup/build/building-kernels) first.
+कृपया पहले [कर्नेल
+बनाना](https://source.android.com/docs/setup/build/building-kernels) देखें।
 
-For example, to build an `aarch64` kernel image:
+उदाहरण के लिए, `aarch64` कर्नेल इमेज बनाने के लिए:
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 ```
 
-<mark>Don't forget to add the `LTO=thin` flag; otherwise, the build may fail if
-your computer has less than 24 GB of memory.</mark>
+<mark>`LTO=thin` फ़्लैग जोड़ना न भूलें; अन्यथा, यदि आपके कंप्यूटर में 24 GB से
+कम मेमोरी है तो बिल्ड विफल हो सकता है।</mark>
 
 <!-- tip -->
 
-Starting from Android 13, the kernel is built by `bazel`:
+Android 13 से शुरू होकर, कर्नेल `bazel` द्वारा बनाया जाता है:
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
@@ -72,86 +73,86 @@ tools/bazel build --config=fast //common:kernel_aarch64_dist
 
 <!-- /tip -->
 
-## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
+## BakaSU एकीकृत करके कर्नेल बनाएँ {#build-kernel-with-bakasu}
 
-First, add BakaSU to your kernel source tree:
+सबसे पहले, BakaSU को अपने कर्नेल स्रोत ट्री में जोड़ें:
 
 ```sh
 curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
 ```
 
-Choose **one** of the following hook modes to integrate BakaSU into your kernel:
+BakaSU को अपने कर्नेल में एकीकृत करने के लिए निम्नलिखित में से **एक** हुक मोड
+चुनें:
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than
-one.
+तीनों हुक मोड परस्पर अनन्य हैं। एक से अधिक सक्षम न करें।
 
 <!-- /danger -->
 
-### Hook modes {#hook-mode}
+### हुक मोड {#hook-mode}
 
 #### Tracepoint Syscall Redirect {#tracepoint-syscall-redirect}
 
-This is BakaSU’s default hook mode. Upstream KernelSU introduced the change on
-[March 22,
+यह BakaSU का डिफ़ॉल्ट हुक मोड है। अपस्ट्रीम KernelSU ने यह परिवर्तन [22 मार्च,
 2026](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
-and has used it by default since
-[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). It uses GKI
-tracepoints to redirect system calls, so you don’t need to insert hooks into the
-kernel source manually.
+को पेश किया और [v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0)
+से इसे डिफ़ॉल्ट रूप से उपयोग कर रहा है। यह सिस्टम कॉल को रीडायरेक्ट करने के लिए
+GKI ट्रेसपॉइंट का उपयोग करता है, इसलिए आपको कर्नेल स्रोत में मैन्युअल रूप से हुक
+डालने की आवश्यकता नहीं है।
 
-This mode is guaranteed compatible only with **GKI 2.0 kernels running Linux
-5.10 or later** on `arm64-v8a` or `x86_64`. The kernel version alone is not
-enough. For non-GKI, GKI 1.0, or 32-bit ARM kernels, use the manual hooks
-described below.
+यह मोड केवल `arm64-v8a` या `x86_64` पर **Linux 5.10 या उसके बाद के GKI 2.0
+कर्नेल** के साथ संगत होने की गारंटी देता है। केवल कर्नेल संस्करण पर्याप्त नहीं
+है। नॉन-GKI, GKI 1.0, या 32-बिट ARM कर्नेल के लिए, नीचे वर्णित मैनुअल हुक का
+उपयोग करें।
 
-Enable these options in your device's `defconfig`:
+अपने डिवाइस के `defconfig` में ये विकल्प सक्षम करें:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_TRACEPOINT_HOOK=y
 ```
 
-#### Manual hooks {#manual-hook}
+#### मैनुअल हुक {#manual-hook}
 
-Enable these options in your device's `defconfig`:
+अपने डिवाइस के `defconfig` में ये विकल्प सक्षम करें:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
+फिर अपने कर्नेल में [BakaSU के हुक](manual-integrate.md) जोड़ें और उसे पुनः
+बिल्ड करें।
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS is no longer supported for non-GKI kernels. If you want to use
-SUSFS on a non-GKI kernel, manually backport the patches from the
-`gki-android12-5.10` branch.
+SUSFS अब नॉन-GKI कर्नेल के लिए **समर्थित नहीं है**। यदि आप नॉन-GKI कर्नेल पर
+SUSFS उपयोग करना चाहते हैं, तो `gki-android12-5.10` ब्रांच से पैच मैन्युअल रूप
+से बैकपोर्ट करें।
 
 <!-- /warning -->
 
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
-repository**. If you encounter build errors or boot problems, please CHECK the
-update log of the SUSFS repository FIRST.
+BakaSU के कर्नेल कोड का SUSFS भाग **SUSFS रिपॉज़िटरी से अपडेट किया जाता है**।
+यदि आपको बिल्ड त्रुटियाँ या बूट समस्याएँ आती हैं, तो कृपया पहले SUSFS रिपॉज़िटरी
+का अपडेट लॉग जाँचें।
 
-If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU.
+यदि आपको निश्चित है कि BakaSU का SUSFS कर्नेल कोड अपडेट नहीं हुआ है, तो कृपया यह
+समस्या BakaSU को रिपोर्ट करें।
 
 <!-- /danger -->
 
-Enable these options in your device's `defconfig`:
+अपने डिवाइस के `defconfig` में ये विकल्प सक्षम करें:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
 ```
 
-Then, in the [SUSFS repository](https://gitlab.com/simonpunk/susfs4ksu), choose
-the branch that matches your kernel version and apply the **kernel-side
-patches** as instructed; after making the changes, rebuild the kernel.
+फिर, [SUSFS रिपॉज़िटरी](https://gitlab.com/simonpunk/susfs4ksu) में अपने कर्नेल
+संस्करण से मेल खाने वाली ब्रांच चुनें और निर्देशानुसार **कर्नेल-पक्षीय पैच**
+लागू करें; परिवर्तन करने के बाद, कर्नेल को पुनः बिल्ड करें।

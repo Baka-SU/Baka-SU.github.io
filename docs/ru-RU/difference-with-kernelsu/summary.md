@@ -1,40 +1,41 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 8 }
-description: Compare BakaSU and KernelSU, including manager support, kernel compatibility, architectures, SUSFS, and Wear OS.
+sidebar: { group: "Отличия от KernelSU", order: 8 }
+description: Сравнение BakaSU и KernelSU, включая поддержку менеджеров, совместимость с ядрами, архитектуры, SUSFS и Wear OS.
 ---
 
-# Summary
+# Обзор
 
-## Similarities {#common}
+## Сходства {#common}
 
-- BakaSU is based on [KernelSU](https://github.com/tiann/KernelSU) and tracks
-  upstream updates.
-- BakaSU aims to match KernelSU's behavior across kernel versions, including how
-  it copies the SELinux policy database.
-- BakaSU keeps the interface between the kernel and userspace (UAPI) stable and
-  identical to KernelSU's.
+- BakaSU основан на [KernelSU](https://github.com/tiann/KernelSU) и отслеживает
+  обновления вышестоящего проекта.
+- BakaSU стремится соответствовать поведению KernelSU в разных версиях ядра,
+  включая способ копирования базы политик SELinux.
+- BakaSU сохраняет интерфейс между ядром и пользовательским пространством (UAPI)
+  стабильным и идентичным интерфейсу KernelSU.
 
-## Differences {#difference}
+## Отличия {#difference}
 
-BakaSU adds the following features to KernelSU:
+BakaSU добавляет в KernelSU следующие возможности:
 
-- **[Multiple managers](/difference-with-kernelsu/manager-management/)**: By
-  default, you can use BakaSU Manager alongside the official KernelSU Manager or
-  KOWSU Manager without uninstalling either app.
-- **Configurable manager signatures**: With multi-manager support enabled, you
-  can save an additional trusted manager signature in BakaSU Manager. The
-  setting persists across reboots.
-- **Support for older kernels**: BakaSU supports Linux kernels from 3.4 through
-  the latest mainline release. On older devices, you need to [integrate BakaSU
-  and build the kernel yourself](/guide/build/).
-- **Multiple architectures**: BakaSU supports ARM32, ARM64, x86-64, and 64-bit
-  RISC-V. Each hook mode has its own [kernel and architecture
-  requirements](/guide/build/#tracepoint-syscall-redirect).
-- **[Built-in SUSFS support](/difference-with-kernelsu/susfs/)**: BakaSU Manager
-  provides a dedicated settings page for kernels with SUSFS support. `ksud`
-  applies the settings.
-- **Manager interface and Wear OS support**: BakaSU Manager uses Material 3
-  Expressive and has a separate interface for Wear OS. On compatible watches,
-  you can also use LKM mode with Tracepoint Syscall Redirect.
-- **Module WebUI**: BakaSU adds [Wear OS APIs](/difference-with-kernelsu/webui/)
-  for watch layouts, page scaling, and rotary input.
+- **[Несколько менеджеров](/difference-with-kernelsu/manager-management/)**: По
+  умолчанию можно использовать BakaSU Manager вместе с официальным KernelSU
+  Manager или KOWSU Manager, не удаляя ни одно из приложений.
+- **Настраиваемые подписи менеджеров**: При включённой поддержке нескольких
+  менеджеров можно сохранить дополнительную доверенную подпись менеджера в
+  BakaSU Manager. Настройка сохраняется между перезагрузками.
+- **Поддержка старых ядер**: BakaSU поддерживает ядра Linux от 3.4 до последнего
+  релиза mainline. На старых устройствах необходимо [самостоятельно
+  интегрировать BakaSU и собрать ядро](/guide/build/).
+- **Несколько архитектур**: BakaSU поддерживает ARM32, ARM64, x86-64 и 64-битный
+  RISC-V. Для каждого режима хуков свои [требования к ядру и
+  архитектуре](/guide/build/#tracepoint-syscall-redirect).
+- **[Встроенная поддержка SUSFS](/difference-with-kernelsu/susfs/)**: BakaSU
+  Manager предоставляет отдельную страницу настроек для ядер с поддержкой SUSFS.
+  Настройки применяет `ksud`.
+- **Интерфейс менеджера и поддержка Wear OS**: BakaSU Manager использует
+  Material 3 Expressive и имеет отдельный интерфейс для Wear OS. На совместимых
+  часах также можно использовать режим LKM с Tracepoint Syscall Redirect.
+- **Module WebUI**: BakaSU добавляет [API Wear
+  OS](/difference-with-kernelsu/webui/) для раскладок часов, масштабирования
+  страниц и поворотного ввода.

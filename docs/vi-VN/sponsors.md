@@ -1,23 +1,25 @@
 ---
+description: "Gặp gỡ nhà tài trợ đã quyên tặng tên miền bakasu.org và tìm hiểu cách hỗ trợ BakaSU thông qua tài trợ, báo cáo lỗi hoặc đóng góp mã."
 layout: page
 ---
 
-# Our sponsors
+# Các nhà tài trợ của chúng tôi
 
-Thank you to the people helping BakaSU grow.
+Cảm ơn những người đã giúp BakaSU phát triển.
 
-## Domain sponsor
+## Nhà tài trợ tên miền
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![MiaoMiaoJi
+(喵喵机)](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[MiaoMiaoJi (喵喵机)](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+Đã quyên tặng tên miền bakasu.org
 
-## Support BakaSU
+## Ủng hộ BakaSU
 
-Enjoy the project? Become a sponsor and support continued development.
+Bạn thích dự án này? Hãy trở thành nhà tài trợ và ủng hộ sự phát triển bền vững.
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[Trở thành nhà tài trợ](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+Chia sẻ dự án, báo cáo vấn đề và đóng góp mã cũng rất quan trọng.

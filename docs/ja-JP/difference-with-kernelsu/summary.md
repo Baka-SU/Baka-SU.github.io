@@ -1,40 +1,36 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 8 }
-description: Compare BakaSU and KernelSU, including manager support, kernel compatibility, architectures, SUSFS, and Wear OS.
+sidebar: { group: "KernelSU との違い", order: 8 }
+description: BakaSU と KernelSU を比較します。マネージャーの対応状況、カーネルの互換性、アーキテクチャ、SUSFS、Wear OS などを取り上げます。
 ---
 
-# Summary
+# 概要
 
-## Similarities {#common}
+## 共通点 {#common}
 
-- BakaSU is based on [KernelSU](https://github.com/tiann/KernelSU) and tracks
-  upstream updates.
-- BakaSU aims to match KernelSU's behavior across kernel versions, including how
-  it copies the SELinux policy database.
-- BakaSU keeps the interface between the kernel and userspace (UAPI) stable and
-  identical to KernelSU's.
+- BakaSU は [KernelSU](https://github.com/tiann/KernelSU)
+  をベースにしており、上流の更新に追従しています。
+- BakaSU は、SELinux ポリシーデータベースのコピー方法を含め、カーネルバージョン間で KernelSU
+  と同じ動作を実現することを目指しています。
+- BakaSU は、カーネルとユーザー空間のインターフェース (UAPI) を KernelSU と同一かつ安定した状態に保ちます。
 
-## Differences {#difference}
+## 相違点 {#difference}
 
-BakaSU adds the following features to KernelSU:
+BakaSU は KernelSU に以下の機能を追加します:
 
-- **[Multiple managers](/difference-with-kernelsu/manager-management/)**: By
-  default, you can use BakaSU Manager alongside the official KernelSU Manager or
-  KOWSU Manager without uninstalling either app.
-- **Configurable manager signatures**: With multi-manager support enabled, you
-  can save an additional trusted manager signature in BakaSU Manager. The
-  setting persists across reboots.
-- **Support for older kernels**: BakaSU supports Linux kernels from 3.4 through
-  the latest mainline release. On older devices, you need to [integrate BakaSU
-  and build the kernel yourself](/guide/build/).
-- **Multiple architectures**: BakaSU supports ARM32, ARM64, x86-64, and 64-bit
-  RISC-V. Each hook mode has its own [kernel and architecture
-  requirements](/guide/build/#tracepoint-syscall-redirect).
-- **[Built-in SUSFS support](/difference-with-kernelsu/susfs/)**: BakaSU Manager
-  provides a dedicated settings page for kernels with SUSFS support. `ksud`
-  applies the settings.
-- **Manager interface and Wear OS support**: BakaSU Manager uses Material 3
-  Expressive and has a separate interface for Wear OS. On compatible watches,
-  you can also use LKM mode with Tracepoint Syscall Redirect.
-- **Module WebUI**: BakaSU adds [Wear OS APIs](/difference-with-kernelsu/webui/)
-  for watch layouts, page scaling, and rotary input.
+- **[複数のマネージャー](/difference-with-kernelsu/manager-management/)**: デフォルトでは、BakaSU
+  Manager を公式の KernelSU Manager や KOWSU Manager
+  と併用でき、どちらのアプリもアンインストールする必要はありません。
+- **設定可能なマネージャー署名**: マルチマネージャー対応を有効にすると、BakaSU Manager
+  に信頼済みのマネージャー署名を追加で保存できます。この設定は再起動後も保持されます。
+- **古いカーネルへの対応**: BakaSU は Linux カーネル 3.4
+  から最新のメインラインリリースまでに対応しています。古いデバイスでは、[BakaSU
+  を統合してカーネルを自分でビルドする](/guide/build/)必要があります。
+- **複数のアーキテクチャ**: BakaSU は ARM32、ARM64、x86-64、64 ビット RISC-V
+  に対応しています。各フックモードにはそれぞれ独自の[カーネル要件とアーキテクチャ要件](/guide/build/#tracepoint-syscall-redirect)があります。
+- **[SUSFS の組み込みサポート](/difference-with-kernelsu/susfs/)**: BakaSU Manager
+  は、SUSFS 対応カーネル向けの専用設定ページを提供します。設定の適用は `ksud` が行います。
+- **マネージャーインターフェースと Wear OS 対応**: BakaSU Manager は Material 3 Expressive
+  を採用し、Wear OS 向けに別のインターフェースを備えています。対応するウォッチでは、Tracepoint Syscall Redirect を使った
+  LKM モードも利用できます。
+- **モジュール WebUI**: BakaSU は、ウォッチ向けレイアウト、ページスケーリング、回転入力のための [Wear OS
+  API](/difference-with-kernelsu/webui/) を追加します。

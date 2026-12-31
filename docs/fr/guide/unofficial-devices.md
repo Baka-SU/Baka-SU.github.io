@@ -3,27 +3,29 @@ description: "Parcourir les projets de noyaux BakaSU développés par la communa
 sidebar: { "label": "Appareils pris en charge non officiellement", "order": 20, "group": "Introduction" }
 ---
 
-# Unofficially supported devices/project
+# Appareils/projets pris en charge non officiellement
 
 <!-- warning -->
 
-In this page, there are kernels/projects for GKI/non-GKI devices supporting
-BakaSU maintained by other developers.
+Cette page répertorie des kernels/projets pour appareils GKI/non-GKI prenant en
+charge BakaSU, maintenus par d’autres développeurs.
 
 <!-- /warning -->
 
 <!-- warning -->
 
-This page is intended only to help you find the source code/project
-corresponding to your device. It **DOES NOT** mean that the source code/project
-has been reviewed by BakaSU developers. You should use it at your own risk.
+Cette page a uniquement pour but de vous aider à trouver le code source/le
+projet correspondant à votre appareil. Cela **NE SIGNIFIE PAS** que le code
+source/le projet a été vérifié par les développeurs de BakaSU. Vous devez
+l’utiliser à vos propres risques.
 
 <!-- /warning -->
 
 <!-- info -->
 
-You can [submit a issue](https://github.com/Baka-SU/Baka-SU.github.io/issues) to
-the document repo to add devices you maintaining.
+Vous pouvez [soumettre un
+ticket](https://github.com/Baka-SU/Baka-SU.github.io/issues) sur le dépôt de la
+documentation pour ajouter les appareils que vous maintenez.
 
 <!-- /info -->
 

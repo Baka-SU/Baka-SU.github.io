@@ -1,86 +1,86 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 10 }
-description: Use BakaSU Manager alongside other compatible managers and understand what CONFIG_KSU_MULTI_MANAGER_SUPPORT changes.
+sidebar: { group: "KernelSU से अंतर", order: 10 }
+description: BakaSU Manager को अन्य संगत मैनेजर के साथ उपयोग करें और समझें कि CONFIG_KSU_MULTI_MANAGER_SUPPORT क्या बदलता है।
 ---
 
-# Multi manager support
+# मल्टी मैनेजर समर्थन
 
-By default, BakaSU lets you use **multiple managers at the same time**.
+डिफ़ॉल्ट रूप से, BakaSU आपको **एक साथ कई मैनेजर** उपयोग करने देता है।
 
-For example, if you already use the official KernelSU Manager, you can install
-BakaSU Manager alongside it without uninstalling or disabling the original app.
+उदाहरण के लिए, यदि आप पहले से आधिकारिक KernelSU Manager का उपयोग करते हैं, तो आप
+मूल ऐप को अनइंस्टॉल या अक्षम किए बिना उसके साथ BakaSU Manager इंस्टॉल कर सकते
+हैं।
 
-All managers use the same BakaSU kernel driver. If you change an app's root
-permissions in one manager, the change applies across all managers.
+सभी मैनेजर एक ही BakaSU कर्नेल ड्राइवर का उपयोग करते हैं। यदि आप एक मैनेजर में
+किसी ऐप की रूट अनुमतियाँ बदलते हैं, तो वह बदलाव सभी मैनेजर पर लागू होता है।
 
 <!-- tip title -->
 
-How BakaSU reports the active manager
+BakaSU सक्रिय मैनेजर की रिपोर्ट कैसे करता है
 
-When several managers are
-installed, the UAPI supercall that identifies the manager to userspace reports
-**the manager you used most recently**. If you haven't opened any manager yet,
-it reports **the first manager the driver found during its scan**.
+जब कई मैनेजर इंस्टॉल हों, तो यूज़रस्पेस को मैनेजर की पहचान बताने वाला UAPI
+सुपरकॉल **उस मैनेजर की रिपोर्ट करता है जिसका आपने सबसे हाल में उपयोग किया**। यदि
+आपने अभी तक कोई मैनेजर नहीं खोला है, तो यह **ड्राइवर को स्कैन के दौरान मिला पहला
+मैनेजर** रिपोर्ट करता है।
 
-BakaSU does not tell userspace whether the loadable kernel module (LKM) is
-embedded. This helps prevent third-party managers from prompting you to update
-the embedded LKM.
+BakaSU यूज़रस्पेस को यह नहीं बताता कि लोडेबल कर्नेल मॉड्यूल (LKM) एम्बेडेड है या
+नहीं। इससे तृतीय-पक्ष मैनेजर को एम्बेडेड LKM अपडेट करने का संकेत देने से रोकने
+में मदद मिलती है।
 
 <!-- /tip -->
 
-## Enabled {#enabled}
+## सक्षम {#enabled}
 
-Keep the default setting, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, if you want to
-use a manager other than BakaSU Manager.
+यदि आप BakaSU Manager के अतिरिक्त कोई अन्य मैनेजर उपयोग करना चाहते हैं, तो
+डिफ़ॉल्ट सेटिंग `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y` बनाए रखें।
 
-The driver recognizes the signing certificates of **BakaSU Manager**, **the
-official KernelSU Manager**, and **KOWSU Manager** by default. It can recognize
-several matching apps at once.
+ड्राइवर डिफ़ॉल्ट रूप से **BakaSU Manager**, **आधिकारिक KernelSU Manager** और
+**KOWSU Manager** के साइनिंग प्रमाणपत्र पहचानता है। यह एक साथ कई मेल खाते ऐप
+पहचान सकता है।
 
 <!-- warning title -->
 
-KernelSU signing requirements
+KernelSU साइनिंग आवश्यकताएँ
 
-KernelSU signs its manager APK with a
-2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
-support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.**
+KernelSU अपने मैनेजर APK पर 2048-बिट RSA कुंजी से हस्ताक्षर करता है और केवल APK
+Signature Scheme v2 का उपयोग करता है। **ड्राइवर ऐसे मैनेजर का समर्थन नहीं कर
+सकता जो भिन्न कुंजी प्रकार या लंबाई का उपयोग करते हैं, v2 को छोड़ देते हैं, या
+v2 को किसी अन्य साइनिंग स्कीम के साथ जोड़ते हैं।**
 
 <!-- /warning -->
 
-You can configure one additional trusted manager signature in BakaSU Manager.
-When the kernel scans for managers, it checks each APK against this signature as
-well as the built-in signatures.
+आप BakaSU Manager में एक अतिरिक्त विश्वसनीय मैनेजर हस्ताक्षर कॉन्फ़िगर कर सकते
+हैं। जब कर्नेल मैनेजर के लिए स्कैन करता है, तो यह प्रत्येक APK को इस हस्ताक्षर
+के साथ-साथ अंतर्निहित हस्ताक्षरों से भी जाँचता है।
 
 <!-- tip title -->
 
-BakaSU package name checks
+BakaSU पैकेज नाम जाँच
 
-Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.**
+मल्टी-मैनेजर समर्थन सक्षम करने से मैनेजर पैकेज नामों के एक निश्चित समूह तक की
+सीमा हट जाती है। इससे सुरक्षा जोखिम बढ़ सकता है। **यह सुविधा सक्षम करके आप इस
+जोखिम को स्वीकार करते हैं और परिणामों की जिम्मेदारी लेते हैं।**
 
 <!-- /tip -->
 
-## Disabled {#disabled}
+## अक्षम {#disabled}
 
-If you maintain a kernel and want to limit manager access to BakaSU Manager,
-disable this option.
+यदि आप कर्नेल अनुरक्षित करते हैं और मैनेजर पहुँच को BakaSU Manager तक सीमित रखना
+चाहते हैं, तो इस विकल्प को अक्षम करें।
 
-With `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, the driver checks only
-BakaSU Manager's package name and signature.
+`# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set` होने पर, ड्राइवर केवल BakaSU
+Manager का पैकेज नाम और हस्ताक्षर जाँचता है।
 
-Third-party managers can stay installed, but the driver no longer recognizes
-them as managers. You also cannot add a manager signature at runtime.
+तृतीय-पक्ष मैनेजर इंस्टॉल रह सकते हैं, लेकिन ड्राइवर अब उन्हें मैनेजर के रूप में
+नहीं पहचानता। आप रनटाइम पर मैनेजर हस्ताक्षर भी नहीं जोड़ सकते।
 
-## Where to change it {#configuration}
+## इसे कहाँ बदलें {#configuration}
 
-`CONFIG_KSU_MULTI_MANAGER_SUPPORT` is a **build-time option**, not a switch in
-the manager app.
+`CONFIG_KSU_MULTI_MANAGER_SUPPORT` एक **बिल्ड-टाइम विकल्प** है, मैनेजर ऐप में
+कोई स्विच नहीं।
 
-In the kernel's `menuconfig`, go to **KernelSU → Multi KernelSU manager
-support**. You can also set the option in your kernel's `defconfig`.
+कर्नेल के `menuconfig` में, **KernelSU → Multi KernelSU manager support** पर
+जाएँ। आप अपने कर्नेल के `defconfig` में भी यह विकल्प सेट कर सकते हैं।
 
-Setting `CONFIG_KSU_DISABLE_MANAGER=y` **disables manager APK detection
-entirely**. Multi-manager support is then unavailable.
+`CONFIG_KSU_DISABLE_MANAGER=y` सेट करना **मैनेजर APK पहचान को पूरी तरह अक्षम कर
+देता है**। तब मल्टी-मैनेजर समर्थन उपलब्ध नहीं रहता।

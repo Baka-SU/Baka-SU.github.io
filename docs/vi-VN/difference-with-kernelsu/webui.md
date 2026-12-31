@@ -1,51 +1,53 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 9 }
-description: Adapt a KernelSU module WebUI to Wear OS with BakaSU's watch detection, display settings, and rotary input APIs.
+sidebar: { group: "Khác biệt với KernelSU", order: 9 }
+description: Điều chỉnh WebUI module KernelSU cho Wear OS với khả năng phát hiện đồng hồ, cài đặt hiển thị và API nhập liệu xoay của BakaSU.
 ---
 
 # WebUI
 
-BakaSU extends [KernelSU's module WebUI](/kernelsu/module-webui/) with four
-JavaScript helpers for Wear OS. You can use the same `webroot/index.html` on a
-phone and a watch. Choose the layout based on **where the WebUI is displayed**,
-not where the module is installed.
+BakaSU mở rộng [WebUI module của KernelSU](/kernelsu/module-webui/) với bốn hàm
+trợ giúp JavaScript dành cho Wear OS. Bạn có thể dùng cùng một
+`webroot/index.html` trên điện thoại và đồng hồ. Hãy chọn bố cục dựa trên **nơi
+WebUI được hiển thị**, chứ không phải nơi module được cài đặt.
 
-## Detect a local watch {#detect-watch}
+## Phát hiện đồng hồ cục bộ {#detect-watch}
 
-`isRunningInWearOS()` returns `true` only when the WebUI runs directly on a Wear
-OS watch. It returns `false` on a phone, including when the phone displays a
-watch module remotely. It also returns `false` if the manager lacks this API.
+`isRunningInWearOS()` chỉ trả về `true` khi WebUI chạy trực tiếp trên đồng hồ
+Wear OS. Hàm trả về `false` trên điện thoại, kể cả khi điện thoại hiển thị từ xa
+một module của đồng hồ. Hàm cũng trả về `false` nếu trình quản lý không có API
+này.
 
-The helpers on this page come from [BakaSU's JavaScript
-library](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). The [upstream
-`kernelsu` library](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
-does not export them. If you use the upstream library, you can check the
-manager's JavaScript bridge directly:
+Các hàm trợ giúp trên trang này đến từ [thư viện JavaScript của
+BakaSU](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). [Thư viện
+`kernelsu` upstream](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
+không xuất các hàm này. Nếu dùng thư viện upstream, bạn có thể kiểm tra trực
+tiếp cầu nối JavaScript của trình quản lý:
 
 ```javascript
 const onWatch = window.ksu?.isRunningInWearOS?.() === true;
 document.documentElement.classList.toggle('watch', onWatch);
 ```
 
-## Adapt to the display {#environment}
+## Thích ứng với màn hình {#environment}
 
-`getWearOSEnvironmentInfo()` returns `null` outside a local watch WebUI or if
-the API is unavailable. Otherwise it returns an object with these fields:
+`getWearOSEnvironmentInfo()` trả về `null` khi không ở trong WebUI đồng hồ cục
+bộ hoặc khi API không khả dụng. Ngược lại, hàm trả về một đối tượng với các
+trường sau:
 
-| Field       | Meaning                                                                          |
-| ----------- | -------------------------------------------------------------------------------- |
-| `version`   | Version of the environment data format, currently `1`.                           |
-| `scale`     | Current page scale factor. `1` means native size.                                |
-| `round`     | `true` for a round screen. Keep important controls away from the corners.        |
-| `hourCycle` | The watch's time format: `h12` for a 12-hour clock or `h23` for a 24-hour clock. |
+| Trường      | Ý nghĩa                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `version`   | Phiên bản định dạng dữ liệu môi trường, hiện tại là `1`.                                 |
+| `scale`     | Hệ số tỉ lệ trang hiện tại. `1` nghĩa là kích thước gốc.                                 |
+| `round`     | `true` đối với màn hình tròn. Hãy giữ các điều khiển quan trọng tránh xa các góc.        |
+| `hourCycle` | Định dạng thời gian của đồng hồ: `h12` cho đồng hồ 12 giờ hoặc `h23` cho đồng hồ 24 giờ. |
 
-Read the initial values when the page opens. When a value changes, the manager
-dispatches `wear-environment-change` on `window` with the updated object in
-`event.detail`.
+Hãy đọc các giá trị ban đầu khi trang mở. Khi một giá trị thay đổi, trình quản
+lý phát sự kiện `wear-environment-change` trên `window` với đối tượng đã cập
+nhật nằm trong `event.detail`.
 
-The example below uses the bridge directly. Unlike the helper,
-`wearWebUi.getWearOSEnvironmentInfo()` returns a JSON string. Parse it once; the
-event already contains an object.
+Ví dụ bên dưới sử dụng trực tiếp cầu nối. Khác với hàm trợ giúp,
+`wearWebUi.getWearOSEnvironmentInfo()` trả về một chuỗi JSON. Hãy phân tích cú
+pháp nó một lần; sự kiện đã chứa sẵn một đối tượng.
 
 ```javascript
 function updateLayout(info) {
@@ -67,23 +69,24 @@ if (snapshot) {
 }
 ```
 
-## Control page scaling {#scaling}
+## Kiểm soát tỉ lệ trang {#scaling}
 
-BakaSU enables page scaling by default on watches. If your layout already fits
-the watch at native size, call `setScaleForWebViewEnable(false)`. This sets the
-scale to `1` and hides the page size control without changing text zoom. Pass
-`true` or omit the argument **when using the helper** to restore scaling.
+BakaSU bật tỉ lệ trang theo mặc định trên đồng hồ. Nếu bố cục của bạn đã vừa với
+đồng hồ ở kích thước gốc, hãy gọi `setScaleForWebViewEnable(false)`. Lệnh này
+đặt tỉ lệ thành `1` và ẩn điều khiển kích thước trang mà không thay đổi thu
+phóng chữ. Hãy truyền `true` hoặc bỏ qua đối số **khi dùng hàm trợ giúp** để
+khôi phục tỉ lệ.
 
 ```javascript
 // The native bridge requires an explicit boolean.
 window.wearWebUi?.setScaleForWebViewEnable?.(false);
 ```
 
-## Reset rotary input {#rotary}
+## Đặt lại nhập liệu xoay {#rotary}
 
-After closing a scrollable panel, call `resetRotaryTarget()` to direct the next
-crown or bezel scroll to the center of the viewport. This resets the input
-target, not the page's scroll position.
+Sau khi đóng một bảng có thể cuộn, hãy gọi `resetRotaryTarget()` để hướng lần
+cuộn núm vặn hoặc viền bezel tiếp theo vào giữa khung nhìn. Lệnh này đặt lại mục
+tiêu nhập liệu, không đặt lại vị trí cuộn của trang.
 
 ```javascript
 document.querySelector('dialog')?.addEventListener('close', () => {
@@ -91,5 +94,5 @@ document.querySelector('dialog')?.addEventListener('close', () => {
 });
 ```
 
-Both control helpers do nothing on phones, in remote companion views, or when
-the manager lacks the corresponding API.
+Cả hai hàm trợ giúp điều khiển đều không làm gì trên điện thoại, trong chế độ
+xem đồng hành từ xa hoặc khi trình quản lý không có API tương ứng.

@@ -1,41 +1,42 @@
 ---
-sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+description: "Pasang BakaSU pada perangkat GKI dengan menambal image boot yang benar menggunakan BakaSU Manager atau patcher online, lalu mem-flash-nya ke partisi yang sesuai."
+sidebar: { "label": "Perangkat GKI Generik",
+ "order": 0, "group": "Memulai", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# Perangkat GKI Generik
 
-This page covers the BakaSU installation process for generic GKI devices.
+Halaman ini membahas proses instalasi BakaSU untuk perangkat GKI generik.
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+Sebelum memulai, identifikasi versi kernel perangkat dan KMI, lalu baca [panduan
+instalasi umum](/guide/install).
 
-## LKM Installation {#lkm}
+## Instalasi LKM {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+Setelah memasang BakaSU Manager, ketuk `Not Installed` untuk membuka layar
+instalasi, lalu pilih **Patching/instalasi LKM**.
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+Pilih image `boot`, `init_boot`, atau `vendor_boot` yang sesuai dengan firmware
+yang terpasang. Manajer memilih file LKM dari KMI sistem, menambal image, dan
+menulis `KernelSU_patched_*.img` ke direktori unduhan.
 
 <!-- info title -->
 
-Tips
+Kiat
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+Perangkat yang memerlukan penambalan `vendor_boot` cukup jarang, sehingga
+biasanya hanya file `init_boot` yang perlu ditambal.
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+Flash image yang telah ditambal ke partisi yang sesuai, reboot, lalu buka
+Manajer lagi untuk memastikan status instalasi.
 
 <!-- info title -->
 
-Tip
+Kiat
 
-We also provide an online tool for patching `init_boot`, `boot`, or
+Kami juga menyediakan alat online untuk menambal `init_boot`, `boot`, atau
 `vendor_boot`.
 
 <!-- /info -->
@@ -44,13 +45,13 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+Image dan partisi target harus sesuai. Cadangkan data penting dan siapkan image
+stok serta alat recovery sebelum melakukan flash.
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## Instalasi GKI {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+Lihat [dokumentasi
+Google](https://source.android.com/docs/setup/build/building-kernels) dan
+[panduan build BakaSU](/guide/build/#introduction) untuk detailnya.

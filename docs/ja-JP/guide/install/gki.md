@@ -1,42 +1,39 @@
 ---
+description: "GKI デバイスに BakaSU をインストールする方法を説明します。BakaSU Manager またはオンラインパッチャーで適切な boot イメージをパッチし、対応するパーティションに書き込みます。"
 sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+  { "label": "汎用 GKI デバイス", "order": 0, "group": "はじめに", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# 汎用 GKI デバイス
 
-This page covers the BakaSU installation process for generic GKI devices.
+このページでは、汎用 GKI デバイスに BakaSU をインストールする手順を説明します。
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+開始する前に、デバイスのカーネルバージョンと KMI を確認し、[一般的なインストールガイド](/guide/install)を読んでください。
 
-## LKM Installation {#lkm}
+## LKM インストール {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+BakaSU Manager をインストールしたら、`Not Installed` をタップしてインストール画面を開き、**LKM パッチ／インストール**
+を選択します。
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+インストール済みのファームウェアに対応する `boot`、`init_boot`、または `vendor_boot`
+イメージを選択します。マネージャーはシステムの KMI から LKM ファイルを選択してイメージをパッチし、`KernelSU_patched_*.img`
+をダウンロードディレクトリに書き込みます。
 
 <!-- info title -->
 
-Tips
+ヒント
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+`vendor_boot` のパッチが必要なデバイスは非常にまれであるため、通常は `init_boot` ファイルのみをパッチすれば十分です。
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+パッチ済みイメージを対応するパーティションに書き込み、再起動してからマネージャーをもう一度開き、インストール状態を確認します。
 
 <!-- info title -->
 
-Tip
+ヒント
 
-We also provide an online tool for patching `init_boot`, `boot`, or
-`vendor_boot`.
+`init_boot`、`boot`、または `vendor_boot` をパッチするオンラインツールも提供しています。
 
 <!-- /info -->
 
@@ -44,13 +41,12 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+イメージと対象パーティションは一致している必要があります。書き込む前に、重要なデータをバックアップし、ストックイメージとリカバリツールを用意してください。
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## GKI インストール {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+詳細は [Google
+のドキュメント](https://source.android.com/docs/setup/build/building-kernels)と [BakaSU
+ビルドガイド](/guide/build/#introduction)を参照してください。

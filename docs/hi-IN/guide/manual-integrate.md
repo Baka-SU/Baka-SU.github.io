@@ -1,23 +1,23 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "Linux कर्नेल में BakaSU एकीकृत करने के लिए आवश्यक और वैकल्पिक हुक खोजें, प्रत्येक स्रोत फ़ाइल के लिए पैच उदाहरणों के साथ।"
+sidebar: { "label": "मैनुअल हुक", "order": 0, "group": "शुरुआत करें", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# मैनुअल एकीकरण संदर्भ {#hooks}
 
-## Manual hooks
+## मैनुअल हुक
 
 <!-- danger title -->
 
-Notice：
+सूचना
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+BakaSU यहाँ प्रत्येक हुक की जाँच करेगा, और यदि कोई भी अनुपलब्ध है, तो यह
+**कंपाइलेशन को विफल कर देगा**।
 
 <!-- /danger -->
 
-### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
+### stat हुक <Badge type="danger" text="Required"/> {#stat-hook}
 
 <!-- code-group -->
 
@@ -90,16 +90,16 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+इस भाग में, आपको `newfstatat` और `newfstat` को `fs/stat.c` में खोजकर उन्हें हुक
+करना चाहिए। 32-बिट su के लिए, आपको रिटर्न मान के लिए `fstatat64` और `fstat64` को
+भी हुक करना होगा।
 
-### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
+### execve हुक <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+execve का हुक स्थान कर्नेल संस्करणों के अनुसार बदलता है। वह पैच चुनें जो
+`fs/exec.c` में वास्तव में मौजूद फ़ंक्शन और स्रोत संरचना से मेल खाता हो। तीनों
+फ़ंक्शन एक ही हुक पैटर्न का उपयोग करते हैं: exec शुरू होने से पहले pre-hook कॉल
+करें, और लौटने से पहले मिलता-जुलता post-hook कॉल करें।
 
 <!-- code-group -->
 
@@ -356,27 +356,26 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common` (≤ 3.13): `const char *filename` लेता है;
+  `ksu_handle_execve_common` और `ksu_handle_post_execve_common` का उपयोग करें।
+- `__do_execve_file` (4.18 – 5.8): इस श्रेणी में exec करने वाला फ़ंक्शन।
+  `do_execveat_common` केवल एक पतला रैपर है जो इसे कॉल करता है, इसलिए दोनों को
+  हुक न करें।
+- `do_execveat_common` (5.9 – 6.19): `bprm_execve()` और `alloc_bprm()` का उपयोग
+  करता है; मिलता-जुलता पैच उपयोग करें।
+- `do_execveat_common` (7.0+): `CLASS(bprm, bprm)` क्लीनअप का उपयोग करता है। पैच
+  शेष `return` कथनों को `goto out_ret` में बदलता है ताकि post-hook प्रत्येक
+  रिटर्न पथ पर चले।
+- संक्रमणकालीन संस्करण: 3.14 – 3.18 में `do_execve_common` `struct filename *`
+  लेता है, और 3.19 – 4.17 में `do_execveat_common` अभी भी सीधा कार्यान्वयन है।
+  दोनों संरचनात्मक रूप से `__do_execve_file` के करीब हैं (`file` पैरामीटर के
+  बिना); `ksu_handle_execveat` और `ksu_handle_post_execveat` का उपयोग करें और
+  `__do_execve_file` पैच को फ़ंक्शन हस्ताक्षर के अनुसार अनुकूलित करें।
 
-### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
+### faccessat हुक <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+इस हुक के लिए, विभिन्न कर्नेल संस्करण असंगत हैं, इसलिए इसे यहाँ अलग से समझाया
+गया है
 
 <!-- code-group -->
 
@@ -432,12 +431,12 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+इस भाग में, आपको `faccessat` को `fs/open.c` में खोजकर उसे हुक करना चाहिए।
 
-### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
+### sys_reboot हुक <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+इस हुक के लिए, विभिन्न कर्नेल संस्करण असंगत हैं, इसलिए इसे यहाँ अलग से समझाया
+गया है
 
 <!-- code-group -->
 
@@ -499,19 +498,19 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+इस भाग में, आपको `reboot` SYSCALL को `kernel/reboot.c` में खोजकर उसे हुक करना
+चाहिए। ध्यान दें कि 3.11- कर्नेल के लिए, आपको इसके बजाय `reboot` को
+`kernel/sys.c` में हुक करना होगा।
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### input हुक <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+यह मैनुअल हुक आम तौर पर आवश्यक नहीं होता
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+उन कर्नेल के लिए जिनमें input handler दूषित नहीं है, यह हुक input handler के
+माध्यम से स्वचालित रूप से लागू हो सकता है बशर्ते
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` सक्षम हो।
 
 <!-- /warning -->
 
@@ -547,17 +546,18 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+इस भाग में, आपको `input_event` को `drivers/input/input.c` में खोजकर उसे हुक करना
+चाहिए।
 
-### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
+### setuid हुक <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+अधिकांश संस्करणों में इस मैनुअल हुक की आवश्यकता नहीं होती।
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+कर्नेल 6.8 (6.8 शामिल नहीं) और उससे नीचे के लिए, यह हुक LSM के माध्यम से
+स्वचालित रूप से लागू हो सकता है बशर्ते `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK`
+सक्षम हो।
 
 <!-- /warning -->
 
@@ -622,17 +622,19 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+इस भाग में, आपको `__sys_setresuid` को `kernel/sys.c` में खोजकर उन्हें हुक करना
+चाहिए। ध्यान दें कि 4.17- कर्नेल के लिए, आपको इसके बजाय `setresuid` को हुक करना
+होगा।
 
-### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
+### sys_read हुक <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+अधिकांश संस्करणों में इस मैनुअल हुक की आवश्यकता नहीं होती।
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+कर्नेल 6.8 (6.8 शामिल नहीं) और उससे नीचे के लिए, यह हुक LSM के माध्यम से
+स्वचालित रूप से लागू हो सकता है बशर्ते `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK`
+सक्षम हो।
 
 <!-- /warning -->
 
@@ -690,26 +692,29 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+इस भाग में, आपको `read` को `fs/read_write.c` में खोजकर उसे हुक करना चाहिए। ध्यान
+दें कि 4.19- कर्नेल के लिए, आपको केवल `read` को हुक करना है, और आप `ksys_read`
+को अनदेखा कर सकते हैं क्योंकि उन संस्करणों में यह `read` के माध्यम से लागू किया
+गया है।
 
-## Static symbol export {#static-symbol-export}
+## स्टैटिक प्रतीक निर्यात {#static-symbol-export}
 
 <!-- tip title -->
 
-Tip
+सुझाव
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+आप इन परिवर्तनों से बचने के लिए `CONFIG_KALLSYMS_ALL` Kconfig सक्षम करना चुन
+सकते हैं।
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+सूचना
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+जब कर्नेल `CONFIG_KALLSYMS_ALL` Kconfig सक्षम नहीं करता, तो BakaSU यहाँ प्रत्येक
+निर्यात की जाँच करेगा, यदि कोई भी अनुपलब्ध है, तो यह **कंपाइलेशन को विफल कर
+देगा**।
 
 <!-- /danger -->
 
@@ -739,9 +744,9 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+आप `write_op` की परिभाषा `security/selinux/selinuxfs.c` में खोजें और उसके पहले
+`static` कीवर्ड हटा दें। 4.19 से शुरू होकर परिभाषा में `const` होता है; `const`
+रखें और केवल `static` हटाएँ।
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,8 +761,8 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
-`security/selinux/selinuxfs.c`.
+`static` को `sel_handle_status_ops` की परिभाषा से हटाएँ, जो
+`security/selinux/selinuxfs.c` में है।
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
 
@@ -798,10 +803,10 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+`static` को `security_dump_masked_av` की परिभाषा से हटाएँ, जो
+`security/selinux/ss/services.c` में है। 4.17 से पहला पैरामीटर
+`struct policydb *policydb` है; कर्नेल 4.16 और उससे पहले में यह पैरामीटर नहीं
+होता।
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +856,12 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
-`struct policydb *policydb`.
+`static` को `context_struct_compute_av` की परिभाषा से हटाएँ, जो
+`security/selinux/ss/services.c` में है। 4.3 से यह
+`struct extended_perms *xperms` पैरामीटर जोड़ता है; 4.17 से यह
+`struct policydb *policydb` जोड़ता है।
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+नोट: फ़ाइल के शीर्ष के पास फ़ॉरवर्ड घोषणा से भी `static` हटाएँ:
 
 <!-- code-group -->
 
@@ -904,11 +908,10 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
-`security/selinux/hooks.c`.
+`static` को `inode_doinit_with_dentry` की परिभाषा से हटाएँ, जो
+`security/selinux/hooks.c` में है।
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+नोट: फ़ाइल के शीर्ष के पास फ़ॉरवर्ड घोषणा से भी `static` हटाएँ:
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +923,8 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+जब कर्नेल में `selinux_state` संरचना नहीं होती, तो आपको `latest_granting` की
+परिभाषा संशोधित करनी चाहिए
 
 <!-- /info -->
 
@@ -935,15 +938,15 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
-`security/selinux/ss/services.c`.
+`static` को `latest_granting` की परिभाषा से हटाएँ, जो
+`security/selinux/ss/services.c` में है।
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+जब कर्नेल में `selinux_state` संरचना नहीं होती, तो आपको `sidtab` की परिभाषा
+संशोधित करनी चाहिए।
 
 <!-- /info -->
 
@@ -955,17 +958,17 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+`static` को `sidtab` की परिभाषा से हटाएँ, जो `security/selinux/ss/services.c`
+में है
 
-If this definition not found,please ignore this part.
+यदि यह परिभाषा न मिले, तो कृपया इस भाग को अनदेखा करें।
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+जब कर्नेल में `selinux_state` संरचना नहीं होती, तो आपको `selinux_status_page` और
+`selinux_status_lock` की परिभाषाएँ संशोधित करनी चाहिए।
 
 <!-- /info -->
 
@@ -982,17 +985,17 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+`static` को `selinux_status_page` और `selinux_status_lock` की परिभाषाओं से
+हटाएँ, जो `security/selinux/ss/status.c` में हैं
 
-If this definition not found,please ignore this part.
+यदि यह परिभाषा न मिले, तो कृपया इस भाग को अनदेखा करें।
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+जब कर्नेल में `selinux_state` संरचना नहीं होती, तो आपको `policy_rwlock` की
+परिभाषा संशोधित करनी चाहिए।
 
 <!-- /info -->
 
@@ -1012,17 +1015,17 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
-`security/selinux/ss/services.c`
+`static` को `policy_rwlock` की परिभाषा से हटाएँ, जो
+`security/selinux/ss/services.c` में है
 
-If this definition not found,please ignore this part.
+यदि यह परिभाषा न मिले, तो कृपया इस भाग को अनदेखा करें।
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+जब कर्नेल में `selinux_state` संरचना नहीं होती, तो आपको `sel_mutex` की परिभाषा
+संशोधित करनी चाहिए।
 
 <!-- /info -->
 
@@ -1036,10 +1039,10 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
-`security/selinux/selinuxfs.c`
+`static` को `sel_mutex` की परिभाषा से हटाएँ, जो `security/selinux/selinuxfs.c`
+में है
 
-If this definition not found,please ignore this part.
+यदि यह परिभाषा न मिले, तो कृपया इस भाग को अनदेखा करें।
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1055,5 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+`static` को `selinux_ops` की परिभाषा से हटाएँ, जो `security/selinux/hooks.c` में
+है।

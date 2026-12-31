@@ -1,41 +1,42 @@
 ---
+description: "Установите BakaSU на устройство GKI, пропатчив правильный загрузочный образ с помощью BakaSU Manager или онлайн-патчера, а затем прошив его в соответствующий раздел."
 sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Обычные устройства GKI", "order": 0, "group": "Начало работы", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# Обычные устройства GKI
 
-This page covers the BakaSU installation process for generic GKI devices.
+На этой странице описан процесс установки BakaSU на обычные устройства GKI.
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+Перед началом определите версию ядра устройства и KMI, затем прочитайте [общее
+руководство по установке](/guide/install).
 
-## LKM Installation {#lkm}
+## Установка LKM {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+После установки BakaSU Manager нажмите `Not Installed`, чтобы открыть экран
+установки, затем выберите **Патчинг/установка LKM**.
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+Выберите образ `boot`, `init_boot` или `vendor_boot`, соответствующий
+установленной прошивке. Менеджер выбирает файл LKM по системному KMI, патчит
+образ и записывает `KernelSU_patched_*.img` в каталог загрузок.
 
 <!-- info title -->
 
-Tips
+Советы
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+Устройства, требующие патчинга `vendor_boot`, встречаются довольно редко,
+поэтому обычно патчить нужно только файл `init_boot`.
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+Прошейте пропатченный образ в соответствующий раздел, перезагрузите устройство и
+снова откройте Менеджер, чтобы убедиться в статусе установки.
 
 <!-- info title -->
 
-Tip
+Совет
 
-We also provide an online tool for patching `init_boot`, `boot`, or
+Мы также предоставляем онлайн-инструмент для патчинга `init_boot`, `boot` или
 `vendor_boot`.
 
 <!-- /info -->
@@ -44,13 +45,13 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+Образ и целевой раздел должны совпадать. Перед прошивкой сделайте резервную
+копию важных данных и подготовьте стоковые образы и инструменты восстановления.
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## Установка GKI {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+Подробнее см. [документацию
+Google](https://source.android.com/docs/setup/build/building-kernels) и
+[руководство по сборке BakaSU](/guide/build/#introduction).

@@ -1,51 +1,48 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 9 }
-description: Adapt a KernelSU module WebUI to Wear OS with BakaSU's watch detection, display settings, and rotary input APIs.
+sidebar: { group: "KernelSU との違い", order: 9 }
+description: BakaSU のウォッチ検出、ディスプレイ設定、回転入力 API を使って、KernelSU モジュールの WebUI を Wear OS に対応させます。
 ---
 
 # WebUI
 
-BakaSU extends [KernelSU's module WebUI](/kernelsu/module-webui/) with four
-JavaScript helpers for Wear OS. You can use the same `webroot/index.html` on a
-phone and a watch. Choose the layout based on **where the WebUI is displayed**,
-not where the module is installed.
+BakaSU は、Wear OS 向けの 4 つの JavaScript ヘルパーで [KernelSU のモジュール
+WebUI](/kernelsu/module-webui/) を拡張します。同じ `webroot/index.html`
+をスマートフォンとウォッチの両方で使用できます。レイアウトは、モジュールのインストール先ではなく **WebUI が表示される場所**
+に基づいて選択してください。
 
-## Detect a local watch {#detect-watch}
+## ローカルウォッチを検出する {#detect-watch}
 
-`isRunningInWearOS()` returns `true` only when the WebUI runs directly on a Wear
-OS watch. It returns `false` on a phone, including when the phone displays a
-watch module remotely. It also returns `false` if the manager lacks this API.
+`isRunningInWearOS()` は、WebUI が Wear OS ウォッチ上で直接実行されている場合にのみ `true`
+を返します。スマートフォン上では、たとえスマートフォンがウォッチのモジュールをリモート表示していても `false` を返します。マネージャーがこの API
+を備えていない場合も `false` を返します。
 
-The helpers on this page come from [BakaSU's JavaScript
-library](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). The [upstream
-`kernelsu` library](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
-does not export them. If you use the upstream library, you can check the
-manager's JavaScript bridge directly:
+このページで紹介するヘルパーは [BakaSU の JavaScript
+ライブラリ](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js) に含まれています。[上流の
+`kernelsu` ライブラリ](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
+はこれらをエクスポートしていません。上流ライブラリを使用する場合は、マネージャーの JavaScript ブリッジを直接確認できます:
 
 ```javascript
 const onWatch = window.ksu?.isRunningInWearOS?.() === true;
 document.documentElement.classList.toggle('watch', onWatch);
 ```
 
-## Adapt to the display {#environment}
+## ディスプレイに合わせる {#environment}
 
-`getWearOSEnvironmentInfo()` returns `null` outside a local watch WebUI or if
-the API is unavailable. Otherwise it returns an object with these fields:
+`getWearOSEnvironmentInfo()` は、ローカルウォッチの WebUI 以外、または API が利用できない場合は `null`
+を返します。それ以外の場合は、次のフィールドを持つオブジェクトを返します:
 
-| Field       | Meaning                                                                          |
-| ----------- | -------------------------------------------------------------------------------- |
-| `version`   | Version of the environment data format, currently `1`.                           |
-| `scale`     | Current page scale factor. `1` means native size.                                |
-| `round`     | `true` for a round screen. Keep important controls away from the corners.        |
-| `hourCycle` | The watch's time format: `h12` for a 12-hour clock or `h23` for a 24-hour clock. |
+| フィールド       | 意味                                           |
+| ----------- | -------------------------------------------- |
+| `version`   | 環境データ形式のバージョン。現在は `1` です。                    |
+| `scale`     | 現在のページの拡大率。`1` はネイティブサイズを意味します。              |
+| `round`     | 丸い画面の場合は `true`。重要なコントロールは画面の角から離して配置してください。 |
+| `hourCycle` | ウォッチの時刻形式。12 時間制なら `h12`、24 時間制なら `h23` です。  |
 
-Read the initial values when the page opens. When a value changes, the manager
-dispatches `wear-environment-change` on `window` with the updated object in
-`event.detail`.
+ページを開いたときに初期値を読み取ります。値が変更されると、マネージャーは `wear-environment-change` を `window`
+上で発行し、更新後のオブジェクトを `event.detail` に格納します。
 
-The example below uses the bridge directly. Unlike the helper,
-`wearWebUi.getWearOSEnvironmentInfo()` returns a JSON string. Parse it once; the
-event already contains an object.
+以下の例ではブリッジを直接使用しています。ヘルパーと異なり、`wearWebUi.getWearOSEnvironmentInfo()` は JSON
+文字列を返します。1 回だけパースしてください。イベントにはすでにオブジェクトが含まれています。
 
 ```javascript
 function updateLayout(info) {
@@ -67,23 +64,22 @@ if (snapshot) {
 }
 ```
 
-## Control page scaling {#scaling}
+## ページスケーリングを制御する {#scaling}
 
-BakaSU enables page scaling by default on watches. If your layout already fits
-the watch at native size, call `setScaleForWebViewEnable(false)`. This sets the
-scale to `1` and hides the page size control without changing text zoom. Pass
-`true` or omit the argument **when using the helper** to restore scaling.
+BakaSU
+はウォッチでページスケーリングをデフォルトで有効にします。レイアウトがネイティブサイズでウォッチに収まる場合は、`setScaleForWebViewEnable(false)`
+を呼び出します。これにより拡大率が `1` に設定され、テキストのズームを変更せずにページサイズコントロールが非表示になります。**ヘルパーを使用する場合**
+は、`true` を渡すか引数を省略してスケーリングを復元します。
 
 ```javascript
 // The native bridge requires an explicit boolean.
 window.wearWebUi?.setScaleForWebViewEnable?.(false);
 ```
 
-## Reset rotary input {#rotary}
+## 回転入力をリセットする {#rotary}
 
-After closing a scrollable panel, call `resetRotaryTarget()` to direct the next
-crown or bezel scroll to the center of the viewport. This resets the input
-target, not the page's scroll position.
+スクロール可能なパネルを閉じた後は、`resetRotaryTarget()`
+を呼び出して、次回のクラウンまたはベゼルのスクロールをビューポートの中央に向けます。これは入力ターゲットをリセットするものであり、ページのスクロール位置をリセットするものではありません。
 
 ```javascript
 document.querySelector('dialog')?.addEventListener('close', () => {
@@ -91,5 +87,4 @@ document.querySelector('dialog')?.addEventListener('close', () => {
 });
 ```
 
-Both control helpers do nothing on phones, in remote companion views, or when
-the manager lacks the corresponding API.
+制御ヘルパーはどちらも、スマートフォン上、リモートコンパニオンビュー、またはマネージャーに対応する API がない場合には何もしません。

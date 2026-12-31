@@ -1,138 +1,137 @@
 ---
-sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
+description: "Odaberite odgovarajući BakaSU Manager APK za svoj uređaj, usporedite metode instalacije LKM i AnyKernel3 te saznajte kako ručno patchati datoteku boot.img."
+sidebar: { "label": "Install", "order": 0, "group": "Početak rada", "collapsed": false }
 ---
 
-# Installing BakaSU {#install}
+# Instalacija BakaSU-a {#install}
 
 <!-- tip -->
 
-We assume you already have basic firmware flashing skills and bricking
-recovery knowledge, so this section of the documentation will not be overly
-detailed.
+Podrazumijevamo da već posjedujete osnovne vještine instaliranja firmvera te
+znanje o tome kako uređaj vratiti u funkcionalno stanje ako prestane raditi
+(tzv. „unbricking”), stoga ovaj dio dokumentacije neće biti pretjerano detaljan.
 
 <!-- /tip -->
 
+## Preuzmite upravitelj {#Get-manager}
 
-## Get Manager {#Get-manager}
-
-The latest Release Manager version: [![Latest
-release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
+Najnovija verzija upravitelja u izdanju: [![Najnovije
+izdanje](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
 
 <!-- tip -->
 
-Besides,you can obtain the manager currently under development via
+::: tip Besides,you can obtain the manager currently under development via
 [`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
 or
 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
 
-(Nightly.link allows downloading files without logging into a GitHub account.)
+(Nightly.link omogućuje preuzimanje datoteka bez prijave na GitHub račun.)
 
 <!-- /tip -->
-
 
 <!-- warning -->
 
-Except for the **main** branch, all other branches are testing
-branches. Unless requested, please do not provide any feedback when working with
-these branches.
+Osim grane **main**, sve su ostale grane testne grane. Molimo vas da, osim ako
+to nije zatraženo, ne šaljete nikakve povratne informacije dok radite na tim
+granama.
 
 <!-- /warning -->
 
+### Datoteke upravitelja {#manager-files}
 
-### Manager Files {#manager-files}
+Datoteke izdanja BakaSU-a sada u nazivu imaju nekoliko oznaka kako slijedi:
 
-Now BakaSU release artifacts have some notes on its filename as follows:
+- `arm64` (bez `wear`) preporučuje se za **većinu uređaja**.
+- `-wear` je upravitelj za nosive uređaje (Wear OS). Nemojte koristiti verziju
+  `-wear` za uređaje koji nisu nosivi.
+- `universal` je univerzalni APK kompatibilan sa svim podržanim arhitekturama.
+  Međutim, njegova je veličina datoteke znatno veća od izdanja za pojedine
+  arhitekture, pa se preporučuje preuzimanje APK-a koji odgovara arhitekturi
+  vašeg uređaja.
 
-- `arm64`(without `wear`) is recommended for **most devices**.
-- `-wear` is manager for wearable devices (Wear OS). Do not use the `-wear`
-  version for non-wearable devices.
-- `universal` is a universal APK compatible with all supported architectures.
-  However, its file size is significantly larger than architecture-specific
-  builds, so downloading the APK matching your device's architecture is
-  recommended.
+## Instalacija {#Installation}
 
-## Install {#Installation}
+BakaSU nudi sljedeće dvije metode instalacije:
 
-BakaSU provides the following two installation methods:
-
-### LKM Installation {#LKM}
+### LKM instalacija {#LKM}
 
 <!-- tip -->
 
-This part has been moved to [this page](./install/gki.md#lkm).
+Ovaj je dio premješten na [ovu stranicu](./install/gki.md#lkm).
 
 <!-- /tip -->
 
+### Instalacija GKI2/GKI1/Non-GKI jezgre (AnyKernel3) {#builtin}
 
-### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
+Iako BakaSU Manager ima ugrađenu metodu instalacije `AnyKernel3`, ta se opcija
+neće prikazati ako upravitelj **NEMA** root pristup. Da biste je omogućili,
+možda ćete morati poduzeti sljedeće korake
 
-Although the BakaSU Manager has a built-in `AnyKernel3` installation method,
-this option will not be displayed if the Manager does **NOT** have ROOT access.
-You may need to perform the following steps to enable it
+1. Fleširajte AnyKernel3 nakon LKM instalacije kako biste dodijelili root.
 
-1. Flash AnyKernel3 after LKM installation to grant root.
+2. Korištenje `magiskboot` za ručno zakrpavanje boot.img.
 
-2. Using `magiskboot` to manual patch boot.img.
-
-#### Patch boot.img manually {#manual-patch-boot}
+#### Ručno zakrpajte boot.img {#manual-patch-boot}
 
 <!-- info title -->
 
-Note
+Napomena
 
-This part picked from [KernelSU official
-Documentation](https://kernelsu.org)
+Ovaj je dio preuzet iz [službene dokumentacije za
+KernelSU](https://kernelsu.org)
 
 <!-- /info -->
-
 
 1. [magiskboot](https://github.com/topjohnwu/Magisk/releases)
 2. [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
 
-The official build of `magiskboot` can only run on Android devices, if you want
-to run it on PC, you can try the second option.
+Službena verzija alata `magiskboot` može se pokrenuti samo na Android uređajima;
+ako ga želite pokrenuti na računalu, možete isprobati drugu opciju.
 
-##### Preparation
+##### Priprema
 
-1. Get your device's stock `boot.img`. You can get it from your device
-   manufacturers. You may need
+1. Nabavite tvorničku `boot.img` svog uređaja. Možete je dobiti od proizvođača
+   vašeg uređaja. Možda će vam trebati
    [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
-2. Unpack the AnyKernel3 package and get the `Image` file, which is the kernel
-   file of KernelSU.
+2. Raspakirajte AnyKernel3 paket i izdvojite datoteku `Image`, što je datoteka
+   jezgre KernelSU-a.
 
-##### Using magiskboot on Android devices {#using-magiskboot-on-Android-devices}
+##### Korištenje magiskboota na Android uređajima {#using-magiskboot-on-Android-devices}
 
-1. Download latest Magisk from [GitHub
-   Releases](https://github.com/topjohnwu/Magisk/releases).
-2. Rename `Magisk-*(version).apk` to `Magisk-*.zip` and unzip it.
-3. Push `Magisk-*/lib/arm64-v8a/libmagiskboot.so` to your device by ADB:
+1. Preuzmite najnoviji Magisk s [GitHub
+   izdanja](https://github.com/topjohnwu/Magisk/releases).
+2. Preimenujte `Magisk-*(version).apk` u `Magisk-*.zip` i raspakirajte ga.
+3. Pošaljite `Magisk-*/lib/arm64-v8a/libmagiskboot.so` na svoj uređaj putem
+   ADB-a:
    `adb push Magisk-*/lib/arm64-v8a/libmagiskboot.so /data/local/tmp/magiskboot`
-4. Push stock boot.img and Image in AnyKernel3 to your device.
-5. Enter ADB shell and run `cd /data/local/tmp/` directory, then
-   `chmod +x magiskboot`
-6. Enter ADB shell and run `cd /data/local/tmp/` directory, execute
-   `./magiskboot unpack boot.img` to unpack `boot.img`, you will get a `kernel`
-   file, this is your stock kernel.
-7. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
-8. Execute `./magiskboot repack boot.img` to repack boot image, and you will get
-   a `new-boot.img` file, flash this file to device by fastboot.
+4. Pošaljite tvorničku boot.img i Image iz AnyKernel3 na svoj uređaj.
+5. Uđite u ADB ljusku i pokrenite `cd /data/local/tmp/` da biste ušli u taj
+   direktorij, zatim `chmod +x magiskboot`
+6. Uđite u ADB ljusku i pokrenite `cd /data/local/tmp/`, zatim izvršite
+   `./magiskboot unpack boot.img` za raspakiravanje `boot.img`; dobit ćete
+   datoteku `kernel`, što je vaša tvornička jezgra.
+7. Zamijenite `kernel` s `Image` izvršavanjem naredbe: `mv -f Image kernel`.
+8. Izvršite `./magiskboot repack boot.img` za ponovno pakiranje boot slike;
+   dobit ćete datoteku `new-boot.img`. Tu datoteku fleširajte na uređaj putem
+   fastboota.
 
-##### Using magiskboot on Windows/macOS/Linux PC {#using-magiskboot-on-PC}
+##### Korištenje magiskboota na Windows/macOS/Linux računalu {#using-magiskboot-on-PC}
 
-1. Download the corresponding `magiskboot` binary for your OS from
+1. Preuzmite odgovarajuću `magiskboot` binarnu datoteku za svoj OS s
    [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci).
-2. Prepare stock `boot.img` and `Image` in your PC.
-3. Run `chmod +x magiskboot`.
-4. Enter the corresponding directory, execute `./magiskboot unpack boot.img` to
-   unpack `boot.img`, you will get a `kernel` file, this is your stock kernel.
-5. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
-6. Execute `./magiskboot repack boot.img` to repack the boot image, and you will
-   get a `new-boot.img` file, flash this file to device by fastboot.
+2. Pripremite tvorničku `boot.img` i `Image` na svom računalu.
+3. Pokrenite `chmod +x magiskboot`.
+4. Uđite u odgovarajući direktorij i izvršite `./magiskboot unpack boot.img` za
+   raspakiravanje `boot.img`; dobit ćete datoteku `kernel`, što je vaša
+   tvornička jezgra.
+5. Zamijenite `kernel` s `Image` izvršavanjem naredbe: `mv -f Image kernel`.
+6. Izvršite `./magiskboot repack boot.img` za ponovno pakiranje boot slike;
+   dobit ćete datoteku `new-boot.img`. Tu datoteku fleširajte na uređaj putem
+   fastboota.
 
 <!-- info -->
 
-Official `magiskboot` can run in `Linux` environments normally, if
-you're a Linux user, you can use the official build.
+Službeni `magiskboot` može normalno raditi u `Linux` okruženjima; ako ste
+korisnik Linuxa, možete koristiti službenu verziju.
 
 <!-- /info -->
-

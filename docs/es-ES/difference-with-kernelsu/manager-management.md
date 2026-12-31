@@ -1,86 +1,90 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 10 }
-description: Use BakaSU Manager alongside other compatible managers and understand what CONFIG_KSU_MULTI_MANAGER_SUPPORT changes.
+sidebar: { group: "Diferencia con KernelSU", order: 10 }
+description: Usa BakaSU Manager junto con otros managers compatibles y descubre qué cambia CONFIG_KSU_MULTI_MANAGER_SUPPORT.
 ---
 
-# Multi manager support
+# Compatibilidad con varios managers
 
-By default, BakaSU lets you use **multiple managers at the same time**.
+De forma predeterminada, BakaSU te permite usar **varios managers al mismo
+tiempo**.
 
-For example, if you already use the official KernelSU Manager, you can install
-BakaSU Manager alongside it without uninstalling or disabling the original app.
+Por ejemplo, si ya usas el KernelSU Manager oficial, puedes instalar BakaSU
+Manager junto a él sin desinstalar ni deshabilitar la aplicación original.
 
-All managers use the same BakaSU kernel driver. If you change an app's root
-permissions in one manager, the change applies across all managers.
+Todos los managers usan el mismo controlador del kernel de BakaSU. Si cambias
+los permisos root de una aplicación en un manager, el cambio se aplica a todos
+los managers.
 
 <!-- tip title -->
 
-How BakaSU reports the active manager
+Cómo informa BakaSU del manager activo
 
-When several managers are
-installed, the UAPI supercall that identifies the manager to userspace reports
-**the manager you used most recently**. If you haven't opened any manager yet,
-it reports **the first manager the driver found during its scan**.
+Cuando hay varios managers instalados, la superllamada UAPI que identifica al
+manager ante el espacio de usuario informa **del manager que usaste más
+recientemente**. Si aún no has abierto ningún manager, informa **del primer
+manager que el controlador encontró durante su escaneo**.
 
-BakaSU does not tell userspace whether the loadable kernel module (LKM) is
-embedded. This helps prevent third-party managers from prompting you to update
-the embedded LKM.
+BakaSU no indica al espacio de usuario si el módulo del kernel cargable (LKM)
+está integrado. Esto ayuda a evitar que managers de terceros te pidan actualizar
+el LKM integrado.
 
 <!-- /tip -->
 
-## Enabled {#enabled}
+## Habilitado {#enabled}
 
-Keep the default setting, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, if you want to
-use a manager other than BakaSU Manager.
+Mantén la configuración predeterminada, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, si
+quieres usar un manager distinto de BakaSU Manager.
 
-The driver recognizes the signing certificates of **BakaSU Manager**, **the
-official KernelSU Manager**, and **KOWSU Manager** by default. It can recognize
-several matching apps at once.
+El controlador reconoce de forma predeterminada los certificados de firma de
+**BakaSU Manager**, **el KernelSU Manager oficial** y **KOWSU Manager**. Puede
+reconocer varias aplicaciones coincidentes a la vez.
 
 <!-- warning title -->
 
-KernelSU signing requirements
+Requisitos de firma de KernelSU
 
-KernelSU signs its manager APK with a
-2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
-support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.**
+KernelSU firma su APK de manager con una clave RSA de 2048 bits y usa solo el
+esquema de firma de APK v2. **Es posible que el controlador no admita managers
+que usen un tipo o longitud de clave diferente, omitan v2 o combinen v2 con otro
+esquema de firma.**
 
 <!-- /warning -->
 
-You can configure one additional trusted manager signature in BakaSU Manager.
-When the kernel scans for managers, it checks each APK against this signature as
-well as the built-in signatures.
+Puedes configurar una firma de manager confiable adicional en BakaSU Manager.
+Cuando el kernel busca managers, comprueba cada APK frente a esta firma, además
+de las firmas integradas.
 
 <!-- tip title -->
 
-BakaSU package name checks
+Comprobaciones del nombre de paquete de BakaSU
 
-Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.**
+Habilitar la compatibilidad con varios managers desactiva la restricción a un
+conjunto fijo de nombres de paquete de manager. Esto puede aumentar el riesgo de
+seguridad. **Al habilitar esta función, reconoces el riesgo y aceptas la
+responsabilidad de las consecuencias.**
 
 <!-- /tip -->
 
-## Disabled {#disabled}
+## Deshabilitado {#disabled}
 
-If you maintain a kernel and want to limit manager access to BakaSU Manager,
-disable this option.
+Si mantienes un kernel y quieres limitar el acceso de managers a BakaSU Manager,
+deshabilita esta opción.
 
-With `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, the driver checks only
-BakaSU Manager's package name and signature.
+Con `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, el controlador solo
+comprueba el nombre de paquete y la firma de BakaSU Manager.
 
-Third-party managers can stay installed, but the driver no longer recognizes
-them as managers. You also cannot add a manager signature at runtime.
+Los managers de terceros pueden seguir instalados, pero el controlador deja de
+reconocerlos como managers. Tampoco se puede añadir una firma de manager en
+tiempo de ejecución.
 
-## Where to change it {#configuration}
+## Dónde cambiarlo {#configuration}
 
-`CONFIG_KSU_MULTI_MANAGER_SUPPORT` is a **build-time option**, not a switch in
-the manager app.
+`CONFIG_KSU_MULTI_MANAGER_SUPPORT` es una **opción de tiempo de compilación**,
+no un interruptor de la aplicación del manager.
 
-In the kernel's `menuconfig`, go to **KernelSU → Multi KernelSU manager
-support**. You can also set the option in your kernel's `defconfig`.
+En el `menuconfig` del kernel, ve a **KernelSU → Multi KernelSU manager
+support**. También puedes establecer la opción en el `defconfig` de tu kernel.
 
-Setting `CONFIG_KSU_DISABLE_MANAGER=y` **disables manager APK detection
-entirely**. Multi-manager support is then unavailable.
+Establecer `CONFIG_KSU_DISABLE_MANAGER=y` **desactiva por completo la detección
+de APK de managers**. La compatibilidad con varios managers deja de estar
+disponible.

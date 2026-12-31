@@ -1,86 +1,90 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 10 }
-description: Use BakaSU Manager alongside other compatible managers and understand what CONFIG_KSU_MULTI_MANAGER_SUPPORT changes.
+sidebar: { group: "Perbedaan dengan KernelSU", order: 10 }
+description: Gunakan BakaSU Manager bersama manajer lain yang kompatibel dan pahami apa yang diubah oleh CONFIG_KSU_MULTI_MANAGER_SUPPORT.
 ---
 
-# Multi manager support
+# Dukungan multimanajer
 
-By default, BakaSU lets you use **multiple managers at the same time**.
+Secara default, BakaSU memungkinkan Anda menggunakan **beberapa manajer
+sekaligus**.
 
-For example, if you already use the official KernelSU Manager, you can install
-BakaSU Manager alongside it without uninstalling or disabling the original app.
+Misalnya, jika Anda sudah menggunakan KernelSU Manager resmi, Anda dapat
+memasang BakaSU Manager di sampingnya tanpa menghapus atau menonaktifkan
+aplikasi aslinya.
 
-All managers use the same BakaSU kernel driver. If you change an app's root
-permissions in one manager, the change applies across all managers.
+Semua manajer menggunakan driver kernel BakaSU yang sama. Jika Anda mengubah
+izin root suatu aplikasi di satu manajer, perubahan itu berlaku di semua
+manajer.
 
 <!-- tip title -->
 
-How BakaSU reports the active manager
+Cara BakaSU melaporkan manajer yang aktif
 
-When several managers are
-installed, the UAPI supercall that identifies the manager to userspace reports
-**the manager you used most recently**. If you haven't opened any manager yet,
-it reports **the first manager the driver found during its scan**.
+Ketika beberapa manajer terpasang, supercall UAPI yang mengidentifikasi manajer
+ke ruang pengguna melaporkan **manajer yang terakhir Anda gunakan**. Jika Anda
+belum membuka manajer mana pun, ia melaporkan **manajer pertama yang ditemukan
+driver selama pemindaian**.
 
-BakaSU does not tell userspace whether the loadable kernel module (LKM) is
-embedded. This helps prevent third-party managers from prompting you to update
-the embedded LKM.
+BakaSU tidak memberi tahu ruang pengguna apakah modul kernel yang dapat dimuat
+(LKM) tertanam. Ini membantu mencegah manajer pihak ketiga meminta Anda
+memperbarui LKM yang tertanam.
 
 <!-- /tip -->
 
-## Enabled {#enabled}
+## Diaktifkan {#enabled}
 
-Keep the default setting, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, if you want to
-use a manager other than BakaSU Manager.
+Pertahankan pengaturan default, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, jika Anda
+ingin menggunakan manajer selain BakaSU Manager.
 
-The driver recognizes the signing certificates of **BakaSU Manager**, **the
-official KernelSU Manager**, and **KOWSU Manager** by default. It can recognize
-several matching apps at once.
+Driver mengenali sertifikat penandatanganan **BakaSU Manager**, **KernelSU
+Manager resmi**, dan **KOWSU Manager** secara default. Driver dapat mengenali
+beberapa aplikasi yang cocok sekaligus.
 
 <!-- warning title -->
 
-KernelSU signing requirements
+Persyaratan penandatanganan KernelSU
 
-KernelSU signs its manager APK with a
-2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
-support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.**
+KernelSU menandatangani APK manajernya dengan kunci RSA 2048-bit dan hanya
+menggunakan APK Signature Scheme v2. **Driver mungkin tidak mendukung manajer
+yang menggunakan tipe atau panjang kunci berbeda, menghilangkan v2, atau
+menggabungkan v2 dengan skema penandatanganan lain.**
 
 <!-- /warning -->
 
-You can configure one additional trusted manager signature in BakaSU Manager.
-When the kernel scans for managers, it checks each APK against this signature as
-well as the built-in signatures.
+Anda dapat mengonfigurasi satu tanda tangan manajer tepercaya tambahan di BakaSU
+Manager. Saat kernel memindai manajer, kernel memeriksa setiap APK terhadap
+tanda tangan ini serta tanda tangan bawaan.
 
 <!-- tip title -->
 
-BakaSU package name checks
+Pemeriksaan nama paket BakaSU
 
-Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.**
+Mengaktifkan dukungan multimanajer akan menonaktifkan pembatasan pada sekumpulan
+nama paket manajer yang tetap. Ini dapat meningkatkan risiko keamanan. **Dengan
+mengaktifkan fitur ini, Anda mengakui risikonya dan menerima tanggung jawab atas
+konsekuensinya.**
 
 <!-- /tip -->
 
-## Disabled {#disabled}
+## Dinonaktifkan {#disabled}
 
-If you maintain a kernel and want to limit manager access to BakaSU Manager,
-disable this option.
+Jika Anda memelihara kernel dan ingin membatasi akses manajer hanya ke BakaSU
+Manager, nonaktifkan opsi ini.
 
-With `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, the driver checks only
-BakaSU Manager's package name and signature.
+Dengan `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, driver hanya memeriksa
+nama paket dan tanda tangan BakaSU Manager.
 
-Third-party managers can stay installed, but the driver no longer recognizes
-them as managers. You also cannot add a manager signature at runtime.
+Manajer pihak ketiga dapat tetap terpasang, tetapi driver tidak lagi
+mengenalinya sebagai manajer. Anda juga tidak dapat menambahkan tanda tangan
+manajer saat runtime.
 
-## Where to change it {#configuration}
+## Di mana mengubahnya {#configuration}
 
-`CONFIG_KSU_MULTI_MANAGER_SUPPORT` is a **build-time option**, not a switch in
-the manager app.
+`CONFIG_KSU_MULTI_MANAGER_SUPPORT` adalah **opsi waktu build**, bukan tombol di
+aplikasi manajer.
 
-In the kernel's `menuconfig`, go to **KernelSU → Multi KernelSU manager
-support**. You can also set the option in your kernel's `defconfig`.
+Di `menuconfig` kernel, buka **KernelSU → Multi KernelSU manager support**. Anda
+juga dapat menetapkan opsi tersebut di `defconfig` kernel Anda.
 
-Setting `CONFIG_KSU_DISABLE_MANAGER=y` **disables manager APK detection
-entirely**. Multi-manager support is then unavailable.
+Menetapkan `CONFIG_KSU_DISABLE_MANAGER=y` **menonaktifkan deteksi APK manajer
+sepenuhnya**. Dukungan multimanajer kemudian tidak tersedia.

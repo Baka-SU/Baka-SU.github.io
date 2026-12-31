@@ -1,166 +1,173 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: Metamoduli su priključivi KernelSU moduli koji kontroliraju kako se obični moduli montiraju i instaliraju. Saznajte kako koristiti jedan poput meta-overlayfs ili izgraditi vlastiti.
 ---
 
-# Metamodule
+# Metamodul
 
-Metamodules are a revolutionary feature in KernelSU that transfers critical
-module system capabilities from the core to pluggable modules. This
-architectural shift maintains KernelSU's stability and security while unleashing
-greater innovation potential for the module ecosystem.
+Metamoduli su revolucionarna značajka u KernelSU-u koja ključne mogućnosti
+sustava modula prenosi iz jezgre u priključive module. Ta arhitektonska promjena
+čuva stabilnost i sigurnost KernelSU-a dok istovremeno oslobađa veći inovacijski
+potencijal za ekosustav modula.
 
-## What is a Metamodule?
+## Što je metamodul?
 
-A metamodule is a special type of KernelSU module that provides core
-infrastructure functionality for the module system. Unlike regular modules that
-modify system files, metamodules control *how* regular modules are installed and
-mounted.
+Metamodul je posebna vrsta KernelSU modula koji pruža temeljnu infrastrukturnu
+funkcionalnost za sustav modula. Za razliku od običnih modula koji mijenjaju
+datoteke sustava, metamoduli kontroliraju *kako* se obični moduli instaliraju i
+montiraju.
 
-Metamodules are a plugin-based extension mechanism that allows complete
-customization of KernelSU's module management infrastructure. By delegating
-mounting and installation logic to metamodules, KernelSU avoids being a fragile
-detection point while enabling diverse implementation strategies.
+Metamoduli su mehanizam proširenja temeljen na dodacima (pluginovima) koji
+omogućuje potpunu prilagodbu infrastrukture za upravljanje modulima u
+KernelSU-u. Prepuštanjem logike montiranja i instalacije metamodulima KernelSU
+izbjegava biti krhka točka otkrivanja i istovremeno omogućuje raznolike
+strategije implementacije.
 
-**Key characteristics:**
+**Ključne karakteristike:**
 
-- **Infrastructure role**: Metamodules provide services that regular modules
-  depend on
-- **Single instance**: Only one metamodule can be installed at a time
-- **Priority execution**: Metamodule scripts run before regular module scripts
-- **Special hooks**: Provides three hook scripts for installation, mounting, and
-  cleanup
+- **Infrastrukturna uloga**: metamoduli pružaju usluge o kojima ovise obični
+  moduli
+- **Jedna instanca**: u svakom trenutku može biti instaliran samo jedan
+  metamodul
+- **Prioritetno izvršavanje**: skripte metamodula izvršavaju se prije skripti
+  običnih modula
+- **Posebne kuke**: pruža tri skripte kuke za instalaciju, montiranje i čišćenje
 
-## Why Metamodules?
+## Zašto metamoduli?
 
-Traditional root solutions bake mounting logic into their core, making them
-easier to detect and harder to evolve. KernelSU's metamodule architecture solves
-these problems through separation of concerns.
+Tradicionalna root rješenja ugrađuju logiku montiranja u svoju jezgru, što ih
+čini lakšima za otkrivanje i težima za razvoj. KernelSU arhitektura metamodula
+rješava te probleme razdvajanjem odgovornosti.
 
-**Strategic advantages:**
+**Strateške prednosti:**
 
-- **Reduced detection surface**: KernelSU itself doesn't perform mounts,
-  reducing detection vectors
-- **Stability**: Core remains stable while mounting implementations can evolve
-- **Innovation**: Community can develop alternative mounting strategies without
-  forking KernelSU
-- **Choice**: Users can select the implementation that best fits their needs
+- **Manja površina za otkrivanje**: sam KernelSU ne izvodi montiranja, čime se
+  smanjuju vektori otkrivanja
+- **Stabilnost**: jezgra ostaje stabilna dok se implementacije montiranja mogu
+  razvijati
+- **Inovacija**: zajednica može razvijati alternativne strategije montiranja bez
+  stvaranja ogranaka (forkova) KernelSU-a
+- **Izbor**: korisnici mogu odabrati implementaciju koja najbolje odgovara
+  njihovim potrebama
 
-**Mounting flexibility:**
+**Fleksibilnost montiranja:**
 
-- **No mounting**: For users with mountless-only modules, avoid mounting
-  overhead entirely
-- **OverlayFS mounting**: Traditional approach with read-write layer support
-  (via `meta-overlayfs`)
-- **Magic mount**: Magisk-compatible mounting for better app compatibility
-- **Custom implementations**: FUSE-based overlays, custom VFS mounts, or
-  entirely new approaches
+- **Bez montiranja**: za korisnike koji koriste samo module bez montiranja,
+  potpuno izbjegavanje troškova montiranja
+- **Montiranje putem OverlayFS-a**: tradicionalni pristup s podrškom za sloj
+  čitanja i pisanja (putem `meta-overlayfs`)
+- **Magic mount**: montiranje kompatibilno s Magiskom za bolju kompatibilnost
+  aplikacija
+- **Prilagođene implementacije**: preklapanja temeljena na FUSE-u, prilagođena
+  VFS montiranja ili potpuno novi pristupi
 
-**Beyond mounting:**
+**Izvan montiranja:**
 
-- **Extensibility**: Add features like kernel module support without modifying
-  core KernelSU
-- **Modularity**: Update implementations independently of KernelSU releases
-- **Customization**: Create specialized solutions for specific devices or use
-  cases
+- **Proširivost**: dodavanje značajki poput podrške za module jezgre bez izmjene
+  jezgre KernelSU-a
+- **Modularnost**: ažuriranje implementacija neovisno o izdanjima KernelSU-a
+- **Prilagodba**: stvaranje specijaliziranih rješenja za određene uređaje ili
+  slučajeve uporabe
 
 <!-- warning title -->
 
-IMPORTANT
+VAŽNO
 
-Without a metamodule installed, modules will **NOT** be mounted. Fresh KernelSU
-installations require installing a metamodule (such as `meta-overlayfs`) for
-modules to function.
+Bez instaliranog metamodula moduli se **NEĆE** montirati. Svježe instalacije
+KernelSU-a zahtijevaju instalaciju metamodula (poput `meta-overlayfs`) kako bi
+moduli radili.
 
 <!-- /warning -->
 
-## For Users
+## Za korisnike
 
-### Installing a Metamodule
+### Instalacija metamodula
 
-Install a metamodule the same way as regular modules:
+Instalirajte metamodul na isti način kao obične module:
 
-1. Download the metamodule ZIP file (e.g., `meta-overlayfs.zip`)
-2. Open KernelSU Manager app
-3. Tap the floating action button (➕)
-4. Select the metamodule ZIP file
-5. Reboot your device
+1. Preuzmite ZIP datoteku metamodula (npr. `meta-overlayfs.zip`)
+2. Otvorite aplikaciju KernelSU Manager
+3. Dodirnite lebdeći gumb radnje (➕)
+4. Odaberite ZIP datoteku metamodula
+5. Ponovno pokrenite uređaj
 
-The `meta-overlayfs` metamodule is the official reference implementation that
-provides traditional overlayfs-based module mounting with ext4 image support.
+Metamodul `meta-overlayfs` službena je referentna implementacija koja pruža
+tradicionalno montiranje modula temeljeno na overlayfsu s podrškom za ext4
+slike.
 
-### Checking Active Metamodule
+### Provjera aktivnog metamodula
 
-You can check which metamodule is currently active in the KernelSU Manager app's
-Module page. The active metamodule will be displayed in your module list with
-its special designation.
+Koji je metamodul trenutačno aktivan možete provjeriti na stranici Module u
+aplikaciji KernelSU Manager. Aktivni metamodul bit će prikazan na vašem popisu
+modula sa svojom posebnom oznakom.
 
-### Uninstalling a Metamodule
+### Deinstalacija metamodula
 
 <!-- danger title -->
 
-WARNING
+UPOZORENJE
 
-Uninstalling a metamodule will affect **ALL** modules. After removal, modules
-will no longer be mounted until you install another metamodule.
+Deinstalacija metamodula utjecat će na **SVE** module. Nakon uklanjanja moduli
+se više neće montirati dok ne instalirate drugi metamodul.
 
 <!-- /danger -->
 
-To uninstall:
+Za deinstalaciju:
 
-1. Open KernelSU Manager
-2. Find the metamodule in your module list
-3. Tap uninstall (you'll see a special warning)
-4. Confirm the action
-5. Reboot your device
+1. Otvorite KernelSU Manager
+2. Pronađite metamodul na svom popisu modula
+3. Dodirnite deinstaliraj (vidjet ćete posebno upozorenje)
+4. Potvrdite radnju
+5. Ponovno pokrenite uređaj
 
-After uninstalling, you should install another metamodule if you want modules to
-continue working.
+Nakon deinstalacije trebali biste instalirati drugi metamodul ako želite da
+moduli nastave raditi.
 
-### Single Metamodule Constraint
+### Ograničenje jednog metamodula
 
-Only one metamodule can be installed at a time. If you try to install a second
-metamodule, KernelSU will prevent the installation to avoid conflicts.
+U svakom trenutku može biti instaliran samo jedan metamodul. Ako pokušate
+instalirati drugi metamodul, KernelSU će spriječiti instalaciju kako bi izbjegao
+sukobe.
 
-To switch metamodules:
+Za prebacivanje metamodula:
 
-1. Uninstall all regular modules
-2. Uninstall the current metamodule
-3. Reboot
-4. Install the new metamodule
-5. Reinstall your regular modules
-6. Reboot again
+1. Deinstalirajte sve obične module
+2. Deinstalirajte trenutni metamodul
+3. Ponovno pokrenite uređaj
+4. Instalirajte novi metamodul
+5. Ponovno instalirajte svoje obične module
+6. Ponovno pokrenite uređaj
 
-## For Module Developers
+## Za razvijače modula
 
-If you're developing regular KernelSU modules, you don't need to worry much
-about metamodules. Your modules will work as long as users have a compatible
-metamodule installed (like `meta-overlayfs`).
+Ako razvijate obične KernelSU module, ne morate brinuti mnogo o metamodulima.
+Vaši će moduli raditi sve dok korisnici imaju instaliran kompatibilan metamodul
+(poput `meta-overlayfs`).
 
-**What you need to know:**
+**Što trebate znati:**
 
-- **Mounting requires a metamodule**: The `system` directory in your module will
-  only be mounted if the user has a metamodule installed that provides mounting
-  functionality
-- **No code changes needed**: Existing modules continue to work without
-  modification
+- **Montiranje zahtijeva metamodul**: mapa `system` u vašem modulu montirat će
+  se samo ako korisnik ima instaliran metamodul koji pruža funkcionalnost
+  montiranja
+- **Nisu potrebne izmjene koda**: postojeći moduli nastavljaju raditi bez
+  izmjena
 
 <!-- tip -->
 
-If you're familiar with Magisk module development, your modules will work the
-same way in KernelSU when metamodule is installed, as it provides
-Magisk-compatible mounting.
+Ako ste upoznati s razvojem Magisk modula, vaši će moduli raditi jednako u
+KernelSU-u kada je instaliran metamodul jer on pruža montiranje kompatibilno s
+Magiskom.
 
 <!-- /tip -->
 
-## For Metamodule Developers
+## Za razvijače metamodula
 
-Creating a metamodule allows you to customize how KernelSU handles module
-installation, mounting, and uninstallation.
+Izradom metamodula možete prilagoditi način na koji KernelSU upravlja
+instalacijom, montiranjem i deinstalacijom modula.
 
-### Basic Requirements
+### Osnovni zahtjevi
 
-A metamodule is identified by a special property in its `module.prop`:
+Metamodul se prepoznaje po posebnom svojstvu u datoteci `module.prop`:
 
 ```txt
 id=meta-example
@@ -172,18 +179,18 @@ description=Custom module mounting implementation
 metamodule=1
 ```
 
-**Key requirements:**
+**Ključni zahtjevi:**
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- Svojstvo `metamodule=1` (ili `metamodule=true`) označava modul kao metamodul.
+  Bez tog svojstva modul će se tretirati kao običan modul.
+- **Konvencija imenovanja**: toplo se preporučuje da ID svog metamodula nazovete
+  počevši s `meta-` (npr. `meta-overlayfs`, `meta-magicmount`, `meta-custom`).
+  To pomaže korisnicima da lako prepoznaju metamodule i sprječava sukobe imena s
+  običnim modulima.
 
-### File Structure
+### Struktura datoteka
 
-A metamodule structure:
+Struktura metamodula:
 
 ```txt
 meta-example/
@@ -204,55 +211,56 @@ meta-example/
 └── [any additional files]
 ```
 
-Metamodules can use all standard module features (lifecycle scripts, etc.) in
-addition to their special metamodule hooks.
+Metamoduli mogu koristiti sve standardne značajke modula (lifecycle skripte
+itd.) uz svoje posebne kuke metamodula.
 
-### Hook Scripts
+### Skripte kuke
 
-Metamodules can provide up to three special hook scripts:
+Metamoduli mogu pružiti do tri posebne skripte kuke:
 
-#### 1. metamount.sh - Mount Handler
+#### 1. metamount.sh – rukovatelj montiranja
 
-**Purpose**: Controls how modules are mounted during boot.
+**Svrha**: kontrolira kako se moduli montiraju tijekom podizanja.
 
-**When executed**: [Execution Order](#execution-order) below.
+**Kada se izvršava**: pogledajte [Redoslijed izvršavanja](#execution-order) u
+nastavku.
 
-**Environment variables:**
+**Varijable okruženja:**
 
-- `MODDIR`: The metamodule's directory path (e.g.,
-  `/data/adb/modules/meta-example`)
-- All standard KernelSU environment variables
+- `MODDIR`: putanja mape metamodula (npr. `/data/adb/modules/meta-example`)
+- Sve standardne varijable okruženja KernelSU-a
 
-**Responsibilities:**
+**Odgovornosti:**
 
-- Mount all enabled modules systemlessly
-- Check for `skip_mount` flags
-- Handle module-specific mounting requirements
+- Montirati sve omogućene module bez diranja sustava
+- Provjeriti zastavice `skip_mount`
+- Rukovati zahtjevima montiranja specifičnima za pojedine module
 
 <!-- danger title -->
 
-CRITICAL REQUIREMENT
+KRITIČNI ZAHTJEV
 
-When performing mount operations, you **MUST** set the source/device name to
-`"KSU"`. This identifies mounts as belonging to KernelSU.
+Pri izvođenju radnji montiranja **MORATE** postaviti naziv izvora/uređaja na
+`"KSU"`. Time se montiranja prepoznaju kao pripadajuća KernelSU-u.
 
-**Example (correct):**
+**Primjer (ispravno):**
 
 ```sh
 mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 ```
 
-**For modern mount APIs**, set the source string:
+**Za moderne API-je montiranja**, postavite niz izvora:
 
 ```rust
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-This is essential for KernelSU to identify and manage its mounts properly.
+To je ključno da KernelSU može ispravno prepoznati i upravljati svojim
+montiranjima.
 
 <!-- /danger -->
 
-**Example script:**
+**Primjer skripte:**
 
 ```sh
 #!/system/bin/sh
@@ -271,72 +279,74 @@ for module in /data/adb/modules/*; do
 done
 ```
 
-#### 2. metainstall.sh - Installation Hook
+#### 2. metainstall.sh – kuka za instalaciju
 
-**Purpose**: Customize how regular modules are installed.
+**Svrha**: prilagoditi način instalacije običnih modula.
 
 <!-- warning -->
 
-If the metamodule provides `metainstall.sh`, it **must call `install_module`**
-in that script. Otherwise, the installer will not execute the regular module
-package's `customize.sh`.
+Ako metamodul pruža `metainstall.sh`, u toj skripti **mora pozvati
+`install_module`**. U protivnom instalater neće izvršiti `customize.sh` paketa
+običnog modula.
 
 <!-- /warning -->
 
-**When executed**: During module installation, after files are extracted but
-before installation completes. This script is **sourced** (not executed) by the
-built-in installer, similar to how `customize.sh` works.
+**Kada se izvršava**: tijekom instalacije modula, nakon što su datoteke
+raspakirane, ali prije završetka instalacije. Ovu skriptu **uključuje** (source)
+ugrađeni instalater, a ne izvršava je izravno, slično načinu na koji radi
+`customize.sh`.
 
-**Environment variables and functions:**
+**Varijable okruženja i funkcije:**
 
-This script inherits all variables and functions from the built-in `install.sh`:
+Ova skripta nasljeđuje sve varijable i funkcije iz ugrađenog `install.sh`:
 
-- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`,
+- **Varijable**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`,
   `KSU`, `KSU_VER`, `KSU_VER_CODE`, `KSU_UAPI_VER`, `KSU_RUNTIME_MODE`,
-  `KSU_LATE_LOAD`, `BOOTMODE`, etc.
+  `KSU_LATE_LOAD`, `BOOTMODE` itd.
 
-- **Functions**:
-  - `ui_print <msg>` - Print message to console
-  - `abort <msg>` - Print error and terminate installation
-  - `set_perm <target> <owner> <group> <permission> [context]` - Set file
-    permissions
+- **Funkcije**:
+  - `ui_print <msg>` – ispisuje poruku na konzolu
+  - `abort <msg>` – ispisuje pogrešku i prekida instalaciju
+  - `set_perm <target> <owner> <group> <permission> [context]` – postavlja
+    dozvole datoteke
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-  - `install_module` - Call the built-in module installation process
+  - `install_module` – poziva ugrađeni postupak instalacije modula
 
-**Use cases:**
+**Slučajevi uporabe:**
 
-- Process module files before or after built-in installation (call
-  `install_module` when ready)
-- Move module files
-- Validate module compatibility
-- Set up special directory structures
-- Initialize module-specific resources
+- Obrada datoteka modula prije ili nakon ugrađene instalacije (pozovite
+  `install_module` kada ste spremni)
+- Premještanje datoteka modula
+- Provjera kompatibilnosti modula
+- Postavljanje posebnih struktura mapa
+- Inicijalizacija resursa specifičnih za modul
 
-**Note**: This script is **NOT** called when installing the metamodule itself.
+**Napomena**: ova skripta **NIJE** pozvana pri instalaciji samog metamodula.
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Brza instalacija (hot install)**: KernelSU sam primjenjuje zahtjeve za [brzu
+instalaciju](/kernelsu/module#hot-install) nakon što `metainstall.sh` završi.
+Ako vaš metamodul implementira vlastitu brzu instalaciju, preskočite je kada je
+`KSU_HAS_HOT_INSTALL` postavljen na `true`.
 
-#### 3. metauninstall.sh - Cleanup Hook
+#### 3. metauninstall.sh – kuka za čišćenje
 
-**Purpose**: Clean up resources when regular modules are uninstalled.
+**Svrha**: očistiti resurse kada se obični moduli deinstaliraju.
 
-**When executed**: During module uninstallation, before the module directory is
-removed.
+**Kada se izvršava**: tijekom deinstalacije modula, prije uklanjanja mape
+modula.
 
-**Environment variables:**
+**Varijable okruženja:**
 
-- `MODULE_ID`: The ID of the module being uninstalled
+- `MODULE_ID`: ID modula koji se deinstalira
 
-**Use cases:**
+**Slučajevi uporabe:**
 
-- Process files
-- Clean up symlinks
-- Free allocated resources
-- Update internal tracking
+- Obrada datoteka
+- Čišćenje simboličkih veza
+- Oslobađanje dodijeljenih resursa
+- Ažuriranje internog praćenja
 
-**Example script:**
+**Primjer skripte:**
 
 ```sh
 #!/system/bin/sh
@@ -350,9 +360,10 @@ if [ -d "$IMG_MNT/$MODULE_ID" ]; then
 fi
 ```
 
-### Execution Order {#execution-order}
+### Redoslijed izvršavanja {#execution-order}
 
-Understanding the boot execution order is crucial for metamodule development:
+Razumijevanje redoslijeda izvršavanja pri podizanju ključno je za razvoj
+metamodula:
 
 ```txt
 post-fs-data stage:
@@ -362,7 +373,7 @@ post-fs-data stage:
   4. Regular modules' post-fs-data.sh execute
   5. Load system.prop
   6. Metamodule's metamount.sh executes
-     └─> Mounts all modules systemlessly
+     └─&gt; Mounts all modules systemlessly
   7. post-mount.d stage runs
      - Common post-mount.d scripts
      - Metamodule's post-mount.sh (if exists)
@@ -379,58 +390,58 @@ boot-completed stage:
   3. Regular modules' boot-completed.sh execute
 ```
 
-**Key points:**
+**Ključne točke:**
 
-- `metamount.sh` runs **AFTER** all post-fs-data scripts (both metamodule and
-  regular modules)
-- Metamodule lifecycle scripts (`post-fs-data.sh`, `service.sh`,
-  `boot-completed.sh`, `emulated-soft-reboot.sh`) always run before regular
-  module scripts
-- Common scripts in `.d` directories run before metamodule scripts
-- The `post-mount` stage runs after mounting is complete
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- `metamount.sh` izvršava se **NAKON** svih post-fs-data skripti (i metamodula i
+  običnih modula)
+- Skripte životnog ciklusa metamodula (`post-fs-data.sh`, `service.sh`,
+  `boot-completed.sh`, `emulated-soft-reboot.sh`) uvijek se izvršavaju prije
+  skripti običnih modula
+- Zajedničke skripte u mapama `.d` izvršavaju se prije skripti metamodula
+- Faza `post-mount` izvršava se nakon završetka montiranja
+- Tijekom [mekanog ponovnog pokretanja](/kernelsu/module#soft-reboot), faza
+  `emulated-soft-reboot` izvršava se prije zaustavljanja usluga korisničkog
+  prostora i prije nego se `post-fs-data` i `metamount.sh` ponovno izvrše
 
-### Symlink Mechanism
+### Mehanizam simboličke veze
 
-When a metamodule is installed, KernelSU creates a symlink:
+Kada je instaliran metamodul, KernelSU stvara simboličku vezu:
 
 ```sh
 /data/adb/metamodule -> /data/adb/modules/<metamodule_id>
 ```
 
-This provides a stable path for accessing the active metamodule, regardless of
-its ID.
+Time se osigurava stabilna putanja za pristup aktivnom metamodulu, bez obzira na
+njegov ID.
 
-**Benefits:**
+**Prednosti:**
 
-- Consistent access path
-- Easy detection of active metamodule
-- Simplifies configuration
+- Dosljedna putanja pristupa
+- Lako otkrivanje aktivnog metamodula
+- Pojednostavljuje konfiguraciju
 
-### Real-World Example: meta-overlayfs
+### Primjer iz prakse: meta-overlayfs
 
-The `meta-overlayfs` metamodule is the official reference implementation. It
-demonstrates best practices for metamodule development.
+Metamodul `meta-overlayfs` službena je referentna implementacija. Pokazuje
+najbolje prakse za razvoj metamodula.
 
-#### Architecture
+#### Arhitektura
 
-`meta-overlayfs` uses a **dual-directory architecture**:
+`meta-overlayfs` koristi **arhitekturu s dvije mape**:
 
-1. **Metadata directory**: `/data/adb/modules/`
-   - Contains `module.prop`, `disable`, `skip_mount` markers
-   - Fast to scan during boot
-   - Small storage footprint
+1. **Mapa metapodataka**: `/data/adb/modules/`
+   - Sadrži `module.prop`, oznake `disable` i `skip_mount`
+   - Brzo se skenira tijekom podizanja
+   - Mali zauzeti prostor
 
-2. **Content directory**: `/data/adb/metamodule/mnt/`
-   - Contains actual module files (system, vendor, product, etc.)
-   - Stored in an ext4 image (`modules.img`)
-   - Space-optimized with ext4 features
+2. **Mapa sadržaja**: `/data/adb/metamodule/mnt/`
+   - Sadrži stvarne datoteke modula (system, vendor, product itd.)
+   - Pohranjena u ext4 slici (`modules.img`)
+   - Optimizirano za prostor značajkama ext4
 
-#### metamount.sh Implementation
+#### Implementacija metamount.sh
 
-Here's how `meta-overlayfs` implements the mount handler:
+Evo kako `meta-overlayfs` implementira rukovatelja montiranja:
 
 ```sh
 #!/system/bin/sh
@@ -453,79 +464,83 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 "$MODDIR/meta-overlayfs"
 ```
 
-#### Key Features
+#### Ključne značajke
 
-**Overlayfs mounting:**
+**Montiranje putem OverlayFS-a:**
 
-- Uses kernel overlayfs for true systemless modifications
-- Supports multiple partitions (system, vendor, product, system_ext, odm, oem)
-- Read-write layer support via `/data/adb/modules/.rw/`
+- Koristi overlayfs jezgre za istinske izmjene bez diranja sustava
+- Podržava više particija (system, vendor, product, system_ext, odm, oem)
+- Podrška za sloj čitanja i pisanja putem `/data/adb/modules/.rw/`
 
-**Source identification:**
+**Prepoznavanje izvora:**
 
 ```rust
 // From meta-overlayfs/src/mount.rs
 fsconfig_set_string(fs, "source", "KSU")?;  // REQUIRED!
 ```
 
-This sets `dev=KSU` for all overlay mounts, enabling proper identification.
+Time se postavlja `dev=KSU` za sva overlay montiranja, što omogućuje ispravno
+prepoznavanje.
 
-### Best Practices
+### Najbolje prakse
 
-When developing metamodules:
+Pri razvoju metamodula:
 
-1. **Always set source to "KSU"** for mount operations - kernel umount and
-   zygisksu umount need this to umount correctly
-2. **Handle errors gracefully** - boot processes are time-sensitive
-3. **Respect standard flags** - support `skip_mount` and `disable`
-4. **Log operations** - use `echo` or logging for debugging
-5. **Test thoroughly** - mounting errors can cause boot loops
-6. **Document behavior** - clearly explain what your metamodule does
-7. **Provide migration paths** - help users switch from other solutions
+1. **Uvijek postavite izvor na „KSU”** za radnje montiranja – demontiranje u
+   jezgri i zygisksu demontiranje trebaju to kako bi ispravno demontirali
+2. **Obrađujte pogreške na uredan način** – procesi podizanja osjetljivi su na
+   vrijeme
+3. **Poštujte standardne zastavice** – podržite `skip_mount` i `disable`
+4. **Bilježite radnje** – koristite `echo` ili zapisivanje u datoteku za
+   otklanjanje poteškoća
+5. **Temeljito testirajte** – pogreške montiranja mogu uzrokovati bootloop
+6. **Dokumentirajte ponašanje** – jasno objasnite što vaš metamodul radi
+7. **Navedite putove migracije** – pomozite korisnicima pri prelasku s drugih
+   rješenja
 
-### Testing Your Metamodule
+### Testiranje vašeg metamodula
 
-Before releasing:
+Prije objavljivanja:
 
-1. **Test installation** on a clean KernelSU setup
-2. **Verify mounting** with various module types
-3. **Check compatibility** with common modules
-4. **Test uninstallation** and cleanup
-5. **Validate boot performance** (metamount.sh is blocking!)
-6. **Ensure proper error handling** to avoid boot loops
+1. **Testirajte instalaciju** na čistoj KernelSU postavci
+2. **Provjerite montiranje** s raznim vrstama modula
+3. **Provjerite kompatibilnost** s uobičajenim modulima
+4. **Testirajte deinstalaciju** i čišćenje
+5. **Provjerite učinkovitost podizanja** (metamount.sh je blokirajući!)
+6. **Osigurajte ispravno rukovanje pogreškama** kako biste izbjegli bootloop
 
-## Frequently Asked Questions
+## Često postavljana pitanja
 
-### Do I need a metamodule?
+### Trebam li metamodul?
 
-**For users**: Only if you want to use modules that require mounting. If you
-only use modules that run scripts without modifying system files, you don't need
-a metamodule.
+**Za korisnike**: samo ako želite koristiti module koji zahtijevaju montiranje.
+Ako koristite samo module koji izvršavaju skripte bez izmjene datoteka sustava,
+metamodul vam nije potreban.
 
-**For module developers**: No, you develop modules normally. Users need a
-metamodule only if your module requires mounting.
+**Za razvijače modula**: ne, module razvijate na uobičajen način. Korisnici
+trebaju metamodul samo ako vaš modul zahtijeva montiranje.
 
-**For advanced users**: Only if you want to customize mounting behavior or
-create alternative mounting implementations.
+**Za napredne korisnike**: samo ako želite prilagoditi ponašanje montiranja ili
+stvoriti alternativne implementacije montiranja.
 
-### Can I have multiple metamodules?
+### Mogu li imati više metamodula?
 
-No. Only one metamodule can be installed at a time. This prevents conflicts and
-ensures predictable behavior.
+Ne. U svakom trenutku može biti instaliran samo jedan metamodul. Time se
+sprječavaju sukobi i osigurava predvidivo ponašanje.
 
-### What happens if I uninstall my only metamodule?
+### Što se događa ako deinstaliram svoj jedini metamodul?
 
-Modules will no longer be mounted. Your device will boot normally, but module
-modifications won't apply until you install another metamodule.
+Moduli se više neće montirati. Vaš će se uređaj normalno pokrenuti, ali izmjene
+modula neće se primjenjivati dok ne instalirate drugi metamodul.
 
-### Is meta-overlayfs required?
+### Je li meta-overlayfs obavezan?
 
-No. It provides standard overlayfs mounting compatible with most modules. You
-can create your own metamodule if you need different behavior.
+Ne. On pruža standardno overlayfs montiranje kompatibilno s većinom modula.
+Možete stvoriti vlastiti metamodul ako trebate drugačije ponašanje.
 
-## See Also
+## Povezani sadržaj
 
-- [Module Guide](/kernelsu/module) - General module development
-- [Difference with Magisk](/kernelsu/difference-with-magisk) - Comparing
-  KernelSU and Magisk
-- [How to Build](/guide/build) - Building KernelSU from source
+- [Vodič za module](/kernelsu/module) – opći razvoj modula
+- [Razlike u odnosu na Magisk](/kernelsu/difference-with-magisk) – usporedba
+  KernelSU-a i Magiska
+- [Kako izgraditi](/guide/build) – izgradnja KernelSU-a iz izvornog koda

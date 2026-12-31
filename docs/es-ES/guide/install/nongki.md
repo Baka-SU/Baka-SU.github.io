@@ -1,30 +1,32 @@
 ---
-description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
+description: "Descubre por qué los dispositivos no GKI necesitan un kernel específico del dispositivo y dónde encontrar compilaciones de la comunidad o instrucciones para integrar BakaSU tú mismo."
 sidebar:
-  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Dispositivos no GKI", "order": 10, "group": "Introducción", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Dispositivos no GKI
 
-This page covers the BakaSU installation process for Non-GKI devices.
+Esta página cubre el proceso de instalación de BakaSU para dispositivos no GKI.
 
 <!-- warning -->
 
-Non-GKI kernels are highly fragmented and require device-specific integration
-and compilation. Generic images cannot be used directly.
+Los kernels no GKI están muy fragmentados y requieren integración y compilación
+específicas para cada dispositivo. Las imágenes genéricas no se pueden usar
+directamente.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-You generally need to find a bootable kernel before you can continue. This may
-be difficult on devices with incomplete or entirely unavailable source code.
+Por lo general, necesitas encontrar un kernel arrancable antes de continuar.
+Esto puede ser difícil en dispositivos con código fuente incompleto o totalmente
+no disponible.
 
 <!-- /danger -->
 
-See [Building Kernel](/guide/build) and [Manual Hooks](/guide/manual-integrate)
-for the integration workflow.
+Consulta [Compilación del kernel](/guide/build) y [Hooks
+manuales](/guide/manual-integrate) para ver el flujo de integración.
 
-You can also look for kernels built by other developers, such as those listed
-under [Unofficial BakaSU-supported devices and
-projects](/guide/unofficial-devices).
+También puedes buscar kernels compilados por otros desarrolladores, como los
+incluidos en [Dispositivos y proyectos no oficiales compatibles con
+BakaSU](/guide/unofficial-devices).

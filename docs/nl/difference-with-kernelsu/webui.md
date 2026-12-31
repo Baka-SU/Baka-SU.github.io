@@ -1,51 +1,54 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 9 }
-description: Adapt a KernelSU module WebUI to Wear OS with BakaSU's watch detection, display settings, and rotary input APIs.
+sidebar: { group: "Verschil met KernelSU", order: 9 }
+description: Pas een KernelSU-module-WebUI aan voor Wear OS met BakaSU's horlogedetectie, weergave-instellingen en API's voor roterende invoer.
 ---
 
 # WebUI
 
-BakaSU extends [KernelSU's module WebUI](/kernelsu/module-webui/) with four
-JavaScript helpers for Wear OS. You can use the same `webroot/index.html` on a
-phone and a watch. Choose the layout based on **where the WebUI is displayed**,
-not where the module is installed.
+BakaSU breidt [KernelSU's module-WebUI](/kernelsu/module-webui/) uit met vier
+JavaScript-hulpfuncties voor Wear OS. Je kunt dezelfde `webroot/index.html` op
+een telefoon en een horloge gebruiken. Kies de indeling op basis van **waar de
+WebUI wordt weergegeven**, niet waar de module is geïnstalleerd.
 
-## Detect a local watch {#detect-watch}
+## Een lokaal horloge detecteren {#detect-watch}
 
-`isRunningInWearOS()` returns `true` only when the WebUI runs directly on a Wear
-OS watch. It returns `false` on a phone, including when the phone displays a
-watch module remotely. It also returns `false` if the manager lacks this API.
+`isRunningInWearOS()` retourneert alleen `true` wanneer de WebUI rechtstreeks op
+een Wear OS-horloge draait. Op een telefoon retourneert de functie `false`, ook
+wanneer de telefoon een horlogemodule op afstand weergeeft. De functie
+retourneert eveneens `false` als de manager deze API niet heeft.
 
-The helpers on this page come from [BakaSU's JavaScript
-library](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). The [upstream
-`kernelsu` library](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
-does not export them. If you use the upstream library, you can check the
-manager's JavaScript bridge directly:
+De hulpfuncties op deze pagina komen uit [BakaSU's
+JavaScript-bibliotheek](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js).
+De [upstream
+`kernelsu`-bibliotheek](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
+exporteert ze niet. Als je de upstream-bibliotheek gebruikt, kun je rechtstreeks
+de JavaScript-bridge van de manager controleren:
 
 ```javascript
 const onWatch = window.ksu?.isRunningInWearOS?.() === true;
 document.documentElement.classList.toggle('watch', onWatch);
 ```
 
-## Adapt to the display {#environment}
+## Aanpassen aan het scherm {#environment}
 
-`getWearOSEnvironmentInfo()` returns `null` outside a local watch WebUI or if
-the API is unavailable. Otherwise it returns an object with these fields:
+`getWearOSEnvironmentInfo()` retourneert `null` buiten een lokale horloge-WebUI
+of als de API niet beschikbaar is. Anders retourneert de functie een object met
+de volgende velden:
 
-| Field       | Meaning                                                                          |
-| ----------- | -------------------------------------------------------------------------------- |
-| `version`   | Version of the environment data format, currently `1`.                           |
-| `scale`     | Current page scale factor. `1` means native size.                                |
-| `round`     | `true` for a round screen. Keep important controls away from the corners.        |
-| `hourCycle` | The watch's time format: `h12` for a 12-hour clock or `h23` for a 24-hour clock. |
+| Veld        | Betekenis                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `version`   | Versie van het gegevensformaat van de omgeving, momenteel `1`.                              |
+| `scale`     | Huidige paginaschaalfactor. `1` betekent de oorspronkelijke grootte.                        |
+| `round`     | `true` voor een rond scherm. Houd belangrijke bedieningselementen uit de hoeken.            |
+| `hourCycle` | Het tijdsformaat van het horloge: `h12` voor een 12-uursklok of `h23` voor een 24-uursklok. |
 
-Read the initial values when the page opens. When a value changes, the manager
-dispatches `wear-environment-change` on `window` with the updated object in
-`event.detail`.
+Lees de beginwaarden wanneer de pagina wordt geopend. Wanneer een waarde
+verandert, verzendt de manager `wear-environment-change` op `window` met het
+bijgewerkte object in `event.detail`.
 
-The example below uses the bridge directly. Unlike the helper,
-`wearWebUi.getWearOSEnvironmentInfo()` returns a JSON string. Parse it once; the
-event already contains an object.
+Het onderstaande voorbeeld gebruikt de bridge rechtstreeks. Anders dan de
+hulpfunctie retourneert `wearWebUi.getWearOSEnvironmentInfo()` een
+JSON-tekenreeks. Parseer die één keer; de gebeurtenis bevat al een object.
 
 ```javascript
 function updateLayout(info) {
@@ -67,23 +70,25 @@ if (snapshot) {
 }
 ```
 
-## Control page scaling {#scaling}
+## Paginaschaling regelen {#scaling}
 
-BakaSU enables page scaling by default on watches. If your layout already fits
-the watch at native size, call `setScaleForWebViewEnable(false)`. This sets the
-scale to `1` and hides the page size control without changing text zoom. Pass
-`true` or omit the argument **when using the helper** to restore scaling.
+BakaSU schakelt paginaschaling standaard in op horloges. Als je indeling al op
+de oorspronkelijke grootte op het horloge past, roep dan
+`setScaleForWebViewEnable(false)` aan. Dit stelt de schaal in op `1` en verbergt
+de paginagrootteregeling zonder de tekstzoom te wijzigen. Geef `true` door of
+laat het argument weg **wanneer je de hulpfunctie gebruikt** om de schaling te
+herstellen.
 
 ```javascript
 // The native bridge requires an explicit boolean.
 window.wearWebUi?.setScaleForWebViewEnable?.(false);
 ```
 
-## Reset rotary input {#rotary}
+## Roterende invoer resetten {#rotary}
 
-After closing a scrollable panel, call `resetRotaryTarget()` to direct the next
-crown or bezel scroll to the center of the viewport. This resets the input
-target, not the page's scroll position.
+Roep na het sluiten van een scrollbaar paneel `resetRotaryTarget()` aan om het
+volgende scrollen met de kroon of rand naar het midden van de viewport te
+sturen. Dit reset het invoerdoel, niet de scrollpositie van de pagina.
 
 ```javascript
 document.querySelector('dialog')?.addEventListener('close', () => {
@@ -91,5 +96,5 @@ document.querySelector('dialog')?.addEventListener('close', () => {
 });
 ```
 
-Both control helpers do nothing on phones, in remote companion views, or when
-the manager lacks the corresponding API.
+Beide bedieningshulpfuncties doen niets op telefoons, in weergaven van externe
+compagnons of wanneer de manager de bijbehorende API niet heeft.

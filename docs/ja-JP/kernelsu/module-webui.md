@@ -1,20 +1,20 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Build a web interface for a KernelSU module with HTML, CSS, and JavaScript, using the webroot directory and the JavaScript API exposed by the manager.
+description: webroot ディレクトリとマネージャーが公開する JavaScript API を使って、HTML、CSS、JavaScript で KernelSU モジュールの Web インターフェースを構築します。
 ---
 
-# Module WebUI
+# モジュール WebUI
 
-KernelSU のモジュールは、ブートスクリプトの実行やシステムファイルの修正に加えて、UI インターフェースの表示やユーザーとの対話もサポートしています。
+KernelSU モジュールは、起動スクリプトの実行やシステムファイルの変更に加えて、ユーザーインターフェースを表示し、ユーザーと直接やり取りできます。
 
-モジュールは、任意の Web 技術を通じて HTML + CSS + JavaScript のページを作成することができます。KernelSU のマネージャーは
-WebView を通じてこれらのページを表示します。また、シェルコマンドの実行など、システムと対話するためのいくつかのAPIを提供しています。
+モジュールは任意の Web 技術で HTML + CSS + JavaScript ページを定義できます。KernelSU のマネージャーは WebView
+を通じてこれらのページを表示し、シェルコマンドの実行などシステムとやり取りするための API を公開します。
 
 ## `webroot` ディレクトリ
 
-Web リソースファイルは、モジュールのルートディレクトリの `webroot` サブディレクトリに置かれるべきであり、`index.html`
-という名前のファイルが必ず存在しなければなりません。これがモジュールページのエントリです。Web
-インターフェイスを含む最もシンプルなモジュール構造は以下の通りです：
+Web リソースファイルはモジュールのルートディレクトリにある `webroot`
+サブディレクトリに配置する必要があり、そこにモジュールページのエントリーポイントとなる `index.html` という名前のファイルが **必須**
+です。Web インターフェースを含む最も単純なモジュール構造は次のとおりです:
 
 ```txt
 ❯ tree .
@@ -26,23 +26,22 @@ Web リソースファイルは、モジュールのルートディレクトリ�
 
 <!-- warning -->
 
-モジュールをインストールするとき、KernelSU はこのディレクトリのパーミッションと SELinux
-コンテキストを自動的に設定します。何をしているかわからないのであれば、自分でこのディレクトリのパーミッションを設定しないでください！
+モジュールをインストールすると、KernelSU はこのディレクトリの権限と SELinux
+コンテキストを自動的に設定します。何をしているか分からない場合は、このディレクトリの権限を自分で設定しないでください!
 
 <!-- /warning -->
 
-ページに css や JavaScript が含まれている場合は、このディレクトリに配置する必要があります。
+ページに CSS や JavaScript が含まれる場合は、それらもこのディレクトリに配置する必要があります。
 
 ## JavaScript API
 
-単なる表示ページであれば、通常の Web ページとの違いはありません。より重要なのは、KernelSU がモジュールの固有機能を実装させるための一連のシステム
-API を提供することです。
+単に表示するだけのページであれば、通常の Web ページと同じように機能します。ただし、最も重要なのは KernelSU が一連のシステム API
+を提供しており、モジュール固有の機能を実装できることです。
 
-KernelSU は JavaScript ライブラリを提供し、[npm
-で公開しています](https://www.npmjs.com/package/kernelsu)。これを Web ページの JavaScript
-コードで使用することができます。
+KernelSU は JavaScript ライブラリを提供しており、[npm](https://www.npmjs.com/package/kernelsu)
+で公開されているので、Web ページの JavaScript コード内で使用できます。
 
-たとえば、特定の設定を取得したり、プロパティを変更するために、シェルコマンドを実行することができます：
+たとえば、シェルコマンドを実行して特定の設定を取得したり、プロパティを変更したりできます:
 
 ```javascript
 import { exec } from 'kernelsu';
@@ -50,14 +49,16 @@ import { exec } from 'kernelsu';
 const { errno, stdout } = exec("getprop ro.product.model");
 ```
 
-別の例として、Webページをフルスクリーンで表示したり、トーストを表示することができます。
+ページを全画面表示したり、トーストを表示したりすることもできます。
 
 [API ドキュメント](https://www.npmjs.com/package/kernelsu)
 
-既存のAPIがご自身のニーズを満たしていない、または使い勝手が不便である場合、[こちら](https://github.com/tiann/KernelSU/issues)でご提案いただければ幸いです！
+既存の API
+がニーズを満たさない場合や使いにくい場合は、[こちら](https://github.com/tiann/KernelSU/issues)から提案をお寄せください!
 
 ## いくつかのヒント
 
-1. `localStorage` を通常通りに使用してデータを保存することができますが、Manager
-   アプリをアンインストールした後には失われます。永続的に保存する必要がある場合は、自分でいくつかのディレクトリにデータを書き込むことができます。
-2. シンプルなページには、[parceljs](https://parceljs.org/)を使用することをお勧めします。設定が不要で非常に便利です。しかし、フロントエンドの達人である場合や、自分の好みがある場合は、気に入ったものを選んでください！
+1. `localStorage`
+   は通常どおりデータの保存に使用できますが、マネージャーアプリをアンインストールするとデータが失われることに注意してください。永続的な保存が必要な場合は、特定のディレクトリに手動でデータを保存する必要があります。
+2. シンプルなページには、[parceljs](https://parceljs.org/)
+   を使ったパッケージングをおすすめします。初期設定が不要で、非常に簡単に使えます。ただし、フロントエンドの専門家であったり、独自の好みがあったりする場合は、お好みのツールを自由に使ってください!

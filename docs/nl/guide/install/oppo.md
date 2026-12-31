@@ -1,32 +1,32 @@
 ---
-description: "Compare LKM installation with custom kernel builds for OPPO devices and learn why OPPO's F2FS changes rule out generic GKI images."
+description: "Vergelijk LKM-installatie met aangepaste kernelbuilds voor OPPO-apparaten en lees waarom OPPO's F2FS-wijzigingen algemene GKI-images uitsluiten."
 sidebar:
-  { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
+  { "label": "OPPO-apparaten", "order": 20, "group": "Aan de slag", "parent": "/guide/install" }
 ---
 
-# OPPO Devices
+# OPPO-apparaten
 
-This page covers the BakaSU installation process for OPPO devices.
+Deze pagina behandelt het BakaSU-installatieproces voor OPPO-apparaten.
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your current system
-version before flashing.
+Maak een back-up van belangrijke gegevens en bereid de fabrieksimages voor die
+overeenkomen met je huidige systeemversie voordat je flasht.
 
 <!-- /warning -->
 
-## LKM Installation
+## LKM-installatie
 
-LKM installation is identical to that on a standard GKI device. See [LKM
-installation for generic GKI devices](/guide/install/gki/#lkm).
+De LKM-installatie is identiek aan die op een standaard GKI-apparaat. Zie
+[LKM-installatie voor algemene GKI-apparaten](/guide/install/gki/#lkm).
 
-## GKI Installation
+## GKI-installatie
 
-Due to OPPO's modifications to `f2fs`, generic GKI images cannot be used. You
-need to compile a kernel yourself from OPPO's open-source code. See the [GKI
-device kernel build guide](/guide/install/gki/#built-in).
+Door OPPO's aanpassingen aan `f2fs` kunnen algemene GKI-images niet worden
+gebruikt. Je moet zelf een kernel compileren uit OPPO's opensourcecode. Zie de
+[kernelbuildhandleiding voor GKI-apparaten](/guide/install/gki/#built-in).
 
-The following projects also use `GitHub Actions` to quickly build kernel images
-with `BakaSU`.
+De volgende projecten gebruiken eveneens `GitHub Actions` om snel kernelimages
+met `BakaSU` te bouwen.
 
 <!-- devices: oppo_kernel_action_build.json -->

@@ -1,28 +1,31 @@
 ---
-description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
+description: "Saznajte zašto su Non-GKI uređajima potrebne jezgre prilagođene uređaju i gdje pronaći izdanja zajednice ili upute za samostalnu integraciju BakaSU-a."
 sidebar:
-  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Non-GKI uređaji", "order": 10, "group": "Početak rada", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Non-GKI uređaji
 
-This page covers the BakaSU installation process for Non-GKI devices.
+Ova stranica objašnjava postupak instalacije BakaSU-a na Non-GKI uređajima.
 
 <!-- warning -->
 
-Non-GKI kernels
+Non-GKI jezgre vrlo su raznolike i zahtijevaju integraciju i prevođenje
+(kompilaciju) prilagođeno pojedinom uređaju. Generičke slike ne mogu se
+koristiti izravno.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-are highly fragmented and require device-specific integration and compilation.
-Generic images cannot be used directly.
+Obično prvo morate pronaći jezgru koja se može pokrenuti. To može biti teško na
+uređajima s nepotpunim ili potpuno nedostupnim izvornim kodom.
 
 <!-- /danger -->
 
-You generally need to find a bootable kernel before you can continue. This may
-be difficult on devices with incomplete or entirely unavailable source code.
+Pogledajte [Izgradnja jezgre](/guide/build) i [Ručne
+kuke](/guide/manual-integrate) za tijek integracije.
 
-See [Building Kernel](/guide/unofficial-devices) and [Manual Hooks]{2} for the
-integration workflow.
+Također možete potražiti jezgre koje su izgradili drugi razvijači, poput onih
+navedenih pod [Neslužbeno podržani uređaji i projekti za
+BakaSU](/guide/unofficial-devices).

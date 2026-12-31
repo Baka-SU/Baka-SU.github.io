@@ -2,7 +2,7 @@
 description: Metamodule ऐसे प्लग करने योग्य KernelSU मॉड्यूल हैं जो तय करते हैं कि सामान्य मॉड्यूल कैसे माउंट और इंस्टॉल होंगे। जानें कि meta-overlayfs जैसा कोई metamodule कैसे इस्तेमाल करें, या अपना खुद का कैसे बनाएँ।
 ---
 
-# Metamodule
+# मेटामॉड्यूल
 
 Metamodule KernelSU का एक क्रांतिकारी फ़ीचर है, जो मॉड्यूल सिस्टम की अहम
 क्षमताओं को कोर से निकालकर प्लग करने योग्य मॉड्यूल में ले जाता है। आर्किटेक्चर
@@ -395,9 +395,9 @@ boot-completed स्टेज:
 - `.d` डायरेक्टरी में मौजूद साझा स्क्रिप्ट metamodule की स्क्रिप्ट से पहले चलती
   हैं
 - `post-mount` स्टेज माउंटिंग पूरी होने के बाद चलती है
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- [सॉफ़्ट रीबूट](/kernelsu/module#soft-reboot) के दौरान, `emulated-soft-reboot`
+  चरण यूज़रस्पेस सेवाओं के रुकने से पहले और `post-fs-data` तथा `metamount.sh` के
+  फिर से चलने से पहले निष्पादित होता है
 
 ### Symlink मैकेनिज़्म
 

@@ -1,42 +1,43 @@
 ---
+description: "BakaSU Manager या ऑनलाइन पैचर से सही boot इमेज को पैच करके GKI डिवाइस पर BakaSU इंस्टॉल करें, फिर उसे संबंधित पार्टीशन में फ़्लैश करें।"
 sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+  { "label": "सामान्य GKI डिवाइस", "order": 0, "group": "शुरुआत करें", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# सामान्य GKI डिवाइस
 
-This page covers the BakaSU installation process for generic GKI devices.
+यह पेज सामान्य GKI डिवाइस के लिए BakaSU इंस्टॉलेशन प्रक्रिया को कवर करता है।
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+शुरू करने से पहले, डिवाइस कर्नेल संस्करण और KMI की पहचान करें, फिर [सामान्य
+इंस्टॉलेशन गाइड](/guide/install) पढ़ें।
 
-## LKM Installation {#lkm}
+## LKM इंस्टॉलेशन {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+BakaSU Manager इंस्टॉल करने के बाद, इंस्टॉलेशन स्क्रीन खोलने के लिए
+`Not Installed` पर टैप करें, फिर **LKM पैचिंग/इंस्टॉलेशन** चुनें।
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+इंस्टॉल किए गए फ़र्मवेयर से मेल खाने वाली `boot`, `init_boot`, या `vendor_boot`
+इमेज चुनें। Manager सिस्टम KMI से LKM फ़ाइल चुनता है, इमेज को पैच करता है और
+डाउनलोड डायरेक्टरी में `KernelSU_patched_*.img` लिखता है।
 
 <!-- info title -->
 
-Tips
+सुझाव
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+जिन डिवाइसों में `vendor_boot` पैचिंग की आवश्यकता होती है वे काफ़ी दुर्लभ हैं,
+इसलिए सामान्यतः केवल `init_boot` फ़ाइल को पैच करना होता है।
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+पैच की गई इमेज को उसके संबंधित पार्टीशन में फ़्लैश करें, रीबूट करें, और
+इंस्टॉलेशन स्थिति की पुष्टि के लिए Manager को फिर से खोलें।
 
 <!-- info title -->
 
-Tip
+सुझाव
 
-We also provide an online tool for patching `init_boot`, `boot`, or
-`vendor_boot`.
+हम `init_boot`, `boot`, या `vendor_boot` को पैच करने के लिए एक ऑनलाइन टूल भी
+प्रदान करते हैं।
 
 <!-- /info -->
 
@@ -44,13 +45,13 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+इमेज और लक्ष्य पार्टीशन मेल खाने चाहिए। फ़्लैश करने से पहले महत्वपूर्ण डेटा का
+बैकअप लें और स्टॉक इमेज तथा रिकवरी टूल तैयार रखें।
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## GKI इंस्टॉलेशन {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+विवरण के लिए [Google
+दस्तावेज़](https://source.android.com/docs/setup/build/building-kernels) और
+[BakaSU बिल्ड गाइड](/guide/build/#introduction) देखें।

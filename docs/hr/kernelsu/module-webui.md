@@ -1,23 +1,22 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Build a web interface for a KernelSU module with HTML, CSS, and JavaScript, using the webroot directory and the JavaScript API exposed by the manager.
+description: Izradite web sučelje za KernelSU modul pomoću HTML-a, CSS-a i JavaScripta, koristeći mapu webroot i JavaScript API koji nudi upravitelj.
 ---
 
-# Module WebUI
+# WebUI modula
 
-In addition to executing boot scripts and modifying system files, KernelSU
-modules can display user interfaces and interact directly with users.
+Osim izvršavanja početnih skripti i izmjene datoteka sustava, KernelSU moduli
+mogu prikazivati korisnička sučelja i izravno komunicirati s korisnicima.
 
-Modules can define HTML + CSS + JavaScript pages with any web technology.
-KernelSU's manager displays these pages via WebView and exposes APIs for
-interacting with the system, such as executing shell commands.
+Moduli mogu definirati HTML + CSS + JavaScript stranice koristeći bilo koju web
+tehnologiju. KernelSU upravitelj prikazuje te stranice putem WebViewa i nudi
+API-je za interakciju sa sustavom, poput izvršavanja shell naredbi.
 
-## `webroot` directory
+## Mapa `webroot`
 
-Web resource files should be placed in the `webroot` subdirectory of the module
-root directory, and there **MUST** be a file named `index.html`, which is the
-module page entry. The simplest module structure containing a web interface is
-as follows:
+Datoteke web resursa trebaju se nalaziti u podmapu `webroot` korijenske mape
+modula, a **MORA** postojati datoteka nazvana `index.html` koja je ulazna
+stranica modula. Najjednostavnija struktura modula s web sučeljem izgleda ovako:
 
 ```txt
 ❯ tree .
@@ -29,27 +28,27 @@ as follows:
 
 <!-- warning -->
 
-When installing the module, KernelSU will automatically set the permissions and
-SELinux context for this directory. If you don't know what you're doing, do not
-set the permissions for this directory yourself!
+Prilikom instalacije modula KernelSU će automatski postaviti dozvole i SELinux
+kontekst za tu mapu. Ako ne znate što radite, nemojte sami postavljati dozvole
+za tu mapu!
 
 <!-- /warning -->
 
-If your page contains CSS and JavaScript, you need to place it in this directory
-as well.
+Ako vaša stranica sadrži CSS i JavaScript, morate ih također smjestiti u tu
+mapu.
 
 ## JavaScript API
 
-If it's just a display page, it will function like a regular web page. However,
-the most important thing is that KernelSU provides a series of system APIs,
-allowing the implementation of module-specific functions.
+Ako je to samo stranica za prikaz, radit će kao obična web stranica. Međutim,
+najvažnije je da KernelSU nudi niz API-ja sustava koji omogućuju implementaciju
+funkcija specifičnih za modul.
 
-KernelSU provides a JavaScript library, which is published on
-[npm](https://www.npmjs.com/package/kernelsu) and can be used in the JavaScript
-code of your web pages.
+KernelSU nudi JavaScript biblioteku koja je objavljena na
+[npm](https://www.npmjs.com/package/kernelsu) i može se koristiti u JavaScript
+kodu vaših web stranica.
 
-For example, you can execute a shell command to obtain a specific configuration
-or modify a property:
+Na primjer, možete izvršiti shell naredbu za dohvaćanje određene konfiguracije
+ili promjenu svojstva:
 
 ```javascript
 import { exec } from 'kernelsu';
@@ -57,20 +56,23 @@ import { exec } from 'kernelsu';
 const { errno, stdout } = exec("getprop ro.product.model");
 ```
 
-You can also make the page full screen or display a toast.
+Također možete prikazati stranicu preko cijelog zaslona ili prikazati toast
+poruku.
 
-[API documentation](https://www.npmjs.com/package/kernelsu)
+[Dokumentacija API-ja](https://www.npmjs.com/package/kernelsu)
 
-If you find that the existing API doesn't meet your needs or is inconvenient to
-use, you're welcome to give us suggestions
-[here](https://github.com/tiann/KernelSU/issues)!
+Ako smatrate da postojeći API ne zadovoljava vaše potrebe ili ga je nezgodno
+koristiti, rado nam pošaljite prijedloge
+[ovdje](https://github.com/tiann/KernelSU/issues)!
 
-## Some tips
+## Nekoliko savjeta
 
-1. You can use `localStorage` as usual to store some data, but keep in mind that
-   it will be lost if the manager app is uninstalled. If you need persistent
-   storage, you will need to manually save the data in a specific directory.
-2. For simple pages, we recommend using [parceljs](https://parceljs.org/) for
-   packaging. It requires no initial configuration and is extremely easy to use.
-   However, if you're a front-end expert or have your own preferences, feel free
-   to use the tool of your choice!
+1. Možete kao i obično koristiti `localStorage` za pohranu podataka, ali imajte
+   na umu da će podaci biti izgubljeni ako se aplikacija upravitelja
+   deinstalira. Ako trebate trajnu pohranu, podatke ćete morati ručno spremati u
+   određenu mapu.
+2. Za jednostavne stranice preporučujemo korištenje
+   [parceljs](https://parceljs.org/) za pakiranje. Ne zahtijeva početno
+   podešavanje i iznimno je jednostavan za korištenje. Međutim, ako ste
+   stručnjak za front-end ili imate vlastite sklonosti, slobodno koristite alat
+   po vlastitom izboru!

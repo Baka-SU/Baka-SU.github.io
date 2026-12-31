@@ -1,23 +1,23 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Build a web interface for a KernelSU module with HTML, CSS, and JavaScript, using the webroot directory and the JavaScript API exposed by the manager.
+description: Crea un'interfaccia web per un modulo KernelSU con HTML, CSS e JavaScript, usando la directory webroot e l'API JavaScript esposta dal manager.
 ---
 
-# Module WebUI
+# WebUI del modulo
 
-In addition to executing boot scripts and modifying system files, KernelSU
-modules can display user interfaces and interact directly with users.
+Oltre a eseguire script di avvio e modificare file di sistema, i moduli KernelSU
+possono mostrare interfacce utente e interagire direttamente con gli utenti.
 
-Modules can define HTML + CSS + JavaScript pages with any web technology.
-KernelSU's manager displays these pages via WebView and exposes APIs for
-interacting with the system, such as executing shell commands.
+I moduli possono definire pagine HTML + CSS + JavaScript con qualsiasi
+tecnologia web. Il manager di KernelSU visualizza queste pagine tramite WebView
+ed espone API per interagire con il sistema, come l'esecuzione di comandi shell.
 
-## `webroot` directory
+## Directory `webroot`
 
-Web resource files should be placed in the `webroot` subdirectory of the module
-root directory, and there **MUST** be a file named `index.html`, which is the
-module page entry. The simplest module structure containing a web interface is
-as follows:
+I file di risorse web devono essere inseriti nella sottodirectory `webroot`
+della directory radice del modulo e **DEVE** essere presente un file chiamato
+`index.html`, che è la pagina di ingresso del modulo. La struttura più semplice
+di un modulo con interfaccia web è la seguente:
 
 ```txt
 ❯ tree .
@@ -29,27 +29,28 @@ as follows:
 
 <!-- warning -->
 
-When installing the module, KernelSU will automatically set the permissions and
-SELinux context for this directory. If you don't know what you're doing, do not
-set the permissions for this directory yourself!
+Durante l'installazione del modulo, KernelSU imposterà automaticamente i
+permessi e il contesto SELinux per questa directory. Se non sai cosa stai
+facendo, non impostare tu stesso i permessi di questa directory!
 
 <!-- /warning -->
 
-If your page contains CSS and JavaScript, you need to place it in this directory
-as well.
+Se la tua pagina contiene CSS e JavaScript, devi inserirli anche in questa
+directory.
 
-## JavaScript API
+## API JavaScript
 
-If it's just a display page, it will function like a regular web page. However,
-the most important thing is that KernelSU provides a series of system APIs,
-allowing the implementation of module-specific functions.
+Se si tratta solo di una pagina di visualizzazione, funzionerà come una normale
+pagina web. Tuttavia, la cosa più importante è che KernelSU fornisce una serie
+di API di sistema che consentono di implementare funzionalità specifiche del
+modulo.
 
-KernelSU provides a JavaScript library, which is published on
-[npm](https://www.npmjs.com/package/kernelsu) and can be used in the JavaScript
-code of your web pages.
+KernelSU fornisce una libreria JavaScript, pubblicata su
+[npm](https://www.npmjs.com/package/kernelsu) e utilizzabile nel codice
+JavaScript delle tue pagine web.
 
-For example, you can execute a shell command to obtain a specific configuration
-or modify a property:
+Ad esempio, puoi eseguire un comando shell per ottenere una configurazione
+specifica o modificare una proprietà:
 
 ```javascript
 import { exec } from 'kernelsu';
@@ -57,20 +58,21 @@ import { exec } from 'kernelsu';
 const { errno, stdout } = exec("getprop ro.product.model");
 ```
 
-You can also make the page full screen or display a toast.
+Puoi anche rendere la pagina a schermo intero o visualizzare un toast.
 
-[API documentation](https://www.npmjs.com/package/kernelsu)
+[Documentazione API](https://www.npmjs.com/package/kernelsu)
 
-If you find that the existing API doesn't meet your needs or is inconvenient to
-use, you're welcome to give us suggestions
-[here](https://github.com/tiann/KernelSU/issues)!
+Se ritieni che l'API esistente non soddisfi le tue esigenze o non sia comoda da
+usare, puoi darci i tuoi suggerimenti
+[qui](https://github.com/tiann/KernelSU/issues)!
 
-## Some tips
+## Alcuni suggerimenti
 
-1. You can use `localStorage` as usual to store some data, but keep in mind that
-   it will be lost if the manager app is uninstalled. If you need persistent
-   storage, you will need to manually save the data in a specific directory.
-2. For simple pages, we recommend using [parceljs](https://parceljs.org/) for
-   packaging. It requires no initial configuration and is extremely easy to use.
-   However, if you're a front-end expert or have your own preferences, feel free
-   to use the tool of your choice!
+1. Puoi usare `localStorage` come al solito per memorizzare alcuni dati, ma
+   tieni presente che andranno persi se l'app manager viene disinstallata. Se
+   hai bisogno di un'archiviazione persistente, dovrai salvare manualmente i
+   dati in una directory specifica.
+2. Per le pagine semplici consigliamo di usare [parceljs](https://parceljs.org/)
+   per il packaging. Non richiede configurazione iniziale ed è estremamente
+   facile da usare. Tuttavia, se sei un esperto di front-end o hai le tue
+   preferenze, sentiti libero di usare lo strumento che preferisci!

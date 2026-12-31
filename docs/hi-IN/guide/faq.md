@@ -1,34 +1,34 @@
 ---
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+description: "MODULE_DEVICE_TABLE बिल्ड त्रुटियों और असंगत कर्नेल तथा मैनेजर संस्करणों के कारण काम करना बंद कर देने वाले BakaSU मॉड्यूल का समस्या-निवारण करें।"
+sidebar: { "label": "FAQ", "order": 30, "group": "शुरुआत करें" }
 ---
 
 # FAQ
 
-## Compilation error when invoking the `MODULE_DEVICE_TABLE` macro {#MODULE-DEVICE-TABLE}
+## `MODULE_DEVICE_TABLE` मैक्रो का उपयोग करते समय कंपाइलेशन त्रुटि {#MODULE-DEVICE-TABLE}
 
-The error occurs because the `input handler` **in the kernel source code** is
-corrupted, which prevents the parameter type verification and syntax parsing
-from executing normally during macro invocation.
+यह त्रुटि इसलिए होती है क्योंकि **कर्नेल स्रोत कोड में** `input handler` दूषित
+है, जिसके कारण मैक्रो का उपयोग करते समय पैरामीटर प्रकार सत्यापन और सिंटैक्स
+पार्सिंग सामान्य रूप से निष्पादित नहीं हो पाते।
 
-Please add the corresponding calls to the kernel source code according to [the
-document](manual-integrate.md#input-hooks)
+कृपया [दस्तावेज़](manual-integrate.md#input-hooks) के अनुसार कर्नेल स्रोत कोड
+में संबंधित कॉल जोड़ें
 
-## Module not working {#MODULE-NOT-WORKING}
+## मॉड्यूल काम नहीं कर रहा {#MODULE-NOT-WORKING}
 
 <!-- info title -->
 
-Notes
+नोट्स
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+इस भाग का उत्तर केवल उन मॉड्यूल के लिए दिया गया है जिनके लिए sepolicy में बदलाव
+आवश्यक होते हैं। LSPosed/ZygiskNext जैसे मॉड्यूल में यह समस्या आएगी।
 
 <!-- /info -->
 
-Since the BakaSU commit
-[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
-refactoring of the sepolicy part following the upstream KernelSU, modules may
-not work **if either the kernel or the manager is below version 34634 or from a
-version prior to this commit**.
+BakaSU कमिट [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) के बाद
+से, अपस्ट्रीम KernelSU के अनुसार sepolicy भाग के पुनर्गठन के कारण, मॉड्यूल काम
+नहीं कर सकते **यदि कर्नेल या मैनेजर में से कोई भी संस्करण 34634 से नीचे है या इस
+कमिट से पहले के किसी संस्करण का है**।
 
-Please <mark>upgrade **both** the kernel and the manager to version 34634 or
-later</mark> to resolve the issue.
+इस समस्या को हल करने के लिए कृपया <mark>**कर्नेल और मैनेजर दोनों** को संस्करण
+34634 या उससे नए संस्करण पर अपग्रेड करें</mark>।

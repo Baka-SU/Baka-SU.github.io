@@ -1,23 +1,23 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "Знайдіть обов'язкові та необов'язкові хуки для інтеграції BakaSU в ядро Linux, а також приклади патчів для кожного вихідного файлу."
+sidebar: { "label": "Ручні хуки", "order": 0, "group": "Початок роботи", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# Довідник із ручної інтеграції {#hooks}
 
-## Manual hooks
+## Ручні хуки
 
 <!-- danger title -->
 
-Notice：
+Примітка:
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+BakaSU перевірятиме кожен хук, наведений тут, і якщо якогось бракуватиме, це
+**призведе до помилки компіляції**.
 
 <!-- /danger -->
 
-### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
+### Хук stat <Badge type="danger" text="Required"/> {#stat-hook}
 
 <!-- code-group -->
 
@@ -90,16 +90,16 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+У цій частині потрібно знайти `newfstatat` і `newfstat` у `fs/stat.c` та
+підчепити їх хуками. Для 32-бітного su також потрібно підчепити `fstatat64` і
+`fstat64` для значення, що повертається.
 
-### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
+### Хук execve <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+Місце хука для execve відрізняється залежно від версії ядра. Виберіть патч, що
+відповідає функції та структурі вихідного коду, які фактично присутні у
+`fs/exec.c`. Усі три функції використовують однаковий шаблон хука: викличте
+pre-hook перед початком exec і відповідний post-hook перед поверненням.
 
 <!-- code-group -->
 
@@ -356,27 +356,27 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common` (≤ 3.13): приймає `const char *filename`; використовуйте
+  `ksu_handle_execve_common` і `ksu_handle_post_execve_common`.
+- `__do_execve_file` (4.18 – 5.8): функція, яка виконує exec у цьому діапазоні.
+  `do_execveat_common` — лише тонка обгортка, що її викликає, тому не
+  підчіплюйте обидві.
+- `do_execveat_common` (5.9 – 6.19): використовує `bprm_execve()` і
+  `alloc_bprm()`; застосуйте відповідний патч.
+- `do_execveat_common` (7.0+): використовує очищення `CLASS(bprm, bprm)`. Патч
+  перетворює решту операторів `return` на `goto out_ret`, щоб post-hook
+  виконувався на кожному шляху повернення.
+- Перехідні версії: у 3.14 – 3.18 `do_execve_common` приймає
+  `struct filename *`, а в 3.19 – 4.17 `do_execveat_common` усе ще є
+  безпосередньою реалізацією. Обидві структурно близькі до `__do_execve_file`
+  (без параметра `file`); використовуйте `ksu_handle_execveat` і
+  `ksu_handle_post_execveat` та адаптуйте патч для `__do_execve_file` до
+  сигнатури функції.
 
-### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
+### Хук faccessat <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Для цього хука різні версії ядра не узгоджені між собою, тому тут він описаний
+окремо
 
 <!-- code-group -->
 
@@ -432,12 +432,12 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+У цій частині потрібно знайти `faccessat` у `fs/open.c` і підчепити його хуком.
 
-### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
+### Хук sys_reboot <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Для цього хука різні версії ядра не узгоджені між собою, тому тут він описаний
+окремо
 
 <!-- code-group -->
 
@@ -499,19 +499,18 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+У цій частині потрібно знайти SYSCALL `reboot` у `kernel/reboot.c` і підчепити
+його хуком. Зверніть увагу, що для ядер 3.11- потрібно натомість підчепити
+`reboot` у `kernel/sys.c`.
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### Хук input <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+Цей ручний хук зазвичай не потрібен
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+Для ядер, де обробник вводу не пошкоджено, цей хук можна застосувати автоматично
+через обробник вводу, якщо ввімкнено `CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK`.
 
 <!-- /warning -->
 
@@ -547,17 +546,17 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+У цій частині потрібно знайти `input_event` у `drivers/input/input.c` і
+підчепити його хуком.
 
-### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
+### Хук setuid <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+Більшість версій не потребують цього ручного хука.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+Для ядра 6.8 (не включаючи 6.8) і нижче цей хук можна застосувати автоматично
+через LSM, якщо ввімкнено `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK`.
 
 <!-- /warning -->
 
@@ -622,17 +621,18 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+У цій частині потрібно знайти `__sys_setresuid` у `kernel/sys.c` і підчепити
+його хуком. Зверніть увагу, що для ядер 4.17- потрібно натомість підчепити
+`setresuid`.
 
-### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
+### Хук sys_read <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+Більшість версій не потребують цього ручного хука.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+Для ядра 6.8 (не включаючи 6.8) і нижче цей хук можна застосувати автоматично
+через LSM, якщо ввімкнено `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK`.
 
 <!-- /warning -->
 
@@ -690,26 +690,28 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+У цій частині потрібно знайти `read` у `fs/read_write.c` і підчепити його хуком.
+Зверніть увагу, що для ядер 4.19- достатньо підчепити `read`, а `ksys_read`
+можна не чіпати, оскільки в цих версіях він реалізований через `read`.
 
-## Static symbol export {#static-symbol-export}
+## Експорт статичних символів {#static-symbol-export}
 
 <!-- tip title -->
 
-Tip
+Порада
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+Ви можете ввімкнути параметр Kconfig `CONFIG_KALLSYMS_ALL`, щоб уникнути цих
+змін.
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+Примітка:
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+Якщо в ядрі не ввімкнено параметр Kconfig `CONFIG_KALLSYMS_ALL`, BakaSU
+перевірятиме всі наведені тут експорти, і якщо якогось бракуватиме, це
+**призведе до помилки компіляції**.
 
 <!-- /danger -->
 
@@ -739,9 +741,9 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+Знайдіть визначення `write_op` у `security/selinux/selinuxfs.c` і вилучіть
+ключове слово `static` перед ним. Починаючи з 4.19, визначення містить `const`;
+залиште `const` і вилучіть лише `static`.
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,7 +758,7 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
+Вилучіть `static` з визначення `sel_handle_status_ops` у
 `security/selinux/selinuxfs.c`.
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
@@ -798,10 +800,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+Вилучіть `static` з визначення `security_dump_masked_av` у
+`security/selinux/ss/services.c`. Починаючи з 4.17, перший параметр —
+`struct policydb *policydb`; ядра 4.16 і раніші не мають цього параметра.
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +852,12 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
+Вилучіть `static` з визначення `context_struct_compute_av` у
+`security/selinux/ss/services.c`. Починаючи з 4.3, додається параметр
+`struct extended_perms *xperms`; починаючи з 4.17, додається
 `struct policydb *policydb`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Примітка: вилучіть `static` також із прямого оголошення ближче до початку файлу:
 
 <!-- code-group -->
 
@@ -904,11 +904,10 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
+Вилучіть `static` з визначення `inode_doinit_with_dentry` у
 `security/selinux/hooks.c`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Примітка: вилучіть `static` також із прямого оголошення ближче до початку файлу:
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +919,8 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+Якщо в ядрі немає структури `selinux_state`, потрібно змінити визначення
+`latest_granting`
 
 <!-- /info -->
 
@@ -935,15 +934,15 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
+Вилучіть `static` з визначення `latest_granting` у
 `security/selinux/ss/services.c`.
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+Якщо в ядрі немає структури `selinux_state`, потрібно змінити визначення
+`sidtab`.
 
 <!-- /info -->
 
@@ -955,17 +954,16 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+Вилучіть `static` з визначення `sidtab` у `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Якщо це визначення не знайдено, проігноруйте цю частину.
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+Якщо в ядрі немає структури `selinux_state`, потрібно змінити визначення
+`selinux_status_page` і `selinux_status_lock`.
 
 <!-- /info -->
 
@@ -982,17 +980,17 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+Вилучіть `static` з визначень `selinux_status_page` і `selinux_status_lock` у
+`security/selinux/ss/status.c`
 
-If this definition not found,please ignore this part.
+Якщо це визначення не знайдено, проігноруйте цю частину.
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+Якщо в ядрі немає структури `selinux_state`, потрібно змінити визначення
+`policy_rwlock`.
 
 <!-- /info -->
 
@@ -1012,17 +1010,17 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
+Вилучіть `static` з визначення `policy_rwlock` у
 `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Якщо це визначення не знайдено, проігноруйте цю частину.
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+Якщо в ядрі немає структури `selinux_state`, потрібно змінити визначення
+`sel_mutex`.
 
 <!-- /info -->
 
@@ -1036,10 +1034,9 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
-`security/selinux/selinuxfs.c`
+Вилучіть `static` з визначення `sel_mutex` у `security/selinux/selinuxfs.c`
 
-If this definition not found,please ignore this part.
+Якщо це визначення не знайдено, проігноруйте цю частину.
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1049,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+Вилучіть `static` з визначення `selinux_ops` у `security/selinux/hooks.c`.

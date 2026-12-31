@@ -4,29 +4,31 @@ sidebar:
   { "label": "Appareils OPPO", "order": 20, "group": "Introduction", "parent": "/guide/install" }
 ---
 
-# OPPO Devices
+# Appareils OPPO
 
-This page covers the BakaSU installation process for OPPO devices.
+Cette page présente le processus d’installation de BakaSU pour les appareils
+OPPO.
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your current system
-version before flashing.
+Sauvegardez vos données importantes et préparez les images d’usine correspondant
+à votre version actuelle du système avant de flasher.
 
 <!-- /warning -->
 
-## LKM Installation
+## Installation LKM
 
-LKM installation is identical to that on a standard GKI device. See [LKM
-installation for generic GKI devices](/guide/install/gki/#lkm).
+L’installation LKM est identique à celle d’un appareil GKI standard. Consultez
+[Installation LKM pour les appareils GKI génériques](/guide/install/gki/#lkm).
 
-## GKI Installation
+## Installation GKI
 
-Due to OPPO's modifications to `f2fs`, generic GKI images cannot be used. You
-need to compile a kernel yourself from OPPO's open-source code. See the [GKI
-device kernel build guide](/guide/install/gki/#built-in).
+En raison des modifications apportées par OPPO à `f2fs`, les images GKI
+génériques ne peuvent pas être utilisées. Vous devez compiler vous-même un
+kernel à partir du code open source d’OPPO. Consultez le [guide de compilation
+du kernel pour appareils GKI](/guide/install/gki/#built-in).
 
-The following projects also use `GitHub Actions` to quickly build kernel images
-with `BakaSU`.
+Les projets suivants utilisent également `GitHub Actions` pour compiler
+rapidement des images de kernel avec `BakaSU`.
 
 <!-- devices: oppo_kernel_action_build.json -->

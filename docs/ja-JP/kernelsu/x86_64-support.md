@@ -1,79 +1,75 @@
 ---
 sidebar: { parent: /guide/build, order: 10 }
-description: How to run KernelSU on x86_64 kernels where syscall table hardening breaks the KernelSU syscall hook, and how to choose between the supported fixes.
+description: システムコールテーブルの強化によって KernelSU のシステムコールフックが機能しなくなった x86_64 カーネルで KernelSU を動作させる方法と、サポートされる修正方法の選び方を説明します。
 ---
 
 # x86_64 サポート
 
-KernelSU は `x86_64` アーキテクチャを完全にサポートしています。ただし、upstream kernel の最近のセキュリティ変更により、最新の
-`x86_64` カーネルへ KernelSU を統合するには、統一された syscall dispatcher を正しく動作させるための追加対応が必要です。
+KernelSU は `x86_64` アーキテクチャに完全に対応しています。ただし、最近の上流カーネルのセキュリティ変更により、現代の `x86_64`
+カーネルで KernelSU を統合するには、統合システムコールディスパッチャーが正しく機能するための追加の対処が必要です。
 
-## なぜ動かなくなったのですか？
+## なぜ機能しなくなったのか?
 
-新しいカーネルバージョンでは、syscall table を強化するための
-[コミット](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/commit/?id=1e3ad78334a69b36e107232e337f9d693dcc9df2)
-が導入されました。この変更により、システムコール経路内の間接分岐が一連の直接条件分岐へ変換されました。
+新しいカーネルバージョンでは、システムコールテーブルを強化するための[コミット](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/commit/?id=1e3ad78334a69b36e107232e337f9d693dcc9df2)が導入されました。この変更により、システムコール経路内の間接分岐が一連の直接的な条件分岐に変換されました。
 
-KernelSU の `syscall_hook` は、フックしたシステムコールを統一 dispatcher にルーティングするために syscall
-table のエントリ変更へ依存しています。新しい hardening はシステムコール経路を変更するため、カーネルはそれらの syscall table
-変更を無視します。KernelSU がこの制限を正しく処理しないまま syscall table を hook
-しようとすると、呼び出しを正しくルーティングできず、kernel panic を防ぐために初期化を中断します。
+KernelSU の `syscall_hook`
+機構は、システムコールテーブルのエントリーを書き換えて、傍受したシステムコールを統合ディスパッチャーへ転送することに依存しています。新しい強化策によってシステムコール経路が変更されたため、カーネルはシステムコールテーブルへの変更を無視します。この制限に適切に対処せずに
+KernelSU がシステムコールテーブルを読み込んでフックしようとすると、呼び出しの転送に失敗し、カーネルパニックを防ぐために初期化を安全に中止します。
 
-## どうすればよいですか？
+## 修正方法は?
 
-`x86_64` の syscall hook 問題には 2 つの公式サポートされた方法があります。
+`x86_64` でこのシステムコールフックの問題に対処するサポート対象の方法は 2 つあります:
 
-1. カーネルのビルドオプション `KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にする。
-2. 従来どおりカーネルソースパッチ方式を使う。
+1. カーネルビルドオプション `KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にする。
+2. 従来のカーネルソースパッチ方式を使い続ける。
 
-必要なのはどちらか一方だけです。両方を同時に適用しないでください。
+どちらか一方のみを使用してください。両方を同時に適用しないでください。
 
 ### 方法 1: `KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にする
 
-KernelSU 3.3.0 では、`x86_64` 向けの新しい公式メカニズムとして `KSU_X86_PATCH_SYSCALL_DISPATCHER`
-ビルドオプションが追加されました。
+KernelSU 3.3.0 では、`x86_64` 向けの公式な仕組みとしてビルドオプション
+`KSU_X86_PATCH_SYSCALL_DISPATCHER` が導入されました。
 
-このオプションを有効にすると、KernelSU は hardened syscall dispatcher
-を実行時に動的パッチし、従来のカーネルソースパッチを要求せずに syscall hook を動作させます。KernelSU 3.3.0
-以降でカーネルをビルドする場合は、この方法を推奨します。
+このオプションを有効にすると、KernelSU
+は実行時に強化されたシステムコールディスパッチャーを動的にパッチするため、従来のカーネルソースパッチ一式を必要とせずにシステムコールフックを機能させられます。KernelSU
+3.3.0 以降でカーネルをビルドする場合は、この方法が推奨されます。
 
-### 方法 2: 従来のカーネルソースパッチを適用する
+### 方法 2: 元のカーネルソースパッチを適用する
 
-`KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にしたくない場合は、これまでのカーネルパッチ方式を継続して使えます。
+`KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にしたくない場合は、従来のカーネルパッチ方式を引き続き使用できます。
 
-これらの新しいカーネルで KernelSU を動作させるには、この syscall hardening を回避できるパッチを適用してください。
+これらの新しいカーネルで KernelSU を動作させるには、この特定のシステムコール強化をバイパスできるようにするパッチを適用します。
 
 <!-- danger title -->
 
 セキュリティ警告
 
-この 2 つの方法のいずれかを使うことは、speculative execution 脆弱性への対策を意図的に回避または弱めることを意味します。
+これら 2 つの解決策のいずれかを使用すると、投機的実行の脆弱性から保護するために設計された緩和策を意図的にバイパスまたは弱体化することになります。
 
-これにより、system call に対する間接分岐の攻撃面が再び開かれます。**本番サーバーや、厳格な side-channel
-セキュリティが重要なシステムでは、これら 2 つの方法のいずれも使わないでください。** これらの方法は、特定のハードウェア脆弱性対策よりも KernelSU
-による root アクセスを優先するテスト環境向けです。
+これにより、システムコールに対する間接分岐攻撃の対象範囲が再び広がります。**本番サーバーや、厳格なサイドチャネルセキュリティが重要なシステムでは、いずれの解決策も使用しないでください。**
+これらのアプローチは、この特定のハードウェア脆弱性の緩和よりも KernelSU による root アクセスを優先するテスト環境を対象としています。
 
 <!-- /danger -->
 
-以下からカーネルバージョンに一致するパッチを選んで適用してください。これらのパッチは `X86_FEATURE_INDIRECT_SAFE`
-という機能を作成し、カーネルコマンドライン `syscall_hardening=off` で有効化できます。
+以下からお使いのカーネルバージョンに合ったパッチを選択して適用してください。これらのパッチは `X86_FEATURE_INDIRECT_SAFE`
+という機能を作成し、カーネルコマンドラインの `syscall_hardening=off` で有効にできます。
 ```
-For kernel 6.6:
+カーネル 6.6 向け:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec
 https://github.com/android-generic/kernel_common/commit/df772e99e392f24b395ceaf7b26974e3e4828ee9
 
-For kernel 6.12:
+カーネル 6.12 向け:
 https://github.com/android-generic/kernel-zenith/commit/dd2c602268fdc81f4d3b662f6a15142ac0ec7bcd
 https://github.com/android-generic/kernel-zenith/commit/7d99237ae5da61c19447138da3282ae37d43857b
 
-For kernel 6.18:
+カーネル 6.18 向け:
 https://github.com/android-generic/kernel-zenith/commit/40b1c323d1ad29c86e041d665c7f089b9a3ccfb5
 https://github.com/android-generic/kernel-zenith/commit/f5813e10b7630e1ccd86fc2c4cf30eef60b64a82
 ```
 
-## どちらを選ぶべきですか？
+## どちらの方法を選ぶべきか?
 
-- KernelSU 3.3.0 以降を使っていて、KernelSU のビルド設定を変更できるなら
-  `KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にしてください。
-- 現在のカーネルパッチ運用を維持したいなら、上記の従来のソースパッチを使い続けてください。
+- KernelSU 3.3.0 以降を使用しており、KernelSU
+  のビルド設定を変更できる場合は、`KSU_X86_PATCH_SYSCALL_DISPATCHER` を有効にしてください。
+- 現在のカーネル側のパッチワークフローを維持したい場合は、上記の元のソースパッチを引き続き使用してください。
 

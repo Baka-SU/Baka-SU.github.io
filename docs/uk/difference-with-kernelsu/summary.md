@@ -1,40 +1,41 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 8 }
-description: Compare BakaSU and KernelSU, including manager support, kernel compatibility, architectures, SUSFS, and Wear OS.
+sidebar: { group: "Відмінності від KernelSU", order: 8 }
+description: Порівняння BakaSU і KernelSU, зокрема підтримка менеджерів, сумісність із ядрами, архітектури, SUSFS і Wear OS.
 ---
 
-# Summary
+# Підсумок
 
-## Similarities {#common}
+## Подібності {#common}
 
-- BakaSU is based on [KernelSU](https://github.com/tiann/KernelSU) and tracks
-  upstream updates.
-- BakaSU aims to match KernelSU's behavior across kernel versions, including how
-  it copies the SELinux policy database.
-- BakaSU keeps the interface between the kernel and userspace (UAPI) stable and
-  identical to KernelSU's.
+- BakaSU базується на [KernelSU](https://github.com/tiann/KernelSU) і відстежує
+  оновлення upstream.
+- BakaSU прагне відповідати поведінці KernelSU в різних версіях ядра, зокрема
+  тому, як він копіює базу даних політик SELinux.
+- BakaSU зберігає інтерфейс між ядром і простором користувача (UAPI) стабільним
+  і ідентичним інтерфейсу KernelSU.
 
-## Differences {#difference}
+## Відмінності {#difference}
 
-BakaSU adds the following features to KernelSU:
+BakaSU додає до KernelSU такі можливості:
 
-- **[Multiple managers](/difference-with-kernelsu/manager-management/)**: By
-  default, you can use BakaSU Manager alongside the official KernelSU Manager or
-  KOWSU Manager without uninstalling either app.
-- **Configurable manager signatures**: With multi-manager support enabled, you
-  can save an additional trusted manager signature in BakaSU Manager. The
-  setting persists across reboots.
-- **Support for older kernels**: BakaSU supports Linux kernels from 3.4 through
-  the latest mainline release. On older devices, you need to [integrate BakaSU
-  and build the kernel yourself](/guide/build/).
-- **Multiple architectures**: BakaSU supports ARM32, ARM64, x86-64, and 64-bit
-  RISC-V. Each hook mode has its own [kernel and architecture
-  requirements](/guide/build/#tracepoint-syscall-redirect).
-- **[Built-in SUSFS support](/difference-with-kernelsu/susfs/)**: BakaSU Manager
-  provides a dedicated settings page for kernels with SUSFS support. `ksud`
-  applies the settings.
-- **Manager interface and Wear OS support**: BakaSU Manager uses Material 3
-  Expressive and has a separate interface for Wear OS. On compatible watches,
-  you can also use LKM mode with Tracepoint Syscall Redirect.
-- **Module WebUI**: BakaSU adds [Wear OS APIs](/difference-with-kernelsu/webui/)
-  for watch layouts, page scaling, and rotary input.
+- **[Кілька менеджерів](/difference-with-kernelsu/manager-management/)**: За
+  замовчуванням ви можете використовувати BakaSU Manager разом з офіційним
+  KernelSU Manager або KOWSU Manager, не видаляючи жодної з програм.
+- **Налаштовувані підписи менеджерів**: Якщо ввімкнено підтримку кількох
+  менеджерів, ви можете зберегти додатковий підпис довіреного менеджера в BakaSU
+  Manager. Цей параметр зберігається після перезавантаження.
+- **Підтримка старіших ядер**: BakaSU підтримує ядра Linux від версії 3.4 до
+  останнього випуску mainline. На старіших пристроях потрібно [інтегрувати
+  BakaSU й самостійно зібрати ядро](/guide/build/).
+- **Кілька архітектур**: BakaSU підтримує ARM32, ARM64, x86-64 і 64-бітну
+  RISC-V. Кожен режим хуків має власні [вимоги до ядра та
+  архітектури](/guide/build/#tracepoint-syscall-redirect).
+- **[Вбудована підтримка SUSFS](/difference-with-kernelsu/susfs/)**: BakaSU
+  Manager надає окрему сторінку налаштувань для ядер із підтримкою SUSFS. `ksud`
+  застосовує ці налаштування.
+- **Інтерфейс менеджера й підтримка Wear OS**: BakaSU Manager використовує
+  Material 3 Expressive і має окремий інтерфейс для Wear OS. На сумісних
+  годинниках також можна використовувати режим LKM із Tracepoint Syscall
+  Redirect.
+- **Module WebUI**: BakaSU додає [API Wear OS](/difference-with-kernelsu/webui/)
+  для компонування на годинниках, масштабування сторінок і обертального вводу.

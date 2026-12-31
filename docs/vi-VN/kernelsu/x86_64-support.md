@@ -1,94 +1,94 @@
 ---
 sidebar: { parent: /guide/build, order: 10 }
-description: How to run KernelSU on x86_64 kernels where syscall table hardening breaks the KernelSU syscall hook, and how to choose between the supported fixes.
+description: Cách chạy KernelSU trên kernel x86_64 khi việc gia cố bảng syscall làm hỏng hook syscall của KernelSU, và cách chọn giữa các giải pháp được hỗ trợ.
 ---
 
 # Hỗ trợ x86_64
 
 KernelSU hỗ trợ đầy đủ kiến trúc `x86_64`. Tuy nhiên, do các thay đổi bảo mật
-gần đây từ upstream kernel, việc tích hợp KernelSU trên các kernel `x86_64` hiện
-đại cần thêm xử lý để unified syscall dispatcher của chúng ta hoạt động chính
-xác.
+gần đây ở kernel upstream, việc tích hợp KernelSU trên các kernel `x86_64` hiện
+đại đòi hỏi xử lý bổ sung để bộ điều phối syscall hợp nhất của chúng tôi hoạt
+động đúng.
 
 ## Vì sao nó bị hỏng?
 
 Trong các phiên bản kernel mới hơn, một
 [commit](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/commit/?id=1e3ad78334a69b36e107232e337f9d693dcc9df2)
-đã được thêm vào để tăng cường bảo vệ syscall table. Thay đổi này chuyển các
-nhánh gián tiếp trong đường đi của system call thành một loạt nhánh điều kiện
-trực tiếp.
+đã được đưa vào để gia cố bảng syscall. Thay đổi này chuyển các nhánh gián tiếp
+trong đường gọi hệ thống thành một chuỗi các nhánh điều kiện trực tiếp.
 
-Cơ chế `syscall_hook` của KernelSU dựa vào việc sửa đổi các mục trong syscall
-table để các system call bị chặn có thể được chuyển đến unified dispatcher. Vì
-cơ chế hardening mới thay đổi đường đi của system call, kernel sẽ bỏ qua các
-thay đổi đó đối với syscall table. Nếu KernelSU cố tải và hook syscall table mà
-không xử lý giới hạn này đúng cách, nó sẽ không thể định tuyến lời gọi và sẽ chủ
-động hủy khởi tạo để tránh kernel panic.
+Cơ chế `syscall_hook` của KernelSU dựa vào việc sửa đổi các mục trong bảng
+syscall để các lời gọi hệ thống bị chặn có thể được chuyển đến bộ điều phối hợp
+nhất của chúng tôi. Vì lớp gia cố mới thay đổi đường dẫn syscall, kernel sẽ bỏ
+qua những sửa đổi bảng syscall đó. Nếu KernelSU cố gắng nạp và hook bảng syscall
+mà không xử lý đúng hạn chế này, nó sẽ không chuyển được các lời gọi và sẽ hủy
+quá trình khởi tạo một cách gọn gàng để tránh kernel panic.
 
 ## Cách khắc phục?
 
-Hiện có hai cách được hỗ trợ để xử lý vấn đề syscall hook trên `x86_64`:
+Có hai cách được hỗ trợ để xử lý vấn đề hook syscall này trên `x86_64`:
 
 1. Bật tùy chọn biên dịch kernel `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
-2. Tiếp tục dùng phương pháp vá mã nguồn kernel như trước.
+2. Tiếp tục sử dụng phương pháp vá mã nguồn kernel gốc.
 
-Bạn chỉ cần dùng một trong hai. Không áp dụng cả hai cùng lúc.
+Bạn chỉ cần dùng một trong hai. Đừng áp dụng cả hai cùng lúc.
 
-### Cách 1: Bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`
+### Tùy chọn 1: Bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`
 
-KernelSU 3.3.0 đã giới thiệu cơ chế chính thức mới cho `x86_64`: tùy chọn build
-`KSU_X86_PATCH_SYSCALL_DISPATCHER`.
+KernelSU 3.3.0 đã giới thiệu một cơ chế chính thức cho `x86_64`: tùy chọn biên
+dịch `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
 
-Khi tùy chọn này được bật, KernelSU sẽ tự động vá động hardened syscall
-dispatcher trong lúc chạy để syscall hook hoạt động mà không cần bộ vá mã nguồn
-kernel cũ. Đây là cách được khuyến nghị nếu bạn đang build kernel với KernelSU
-3.3.0 hoặc mới hơn.
+Khi bật tùy chọn này, KernelSU sẽ tự động vá bộ điều phối syscall đã được gia cố
+ngay lúc chạy để hook syscall có thể hoạt động mà không cần bộ bản vá mã nguồn
+kernel trước đó. Đây là cách được khuyến nghị nếu bạn đang biên dịch kernel với
+KernelSU 3.3.0 trở lên.
 
-### Cách 2: Áp dụng bộ vá mã nguồn kernel cũ
+### Tùy chọn 2: Áp dụng các bản vá mã nguồn kernel gốc
 
-Nếu bạn không muốn bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`, bạn vẫn có thể tiếp
-tục dùng cách vá kernel như trước.
+Nếu bạn không muốn bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`, bạn có thể tiếp tục
+sử dụng phương pháp vá kernel gốc.
 
-Để KernelSU hoạt động trên các kernel mới này, hãy áp dụng bản vá cho phép bỏ
-qua cơ chế syscall hardening cụ thể này.
+Để KernelSU hoạt động trên các kernel mới hơn này, hãy áp dụng bản vá cho phép
+bỏ qua lớp gia cố syscall cụ thể này.
 
 <!-- danger title -->
 
 CẢNH BÁO BẢO MẬT
 
-Khi sử dụng một trong hai giải pháp này, bạn đang chủ động bỏ qua hoặc làm suy
-yếu một cơ chế giảm thiểu được thiết kế để chống lại các lỗ hổng speculative
-execution.
+Khi sử dụng một trong hai giải pháp này, bạn đang cố ý bỏ qua hoặc làm suy yếu
+một biện pháp giảm thiểu được thiết kế để bảo vệ chống lại các lỗ hổng thực thi
+suy đoán.
 
-Điều này sẽ mở lại bề mặt tấn công nhánh gián tiếp cho system call. **Không sử
-dụng một trong hai giải pháp này nếu bạn đang chạy máy chủ production hoặc hệ
-thống yêu cầu bảo mật side-channel nghiêm ngặt.** Các giải pháp này chỉ dành cho
-môi trường thử nghiệm, nơi quyền root thông qua KernelSU được ưu tiên hơn cơ chế
-giảm thiểu lỗ hổng phần cứng cụ thể này.
+Điều này mở lại bề mặt tấn công nhánh gián tiếp cho các lời gọi hệ thống.
+**Không sử dụng bất kỳ giải pháp nào trong hai giải pháp này nếu bạn đang chạy
+máy chủ sản xuất hoặc hệ thống mà bảo mật kênh phụ nghiêm ngặt là yếu tố then
+chốt.** Các phương pháp này chỉ dành cho môi trường thử nghiệm, nơi quyền truy
+cập root qua KernelSU được ưu tiên hơn biện pháp giảm thiểu lỗ hổng phần cứng cụ
+thể này.
 
 <!-- /danger -->
 
-Hãy chọn và áp dụng các bản vá phù hợp với phiên bản kernel của bạn dưới đây.
-Các bản vá này tạo ra một tính năng có tên `X86_FEATURE_INDIRECT_SAFE` và có thể
-được kích hoạt bằng tham số dòng lệnh kernel `syscall_hardening=off`.
+Hãy chọn và áp dụng các bản vá khớp với phiên bản kernel của bạn dưới đây. Các
+bản vá này tạo ra một tính năng gọi là `X86_FEATURE_INDIRECT_SAFE` và có thể
+được kích hoạt bằng dòng lệnh kernel `syscall_hardening=off`.
 ```
-For kernel 6.6:
+Dành cho kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec
 https://github.com/android-generic/kernel_common/commit/df772e99e392f24b395ceaf7b26974e3e4828ee9
 
-For kernel 6.12:
+Dành cho kernel 6.12:
 https://github.com/android-generic/kernel-zenith/commit/dd2c602268fdc81f4d3b662f6a15142ac0ec7bcd
 https://github.com/android-generic/kernel-zenith/commit/7d99237ae5da61c19447138da3282ae37d43857b
 
-For kernel 6.18:
+Dành cho kernel 6.18:
 https://github.com/android-generic/kernel-zenith/commit/40b1c323d1ad29c86e041d665c7f089b9a3ccfb5
 https://github.com/android-generic/kernel-zenith/commit/f5813e10b7630e1ccd86fc2c4cf30eef60b64a82
 ```
 
-## Nên chọn cách nào?
+## Tôi nên chọn phương pháp nào?
 
-- Nếu bạn đang dùng KernelSU 3.3.0 trở lên và có thể thay đổi cấu hình build của
+- Nếu bạn đang dùng KernelSU 3.3.0 trở lên và có thể thay đổi cấu hình biên dịch
   KernelSU, hãy bật `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
-- Nếu bạn muốn giữ quy trình vá kernel hiện tại, hãy tiếp tục dùng bộ vá mã
-  nguồn ở trên.
+- Nếu bạn muốn giữ quy trình vá phía kernel hiện tại, hãy tiếp tục sử dụng các
+  bản vá mã nguồn gốc ở trên.
 

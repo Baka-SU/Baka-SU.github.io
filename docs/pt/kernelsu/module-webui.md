@@ -1,25 +1,24 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Build a web interface for a KernelSU module with HTML, CSS, and JavaScript, using the webroot directory and the JavaScript API exposed by the manager.
+description: Crie uma interface web para um módulo do KernelSU com HTML, CSS e JavaScript, usando o diretório webroot e a API JavaScript exposta pelo gerenciador.
 ---
 
-# Módulo WebUI
+# WebUI de módulos
 
 Além de executar scripts de inicialização e modificar arquivos do sistema, os
-módulos do KernelSU também suportam a exibição de interfaces da UI e à interação
-direta com os usuários.
+módulos do KernelSU podem exibir interfaces de usuário e interagir diretamente
+com os usuários.
 
-O módulo pode escrever páginas HTML + CSS + JavaScript através de qualquer
-tecnologia web. O gerenciador do KernelSU exibirá essas páginas através do
-WebView. Ele também fornece algumas APIs para interagir com o sistema, como
-executar comandos shell.
+Os módulos podem definir páginas HTML + CSS + JavaScript com qualquer tecnologia
+web. O gerenciador do KernelSU exibe essas páginas por meio de WebView e expõe
+APIs para interagir com o sistema, como executar comandos de shell.
 
 ## Diretório `webroot`
 
-Os arquivos de recursos da web devem ser colocados no subdiretório `webroot` do
+Os arquivos de recursos web devem ser colocados no subdiretório `webroot` do
 diretório raiz do módulo, e **DEVE** haver um arquivo chamado `index.html`, que
-é a entrada da página do módulo. A estrutura do módulo mais simples contendo uma
-interface web é a seguinte:
+é a entrada da página do módulo. A estrutura de módulo mais simples que contém
+uma interface web é a seguinte:
 
 ```txt
 ❯ tree .
@@ -31,25 +30,26 @@ interface web é a seguinte:
 
 <!-- warning -->
 
-AVISO
+Ao instalar o módulo, o KernelSU definirá automaticamente as permissões e o
+contexto SELinux desse diretório. Se você não sabe o que está fazendo, não
+defina as permissões desse diretório por conta própria!
 
 <!-- /warning -->
 
-Ao instalar o módulo, KernelSU definirá automaticamente as permissões e o
-contexto do SELinux deste diretório. Se você não sabe o que está fazendo, não
-defina você mesmo as permissões deste diretório!
+Se sua página contiver CSS e JavaScript, você também precisará colocá-los neste
+diretório.
 
 ## API JavaScript
 
-Se for apenas uma página de exibição, ela funcionará como uma página web comum.
-No entanto, o mais importante é que o KernelSU oferece uma série de APIs de
-sistema, permitindo a implementação de funções exclusivas do módulo.
+Se for apenas uma página de exibição, ela funcionará como uma página da web
+comum. No entanto, o mais importante é que o KernelSU fornece uma série de APIs
+do sistema, permitindo a implementação de funções específicas do módulo.
 
-O KernelSU disponibiliza uma biblioteca JavaScript, que está publicada no
-[npm](https://www.npmjs.com/package/kernelsu) e pode ser usada no código
+O KernelSU fornece uma biblioteca JavaScript, publicada no
+[npm](https://www.npmjs.com/package/kernelsu), que pode ser usada no código
 JavaScript das suas páginas web.
 
-Por exemplo, você pode executar um comando shell para obter uma configuração
+Por exemplo, você pode executar um comando de shell para obter uma configuração
 específica ou modificar uma propriedade:
 
 ```javascript
@@ -58,23 +58,22 @@ import { exec } from 'kernelsu';
 const { errno, stdout } = exec("getprop ro.product.model");
 ```
 
-Para outro exemplo, você pode fazer com que a página web seja exibida em tela
-inteira ou exibir um dica.
+Você também pode colocar a página em tela cheia ou exibir um toast.
 
 [Documentação da API](https://www.npmjs.com/package/kernelsu)
 
 Se você achar que a API existente não atende às suas necessidades ou é
-inconveniente de usar, fique à vontade para nos dar sugestões
+inconveniente de usar, fique à vontade para nos enviar sugestões
 [aqui](https://github.com/tiann/KernelSU/issues)!
 
 ## Algumas dicas
 
-1. Você pode usar `localStorage` normalmente para armazenar alguns dados, mas
-   tenha em mente que eles serão perdidos caso o app gerenciador seja
-   desinstalado. Se precisar de armazenamento persistente, será necessário
-   gravar os dados manualmente em algum diretório.
-2. Para páginas simples, recomendamos o uso do [parceljs](https://parceljs.org/)
-   para empacotamento. Ele não exige configuração inicial e é extremamente
-   prático de usar. No entanto, se você é um especialista em front-end ou possui
-   suas próprias preferências, sinta-se à vontade para usar a ferramenta de sua
+1. Você pode usar `localStorage` como de costume para armazenar alguns dados,
+   mas lembre-se de que eles serão perdidos se o aplicativo gerenciador for
+   desinstalado. Se precisar de armazenamento persistente, você terá que salvar
+   os dados manualmente em um diretório específico.
+2. Para páginas simples, recomendamos usar o [parceljs](https://parceljs.org/)
+   para empacotamento. Ele não requer configuração inicial e é extremamente
+   fácil de usar. No entanto, se você for um especialista em front-end ou tiver
+   suas próprias preferências, fique à vontade para usar a ferramenta de sua
    escolha!

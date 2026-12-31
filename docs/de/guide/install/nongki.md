@@ -1,28 +1,32 @@
 ---
-description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
+description: "Erfahre, warum Nicht-GKI-Geräte einen gerätespezifischen Kernel benötigen und wo du Community-Builds oder Anweisungen zum eigenen Integrieren von BakaSU findest."
 sidebar:
-  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Nicht-GKI-Geräte", "order": 10, "group": "Erste Schritte", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Nicht-GKI-Geräte
 
-This page covers the BakaSU installation process for Non-GKI devices.
+Diese Seite beschreibt den Installationsvorgang von BakaSU für Nicht-GKI-Geräte.
 
 <!-- warning -->
 
-Non-GKI kernels
+Nicht-GKI-Kernel sind stark zersplittert und erfordern eine gerätespezifische
+Integration und Kompilierung. Allgemeine Images können nicht direkt verwendet
+werden.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-are highly fragmented and require device-specific integration and compilation.
-Generic images cannot be used directly.
+In der Regel musst du einen bootfähigen Kernel finden, bevor du fortfahren
+kannst. Auf Geräten mit unvollständigem oder vollständig nicht verfügbarem
+Quellcode kann dies schwierig sein.
 
 <!-- /danger -->
 
-You generally need to find a bootable kernel before you can continue. This may
-be difficult on devices with incomplete or entirely unavailable source code.
+Siehe [Kernel erstellen](/guide/build) und [Manuelle
+Hooks](/guide/manual-integrate) für den Integrationsablauf.
 
-See [Building Kernel](/guide/unofficial-devices) and [Manual Hooks]{2} for the
-integration workflow.
+Du kannst auch nach Kerneln suchen, die von anderen Entwicklern gebaut wurden,
+etwa den unter [Inoffiziell von BakaSU unterstützte Geräte und
+Projekte](/guide/unofficial-devices) aufgeführten.
