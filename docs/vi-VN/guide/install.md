@@ -1,132 +1,129 @@
 ---
-sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
+description: "Chọn đúng APK BakaSU Manager cho thiết bị của bạn, so sánh các phương thức cài đặt LKM và AnyKernel3, và tìm hiểu cách vá boot.img thủ công."
+sidebar: { "label": "Cài đặt", "order": 0, "group": "Bắt đầu", "collapsed": false }
 ---
 
-# Installing BakaSU {#install}
+# Cài đặt BakaSU {#install}
 
 <!-- tip -->
 
-We assume you already have basic firmware flashing skills and bricking
-recovery knowledge, so this section of the documentation will not be overly
-detailed.
+Chúng tôi giả định bạn đã có kỹ năng flash firmware cơ bản và kiến thức về khôi
+phục thiết bị bị brick, vì vậy phần tài liệu này sẽ không quá chi tiết.
 
 <!-- /tip -->
 
-## Get Manager {#Get-manager}
+## Tải trình quản lý {#Get-manager}
 
-The latest Release Manager version: [![Latest
-release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
+Phiên bản Manager phát hành mới nhất: [![Bản phát hành mới
+nhất](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
 
 <!-- tip -->
 
-Besides,you can obtain the manager currently under development via
+Ngoài ra, bạn có thể tải trình quản lý đang được phát triển qua
 [`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
-or
+hoặc
 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
 
-(Nightly.link allows downloading files without logging into a GitHub account.)
+(Nightly.link cho phép tải tệp mà không cần đăng nhập vào tài khoản GitHub.)
 
 <!-- /tip -->
 
 <!-- warning -->
 
-Except for the **main** branch, all other branches are testing
-branches. Unless requested, please do not provide any feedback when working with
-these branches.
+Ngoại trừ nhánh **main**, tất cả các nhánh khác đều là nhánh thử nghiệm. Trừ khi
+được yêu cầu, vui lòng không cung cấp bất kỳ phản hồi nào khi làm việc với các
+nhánh này.
 
 <!-- /warning -->
 
-### Manager Files {#manager-files}
+### Các tệp trình quản lý {#manager-files}
 
-Now BakaSU release artifacts have some notes on its filename as follows:
+Hiện tại, các tệp phát hành của BakaSU có một số ghi chú về tên tệp như sau:
 
-- `arm64`(without `wear`) is recommended for **most devices**.
-- `-wear` is manager for wearable devices (Wear OS). Do not use the `-wear`
-  version for non-wearable devices.
-- `universal` is a universal APK compatible with all supported architectures.
-  However, its file size is significantly larger than architecture-specific
-  builds, so downloading the APK matching your device's architecture is
-  recommended.
+- `arm64` (không có `wear`) được khuyến nghị cho **hầu hết thiết bị**.
+- `-wear` là trình quản lý dành cho thiết bị đeo (Wear OS). Không dùng phiên bản
+  `-wear` cho thiết bị không phải thiết bị đeo.
+- `universal` là APK đa năng tương thích với tất cả kiến trúc được hỗ trợ. Tuy
+  nhiên, kích thước tệp của nó lớn hơn đáng kể so với các bản build theo kiến
+  trúc, vì vậy nên tải APK khớp với kiến trúc thiết bị của bạn.
 
-## Install {#Installation}
+## Cài đặt {#Installation}
 
-BakaSU provides the following two installation methods:
+BakaSU cung cấp hai phương thức cài đặt sau:
 
-### LKM Installation {#LKM}
+### Cài đặt LKM {#LKM}
 
 <!-- tip -->
 
-This part has been moved to [this page](./install/gki.md#lkm).
+Phần này đã được chuyển sang [trang này](./install/gki.md#lkm).
 
 <!-- /tip -->
 
-### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
+### Cài đặt kernel GKI2/GKI1/Non-GKI (AnyKernel3) {#builtin}
 
-Although the BakaSU Manager has a built-in `AnyKernel3` installation method,
-this option will not be displayed if the Manager does **NOT** have ROOT access.
-You may need to perform the following steps to enable it
+Mặc dù BakaSU Manager có sẵn phương thức cài đặt `AnyKernel3`, tùy chọn này sẽ
+không được hiển thị nếu Manager **KHÔNG** có quyền truy cập ROOT. Bạn có thể cần
+thực hiện các bước sau để bật nó
 
-1. Flash AnyKernel3 after LKM installation to grant root.
+1. Flash AnyKernel3 sau khi cài đặt LKM để cấp quyền root.
 
-2. Using `magiskboot` to manual patch boot.img.
+2. Sử dụng `magiskboot` để vá thủ công boot.img.
 
-#### Patch boot.img manually {#manual-patch-boot}
+#### Vá boot.img thủ công {#manual-patch-boot}
 
 <!-- info title -->
 
-Note
+Lưu ý
 
-This part picked from [KernelSU official
-Documentation](https://kernelsu.org)
+Phần này được trích từ [Tài liệu chính thức của KernelSU](https://kernelsu.org)
 
 <!-- /info -->
 
 1. [magiskboot](https://github.com/topjohnwu/Magisk/releases)
 2. [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
 
-The official build of `magiskboot` can only run on Android devices, if you want
-to run it on PC, you can try the second option.
+Bản build chính thức của `magiskboot` chỉ có thể chạy trên thiết bị Android; nếu
+bạn muốn chạy nó trên PC, bạn có thể thử tùy chọn thứ hai.
 
-##### Preparation
+##### Chuẩn bị
 
-1. Get your device's stock `boot.img`. You can get it from your device
-   manufacturers. You may need
+1. Tải `boot.img` gốc của thiết bị. Bạn có thể lấy nó từ nhà sản xuất thiết bị.
+   Bạn có thể cần
    [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
-2. Unpack the AnyKernel3 package and get the `Image` file, which is the kernel
-   file of KernelSU.
+2. Giải nén gói AnyKernel3 và lấy tệp `Image`, đây là tệp kernel của KernelSU.
 
-##### Using magiskboot on Android devices {#using-magiskboot-on-Android-devices}
+##### Sử dụng magiskboot trên thiết bị Android {#using-magiskboot-on-Android-devices}
 
-1. Download latest Magisk from [GitHub
+1. Tải Magisk mới nhất từ [GitHub
    Releases](https://github.com/topjohnwu/Magisk/releases).
-2. Rename `Magisk-*(version).apk` to `Magisk-*.zip` and unzip it.
-3. Push `Magisk-*/lib/arm64-v8a/libmagiskboot.so` to your device by ADB:
+2. Đổi tên `Magisk-*(version).apk` thành `Magisk-*.zip` rồi giải nén.
+3. Đẩy `Magisk-*/lib/arm64-v8a/libmagiskboot.so` đến thiết bị của bạn bằng ADB:
    `adb push Magisk-*/lib/arm64-v8a/libmagiskboot.so /data/local/tmp/magiskboot`
-4. Push stock boot.img and Image in AnyKernel3 to your device.
-5. Enter ADB shell and run `cd /data/local/tmp/` directory, then
+4. Đẩy boot.img gốc và Image trong AnyKernel3 đến thiết bị của bạn.
+5. Vào shell ADB và chuyển đến thư mục `cd /data/local/tmp/`, sau đó chạy
    `chmod +x magiskboot`
-6. Enter ADB shell and run `cd /data/local/tmp/` directory, execute
-   `./magiskboot unpack boot.img` to unpack `boot.img`, you will get a `kernel`
-   file, this is your stock kernel.
-7. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
-8. Execute `./magiskboot repack boot.img` to repack boot image, and you will get
-   a `new-boot.img` file, flash this file to device by fastboot.
+6. Vào shell ADB và chuyển đến thư mục `cd /data/local/tmp/`, thực thi
+   `./magiskboot unpack boot.img` để giải nén `boot.img`; bạn sẽ nhận được tệp
+   `kernel`, đây là kernel gốc của bạn.
+7. Thay thế `kernel` bằng `Image` bằng cách chạy lệnh: `mv -f Image kernel`.
+8. Thực thi `./magiskboot repack boot.img` để đóng gói lại ảnh khởi động; bạn sẽ
+   nhận được tệp `new-boot.img`, hãy flash tệp này vào thiết bị bằng fastboot.
 
-##### Using magiskboot on Windows/macOS/Linux PC {#using-magiskboot-on-PC}
+##### Sử dụng magiskboot trên PC Windows/macOS/Linux {#using-magiskboot-on-PC}
 
-1. Download the corresponding `magiskboot` binary for your OS from
+1. Tải tệp nhị phân `magiskboot` tương ứng với hệ điều hành của bạn từ
    [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci).
-2. Prepare stock `boot.img` and `Image` in your PC.
-3. Run `chmod +x magiskboot`.
-4. Enter the corresponding directory, execute `./magiskboot unpack boot.img` to
-   unpack `boot.img`, you will get a `kernel` file, this is your stock kernel.
-5. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
-6. Execute `./magiskboot repack boot.img` to repack the boot image, and you will
-   get a `new-boot.img` file, flash this file to device by fastboot.
+2. Chuẩn bị `boot.img` gốc và `Image` trên PC của bạn.
+3. Chạy `chmod +x magiskboot`.
+4. Chuyển đến thư mục tương ứng, thực thi `./magiskboot unpack boot.img` để giải
+   nén `boot.img`; bạn sẽ nhận được tệp `kernel`, đây là kernel gốc của bạn.
+5. Thay thế `kernel` bằng `Image` bằng cách chạy lệnh: `mv -f Image kernel`.
+6. Thực thi `./magiskboot repack boot.img` để đóng gói lại ảnh khởi động; bạn sẽ
+   nhận được tệp `new-boot.img`, hãy flash tệp này vào thiết bị bằng fastboot.
 
 <!-- info -->
 
-Official `magiskboot` can run in `Linux` environments normally, if
-you're a Linux user, you can use the official build.
+`magiskboot` chính thức có thể chạy bình thường trong môi trường `Linux`; nếu
+bạn là người dùng Linux, bạn có thể dùng bản build chính thức.
 
 <!-- /info -->

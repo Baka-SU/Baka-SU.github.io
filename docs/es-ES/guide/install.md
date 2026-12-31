@@ -1,132 +1,139 @@
 ---
-sidebar: { "label": "Install", "order": 0, "group": "Get started", "collapsed": false }
+description: "Elige el APK correcto de BakaSU Manager para tu dispositivo, compara los métodos de instalación LKM y AnyKernel3 y aprende a parchear boot.img manualmente."
+sidebar: { "label": "Instalar", "order": 0, "group": "Introducción", "collapsed": false }
 ---
 
-# Installing BakaSU {#install}
+# Instalar BakaSU {#install}
 
 <!-- tip -->
 
-We assume you already have basic firmware flashing skills and bricking
-recovery knowledge, so this section of the documentation will not be overly
-detailed.
+Suponemos que ya tienes conocimientos básicos de flasheo de firmware y de
+recuperación de brickeos, por lo que esta sección de la documentación no será
+demasiado detallada.
 
 <!-- /tip -->
 
-## Get Manager {#Get-manager}
+## Obtener el Manager {#Get-manager}
 
-The latest Release Manager version: [![Latest
-release](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
+La última versión del Manager: [![Última
+versión](https://img.shields.io/github/v/release/Baka-SU/BakaSU?label=Release&logo=github)](https://github.com/Baka-SU/BakaSU/releases/latest)
 
 <!-- tip -->
 
-Besides,you can obtain the manager currently under development via
+Además, puedes obtener el manager actualmente en desarrollo a través de
 [`nightly.link`](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-release.zip)
-or
+o
 [`GitHub Action`](https://github.com/BakaSU/BakaSU/actions/workflows/build-manager.yml?query=branch:main).
 
-(Nightly.link allows downloading files without logging into a GitHub account.)
+(Nightly.link permite descargar archivos sin iniciar sesión en una cuenta de
+GitHub.)
 
 <!-- /tip -->
 
 <!-- warning -->
 
-Except for the **main** branch, all other branches are testing
-branches. Unless requested, please do not provide any feedback when working with
-these branches.
+Excepto la rama **main**, todas las demás ramas son de pruebas. Salvo que se
+solicite, no envíes comentarios al usar estas ramas.
 
 <!-- /warning -->
 
-### Manager Files {#manager-files}
+### Archivos del Manager {#manager-files}
 
-Now BakaSU release artifacts have some notes on its filename as follows:
+Actualmente, los artefactos de lanzamiento de BakaSU incluyen algunas notas
+sobre su nombre de archivo:
 
-- `arm64`(without `wear`) is recommended for **most devices**.
-- `-wear` is manager for wearable devices (Wear OS). Do not use the `-wear`
-  version for non-wearable devices.
-- `universal` is a universal APK compatible with all supported architectures.
-  However, its file size is significantly larger than architecture-specific
-  builds, so downloading the APK matching your device's architecture is
-  recommended.
+- `arm64` (sin `wear`) se recomienda para **la mayoría de los dispositivos**.
+- `-wear` es el manager para dispositivos vestibles (Wear OS). No uses la
+  versión `-wear` en dispositivos no vestibles.
+- `universal` es un APK universal compatible con todas las arquitecturas
+  admitidas. Sin embargo, su tamaño de archivo es considerablemente mayor que el
+  de las compilaciones específicas para cada arquitectura, por lo que se
+  recomienda descargar el APK que coincida con la arquitectura de tu
+  dispositivo.
 
-## Install {#Installation}
+## Instalación {#Installation}
 
-BakaSU provides the following two installation methods:
+BakaSU ofrece los dos métodos de instalación siguientes:
 
-### LKM Installation {#LKM}
+### Instalación LKM {#LKM}
 
 <!-- tip -->
 
-This part has been moved to [this page](./install/gki.md#lkm).
+Esta parte se ha trasladado a [esta página](./install/gki.md#lkm).
 
 <!-- /tip -->
 
-### GKI2/GKI1/Non-GKI Kernel (AnyKernel3) Installation {#builtin}
+### Instalación de kernel GKI2/GKI1/no GKI (AnyKernel3) {#builtin}
 
-Although the BakaSU Manager has a built-in `AnyKernel3` installation method,
-this option will not be displayed if the Manager does **NOT** have ROOT access.
-You may need to perform the following steps to enable it
+Aunque BakaSU Manager tiene un método de instalación `AnyKernel3` integrado,
+esta opción no se mostrará si el Manager **NO** tiene acceso ROOT. Es posible
+que debas realizar los siguientes pasos para habilitarla
 
-1. Flash AnyKernel3 after LKM installation to grant root.
+1. Flashea AnyKernel3 después de la instalación de LKM para conceder root.
 
-2. Using `magiskboot` to manual patch boot.img.
+2. Usar `magiskboot` para parchear manualmente boot.img.
 
-#### Patch boot.img manually {#manual-patch-boot}
+#### Parchear boot.img manualmente {#manual-patch-boot}
 
 <!-- info title -->
 
-Note
+Nota
 
-This part picked from [KernelSU official
-Documentation](https://kernelsu.org)
+Esta parte está tomada de la [documentación oficial de
+KernelSU](https://kernelsu.org)
 
 <!-- /info -->
 
 1. [magiskboot](https://github.com/topjohnwu/Magisk/releases)
 2. [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci)
 
-The official build of `magiskboot` can only run on Android devices, if you want
-to run it on PC, you can try the second option.
+La compilación oficial de `magiskboot` solo puede ejecutarse en dispositivos
+Android; si quieres ejecutarla en un PC, puedes probar la segunda opción.
 
-##### Preparation
+##### Preparación
 
-1. Get your device's stock `boot.img`. You can get it from your device
-   manufacturers. You may need
+1. Obtén el `boot.img` de fábrica de tu dispositivo. Puedes obtenerlo del
+   fabricante de tu dispositivo. Es posible que necesites
    [payload-dumper-go](https://github.com/ssut/payload-dumper-go).
-2. Unpack the AnyKernel3 package and get the `Image` file, which is the kernel
-   file of KernelSU.
+2. Descomprime el paquete AnyKernel3 y obtén el archivo `Image`, que es el
+   archivo del kernel de KernelSU.
 
-##### Using magiskboot on Android devices {#using-magiskboot-on-Android-devices}
+##### Usar magiskboot en dispositivos Android {#using-magiskboot-on-Android-devices}
 
-1. Download latest Magisk from [GitHub
+1. Descarga la última versión de Magisk desde [GitHub
    Releases](https://github.com/topjohnwu/Magisk/releases).
-2. Rename `Magisk-*(version).apk` to `Magisk-*.zip` and unzip it.
-3. Push `Magisk-*/lib/arm64-v8a/libmagiskboot.so` to your device by ADB:
+2. Cambia el nombre de `Magisk-*(version).apk` a `Magisk-*.zip` y descomprímelo.
+3. Envía `Magisk-*/lib/arm64-v8a/libmagiskboot.so` a tu dispositivo mediante
+   ADB:
    `adb push Magisk-*/lib/arm64-v8a/libmagiskboot.so /data/local/tmp/magiskboot`
-4. Push stock boot.img and Image in AnyKernel3 to your device.
-5. Enter ADB shell and run `cd /data/local/tmp/` directory, then
-   `chmod +x magiskboot`
-6. Enter ADB shell and run `cd /data/local/tmp/` directory, execute
-   `./magiskboot unpack boot.img` to unpack `boot.img`, you will get a `kernel`
-   file, this is your stock kernel.
-7. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
-8. Execute `./magiskboot repack boot.img` to repack boot image, and you will get
-   a `new-boot.img` file, flash this file to device by fastboot.
+4. Envía el boot.img de fábrica y el Image de AnyKernel3 a tu dispositivo.
+5. Entra en la shell de ADB, ejecuta `cd /data/local/tmp/` para ir al directorio
+   y después `chmod +x magiskboot`
+6. Entra en la shell de ADB, ejecuta `cd /data/local/tmp/`, luego ejecuta
+   `./magiskboot unpack boot.img` para desempaquetar `boot.img`; obtendrás un
+   archivo `kernel`, que es tu kernel de fábrica.
+7. Sustituye `kernel` por `Image` ejecutando el comando: `mv -f Image kernel`.
+8. Ejecuta `./magiskboot repack boot.img` para volver a empaquetar la imagen de
+   arranque; obtendrás un archivo `new-boot.img`; flashea este archivo en el
+   dispositivo mediante fastboot.
 
-##### Using magiskboot on Windows/macOS/Linux PC {#using-magiskboot-on-PC}
+##### Usar magiskboot en PC con Windows/macOS/Linux {#using-magiskboot-on-PC}
 
-1. Download the corresponding `magiskboot` binary for your OS from
+1. Descarga el binario `magiskboot` correspondiente a tu sistema operativo desde
    [magiskboot_build](https://github.com/ookiineko/magiskboot_build/releases/tag/last-ci).
-2. Prepare stock `boot.img` and `Image` in your PC.
-3. Run `chmod +x magiskboot`.
-4. Enter the corresponding directory, execute `./magiskboot unpack boot.img` to
-   unpack `boot.img`, you will get a `kernel` file, this is your stock kernel.
-5. Replace `kernel` with `Image` by running the command: `mv -f Image kernel`.
-6. Execute `./magiskboot repack boot.img` to repack the boot image, and you will
-   get a `new-boot.img` file, flash this file to device by fastboot.
+2. Prepara el `boot.img` de fábrica y el `Image` en tu PC.
+3. Ejecuta `chmod +x magiskboot`.
+4. Entra en el directorio correspondiente y ejecuta
+   `./magiskboot unpack boot.img` para desempaquetar `boot.img`; obtendrás un
+   archivo `kernel`, que es tu kernel de fábrica.
+5. Sustituye `kernel` por `Image` ejecutando el comando: `mv -f Image kernel`.
+6. Ejecuta `./magiskboot repack boot.img` para volver a empaquetar la imagen de
+   arranque; obtendrás un archivo `new-boot.img`; flashea este archivo en el
+   dispositivo mediante fastboot.
 
 <!-- info -->
 
-Official `magiskboot` can run in `Linux` environments normally, if
-you're a Linux user, you can use the official build.
+El `magiskboot` oficial puede ejecutarse normalmente en entornos `Linux`; si
+eres usuario de Linux, puedes usar la compilación oficial.
 
 <!-- /info -->

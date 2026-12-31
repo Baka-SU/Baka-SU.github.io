@@ -1,51 +1,53 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 9 }
-description: Adapt a KernelSU module WebUI to Wear OS with BakaSU's watch detection, display settings, and rotary input APIs.
+sidebar: { group: "Perbedaan dengan KernelSU", order: 9 }
+description: Sesuaikan WebUI modul KernelSU ke Wear OS dengan deteksi jam tangan, pengaturan tampilan, dan API masukan rotary milik BakaSU.
 ---
 
 # WebUI
 
-BakaSU extends [KernelSU's module WebUI](/kernelsu/module-webui/) with four
-JavaScript helpers for Wear OS. You can use the same `webroot/index.html` on a
-phone and a watch. Choose the layout based on **where the WebUI is displayed**,
-not where the module is installed.
+BakaSU memperluas [WebUI modul KernelSU](/kernelsu/module-webui/) dengan empat
+helper JavaScript untuk Wear OS. Anda dapat menggunakan `webroot/index.html`
+yang sama di ponsel dan jam tangan. Pilih tata letak berdasarkan **di mana WebUI
+ditampilkan**, bukan di mana modul dipasang.
 
-## Detect a local watch {#detect-watch}
+## Deteksi jam tangan lokal {#detect-watch}
 
-`isRunningInWearOS()` returns `true` only when the WebUI runs directly on a Wear
-OS watch. It returns `false` on a phone, including when the phone displays a
-watch module remotely. It also returns `false` if the manager lacks this API.
+`isRunningInWearOS()` mengembalikan `true` hanya ketika WebUI berjalan langsung
+di jam tangan Wear OS. Fungsi ini mengembalikan `false` di ponsel, termasuk saat
+ponsel menampilkan modul jam tangan dari jarak jauh. Fungsi ini juga
+mengembalikan `false` jika manajer tidak memiliki API ini.
 
-The helpers on this page come from [BakaSU's JavaScript
-library](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). The [upstream
-`kernelsu` library](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
-does not export them. If you use the upstream library, you can check the
-manager's JavaScript bridge directly:
+Helper di halaman ini berasal dari [pustaka JavaScript
+BakaSU](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). [Pustaka
+`kernelsu` upstream](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
+tidak mengekspor helper tersebut. Jika Anda menggunakan pustaka upstream, Anda
+dapat memeriksa langsung jembatan JavaScript manajer:
 
 ```javascript
 const onWatch = window.ksu?.isRunningInWearOS?.() === true;
 document.documentElement.classList.toggle('watch', onWatch);
 ```
 
-## Adapt to the display {#environment}
+## Sesuaikan dengan tampilan {#environment}
 
-`getWearOSEnvironmentInfo()` returns `null` outside a local watch WebUI or if
-the API is unavailable. Otherwise it returns an object with these fields:
+`getWearOSEnvironmentInfo()` mengembalikan `null` di luar WebUI jam tangan lokal
+atau jika API tidak tersedia. Jika tidak, fungsi ini mengembalikan objek dengan
+field berikut:
 
-| Field       | Meaning                                                                          |
-| ----------- | -------------------------------------------------------------------------------- |
-| `version`   | Version of the environment data format, currently `1`.                           |
-| `scale`     | Current page scale factor. `1` means native size.                                |
-| `round`     | `true` for a round screen. Keep important controls away from the corners.        |
-| `hourCycle` | The watch's time format: `h12` for a 12-hour clock or `h23` for a 24-hour clock. |
+| Bidang      | Keterangan                                                                   |
+| ----------- | ---------------------------------------------------------------------------- |
+| `version`   | Versi format data lingkungan, saat ini `1`.                                  |
+| `scale`     | Faktor skala halaman saat ini. `1` berarti ukuran asli.                      |
+| `round`     | `true` untuk layar bulat. Jauhkan kontrol penting dari sudut layar.          |
+| `hourCycle` | Format waktu jam tangan: `h12` untuk jam 12 jam atau `h23` untuk jam 24 jam. |
 
-Read the initial values when the page opens. When a value changes, the manager
-dispatches `wear-environment-change` on `window` with the updated object in
+Baca nilai awal saat halaman dibuka. Ketika nilai berubah, manajer mengirimkan
+`wear-environment-change` pada `window` dengan objek yang diperbarui di
 `event.detail`.
 
-The example below uses the bridge directly. Unlike the helper,
-`wearWebUi.getWearOSEnvironmentInfo()` returns a JSON string. Parse it once; the
-event already contains an object.
+Contoh di bawah ini menggunakan jembatan secara langsung. Berbeda dengan helper,
+`wearWebUi.getWearOSEnvironmentInfo()` mengembalikan string JSON. Uraikan sekali
+saja; event-nya sudah berisi objek.
 
 ```javascript
 function updateLayout(info) {
@@ -67,23 +69,24 @@ if (snapshot) {
 }
 ```
 
-## Control page scaling {#scaling}
+## Kontrol penskalaan halaman {#scaling}
 
-BakaSU enables page scaling by default on watches. If your layout already fits
-the watch at native size, call `setScaleForWebViewEnable(false)`. This sets the
-scale to `1` and hides the page size control without changing text zoom. Pass
-`true` or omit the argument **when using the helper** to restore scaling.
+BakaSU mengaktifkan penskalaan halaman secara default pada jam tangan. Jika tata
+letak Anda sudah pas di jam tangan pada ukuran asli, panggil
+`setScaleForWebViewEnable(false)`. Ini menetapkan skala ke `1` dan
+menyembunyikan kontrol ukuran halaman tanpa mengubah zoom teks. Teruskan `true`
+atau hilangkan argumen **saat menggunakan helper** untuk memulihkan penskalaan.
 
 ```javascript
 // The native bridge requires an explicit boolean.
 window.wearWebUi?.setScaleForWebViewEnable?.(false);
 ```
 
-## Reset rotary input {#rotary}
+## Reset masukan rotary {#rotary}
 
-After closing a scrollable panel, call `resetRotaryTarget()` to direct the next
-crown or bezel scroll to the center of the viewport. This resets the input
-target, not the page's scroll position.
+Setelah menutup panel yang dapat digulir, panggil `resetRotaryTarget()` untuk
+mengarahkan gulir crown atau bezel berikutnya ke tengah viewport. Ini mereset
+target masukan, bukan posisi gulir halaman.
 
 ```javascript
 document.querySelector('dialog')?.addEventListener('close', () => {
@@ -91,5 +94,5 @@ document.querySelector('dialog')?.addEventListener('close', () => {
 });
 ```
 
-Both control helpers do nothing on phones, in remote companion views, or when
-the manager lacks the corresponding API.
+Kedua helper kontrol tidak melakukan apa pun di ponsel, di tampilan pendamping
+jarak jauh, atau ketika manajer tidak memiliki API yang sesuai.

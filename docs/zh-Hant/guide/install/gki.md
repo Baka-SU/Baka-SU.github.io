@@ -1,42 +1,37 @@
 ---
+description: "Install BakaSU on a GKI device by patching the correct boot image with BakaSU Manager or the online patcher, then flashing it to the matching partition."
 sidebar:
-  { "label": "Generic GKI Devices", "order": 0, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Generic GKI Devices", "order": 0, "group": "開始使用", "parent": "/guide/install" }
 ---
 
-# Generic GKI Devices
+# 一般 GKI 裝置
 
-This page covers the BakaSU installation process for generic GKI devices.
+本頁說明一般 GKI 裝置的 BakaSU 安裝流程。
 
-Before starting, identify the device kernel version and KMI, then read the
-[general installation guide](/guide/install).
+開始之前，請先確認裝置的核心版本與 KMI，然後閱讀[一般安裝指南](/guide/install)。
 
-## LKM Installation {#lkm}
+## LKM 安裝 {#lkm}
 
-After installing BakaSU Manager, tap `Not Installed` to open the installation
-screen, then select **LKM patching/installation**.
+安裝 BakaSU Manager 後，點選 `Not Installed` 開啟安裝畫面，然後選擇 **LKM 修補／安裝**。
 
-Select the `boot`, `init_boot`, or `vendor_boot` image matching the installed
-firmware. The Manager selects the LKM file from the system KMI, patches the
-image, and writes `KernelSU_patched_*.img` to the download directory.
+選擇與目前韌體相符的 `boot`、`init_boot` 或 `vendor_boot` 映像檔。管理員會根據系統 KMI 選擇 LKM
+檔案、修補映像檔，並將 `KernelSU_patched_*.img` 寫入下載目錄。
 
 <!-- info title -->
 
-Tips
+提示
 
-Devices that require `vendor_boot` patching are quite rare, so
-normally only the `init_boot` file needs to be patched.
+需要修補 `vendor_boot` 的裝置相當少見，因此通常只需要修補 `init_boot` 檔案。
 
 <!-- /info -->
 
-Flash the patched image to its corresponding partition, reboot, and open the
-Manager again to confirm the installation status.
+將修補後的映像檔刷入對應分割區，重新開機，然後再次開啟管理員以確認安裝狀態。
 
 <!-- info title -->
 
-Tip
+提示
 
-We also provide an online tool for patching `init_boot`, `boot`, or
-`vendor_boot`.
+我們也提供用於修補 `init_boot`、`boot` 或 `vendor_boot` 的線上工具。
 
 <!-- /info -->
 
@@ -44,13 +39,11 @@ We also provide an online tool for patching `init_boot`, `boot`, or
 
 <!-- warning -->
 
-The image and target partition must match. Back up important data
-and prepare stock images and recovery tools before flashing.
+映像檔與目標分割區必須相符。刷入前請備份重要資料，並準備原廠映像檔與復原工具。
 
 <!-- /warning -->
 
-## GKI Installation {#built-in}
+## GKI 安裝 {#built-in}
 
-See the [Google
-documentation](https://source.android.com/docs/setup/build/building-kernels) and
-the [BakaSU build guide](/guide/build/#introduction) for details.
+詳情請參閱 [Google 文件](https://source.android.com/docs/setup/build/building-kernels)與
+[BakaSU 編譯指南](/guide/build/#introduction)。

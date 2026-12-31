@@ -1,30 +1,30 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+description: Ugrađena konfiguracija ključ-vrijednost za KernelSU module, s trajnim i privremenim vrijednostima kojima se upravlja naredbom ksud module config.
 ---
 
-# Module Configuration
+# Konfiguracija modula
 
-KernelSU provides a built-in configuration system that allows modules to store
-persistent or temporary key-value settings. Configurations are stored in a
-binary format at `/data/adb/ksu/module_configs/<module_id>/` with the following
-characteristics:
+KernelSU nudi ugrađeni sustav konfiguracije koji modulima omogućuje pohranu
+trajnih ili privremenih postavki u obliku ključ-vrijednost. Konfiguracije se
+pohranjuju u binarnom formatu na `/data/adb/ksu/module_configs/<module_id>/` sa
+sljedećim karakteristikama:
 
-## Configuration Types
+## Vrste konfiguracije
 
-- **Persist Config** (`persist.config`): Survives reboots and persists until
-  explicitly deleted or the module is uninstalled
-- **Temp Config** (`tmp.config`): Automatically cleared during the post-fs-data
-  stage on every boot
+- **Trajna konfiguracija** (`persist.config`): preživljava ponovna pokretanja i
+  ostaje sve dok se izričito ne izbriše ili modul ne deinstalira
+- **Privremena konfiguracija** (`tmp.config`): automatski se briše tijekom faze
+  post-fs-data pri svakom podizanju
 
-When reading configurations, temporary values take priority over persistent
-values for the same key.
+Pri čitanju konfiguracija privremene vrijednosti imaju prednost pred trajnim
+vrijednostima za isti ključ.
 
-## Using Configuration in Module Scripts
+## Korištenje konfiguracije u skriptama modula
 
-All module scripts (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`, etc.)
-run with the `KSU_MODULE` environment variable set to the module ID. You can use
-the `ksud module config` commands to manage your module's configuration:
+Sve skripte modula (`post-fs-data.sh`, `service.sh`, `boot-completed.sh` itd.)
+izvršavaju se s varijablom okruženja `KSU_MODULE` postavljenom na ID modula.
+Naredbama `ksud module config` možete upravljati konfiguracijom svog modula:
 
 ```bash
 # Get a configuration value
@@ -64,87 +64,92 @@ ksud module config clear
 ksud module config clear --temp
 ```
 
-## Validation Limits
+## Ograničenja provjere
 
-The configuration system enforces the following limits:
+Sustav konfiguracije nameće sljedeća ograničenja:
 
-- **Maximum key length**: 256 bytes
-- **Maximum value length**: 1MB (1048576 bytes)
-- **Maximum config entries**: 32 per module
-- **Key format**: Must match `^[a-zA-Z][a-zA-Z0-9._-]+$` (same as module ID)
-  - Must start with a letter (a-zA-Z)
-  - Can contain letters, numbers, dots (`.`), underscores (`_`), or hyphens
+- **Najveća duljina ključa**: 256 bajtova
+- **Najveća duljina vrijednosti**: 1 MB (1048576 bajtova)
+- **Najveći broj unosa konfiguracije**: 32 po modulu
+- **Format ključa**: mora odgovarati `^[a-zA-Z][a-zA-Z0-9._-]+$` (isto kao ID
+  modula)
+  - Mora započinjati slovom (a-zA-Z)
+  - Može sadržavati slova, brojeve, točke (`.`), donje crte (`_`) ili spojnice
     (`-`)
-  - Minimum length: 2 characters
-- **Value format**: No restrictions - can contain any UTF-8 characters including
-  newlines, control characters, etc.
-  - Stored in binary format with length prefix, ensuring safe handling of all
-    data
+  - Najmanja duljina: 2 znaka
+- **Format vrijednosti**: bez ograničenja – može sadržavati bilo koje UTF-8
+  znakove, uključujući nove retke, kontrolne znakove itd.
+  - Pohranjuju se u binarnom formatu s prefiksom duljine, čime se osigurava
+    sigurno rukovanje svim podacima
 
-## Lifecycle
+## Životni ciklus
 
-- **On boot**: All temporary configurations are cleared during the post-fs-data
-  stage
-- **On module uninstall**: All configurations (both persist and temp) are
-  removed automatically
-- Configurations are stored in a binary format with magic number `0x4b53554d`
-  ("KSUM") and version validation
+- **Pri podizanju**: sve privremene konfiguracije brišu se tijekom faze
+  post-fs-data
+- **Pri deinstalaciji modula**: sve konfiguracije (i trajne i privremene)
+  automatski se uklanjaju
+- Konfiguracije se pohranjuju u binarnom formatu s magičnim brojem `0x4b53554d`
+  („KSUM”) i provjerom verzije
 
-## Use Cases
+## Primjeri uporabe
 
-The configuration system is ideal for:
+Sustav konfiguracije idealan je za:
 
-- **User preferences**: Store module settings that users configure through WebUI
-  or action scripts
-- **Feature flags**: Enable/disable module features without reinstalling
-- **Runtime state**: Track temporary state that should reset on reboot (use temp
-  config)
-- **Installation settings**: Remember choices made during module installation
-- **Complex data**: Store JSON, multiline text, Base64 encoded data, or any
-  structured content (up to 1MB)
+- **Korisničke sklonosti**: pohranu postavki modula koje korisnici konfiguriraju
+  putem WebUI-ja ili skripti radnji
+- **Zastavice značajki**: omogućavanje/onemogućavanje značajki modula bez
+  ponovne instalacije
+- **Stanje izvršavanja**: praćenje privremenog stanja koje se treba poništiti
+  pri ponovnom pokretanju (koristite privremenu konfiguraciju)
+- **Postavke instalacije**: pamćenje odabira donesenih tijekom instalacije
+  modula
+- **Složeni podaci**: pohranu JSON-a, višerednog teksta, Base64 kodiranih
+  podataka ili bilo kojeg strukturiranog sadržaja (do 1 MB)
 
 <!-- tip title -->
 
-BEST PRACTICES
+NAJBOLJE PRAKSE
 
-- Use persistent configs for user preferences that should survive reboots
-- Use temporary configs for runtime state or feature toggles that should reset
-  on boot
-- Validate configuration values in your scripts before using them
-- Use the `ksud module config list` command to debug configuration issues
+- Koristite trajne konfiguracije za korisničke sklonosti koje trebaju preživjeti
+  ponovna pokretanja
+- Koristite privremene konfiguracije za stanje izvršavanja ili prekidače
+  značajki koje se trebaju poništiti pri podizanju
+- Provjerite vrijednosti konfiguracije u svojim skriptama prije njihove uporabe
+- Koristite naredbu `ksud module config list` za otklanjanje poteškoća s
+  konfiguracijom
 
 <!-- /tip -->
 
-## Advanced Features
+## Napredne značajke
 
-The module configuration system provides special configuration keys for advanced
-use cases:
+Sustav konfiguracije modula nudi posebne ključeve konfiguracije za napredne
+slučajeve uporabe:
 
-### Overriding Module Description {#overriding-module-description}
+### Nadjačavanje opisa modula {#overriding-module-description}
 
-You can dynamically override the `description` field from `module.prop` by
-setting the `override.description` configuration key:
+Možete dinamički nadjačati polje `description` iz `module.prop` postavljanjem
+ključa konfiguracije `override.description`:
 
 ```bash
 # Override module description
 ksud module config set override.description "Custom description shown in the manager"
 ```
 
-When the module list is retrieved, if the `override.description` config exists,
-it will replace the original description from `module.prop`. This is useful for:
-- Displaying dynamic status information in the module description
-- Showing runtime configuration details to users
-- Updating description based on module state without reinstalling
+Kada se dohvati popis modula, ako konfiguracija `override.description` postoji,
+zamijenit će izvorni opis iz `module.prop`. To je korisno za:
+- Prikaz dinamičkih informacija o statusu u opisu modula
+- Prikaz pojedinosti konfiguracije izvršavanja korisnicima
+- Ažuriranje opisa na temelju stanja modula bez ponovne instalacije
 
-### Declaring Managed Features
+### Deklariranje upravljanih značajki
 
-Modules can declare which KernelSU features they manage using the
-`manage.<feature>` configuration pattern. The supported features correspond to
-KernelSU's internal `FeatureId` enum:
+Moduli mogu deklarirati kojim KernelSU značajkama upravljaju pomoću uzorka
+konfiguracije `manage.<feature>`. Podržane značajke odgovaraju internoj KernelSU
+enumeraciji `FeatureId`:
 
-**Supported Features:**
-- `su_compat` - SU compatibility mode
-- `kernel_umount` - Kernel automatic unmount
+**Podržane značajke:**
+- `su_compat` – način kompatibilnosti sa SU
+- `kernel_umount` – automatsko demontiranje u jezgri
 
 ```bash
 # Declare that this module manages SU compatibility and enables it
@@ -157,25 +162,26 @@ ksud module config set manage.kernel_umount false
 ksud module config delete manage.su_compat
 ```
 
-**How it works:**
-- The presence of a `manage.<feature>` key indicates the module is managing that
-  feature
-- The value indicates the desired state: `true`/`1` for enabled, `false`/`0` (or
-  any other value) for disabled
-- To stop managing a feature, delete the configuration key entirely
+**Kako radi:**
+- Prisutnost ključa `manage.<feature>` označava da modul upravlja tom značajkom
+- Vrijednost označava željeno stanje: `true`/`1` za omogućeno, `false`/`0` (ili
+  bilo koja druga vrijednost) za onemogućeno
+- Da biste prestali upravljati značajkom, potpuno izbrišite ključ konfiguracije
 
-Managed features are exposed through the module list API as a `managedFeatures`
-field (comma-separated string). This allows:
-- KernelSU manager to detect which modules manage which KernelSU features
-- Prevention of conflicts when multiple modules try to manage the same feature
-- Better coordination between modules and core KernelSU functionality
+Upravljane značajke izlažu se putem API-ja popisa modula kao polje
+`managedFeatures` (niz odvojen zarezima). To omogućuje:
+- KernelSU upravitelju da otkrije koji moduli upravljaju kojim KernelSU
+  značajkama
+- Sprječavanje sukoba kada više modula pokušava upravljati istom značajkom
+- Bolju koordinaciju između modula i osnovne funkcionalnosti KernelSU-a
 
 <!-- warning title -->
 
-SUPPORTED FEATURES ONLY
+SAMO PODRŽANE ZNAČAJKE
 
-Only use the predefined feature names listed above (`su_compat`,
-`kernel_umount`). These correspond to actual KernelSU internal features. Using
-other feature names will not cause errors but serves no functional purpose.
+Koristite samo predefinirana imena značajki navedena gore (`su_compat`,
+`kernel_umount`). Ona odgovaraju stvarnim internim značajkama KernelSU-a.
+Korištenje drugih imena značajki neće uzrokovati pogreške, ali nema nikakvu
+funkcionalnu svrhu.
 
 <!-- /warning -->

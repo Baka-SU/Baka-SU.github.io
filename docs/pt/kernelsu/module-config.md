@@ -1,189 +1,189 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+description: Configuração integrada de chave-valor para módulos do KernelSU, com valores persistentes e temporários gerenciados pelo comando ksud module config.
 ---
 
-# Configuração de Módulo
+# Configuração do módulo
 
-O KernelSU fornece um sistema de configuração integrado que permite que os
-módulos armazenem configurações de chave-valor persistentes ou temporárias. As
+O KernelSU fornece um sistema de configuração integrado que permite aos módulos
+armazenar configurações de chave-valor persistentes ou temporárias. As
 configurações são armazenadas em formato binário em
 `/data/adb/ksu/module_configs/<module_id>/` com as seguintes características:
 
-## Tipos de Configuração
+## Tipos de configuração
 
-- **Configuração Persistente** (`persist.config`): Sobrevive às reinicializações
-  até ser explicitamente excluída ou o módulo ser desinstalado
-- **Configuração Temporária** (`tmp.config`): Automaticamente limpa durante o
+- **Configuração persistente** (`persist.config`): sobrevive a reinicializações
+  e persiste até ser explicitamente excluída ou até o módulo ser desinstalado
+- **Configuração temporária** (`tmp.config`): é limpa automaticamente durante o
   estágio post-fs-data em cada inicialização
 
 Ao ler configurações, os valores temporários têm prioridade sobre os valores
 persistentes para a mesma chave.
 
-## Usando Configuração em Scripts de Módulo
+## Usando configuração em scripts de módulo
 
-Todos os scripts de módulo (`post-fs-data.sh`, `service.sh`,
-`boot-completed.sh`, etc.) são executados com a variável de ambiente
-`KSU_MODULE` definida como o ID do módulo. Você pode usar os comandos
-`ksud module config` para gerenciar a configuração do seu módulo:
+Todos os scripts de módulo (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`
+etc.) são executados com a variável de ambiente `KSU_MODULE` definida como o ID
+do módulo. Você pode usar os comandos `ksud module config` para gerenciar a
+configuração do seu módulo:
 
 ```bash
-# Obter um valor de configuração
+# Get a configuration value
 value=$(ksud module config get my_setting)
 
-# Definir um valor de configuração persistente
+# Set a persistent configuration value
 ksud module config set my_setting "some value"
 
-# Definir um valor de configuração temporário (limpo após a reinicialização)
+# Set a temporary configuration value (cleared on reboot)
 ksud module config set --temp runtime_state "active"
 
-# Definir valor a partir de stdin (útil para texto multilinhas ou dados complexos)
+# Set value from stdin (useful for multiline or complex data)
 ksud module config set my_key <<EOF
-texto multilinhas
-valor
+multiline
+text value
 EOF
 
-# Ou transmitir de um comando
+# Or pipe from command
 echo "value" | ksud module config set my_key
 
-# Sinalizador stdin explícito
+# Explicit stdin flag
 cat file.json | ksud module config set json_data --stdin
 
-# Listar todas as entradas de configuração (mesclando persistentes e temporárias)
+# List all configuration entries (merged persist + temp)
 ksud module config list
 
-# Excluir uma entrada de configuração
+# Delete a configuration entry
 ksud module config delete my_setting
 
-# Excluir uma entrada de configuração temporária
+# Delete a temporary configuration entry
 ksud module config delete --temp runtime_state
 
-# Limpar todas as configurações persistentes
+# Clear all persistent configurations
 ksud module config clear
 
-# Limpar todas as configurações temporárias
+# Clear all temporary configurations
 ksud module config clear --temp
 ```
 
-## Limites de Validação
+## Limites de validação
 
 O sistema de configuração impõe os seguintes limites:
 
 - **Comprimento máximo da chave**: 256 bytes
-- **Comprimento máximo do valor**: 1MB (1048576 bytes)
-- **Número máximo de entradas de configuração**: 32 por módulo
-- **Formato de chave**: Deve corresponder a `^[a-zA-Z][a-zA-Z0-9._-]+$` (como ID
-  do módulo)
-  - Deve começar com uma letra
-  - Pode conter letras, números, pontos, sublinhados ou hífens
+- **Comprimento máximo do valor**: 1 MB (1048576 bytes)
+- **Máximo de entradas de configuração**: 32 por módulo
+- **Formato da chave**: deve corresponder a `^[a-zA-Z][a-zA-Z0-9._-]+$` (o mesmo
+  que o ID do módulo)
+  - Deve começar com uma letra (a-zA-Z)
+  - Pode conter letras, números, pontos (`.`), sublinhados (`_`) ou hífens (`-`)
   - Comprimento mínimo: 2 caracteres
-- **Formato de valor**: Sem restrições - pode conter qualquer caractere UTF-8,
-  incluindo quebras de linha e caracteres de controle
-  - Armazenado em formato binário com prefixo de comprimento para manuseio
-    seguro de todos os dados
+- **Formato do valor**: sem restrições — pode conter qualquer caractere UTF-8,
+  incluindo quebras de linha, caracteres de controle etc.
+  - Armazenado em formato binário com prefixo de comprimento, garantindo o
+    manuseio seguro de todos os dados
 
-## Ciclo de Vida
+## Ciclo de vida
 
-- **Na inicialização**: Todas as configurações temporárias são limpas durante o
+- **Na inicialização**: todas as configurações temporárias são limpas durante o
   estágio post-fs-data
-- **Na desinstalação do módulo**: Todas as configurações (persistentes e
-  temporárias) são automaticamente removidas
+- **Na desinstalação do módulo**: todas as configurações (tanto persistentes
+  quanto temporárias) são removidas automaticamente
 - As configurações são armazenadas em formato binário com número mágico
   `0x4b53554d` ("KSUM") e validação de versão
 
-## Casos de Uso
+## Casos de uso
 
 O sistema de configuração é ideal para:
 
-- **Preferências do usuário**: Armazenar configurações de módulo que os usuários
-  configuram por meio de WebUI ou scripts de ação
-- **Sinalizadores de recursos**: Ativar/desativar recursos do módulo sem
+- **Preferências do usuário**: armazenar configurações de módulo que os usuários
+  definem pela WebUI ou por scripts de ação
+- **Sinalizadores de recursos**: ativar/desativar recursos do módulo sem
   reinstalar
-- **Estado de execução**: Rastrear estado temporário que deve ser redefinido na
-  reinicialização (use configuração temporária)
-- **Configurações de instalação**: Lembrar escolhas feitas durante a instalação
+- **Estado de execução**: acompanhar estados temporários que devem ser
+  redefinidos na reinicialização (use configuração temporária)
+- **Configurações de instalação**: lembrar escolhas feitas durante a instalação
   do módulo
-- **Dados complexos**: Armazenar JSON, texto multilinha, dados codificados em
-  Base64 ou qualquer conteúdo estruturado (até 1MB)
+- **Dados complexos**: armazenar JSON, texto multilinha, dados codificados em
+  Base64 ou qualquer conteúdo estruturado (até 1 MB)
 
 <!-- tip title -->
 
-MELHORES PRÁTICAS
+PRÁTICAS RECOMENDADAS
 
 - Use configurações persistentes para preferências do usuário que devem
-  sobreviver às reinicializações
-- Use configurações temporárias para estado de execução ou sinalizadores de
+  sobreviver a reinicializações
+- Use configurações temporárias para estados de execução ou alternâncias de
   recursos que devem ser redefinidos na inicialização
 - Valide os valores de configuração em seus scripts antes de usá-los
 - Use o comando `ksud module config list` para depurar problemas de configuração
 
 <!-- /tip -->
 
-## Recursos Avançados
+## Recursos avançados
 
 O sistema de configuração de módulos fornece chaves de configuração especiais
 para casos de uso avançados:
 
-### Substituindo a Descrição do Módulo {#overriding-module-description}
+### Substituindo a descrição do módulo {#overriding-module-description}
 
-Você pode substituir dinamicamente o campo `description` do `module.prop`
+Você pode substituir dinamicamente o campo `description` de `module.prop`
 definindo a chave de configuração `override.description`:
 
 ```bash
-# Substituir a descrição do módulo
-ksud module config set override.description "Descrição personalizada exibida no gerenciador"
+# Override module description
+ksud module config set override.description "Custom description shown in the manager"
 ```
 
-Ao recuperar a lista de módulos, se a configuração `override.description`
-existir, ela substituirá a descrição original do `module.prop`. Isso é útil
+Quando a lista de módulos é obtida, se a configuração `override.description`
+existir, ela substituirá a descrição original de `module.prop`. Isso é útil
 para:
-- Exibir informações dinâmicas de status na descrição do módulo
-- Mostrar detalhes de configuração em tempo de execução aos usuários
+- Exibir informações de status dinâmicas na descrição do módulo
+- Mostrar detalhes da configuração de execução aos usuários
 - Atualizar a descrição com base no estado do módulo sem reinstalar
 
-### Declarando Recursos Gerenciados
+### Declarando recursos gerenciados
 
 Os módulos podem declarar quais recursos do KernelSU eles gerenciam usando o
-padrão de configuração `manage.<feature>`. Os recursos suportados correspondem
-ao enum interno `FeatureId` do KernelSU:
+padrão de configuração `manage.<feature>`. Os recursos suportados correspondem à
+enumeração interna `FeatureId` do KernelSU:
 
-**Recursos Suportados:**
-- `su_compat` - Modo de compatibilidade SU
-- `kernel_umount` - Desmontagem automática do kernel
+**Recursos suportados:**
+- `su_compat` - modo de compatibilidade com SU
+- `kernel_umount` - desmontagem automática do kernel
 
 ```bash
-# Declarar que este módulo gerencia a compatibilidade SU e a habilita
+# Declare that this module manages SU compatibility and enables it
 ksud module config set manage.su_compat true
 
-# Declarar que este módulo gerencia a desmontagem do kernel e a desabilita
+# Declare that this module manages kernel unmount and disables it
 ksud module config set manage.kernel_umount false
 
-# Remover gerenciamento de recurso (o módulo não controla mais este recurso)
+# Remove feature management (module no longer controls this feature)
 ksud module config delete manage.su_compat
 ```
 
 **Como funciona:**
 - A presença de uma chave `manage.<feature>` indica que o módulo está
   gerenciando esse recurso
-- O valor indica o estado desejado: `true`/`1` para habilitado, `false`/`0` (ou
-  qualquer outro valor) para desabilitado
-- Para parar de gerenciar um recurso, exclua completamente a chave de
-  configuração
+- O valor indica o estado desejado: `true`/`1` para ativado, `false`/`0` (ou
+  qualquer outro valor) para desativado
+- Para parar de gerenciar um recurso, exclua a chave de configuração por
+  completo
 
-Os recursos gerenciados são expostos através da API de lista de módulos como um
-campo `managedFeatures` (string separada por vírgulas). Isso permite:
-- O gerenciador do KernelSU detectar quais módulos gerenciam quais recursos do
-  KernelSU
+Os recursos gerenciados são expostos pela API de lista de módulos como um campo
+`managedFeatures` (string separada por vírgulas). Isso permite:
+- Que o gerenciador do KernelSU detecte quais módulos gerenciam quais recursos
+  do KernelSU
 - Prevenção de conflitos quando vários módulos tentam gerenciar o mesmo recurso
-- Melhor coordenação entre módulos e funcionalidade central do KernelSU
+- Melhor coordenação entre os módulos e a funcionalidade central do KernelSU
 
 <!-- warning title -->
 
 APENAS RECURSOS SUPORTADOS
 
 Use apenas os nomes de recursos predefinidos listados acima (`su_compat`,
-`kernel_umount`). Eles correspondem aos recursos internos reais do KernelSU.
-Usar outros nomes de recursos não causará erros, mas não terá nenhum propósito
+`kernel_umount`). Eles correspondem a recursos internos reais do KernelSU. Usar
+outros nomes de recursos não causará erros, mas não terá nenhuma finalidade
 funcional.
 
 <!-- /warning -->

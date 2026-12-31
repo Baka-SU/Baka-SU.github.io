@@ -1,167 +1,174 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: App Profile restricts the uid, gid, groups, capabilities, and SELinux rules of root apps, and controls whether modules are unmounted for non-root apps.
+description: App Profile membatasi uid, gid, grup, kapabilitas, dan aturan SELinux aplikasi root, serta mengontrol apakah modul di-unmount untuk aplikasi non-root.
 ---
 
 # App Profile
 
-App Profile adalah mekanisme yang disediakan KernelSU untuk menyesuaikan
-konfigurasi beragam aplikasi.
+App Profile adalah mekanisme yang disediakan oleh KernelSU untuk menyesuaikan
+konfigurasi berbagai aplikasi.
 
-Untuk aplikasi yang diberi izin root (misalnya dapat memakai `su`), App Profile
-juga dapat disebut Root Profile. Ia memungkinkan kita menyesuaikan `uid`, `gid`,
-`groups`, `capabilities`, dan aturan `SELinux` dari perintah `su`, sehingga hak
-istimewa pengguna root dapat dibatasi. Contohnya, hanya memberikan izin jaringan
-kepada aplikasi firewall sambil menolak izin akses berkas, atau memberikan izin
-shell alih-alih akses root penuh untuk aplikasi pembeku: **menjaga kekuatan agar
-tetap terkungkung dalam prinsip least privilege.**
+Untuk aplikasi yang diberikan izin root (yaitu yang dapat menggunakan `su`), App
+Profile juga dapat disebut sebagai Root Profile. Fitur ini memungkinkan
+penyesuaian aturan `uid`, `gid`, `groups`, `capabilities`, dan `SELinux` pada
+perintah `su`, sehingga membatasi hak istimewa pengguna root. Misalnya, fitur
+ini dapat memberikan izin jaringan hanya kepada aplikasi firewall sambil menolak
+izin akses file, atau memberikan izin shell alih-alih akses root penuh untuk
+aplikasi pembeku (freeze): **membatasi kekuasaan sesuai prinsip hak istimewa
+paling sedikit.**
 
-Untuk aplikasi biasa tanpa izin root, App Profile dapat mengendalikan bagaimana
-kernel dan sistem modul bersikap terhadap aplikasi tersebut. Misalnya, App
-Profile bisa menentukan apakah perubahan yang disebabkan oleh modul harus tetap
-terlihat. Kernel dan sistem modul kemudian dapat membuat keputusan berdasarkan
-konfigurasi ini, seperti melakukan operasi serupa “menyembunyikan”.
+Untuk aplikasi biasa tanpa izin root, App Profile dapat mengontrol perilaku
+kernel dan sistem modul terhadap aplikasi tersebut. Misalnya, fitur ini dapat
+menentukan apakah modifikasi yang dihasilkan modul harus ditangani. Kernel dan
+sistem modul dapat mengambil keputusan berdasarkan konfigurasi ini, seperti
+melakukan operasi yang mirip dengan "penyembunyian".
 
 ## Root Profile
 
-### UID, GID, dan Groups
+### UID, GID, dan Grup
 
-Di sistem Linux ada dua konsep: pengguna dan grup. Setiap pengguna memiliki user
-ID (UID), dan seorang pengguna bisa menjadi anggota banyak grup yang
-masing-masing memiliki group ID (GID). ID inilah yang dipakai untuk mengenali
-pengguna di sistem dan menentukan sumber daya apa yang boleh mereka akses.
+Sistem Linux memiliki dua konsep: pengguna dan grup. Setiap pengguna memiliki ID
+pengguna (UID), dan seorang pengguna dapat tergabung dalam beberapa grup, yang
+masing-masing memiliki ID grup (GID) sendiri. ID ini digunakan untuk
+mengidentifikasi pengguna dalam sistem dan menentukan sumber daya sistem mana
+yang dapat mereka akses.
 
-Pengguna dengan UID 0 disebut pengguna root, dan grup dengan GID 0 disebut grup
-root. Grup root biasanya memiliki hak istimewa tertinggi dalam sistem.
+Pengguna dengan UID 0 dikenal sebagai pengguna root, dan grup dengan GID 0
+dikenal sebagai grup root. Grup pengguna root umumnya memiliki hak istimewa
+sistem tertinggi.
 
-Dalam sistem Android, tiap aplikasi bertindak sebagai pengguna terpisah (kecuali
-pada kasus shared UID) dengan UID unik. Misalnya `0` adalah root, `1000` adalah
-`system`, `2000` adalah shell ADB, dan UID dari `10000` hingga `19999` mewakili
-aplikasi biasa.
+Pada sistem Android, setiap aplikasi berfungsi sebagai pengguna terpisah
+(kecuali dalam kasus UID bersama) dengan UID unik. Misalnya, `0` mewakili
+pengguna root, `1000` mewakili `system`, `2000` mewakili shell ADB, dan UID
+dalam rentang `10000` hingga `19999` mewakili aplikasi biasa.
 
 <!-- info -->
 
-UID yang dimaksud di sini berbeda dengan konsep multi-user atau work profile di
-Android. Work profile sebenarnya diimplementasikan dengan mempartisi rentang
-UID. Contohnya, 10000-19999 adalah pengguna utama, sementara 110000-119999
-adalah work profile. Setiap aplikasi biasa di dalamnya tetap mempunyai UID unik.
+Di sini, UID yang dimaksud tidak sama dengan konsep multi-pengguna atau profil
+kerja di sistem Android. Profil kerja sebenarnya diimplementasikan dengan
+membagi rentang UID. Misalnya, 10000-19999 mewakili pengguna utama, sedangkan
+110000-119999 mewakili profil kerja. Setiap aplikasi biasa di dalamnya memiliki
+UID uniknya sendiri.
 
 <!-- /info -->
 
-Setiap aplikasi dapat memiliki beberapa grup, dengan GID sebagai grup utama yang
-biasanya sama dengan UID. Grup lain disebut grup tambahan (supplementary
-groups). Sejumlah izin dikendalikan oleh keanggotaan grup, misalnya izin akses
-jaringan atau Bluetooth.
+Setiap aplikasi dapat memiliki beberapa grup, dengan GID mewakili grup utama
+yang biasanya sama dengan UID. Grup lainnya disebut grup tambahan (supplementary
+groups). Izin tertentu dikendalikan melalui grup, seperti izin akses jaringan
+atau akses Bluetooth.
 
-Sebagai contoh, apabila kita menjalankan perintah `id` di shell ADB, hasilnya
-mungkin seperti ini:
+Misalnya, jika kita menjalankan perintah `id` di shell ADB, keluarannya mungkin
+terlihat seperti ini:
 
 ```sh
 oriole:/ $ id
 uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
 ```
 
-Di sini UID-nya `2000`, dan GID (ID grup utama) juga `2000`. Selain itu ia
-berada di beberapa grup tambahan seperti `inet` (boleh membuat soket `AF_INET`
-dan `AF_INET6`, artinya boleh mengakses jaringan) dan `sdcard_rw` (boleh
-baca/tulis kartu SD).
+Di sini, UID-nya adalah `2000`, dan GID (ID grup utama) juga `2000`. Selain itu,
+proses ini tergabung dalam beberapa grup tambahan, seperti `inet` (menunjukkan
+kemampuan membuat soket `AF_INET` dan `AF_INET6`) dan `sdcard_rw` (menunjukkan
+izin baca/tulis untuk kartu SD).
 
-Root Profile milik KernelSU memungkinkan kita menyesuaikan UID, GID, dan grup
-untuk proses root setelah menjalankan `su`. Misalnya, Root Profile sebuah
-aplikasi root dapat mengatur UID menjadi `2000`, sehingga ketika menggunakan
-`su`, hak sebenarnya setara dengan shell ADB. Kita juga dapat menghapus grup
-`inet` agar perintah `su` tidak bisa mengakses jaringan.
+Root Profile milik KernelSU memungkinkan penyesuaian UID, GID, dan grup untuk
+proses root setelah menjalankan `su`. Misalnya, Root Profile suatu aplikasi root
+dapat menetapkan UID-nya ke `2000`, yang berarti saat menggunakan `su`, izin
+sebenarnya aplikasi tersebut berada pada level shell ADB. Selain itu, grup
+`inet` dapat dihapus, sehingga perintah `su` tidak dapat mengakses jaringan.
 
 <!-- tip title -->
 
 CATATAN
 
-App Profile hanya mengendalikan hak proses root setelah menggunakan `su`, bukan
-izin asli aplikasi. Jika aplikasi meminta izin akses jaringan, ia tetap dapat
-mengakses jaringan meski tidak menggunakan `su`. Menghapus grup `inet` dari `su`
-hanya membuat `su` tidak bisa mengakses jaringan.
+App Profile hanya mengontrol izin proses root setelah menggunakan `su` dan tidak
+mengontrol izin aplikasi itu sendiri. Jika aplikasi telah meminta izin akses
+jaringan, aplikasi tersebut tetap dapat mengakses jaringan meski tanpa
+menggunakan `su`. Menghapus grup `inet` dari `su` hanya mencegah `su` mengakses
+jaringan.
 
 <!-- /tip -->
 
-Root Profile dipaksakan oleh kernel dan tidak bergantung pada itikad aplikasi
-root, berbeda dengan mengganti pengguna atau grup secara manual melalui `su`.
-Pemberian izin `su` sepenuhnya berada di tangan pengguna, bukan pengembang.
+Root Profile ditegakkan di kernel dan tidak bergantung pada perilaku sukarela
+aplikasi root, tidak seperti pergantian pengguna atau grup melalui `su`.
+Pemberian izin `su` sepenuhnya dikendalikan oleh pengguna, bukan pengembang.
 
-### Capabilities
+### Kapabilitas
 
-Capabilities adalah mekanisme pemisahan hak istimewa di Linux.
+Kapabilitas adalah mekanisme pemisahan hak istimewa di Linux.
 
 Untuk keperluan pemeriksaan izin, implementasi `UNIX` tradisional membedakan dua
-jenis proses: proses istimewa (effective UID `0`, disebut superuser atau root)
-dan proses biasa (effective UID bukan nol). Proses istimewa melewati semua
-pemeriksaan izin kernel, sedangkan proses biasa tunduk pada pemeriksaan penuh
-berdasarkan kredensial proses (biasanya effective UID, effective GID, dan daftar
-grup tambahan).
+kategori proses: proses istimewa (yang effective user ID-nya `0`, disebut
+superuser atau root) dan proses tidak istimewa (yang effective UID-nya bukan
+nol). Proses istimewa melewati semua pemeriksaan izin kernel, sedangkan proses
+tidak istimewa tunduk pada pemeriksaan izin penuh berdasarkan kredensial proses
+(biasanya: effective UID, effective GID, dan daftar grup tambahan).
 
-Sejak Linux 2.2, hak istimewa yang biasanya dimiliki superuser dipecah menjadi
-unit-unit terpisah yang disebut capability, dan masing-masing dapat diaktifkan
-atau dinonaktifkan secara independen.
+Mulai Linux 2.2, Linux membagi hak istimewa yang secara tradisional terkait
+dengan superuser menjadi unit-unit terpisah, yang dikenal sebagai kapabilitas,
+yang dapat diaktifkan dan dinonaktifkan secara independen.
 
-Setiap capability mewakili satu atau lebih hak. Misalnya, `CAP_DAC_READ_SEARCH`
-mewakili kemampuan melewati pemeriksaan izin untuk membaca berkas serta izin
-baca dan eksekusi direktori. Jika seorang pengguna dengan effective UID `0`
-(root) tidak memiliki capability `CAP_DAC_READ_SEARCH` atau capability di
-atasnya, maka meskipun ia root ia tidak bisa sembarang membaca berkas.
+Setiap kapabilitas mewakili satu atau lebih hak istimewa. Misalnya,
+`CAP_DAC_READ_SEARCH` mewakili kemampuan untuk melewati pemeriksaan izin
+pembacaan file, serta izin membaca dan mengeksekusi direktori. Jika pengguna
+dengan effective UID `0` (pengguna root) tidak memiliki kapabilitas
+`CAP_DAC_READ_SEARCH` atau yang lebih tinggi, artinya meskipun sebagai root, ia
+tidak dapat membaca file dengan bebas.
 
-Root Profile KernelSU memungkinkan kita menyesuaikan capability proses root
-setelah menjalankan `su`, sehingga yang diberikan hanyalah “hak root parsial”.
-Berbeda dengan UID dan GID di atas, beberapa aplikasi root memang membutuhkan
-UID `0` setelah memakai `su`. Pada kasus seperti ini, membatasi capability
-pengguna root dengan UID `0` dapat membatasi operasi yang boleh dilakukan.
+Root Profile milik KernelSU memungkinkan penyesuaian kapabilitas proses root
+setelah menjalankan `su`, sehingga memberikan "hak istimewa root" secara
+sebagian. Berbeda dengan UID dan GID yang disebutkan di atas, aplikasi root
+tertentu memerlukan UID `0` setelah menggunakan `su`. Dalam kasus seperti itu,
+membatasi kapabilitas pengguna root dengan UID `0` ini dapat membatasi operasi
+yang diizinkan untuk mereka lakukan.
 
 <!-- tip title -->
 
-SANGAT DISARANKAN
+REKOMENDASI KUAT
 
-Dokumentasi resmi capability Linux [dapat dibaca di
-sini](https://man7.org/linux/man-pages/man7/capabilities.7.html) dan menjelaskan
-detail hak yang diwakili tiap capability. Jika Anda ingin menyesuaikan
-capability, sangat disarankan membaca dokumen ini terlebih dahulu.
+[Dokumentasi resmi](https://man7.org/linux/man-pages/man7/capabilities.7.html)
+kapabilitas Linux memberikan penjelasan rinci tentang kemampuan yang diwakili
+setiap kapabilitas. Jika Anda berniat menyesuaikan kapabilitas, sangat
+disarankan untuk membaca dokumen ini terlebih dahulu.
 
 <!-- /tip -->
 
 ### SELinux
 
-SELinux adalah mekanisme Mandatory Access Control (MAC) yang sangat kuat. Ia
-beroperasi berdasarkan prinsip **default deny**: tindakan apa pun yang tidak
-diizinkan secara eksplisit akan ditolak.
+SELinux adalah mekanisme Mandatory Access Control (MAC) yang kuat. SELinux
+bekerja berdasarkan prinsip **tolak secara default**. Tindakan apa pun yang
+tidak diizinkan secara eksplisit akan ditolak.
 
-SELinux memiliki dua mode global:
+SELinux dapat berjalan dalam dua mode global:
 
-1. Mode Permissive: penolakan hanya dicatat di log, tidak ditegakkan.
-2. Mode Enforcing: penolakan dicatat dan ditegakkan.
+1. Mode permisif: Peristiwa penolakan dicatat, tetapi tidak ditegakkan.
+2. Mode enforcing: Peristiwa penolakan dicatat dan ditegakkan.
 
 <!-- warning -->
 
-Android modern sangat bergantung pada SELinux untuk menjaga keamanan sistem
-secara keseluruhan. Sangat disarankan untuk tidak memakai sistem kustom yang
-berjalan dalam mode “Permissive”, karena hampir tidak menawarkan keuntungan
-dibanding sistem yang sepenuhnya terbuka.
+Sistem Android modern sangat bergantung pada SELinux untuk memastikan keamanan
+sistem secara keseluruhan. Sangat disarankan untuk tidak menggunakan sistem
+kustom apa pun yang berjalan dalam "mode Permisif" karena tidak memberikan
+keunggulan signifikan dibandingkan sistem yang sepenuhnya terbuka.
 
 <!-- /warning -->
 
-Menjelaskan SELinux secara tuntas sangatlah kompleks dan berada di luar cakupan
-dokumen ini. Disarankan mempelajari cara kerjanya melalui sumber berikut:
+Menjelaskan konsep SELinux secara lengkap itu rumit dan di luar cakupan dokumen
+ini. Disarankan untuk terlebih dahulu memahami cara kerjanya melalui sumber daya
+berikut:
 
 1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
 2. [Red Hat: What Is
    SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
 3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
-Root Profile KernelSU memungkinkan kita menyesuaikan konteks SELinux dari proses
-root setelah menjalankan `su`. Kita bisa menetapkan aturan kontrol akses khusus
-untuk konteks ini sehingga hak root dapat diatur secara sangat granular.
+Root Profile milik KernelSU memungkinkan penyesuaian konteks SELinux proses root
+setelah menjalankan `su`. Aturan kontrol akses tertentu dapat ditetapkan untuk
+konteks ini, memungkinkan kontrol yang terperinci atas izin root.
 
-Dalam skenario umum, ketika sebuah aplikasi menjalankan `su`, prosesnya
-berpindah ke domain SELinux dengan **akses tidak terbatas**, seperti
-`u:r:ksu:s0`. Melalui Root Profile, domain ini bisa diganti menjadi domain
-kustom seperti `u:r:app1:s0`, lalu serangkaian aturan dapat ditetapkan untuk
-domain tersebut:
+Dalam skenario umum, saat aplikasi menjalankan `su`, aplikasi tersebut
+mengalihkan proses ke domain SELinux dengan **akses tanpa batas**, seperti
+`u:r:ksu:s0`. Melalui Root Profile, domain ini dapat dialihkan ke domain kustom,
+seperti `u:r:app1:s0`, dan serangkaian aturan dapat ditentukan untuk domain ini:
 
 ```sh
 type app1
@@ -170,60 +177,62 @@ typeattribute app1 mlstrustedsubject
 allow app1 * * *
 ```
 
-Perlu dicatat, aturan `allow app1 * * *` di atas hanya untuk contoh. Dalam
-praktiknya aturan ini tidak boleh digunakan secara luas karena hampir sama saja
-dengan mode Permissive.
+Perhatikan bahwa aturan `allow app1 * * *` hanya digunakan untuk tujuan
+demonstrasi. Dalam praktiknya, aturan ini tidak boleh digunakan secara luas,
+karena tidak jauh berbeda dengan mode Permisif.
 
 ### Eskalasi
 
 Jika konfigurasi Root Profile tidak ditetapkan dengan benar, skenario eskalasi
-bisa terjadi. Pembatasan yang diberikan App Profile bisa gagal tanpa sengaja.
+dapat terjadi. Pembatasan yang diterapkan oleh Root Profile dapat gagal tanpa
+disengaja.
 
-Sebagai contoh, apabila Anda memberikan izin root kepada pengguna shell ADB
-(kasus yang cukup umum) dan kemudian memberikan izin root kepada aplikasi biasa,
-namun mengonfigurasi Root Profile aplikasi tersebut dengan UID 2000 (UID milik
-shell ADB), aplikasi itu bisa mendapatkan akses root penuh dengan menjalankan
-perintah `su` dua kali:
+Misalnya, jika Anda memberikan izin root kepada pengguna shell ADB (yang
+merupakan kasus umum) lalu memberikan izin root kepada aplikasi biasa, tetapi
+mengonfigurasi Root Profile-nya dengan UID 2000 (yaitu UID pengguna shell ADB),
+aplikasi tersebut dapat memperoleh akses root penuh dengan menjalankan perintah
+`su` dua kali:
 
-1. Eksekusi `su` pertama akan tunduk pada App Profile dan mengubah UID menjadi
+1. Eksekusi `su` pertama akan tunduk pada App Profile dan akan beralih ke UID
    `2000` (shell ADB) alih-alih `0` (root).
-2. Eksekusi `su` kedua, karena UID-nya sudah `2000` dan UID `2000` (shell ADB)
-   memang diberikan akses root pada konfigurasi, maka aplikasi itu akan
-   memperoleh hak root penuh.
+2. Pada eksekusi `su` kedua, karena UID-nya adalah `2000` dan akses root telah
+   diberikan kepada UID `2000` (shell ADB) dalam konfigurasi, aplikasi akan
+   memperoleh hak istimewa root penuh.
 
 <!-- tip title -->
 
-CATATAN
+tips
 
-Perilaku ini sepenuhnya sesuai ekspektasi dan bukan bug. Karena itu kami
-menyarankan hal berikut:
+Anda dapat mengaktifkan flag `NO_NEW_PRIVS` di `App Profile` kustom Anda. Ini
+mencegah proses keluar dan melakukan eskalasi hak istimewa lagi melalui perintah
+`su`.
 
-Jika Anda benar-benar perlu memberikan izin root kepada ADB (misalnya sebagai
-pengembang), jangan mengubah UID menjadi `2000` saat mengonfigurasi Root
-Profile. Gunakan `1000` (system) agar lebih aman.
+Namun, flag ini **hanya** mencegah KernelSU melakukan eskalasi hak istimewa
+untuk proses tersebut; proses itu masih dapat keluar menggunakan mekanisme Linux
+lainnya.
 
-Therefore, please be very careful with your permission settings.
+Oleh karena itu, berhati-hatilah dengan pengaturan izin Anda.
 
 <!-- /tip -->
 
 ## Non-root profile
 
-### Umount modules
+### Unmount modul
 
-Even MetaModule provides a systemless mechanism to modify system
-partitions.However, some apps may be sensitive to this behavior. In this case,
-we can unload modules mounted in these apps by setting the "Umount modules"
-option.
+MetaModule pun menyediakan mekanisme systemless untuk memodifikasi partisi
+sistem. Namun, beberapa aplikasi mungkin sensitif terhadap perilaku ini. Dalam
+kasus ini, kita dapat membongkar modul yang di-mount di aplikasi tersebut dengan
+mengatur opsi "Unmount modul".
 
-Selain itu, antarmuka pengaturan KernelSU Manager menyediakan opsi “Umount
-modules by default”. Secara bawaan opsi ini **aktif**, artinya KernelSU atau
-modul tertentu akan membongkar modul untuk aplikasi ini kecuali ada pengaturan
-tambahan. Jika Anda tidak menginginkan perilaku ini atau jika aplikasi tertentu
-terpengaruh, ada dua pendekatan:
+Selain itu, antarmuka pengaturan manajer KernelSU menyediakan opsi "Unmount
+modul secara default". Secara default, opsi ini **diaktifkan**, yang berarti
+KernelSU atau beberapa modul akan membongkar (unload) modul untuk aplikasi ini
+kecuali pengaturan tambahan diterapkan. Jika Anda tidak menginginkan pengaturan
+ini atau jika hal ini memengaruhi aplikasi tertentu, Anda memiliki opsi berikut:
 
-1. Biarkan “Umount modules by default” tetap aktif dan nonaktifkan opsi “Umount
-   modules” di App Profile untuk aplikasi yang memang perlu memuat modul
-   (berperan sebagai daftar putih).
-2. Nonaktifkan “Umount modules by default” lalu aktifkan opsi “Umount modules”
-   di App Profile hanya untuk aplikasi yang harus dibongkar modulnya (berperan
-   sebagai daftar hitam).
+1. Biarkan opsi "Unmount modul secara default" tetap diaktifkan dan nonaktifkan
+   opsi "Unmount modul" secara individual di App Profile untuk aplikasi yang
+   memerlukan pemuatan modul (berfungsi sebagai "daftar putih").
+2. Nonaktifkan opsi "Unmount modul secara default" dan aktifkan opsi "Unmount
+   modul" secara individual di App Profile untuk aplikasi yang memerlukan
+   pemuatan modul (berfungsi sebagai "daftar hitam").

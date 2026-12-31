@@ -1,42 +1,44 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 11 }
-description: Learn how BakaSU integrates SUSFS and what support your kernel needs before you can use the manager's SUSFS settings.
+sidebar: { group: "Khác biệt với KernelSU", order: 11 }
+description: Tìm hiểu cách BakaSU tích hợp SUSFS và những hỗ trợ mà kernel của bạn cần trước khi có thể dùng các cài đặt SUSFS của trình quản lý.
 ---
 
 # SUSFS
 
-[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) is an optional set of Linux
-kernel patches for KernelSU. It changes how Android apps see parts of the
-filesystem, including file paths, mount information, and file metadata.
+[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) là một bộ bản vá kernel Linux
+tùy chọn dành cho KernelSU. Nó thay đổi cách các ứng dụng Android nhìn thấy một
+số phần của hệ thống tệp, bao gồm đường dẫn tệp, thông tin mount và siêu dữ liệu
+tệp.
 
-## What BakaSU adds {#integration}
+## Những gì BakaSU bổ sung {#integration}
 
-BakaSU integrates SUSFS into the driver, the manager, and the userspace daemon.
-On a supported kernel, you can manage SUSFS from a dedicated page in **BakaSU
-Manager**. The daemon (`ksud`) applies your settings to the kernel.
+BakaSU tích hợp SUSFS vào trình điều khiển, trình quản lý và daemon không gian
+người dùng. Trên kernel được hỗ trợ, bạn có thể quản lý SUSFS từ một trang riêng
+trong **BakaSU Manager**. Daemon (`ksud`) áp dụng cài đặt của bạn vào kernel.
 
-The kernel determines which features are available. Two devices running the same
-version of BakaSU Manager can support different options if their kernels were
-built differently.
+Kernel quyết định những tính năng nào khả dụng. Hai thiết bị chạy cùng phiên bản
+BakaSU Manager có thể hỗ trợ các tùy chọn khác nhau nếu kernel của chúng được
+biên dịch khác nhau.
 
-## Kernel requirements {#requirements}
+## Yêu cầu về kernel {#requirements}
 
-**Installing or updating BakaSU Manager alone does not add SUSFS to your
-kernel.** If you use a prebuilt kernel, check its release notes for explicit
-SUSFS support. A build that supports BakaSU does not necessarily include SUSFS.
+**Chỉ cài đặt hoặc cập nhật BakaSU Manager không thêm SUSFS vào kernel của
+bạn.** Nếu bạn dùng kernel dựng sẵn, hãy xem ghi chú phát hành của nó để biết có
+hỗ trợ SUSFS rõ ràng hay không. Một bản build hỗ trợ BakaSU không nhất thiết bao
+gồm SUSFS.
 
-For kernel maintainers, BakaSU provides **SUSFS Inline Hook**
-(`CONFIG_KSU_SUSFS`) as an alternative to Tracepoint Syscall Redirect and manual
-hooks. These three modes are mutually exclusive. The SUSFS mode also requires
-the corresponding kernel-side patches. See the [SUSFS section of the build
-guide](/guide/build/#susfs) for kernel compatibility and build instructions.
+Đối với người duy trì kernel, BakaSU cung cấp **SUSFS Inline Hook**
+(`CONFIG_KSU_SUSFS`) như một lựa chọn thay thế cho Tracepoint Syscall Redirect
+và hook thủ công. Ba chế độ này loại trừ lẫn nhau. Chế độ SUSFS cũng yêu cầu các
+bản vá phía kernel tương ứng. Xem [phần SUSFS trong hướng dẫn biên
+dịch](/guide/build/#susfs) để biết khả năng tương thích kernel và hướng dẫn biên
+dịch.
 
 <!-- warning title -->
 
-Non-GKI kernels
+Kernel không GKI
 
-Upstream SUSFS no longer supports non-GKI kernels.
-BakaSU's support for older kernels does not mean that SUSFS is available on
-those kernels.
+SUSFS upstream không còn hỗ trợ kernel không GKI. Việc BakaSU hỗ trợ kernel cũ
+không có nghĩa là SUSFS khả dụng trên các kernel đó.
 
 <!-- /warning -->

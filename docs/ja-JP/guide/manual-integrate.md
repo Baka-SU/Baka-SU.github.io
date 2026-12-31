@@ -1,23 +1,22 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "BakaSU を Linux カーネルに統合するために必要な必須フックと任意フックを、ソースファイルごとのパッチ例とともに説明します。"
+sidebar: { "label": "手動フック", "order": 0, "group": "はじめに", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# 手動統合リファレンス {#hooks}
 
-## Manual hooks
+## 手動フック
 
 <!-- danger title -->
 
-Notice：
+注意：
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+BakaSU はここに挙げたすべてのフックを確認し、1 つでも欠けていると **コンパイルが失敗します**。
 
 <!-- /danger -->
 
-### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
+### stat フック <Badge type="danger" text="Required"/> {#stat-hook}
 
 <!-- code-group -->
 
@@ -90,16 +89,13 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+この部分では、`newfstatat` と `newfstat` を `fs/stat.c` 内で見つけてフックする必要があります。32 ビットの su
+では、戻り値のために `fstatat64` と `fstat64` もフックする必要があります。
 
-### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
+### execve フック <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+execve のフック位置はカーネルバージョンによって異なります。`fs/exec.c` に実際に存在する関数とソース構造に合ったパッチを選択してください。3
+つの関数はいずれも同じフックパターンを使用します。exec を開始する前に pre フックを呼び出し、戻る前に一致する post フックを呼び出します。
 
 <!-- code-group -->
 
@@ -356,27 +352,22 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common`（3.13 以前）: `const char *filename`
+  を受け取ります。`ksu_handle_execve_common` と `ksu_handle_post_execve_common` を使用します。
+- `__do_execve_file`（4.18 – 5.8）: この範囲で exec を実行する関数です。`do_execveat_common`
+  はこれを呼び出すだけの薄いラッパーなので、両方をフックしないでください。
+- `do_execveat_common`（5.9 – 6.19）: `bprm_execve()` と `alloc_bprm()`
+  を使用します。対応するパッチを使用してください。
+- `do_execveat_common`（7.0 以降）: `CLASS(bprm, bprm)` によるクリーンアップを使用します。このパッチは残りの
+  `return` 文を `goto out_ret` に変換し、すべての戻りパスで post フックが実行されるようにします。
+- 過渡期のバージョン: 3.14 – 3.18 では `do_execve_common` が `struct filename *` を受け取り、3.19
+  – 4.17 では `do_execveat_common` が引き続き直接の実装です。どちらも `__do_execve_file`
+  に構造が近く（`file` パラメーターを除く）ため、`ksu_handle_execveat` と `ksu_handle_post_execveat`
+  を使用し、`__do_execve_file` 用のパッチを関数シグネチャーに合わせて調整してください。
 
-### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
+### faccessat フック <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+このフックはカーネルバージョンによって実装が異なるため、ここで個別に説明します。
 
 <!-- code-group -->
 
@@ -432,12 +423,11 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+この部分では、`faccessat` を `fs/open.c` 内で見つけてフックする必要があります。
 
-### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
+### sys_reboot フック <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+このフックはカーネルバージョンによって実装が異なるため、ここで個別に説明します。
 
 <!-- code-group -->
 
@@ -499,19 +489,17 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+この部分では、`reboot` を `kernel/reboot.c` 内で見つけてフックする必要があります。3.11 以前のカーネルでは、代わりに
+`reboot` を `kernel/sys.c` 内でフックする必要があることに注意してください。
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### input フック <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+この手動フックは通常必要ありません。
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+入力ハンドラーが壊れていないカーネルでは、`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK`
+が有効であれば、入力ハンドラー経由でこのフックを自動的に適用できます。
 
 <!-- /warning -->
 
@@ -547,17 +535,16 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+この部分では、`input_event` を `drivers/input/input.c` 内で見つけてフックする必要があります。
 
-### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
+### setuid フック <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+ほとんどのバージョンではこの手動フックは必要ありません。
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+カーネル 6.8（6.8 を含まない）以下では、`CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` が有効であれば、LSM
+経由でこのフックを自動的に適用できます。
 
 <!-- /warning -->
 
@@ -622,17 +609,17 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+この部分では、`__sys_setresuid` を `kernel/sys.c` 内で見つけてフックする必要があります。4.17 以前のカーネルでは、代わりに
+`setresuid` をフックする必要があることに注意してください。
 
-### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
+### sys_read フック <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+ほとんどのバージョンではこの手動フックは必要ありません。
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+カーネル 6.8（6.8 を含まない）以下では、`CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` が有効であれば、LSM
+経由でこのフックを自動的に適用できます。
 
 <!-- /warning -->
 
@@ -690,26 +677,25 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+この部分では、`read` を `fs/read_write.c` 内で見つけてフックする必要があります。4.19 以前のカーネルでは `read`
+のみをフックすればよく、`ksys_read` はそれらのバージョンでは `read` 経由で実装されているため無視できます。
 
-## Static symbol export {#static-symbol-export}
+## 静的シンボルのエクスポート {#static-symbol-export}
 
 <!-- tip title -->
 
-Tip
+ヒント
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+`CONFIG_KALLSYMS_ALL` Kconfig を有効にすれば、これらの変更を避けられます。
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+注意：
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+カーネルで `CONFIG_KALLSYMS_ALL` Kconfig が有効になっていない場合、BakaSU はここに挙げたすべてのエクスポートを確認し、1
+つでも欠けていると **コンパイルが失敗します**。
 
 <!-- /danger -->
 
@@ -739,9 +725,8 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+`write_op` の定義を `security/selinux/selinuxfs.c` 内で見つけ、その前の `static`
+キーワードを削除します。4.19 以降の定義には `const` が付いています。`const` は残し、`static` のみを削除してください。
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,8 +741,7 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
-`security/selinux/selinuxfs.c`.
+`static` を `sel_handle_status_ops` の定義から削除します（`security/selinux/selinuxfs.c`）。
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
 
@@ -798,10 +782,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+`static` を `security_dump_masked_av`
+の定義から削除します（`security/selinux/ss/services.c`）。4.17 以降では最初のパラメーターが
+`struct policydb *policydb` です。4.16 以前のカーネルにはこのパラメーターがありません。
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +834,12 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
-`struct policydb *policydb`.
+`static` を `context_struct_compute_av`
+の定義から削除します（`security/selinux/ss/services.c`）。4.3 以降では
+`struct extended_perms *xperms` パラメーターが追加され、4.17 以降では
+`struct policydb *policydb` が追加されます。
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+注: ファイル冒頭付近にある前方宣言からも `static` を削除してください:
 
 <!-- code-group -->
 
@@ -904,11 +886,9 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
-`security/selinux/hooks.c`.
+`static` を `inode_doinit_with_dentry` の定義から削除します（`security/selinux/hooks.c`）。
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+注: ファイル冒頭付近にある前方宣言からも `static` を削除してください:
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +900,7 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+カーネルに `selinux_state` 構造体がない場合は、`latest_granting` の定義を変更する必要があります。
 
 <!-- /info -->
 
@@ -935,15 +914,13 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
-`security/selinux/ss/services.c`.
+`static` を `latest_granting` の定義から削除します（`security/selinux/ss/services.c`）。
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+カーネルに `selinux_state` 構造体がない場合は、`sidtab` の定義を変更する必要があります。
 
 <!-- /info -->
 
@@ -955,17 +932,16 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+`static` を `sidtab` の定義から削除します（`security/selinux/ss/services.c`）。
 
-If this definition not found,please ignore this part.
+この定義が見つからない場合は、この部分を無視してください。
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+カーネルに `selinux_state` 構造体がない場合は、`selinux_status_page` と `selinux_status_lock`
+の定義を変更する必要があります。
 
 <!-- /info -->
 
@@ -982,17 +958,16 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+`static` を `selinux_status_page` と `selinux_status_lock`
+の定義から削除します（`security/selinux/ss/status.c`）。
 
-If this definition not found,please ignore this part.
+この定義が見つからない場合は、この部分を無視してください。
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+カーネルに `selinux_state` 構造体がない場合は、`policy_rwlock` の定義を変更する必要があります。
 
 <!-- /info -->
 
@@ -1012,17 +987,15 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
-`security/selinux/ss/services.c`
+`static` を `policy_rwlock` の定義から削除します（`security/selinux/ss/services.c`）。
 
-If this definition not found,please ignore this part.
+この定義が見つからない場合は、この部分を無視してください。
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+カーネルに `selinux_state` 構造体がない場合は、`sel_mutex` の定義を変更する必要があります。
 
 <!-- /info -->
 
@@ -1036,10 +1009,9 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
-`security/selinux/selinuxfs.c`
+`static` を `sel_mutex` の定義から削除します（`security/selinux/selinuxfs.c`）。
 
-If this definition not found,please ignore this part.
+この定義が見つからない場合は、この部分を無視してください。
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1024,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+`static` を `selinux_ops` の定義から削除します（`security/selinux/hooks.c`）。

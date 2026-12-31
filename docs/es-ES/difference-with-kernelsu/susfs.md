@@ -1,42 +1,44 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 11 }
-description: Learn how BakaSU integrates SUSFS and what support your kernel needs before you can use the manager's SUSFS settings.
+sidebar: { group: "Diferencia con KernelSU", order: 11 }
+description: Aprende cómo BakaSU integra SUSFS y qué compatibilidad necesita tu kernel antes de poder usar los ajustes de SUSFS del manager.
 ---
 
 # SUSFS
 
-[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) is an optional set of Linux
-kernel patches for KernelSU. It changes how Android apps see parts of the
-filesystem, including file paths, mount information, and file metadata.
+[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) es un conjunto opcional de
+parches del kernel de Linux para KernelSU. Cambia cómo las aplicaciones de
+Android ven partes del sistema de archivos, incluidas las rutas de archivos, la
+información de montaje y los metadatos de archivos.
 
-## What BakaSU adds {#integration}
+## Qué añade BakaSU {#integration}
 
-BakaSU integrates SUSFS into the driver, the manager, and the userspace daemon.
-On a supported kernel, you can manage SUSFS from a dedicated page in **BakaSU
-Manager**. The daemon (`ksud`) applies your settings to the kernel.
+BakaSU integra SUSFS en el controlador, el manager y el daemon del espacio de
+usuario. En un kernel compatible, puedes gestionar SUSFS desde una página
+dedicada en **BakaSU Manager**. El daemon (`ksud`) aplica tus ajustes al kernel.
 
-The kernel determines which features are available. Two devices running the same
-version of BakaSU Manager can support different options if their kernels were
-built differently.
+El kernel determina qué funciones están disponibles. Dos dispositivos que
+ejecutan la misma versión de BakaSU Manager pueden admitir opciones diferentes
+si sus kernels se compilaron de forma distinta.
 
-## Kernel requirements {#requirements}
+## Requisitos del kernel {#requirements}
 
-**Installing or updating BakaSU Manager alone does not add SUSFS to your
-kernel.** If you use a prebuilt kernel, check its release notes for explicit
-SUSFS support. A build that supports BakaSU does not necessarily include SUSFS.
+**Instalar o actualizar BakaSU Manager por sí solo no añade SUSFS a tu kernel.**
+Si usas un kernel precompilado, consulta sus notas de la versión para ver si
+admite SUSFS explícitamente. Una compilación que admite BakaSU no incluye
+necesariamente SUSFS.
 
-For kernel maintainers, BakaSU provides **SUSFS Inline Hook**
-(`CONFIG_KSU_SUSFS`) as an alternative to Tracepoint Syscall Redirect and manual
-hooks. These three modes are mutually exclusive. The SUSFS mode also requires
-the corresponding kernel-side patches. See the [SUSFS section of the build
-guide](/guide/build/#susfs) for kernel compatibility and build instructions.
+Para los mantenedores de kernels, BakaSU ofrece **SUSFS Inline Hook**
+(`CONFIG_KSU_SUSFS`) como alternativa a Tracepoint Syscall Redirect y a los
+hooks manuales. Estos tres modos son mutuamente excluyentes. El modo SUSFS
+también requiere los parches correspondientes del lado del kernel. Consulta la
+[sección SUSFS de la guía de compilación](/guide/build/#susfs) para ver la
+compatibilidad del kernel y las instrucciones de compilación.
 
 <!-- warning title -->
 
-Non-GKI kernels
+Kernels no GKI
 
-Upstream SUSFS no longer supports non-GKI kernels.
-BakaSU's support for older kernels does not mean that SUSFS is available on
-those kernels.
+SUSFS upstream ya no admite kernels no GKI. Que BakaSU sea compatible con
+kernels más antiguos no significa que SUSFS esté disponible en ellos.
 
 <!-- /warning -->

@@ -1,51 +1,54 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 9 }
-description: Adapt a KernelSU module WebUI to Wear OS with BakaSU's watch detection, display settings, and rotary input APIs.
+sidebar: { group: "Відмінності від KernelSU", order: 9 }
+description: Адаптація Module WebUI KernelSU до Wear OS за допомогою API BakaSU для визначення годинника, налаштувань дисплея та обертального вводу.
 ---
 
 # WebUI
 
-BakaSU extends [KernelSU's module WebUI](/kernelsu/module-webui/) with four
-JavaScript helpers for Wear OS. You can use the same `webroot/index.html` on a
-phone and a watch. Choose the layout based on **where the WebUI is displayed**,
-not where the module is installed.
+BakaSU розширює [Module WebUI KernelSU](/kernelsu/module-webui/) чотирма
+допоміжними функціями JavaScript для Wear OS. Один і той самий
+`webroot/index.html` можна використовувати на телефоні й годиннику. Вибирайте
+компонування залежно від того, **де відображається WebUI**, а не де встановлено
+модуль.
 
-## Detect a local watch {#detect-watch}
+## Визначення локального годинника {#detect-watch}
 
-`isRunningInWearOS()` returns `true` only when the WebUI runs directly on a Wear
-OS watch. It returns `false` on a phone, including when the phone displays a
-watch module remotely. It also returns `false` if the manager lacks this API.
+`isRunningInWearOS()` повертає `true`, лише коли WebUI працює безпосередньо на
+годиннику Wear OS. На телефоні він повертає `false`, зокрема коли телефон
+віддалено відображає модуль для годинника. Він також повертає `false`, якщо
+менеджер не має цього API.
 
-The helpers on this page come from [BakaSU's JavaScript
-library](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). The [upstream
-`kernelsu` library](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts)
-does not export them. If you use the upstream library, you can check the
-manager's JavaScript bridge directly:
+Допоміжні функції на цій сторінці походять із [бібліотеки JavaScript
+BakaSU](https://github.com/Baka-SU/BakaSU/blob/main/js/index.js). [Бібліотека
+`kernelsu` в
+upstream](https://github.com/tiann/KernelSU/blob/main/js/index.d.ts) їх не
+експортує. Якщо ви використовуєте бібліотеку upstream, можете перевірити міст
+JavaScript менеджера напряму:
 
 ```javascript
 const onWatch = window.ksu?.isRunningInWearOS?.() === true;
 document.documentElement.classList.toggle('watch', onWatch);
 ```
 
-## Adapt to the display {#environment}
+## Адаптація до дисплея {#environment}
 
-`getWearOSEnvironmentInfo()` returns `null` outside a local watch WebUI or if
-the API is unavailable. Otherwise it returns an object with these fields:
+`getWearOSEnvironmentInfo()` повертає `null` поза локальним WebUI годинника або
+якщо API недоступний. Інакше він повертає об'єкт із такими полями:
 
-| Field       | Meaning                                                                          |
-| ----------- | -------------------------------------------------------------------------------- |
-| `version`   | Version of the environment data format, currently `1`.                           |
-| `scale`     | Current page scale factor. `1` means native size.                                |
-| `round`     | `true` for a round screen. Keep important controls away from the corners.        |
-| `hourCycle` | The watch's time format: `h12` for a 12-hour clock or `h23` for a 24-hour clock. |
+| Поле        | Значення                                                                          |
+| ----------- | --------------------------------------------------------------------------------- |
+| `version`   | Версія формату даних середовища, наразі `1`.                                      |
+| `scale`     | Поточний коефіцієнт масштабування сторінки. `1` означає нативний розмір.          |
+| `round`     | `true` для круглого екрана. Тримайте важливі елементи керування подалі від кутів. |
+| `hourCycle` | Формат часу годинника: `h12` для 12-годинного формату або `h23` для 24-годинного. |
 
-Read the initial values when the page opens. When a value changes, the manager
-dispatches `wear-environment-change` on `window` with the updated object in
-`event.detail`.
+Зчитайте початкові значення під час відкриття сторінки. Коли значення
+змінюється, менеджер надсилає `wear-environment-change` до `window` з оновленим
+об'єктом у `event.detail`.
 
-The example below uses the bridge directly. Unlike the helper,
-`wearWebUi.getWearOSEnvironmentInfo()` returns a JSON string. Parse it once; the
-event already contains an object.
+У наведеному нижче прикладі міст використовується напряму. На відміну від
+допоміжної функції, `wearWebUi.getWearOSEnvironmentInfo()` повертає рядок JSON.
+Розберіть його один раз; подія вже містить об'єкт.
 
 ```javascript
 function updateLayout(info) {
@@ -67,23 +70,25 @@ if (snapshot) {
 }
 ```
 
-## Control page scaling {#scaling}
+## Керування масштабуванням сторінки {#scaling}
 
-BakaSU enables page scaling by default on watches. If your layout already fits
-the watch at native size, call `setScaleForWebViewEnable(false)`. This sets the
-scale to `1` and hides the page size control without changing text zoom. Pass
-`true` or omit the argument **when using the helper** to restore scaling.
+BakaSU за замовчуванням вмикає масштабування сторінки на годинниках. Якщо ваше
+компонування вже вміщується на годиннику в нативному розмірі, викличте
+`setScaleForWebViewEnable(false)`. Це встановлює масштаб `1` і приховує елемент
+керування розміром сторінки, не змінюючи масштаб тексту. Передайте `true` або
+опустіть аргумент, **використовуючи допоміжну функцію**, щоб відновити
+масштабування.
 
 ```javascript
 // The native bridge requires an explicit boolean.
 window.wearWebUi?.setScaleForWebViewEnable?.(false);
 ```
 
-## Reset rotary input {#rotary}
+## Скидання цілі обертального вводу {#rotary}
 
-After closing a scrollable panel, call `resetRotaryTarget()` to direct the next
-crown or bezel scroll to the center of the viewport. This resets the input
-target, not the page's scroll position.
+Після закриття прокручуваної панелі викличте `resetRotaryTarget()`, щоб наступне
+прокручування коронкою або рамкою було спрямоване в центр області перегляду. Це
+скидає ціль вводу, а не позицію прокручування сторінки.
 
 ```javascript
 document.querySelector('dialog')?.addEventListener('close', () => {
@@ -91,5 +96,5 @@ document.querySelector('dialog')?.addEventListener('close', () => {
 });
 ```
 
-Both control helpers do nothing on phones, in remote companion views, or when
-the manager lacks the corresponding API.
+Обидві допоміжні функції керування нічого не роблять на телефонах, у віддалених
+поданнях супутнього пристрою або коли менеджер не має відповідного API.

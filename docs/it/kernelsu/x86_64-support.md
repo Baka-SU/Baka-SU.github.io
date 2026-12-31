@@ -1,94 +1,103 @@
 ---
 sidebar: { parent: /guide/build, order: 10 }
-description: How to run KernelSU on x86_64 kernels where syscall table hardening breaks the KernelSU syscall hook, and how to choose between the supported fixes.
+description: Come eseguire KernelSU su kernel x86_64 in cui l'irrobustimento della tabella delle syscall compromette l'hook delle syscall di KernelSU e come scegliere tra le soluzioni supportate.
 ---
 
-# x86_64 Support
+# Supporto x86_64
 
-KernelSU fully supports the `x86_64` architecture. However, due to recent
-upstream kernel security changes, integrating KernelSU on modern `x86_64`
-kernels requires additional handling so our unified syscall dispatcher can
-function correctly.
+KernelSU supporta pienamente l'architettura `x86_64`. Tuttavia, a causa di
+recenti modifiche di sicurezza upstream al kernel, integrare KernelSU sui
+moderni kernel `x86_64` richiede una gestione aggiuntiva affinché il nostro
+dispatcher unificato delle syscall possa funzionare correttamente.
 
-## Why did it break?
+## Perché si è rotto?
 
-In newer kernel versions, a
+Nelle versioni più recenti del kernel è stato introdotto un
 [commit](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/commit/?id=1e3ad78334a69b36e107232e337f9d693dcc9df2)
-was introduced to harden the syscall table. This change converted indirect
-branches within the system call path into a series of direct conditional
-branches.
+per rafforzare la tabella delle syscall. Questa modifica ha convertito i rami
+indiretti nel percorso delle chiamate di sistema in una serie di rami
+condizionali diretti.
 
-KernelSU's `syscall_hook` mechanism relies on modifying entries in the syscall
-table so intercepted system calls can be routed to our unified dispatcher.
-Because the new hardening changes the syscall path, the kernel ignores those
-syscall table modifications. If KernelSU attempts to load and hook the syscall
-table without handling this limitation correctly, it will fail to route the
-calls and cleanly abort initialization to prevent a kernel panic.
+Il meccanismo `syscall_hook` di KernelSU si basa sulla modifica delle voci della
+tabella delle syscall, in modo che le chiamate di sistema intercettate possano
+essere instradate al nostro dispatcher unificato. Poiché il nuovo irrobustimento
+modifica il percorso delle syscall, il kernel ignora tali modifiche alla
+tabella. Se KernelSU tenta di caricare e agganciare la tabella delle syscall
+senza gestire correttamente questa limitazione, non riuscirà a instradare le
+chiamate e interromperà in modo pulito l'inizializzazione per evitare un kernel
+panic.
 
-## How to fix it?
+## Come risolvere?
 
-There are two supported ways to handle this syscall hook issue on `x86_64`:
+Esistono due metodi supportati per gestire questo problema dell'hook delle
+syscall su `x86_64`:
 
-1. Enable the kernel build option `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
-2. Continue using the original kernel source patch method.
+1. Abilitare l'opzione di compilazione del kernel
+   `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
+2. Continuare a usare il metodo originale delle patch al codice sorgente del
+   kernel.
 
-You only need to use one of them. Do not apply both at the same time.
+È sufficiente usarne uno solo. Non applicarli entrambi contemporaneamente.
 
-### Option 1: Enable `KSU_X86_PATCH_SYSCALL_DISPATCHER`
+### Opzione 1: abilitare `KSU_X86_PATCH_SYSCALL_DISPATCHER`
 
-KernelSU 3.3.0 introduced an official mechanism for `x86_64`: the build option
-`KSU_X86_PATCH_SYSCALL_DISPATCHER`.
+KernelSU 3.3.0 ha introdotto un meccanismo ufficiale per `x86_64`: l'opzione di
+compilazione `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
 
-When this option is enabled, KernelSU dynamically patches the hardened syscall
-dispatcher at runtime so the syscall hook can work without requiring the
-previous kernel source patch set. This is the recommended approach if you are
-building a kernel with KernelSU 3.3.0 or newer.
+Quando questa opzione è abilitata, KernelSU applica dinamicamente delle patch al
+dispatcher delle syscall rafforzato durante l'esecuzione, così l'hook delle
+syscall può funzionare senza richiedere il precedente set di patch al codice
+sorgente del kernel. È l'approccio consigliato se stai compilando un kernel con
+KernelSU 3.3.0 o versioni successive.
 
-### Option 2: Apply the original kernel source patches
+### Opzione 2: applicare le patch originali al codice sorgente del kernel
 
-If you do not want to enable `KSU_X86_PATCH_SYSCALL_DISPATCHER`, you can
-continue to use the original kernel patch approach.
+Se non vuoi abilitare `KSU_X86_PATCH_SYSCALL_DISPATCHER`, puoi continuare a
+usare l'approccio originale con le patch al kernel.
 
-To make KernelSU work on these newer kernels, apply a patch that allows you to
-bypass this specific syscall hardening.
+Per far funzionare KernelSU su questi kernel più recenti, applica una patch che
+consenta di aggirare questo specifico irrobustimento delle syscall.
 
 <!-- danger title -->
 
-SECURITY WARNING
+AVVERTENZA DI SICUREZZA
 
-By using either of these two solutions, you are intentionally bypassing or
-weakening a mitigation designed to protect against speculative execution
-vulnerabilities.
+Usando una di queste due soluzioni, aggiri o indebolisci intenzionalmente una
+mitigazione progettata per proteggere dalle vulnerabilità di esecuzione
+speculativa.
 
-This re-opens the indirect branch attack surface for system calls. **Do not use
-either solution if you are running a production server or a system where strict
-side-channel security is critical.** These approaches are intended for testing
-environments where root access via KernelSU is prioritized over this specific
-hardware vulnerability mitigation.
+Ciò riapre la superficie di attacco dei rami indiretti per le chiamate di
+sistema. **Non usare nessuna delle due soluzioni se esegui un server di
+produzione o un sistema in cui la rigorosa sicurezza contro i canali laterali è
+fondamentale.** Questi approcci sono destinati ad ambienti di test in cui
+l'accesso root tramite KernelSU ha priorità su questa specifica mitigazione
+della vulnerabilità hardware.
 
 <!-- /danger -->
 
-Choose and apply the patches that match your kernel version below. These patches
-create a feature called `X86_FEATURE_INDIRECT_SAFE` and can be activated using
-the kernel cmdline `syscall_hardening=off`.
+Scegli e applica le patch corrispondenti alla tua versione del kernel riportate
+di seguito. Queste patch creano una funzionalità chiamata
+`X86_FEATURE_INDIRECT_SAFE` e possono essere attivate tramite la cmdline del
+kernel `syscall_hardening=off`.
 ```
-For kernel 6.6:
+Per il kernel 6.6:
 https://github.com/android-generic/kernel_common/commit/fe9a9b4c320577c30e1f22d04039e414c6a3cdec
 https://github.com/android-generic/kernel_common/commit/df772e99e392f24b395ceaf7b26974e3e4828ee9
 
-For kernel 6.12:
+Per il kernel 6.12:
 https://github.com/android-generic/kernel-zenith/commit/dd2c602268fdc81f4d3b662f6a15142ac0ec7bcd
 https://github.com/android-generic/kernel-zenith/commit/7d99237ae5da61c19447138da3282ae37d43857b
 
-For kernel 6.18:
+Per il kernel 6.18:
 https://github.com/android-generic/kernel-zenith/commit/40b1c323d1ad29c86e041d665c7f089b9a3ccfb5
 https://github.com/android-generic/kernel-zenith/commit/f5813e10b7630e1ccd86fc2c4cf30eef60b64a82
 ```
 
-## Which method should I choose?
+## Quale metodo scegliere?
 
-- If you are using KernelSU 3.3.0 or newer and can change the KernelSU build
-  configuration, enable `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
-- If you prefer to keep your current kernel-side patch workflow, continue using
-  the original source patches above.
+- Se usi KernelSU 3.3.0 o versioni successive e puoi modificare la
+  configurazione di compilazione di KernelSU, abilita
+  `KSU_X86_PATCH_SYSCALL_DISPATCHER`.
+- Se preferisci mantenere l'attuale flusso di lavoro con le patch lato kernel,
+  continua a usare le patch originali al codice sorgente riportate sopra.
 

@@ -1,6 +1,6 @@
 ---
 sidebar: { group: KernelSU, order: 5, collapsed: true }
-description: Guide to developing KernelSU modules, including module layout, module.prop, the customize.sh installer, boot scripts, soft reboot, and late-load mode.
+description: Panduan mengembangkan modul KernelSU, termasuk tata letak modul, module.prop, pemasang customize.sh, skrip boot, soft reboot, dan mode late-load.
 ---
 
 # Panduan module
@@ -223,14 +223,15 @@ disetel ke true.
 
 <!-- tip title -->
 
-DIFFERENCE WITH KERNELSU
+PERBEDAAN DENGAN KERNELSU
 
-You can use the environment variable `BAKASU` to determine if a script is
-running in BakaSU. If running in BakaSU, this value will be set to `true`.
+Anda dapat menggunakan variabel lingkungan `BAKASU` untuk menentukan apakah
+skrip berjalan di BakaSU. Jika berjalan di BakaSU, nilainya akan diatur ke
+`true`.
 
 <!-- /tip -->
 
-### `system` directory
+### Direktori `system`
 
 Isi direktori ini akan dihamparkan di atas partisi sistem /sistem setelah sistem
 di-boot. Ini berarti bahwa:
@@ -418,10 +419,10 @@ ksud initrc refresh
 
 ### preinit {#preinit}
 
-A module can run a few actions **before the SELinux policy is loaded and before
-init.rc is parsed**, for example to load a kernel module, run a static program
-or write procfs/sysfs. Put them in a `preinit/` directory described by
-`preinit/preinit.conf`:
+Modul dapat menjalankan beberapa aksi **sebelum kebijakan SELinux dimuat dan
+sebelum init.rc diurai**, misalnya untuk memuat modul kernel, menjalankan
+program statis, atau menulis ke procfs/sysfs. Letakkan aksi-aksi tersebut di
+direktori `preinit/` yang dijelaskan oleh `preinit/preinit.conf`:
 
 ```txt
 /data/adb/modules/<MODID>/
@@ -432,30 +433,31 @@ or write procfs/sysfs. Put them in a `preinit/` directory described by
 └── ...
 ```
 
-ksud copies the whole `preinit/` directory of every enabled module to the
-`/metadata` partition. On the next boot a runner embedded in the KernelSU kernel
-module executes the actions when first stage init hands over to
-`/system/bin/init selinux_setup`. At this point `/metadata`, `/system` and
-`/vendor` are mounted and `/proc`, `/sys` and `/dev` are available, but there is
-no policy, no property service and no ueventd yet. Modules are processed in
-alphabetical order of module ID.
+ksud menyalin seluruh direktori `preinit/` dari setiap modul yang diaktifkan ke
+partisi `/metadata`. Pada boot berikutnya, runner yang tertanam dalam modul
+kernel KernelSU menjalankan aksi-aksi tersebut saat init tahap pertama beralih
+ke `/system/bin/init selinux_setup`. Pada titik ini `/metadata`, `/system`, dan
+`/vendor` sudah di-mount dan `/proc`, `/sys`, serta `/dev` tersedia, tetapi
+belum ada kebijakan, belum ada layanan properti, dan belum ada ueventd. Modul
+diproses dalam urutan alfabetis berdasarkan ID modul.
 
 #### preinit.conf
 
-One action per line. Lines starting with `#` and empty lines are ignored.
-Arguments are separated by blanks; use double quotes to keep blanks in an
-argument and `\"` / `\\` for a literal quote or backslash. Variables are **not**
-expanded. Relative paths are relative to the module's preinit directory. Lines
-are at most 4 KB and the file at most 64 KB.
+Satu aksi per baris. Baris yang dimulai dengan `#` dan baris kosong diabaikan.
+Argumen dipisahkan oleh spasi; gunakan tanda kutip ganda untuk mempertahankan
+spasi dalam argumen dan `\"` / `\\` untuk tanda kutip atau garis miring terbalik
+literal. Variabel **tidak** diekspansi. Jalur relatif dihitung relatif terhadap
+direktori preinit modul. Setiap baris paling panjang 4 KB dan file paling besar
+64 KB.
 
-| Action   | Syntax                            | Meaning                                                                                                                                                                                                                                                         |
-| -------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `insmod` | `insmod <ko> [params...]`         | Load a kernel module. Undefined symbols are looked up in the kernel's kallsyms and bound before `init_module`, so the module may use non-exported symbols; a module that needs no such binding is loaded with `finit_module`. Parameters are joined with spaces |
-| `exec`   | `exec [-t <ms>] <prog> [args...]` | Run a program and wait for it. A non-zero exit status is a failure. It is killed after 5000 ms by default                                                                                                                                                       |
-| `write`  | `write <path> <content>`          | Write `content` to an existing file, without a trailing newline. Meant for procfs/sysfs                                                                                                                                                                         |
+| Aksi     | Sintaks                           | Keterangan                                                                                                                                                                                                                                                                                      |
+| -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `insmod` | `insmod <ko> [params...]`         | Memuat modul kernel. Simbol yang tidak terdefinisi dicari di kallsyms kernel dan diikat sebelum `init_module`, sehingga modul dapat menggunakan simbol yang tidak diekspor; modul yang tidak memerlukan pengikatan semacam itu dimuat dengan `finit_module`. Parameter digabungkan dengan spasi |
+| `exec`   | `exec [-t <ms>] <prog> [args...]` | Menjalankan program dan menunggunya. Status keluar bukan nol berarti gagal. Program dihentikan paksa setelah 5000 ms secara default                                                                                                                                                             |
+| `write`  | `write <path> <content>`          | Menulis `content` ke file yang sudah ada, tanpa baris baru di akhir. Ditujukan untuk procfs/sysfs                                                                                                                                                                                               |
 
-Append `?` to an action to ignore its failure. Any other failing action stops
-the rest of **this** module; the next module still runs.
+Tambahkan `?` pada aksi untuk mengabaikan kegagalannya. Aksi lain yang gagal
+akan menghentikan sisa modul **ini**; modul berikutnya tetap berjalan.
 
 ```txt
 # preinit/preinit.conf
@@ -465,78 +467,85 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-Programs started by `exec` run as root with full capabilities and no SELinux
-restriction. Their working directory is the module's preinit directory, stdin is
-`/dev/null` and stdout/stderr are forwarded to the kernel log line by line with
-a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
-`KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
+Program yang dijalankan oleh `exec` berjalan sebagai root dengan kapabilitas
+penuh dan tanpa pembatasan SELinux. Direktori kerjanya adalah direktori preinit
+modul, stdin-nya `/dev/null`, dan stdout/stderr diteruskan ke log kernel baris
+demi baris dengan prefiks `ksu_preinit[<MODID>]:`. Lingkungannya hanya berisi
+`KSU=true`, `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR`, dan
+`PATH=/system/bin:/vendor/bin`.
 
 <!-- warning title -->
 
-LIMITATIONS
+KETERBATASAN
 
-- There is no shell: only **statically linked** programs work, `/apex` is not
-  mounted yet.
-- `/dev` only contains the nodes created by first stage init; ueventd is not
-  running.
-- The firmware loader has no userspace fallback, firmware must be loadable
-  directly from `/vendor/firmware` and similar paths.
-- Properties can neither be read nor set.
-- Only the vendor modules of first stage are loaded. A `.ko` that depends on
-  symbols from vendor_dlkm (loaded in second stage) fails to load.
-- Nothing may keep running: all processes left over when preinit ends are
-  killed. The whole preinit stage is limited to 30 seconds.
-- Changes take effect on the **next boot**; a hot install does not run preinit.
-- The directory and `preinit.conf` (and the `.ko` / program files used) must be
-  owned by root and not writable by group or others. ksud takes care of this
-  when copying.
-- ksud keeps the permission bits of each file (minus group/other write). The
-  installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+- Tidak ada shell: hanya program yang **ditautkan secara statis** yang dapat
+  bekerja, `/apex` belum di-mount.
+- `/dev` hanya berisi node yang dibuat oleh init tahap pertama; ueventd tidak
+  berjalan.
+- Pemuat firmware tidak memiliki fallback ruang pengguna, firmware harus dapat
+  dimuat langsung dari `/vendor/firmware` dan jalur serupa.
+- Properti tidak dapat dibaca maupun ditetapkan.
+- Hanya modul vendor tahap pertama yang dimuat. File `.ko` yang bergantung pada
+  simbol dari vendor_dlkm (dimuat pada tahap kedua) gagal dimuat.
+- Tidak boleh ada yang tetap berjalan: semua proses yang tersisa saat preinit
+  berakhir akan dihentikan paksa. Seluruh tahap preinit dibatasi hingga 30
+  detik.
+- Perubahan berlaku pada **boot berikutnya**; hot install tidak menjalankan
+  preinit.
+- Direktori dan `preinit.conf` (serta file `.ko` / program yang digunakan) harus
+  dimiliki oleh root dan tidak dapat ditulis oleh grup atau pengguna lain. ksud
+  menangani hal ini saat menyalin.
+- ksud mempertahankan bit izin setiap file (tanpa izin tulis untuk
+  grup/lainnya). Pemasang menetapkan file modul ke `0644`, sehingga program yang
+  dijalankan oleh `exec` memerlukan `set_perm $MODPATH/preinit/bin/xxx 0 0 0755`
+  di `customize.sh`.
 
 <!-- /warning -->
 
-#### Space on /metadata
+#### Ruang di /metadata
 
-`/metadata` is small (often around 10 MB) and also holds encryption keys and OTA
-state. ksud therefore keeps at least 8 MB free and uses at most 4 MB for
-preinit. Modules are copied in alphabetical order of module ID; a module that
-does not fit is skipped entirely, and the installer prints a warning. Check the
-result with:
+`/metadata` berukuran kecil (sering kali sekitar 10 MB) dan juga menyimpan kunci
+enkripsi serta status OTA. Karena itu ksud menyisakan setidaknya 8 MB ruang
+kosong dan menggunakan paling banyak 4 MB untuk preinit. Modul disalin dalam
+urutan alfabetis berdasarkan ID modul; modul yang tidak muat akan dilewati
+sepenuhnya, dan pemasang mencetak peringatan. Periksa hasilnya dengan:
 
 ```sh
 ksud module preinit status
 ```
 
-#### Bootloop protection
+#### Perlindungan bootloop
 
-Before running any action the runner increments a boot counter, which ksud
-clears when boot completes. After 3 boots in a row that did not complete,
-preinit is skipped and stays disabled until the preinit content of a module
-changes or you run:
+Sebelum menjalankan aksi apa pun, runner menaikkan penghitung boot, yang dihapus
+oleh ksud saat boot selesai. Setelah 3 kali boot berturut-turut yang tidak
+selesai, preinit dilewati dan tetap dinonaktifkan hingga konten preinit suatu
+modul berubah atau Anda menjalankan:
 
 ```sh
 ksud module preinit reset
 ```
 
-preinit is also not run in charger mode, and safe mode disables all modules,
-which removes their preinit content for the next boot. To get out of a bootloop
-by hand, delete `/metadata/vold/ksu/preinit` (or
-`/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
-from recovery, or `fastboot boot` the stock image and delete it there.
+preinit juga tidak dijalankan dalam mode charger, dan mode aman menonaktifkan
+semua modul, yang menghapus konten preinit mereka untuk boot berikutnya. Untuk
+keluar dari bootloop secara manual, hapus `/metadata/vold/ksu/preinit` (atau
+`/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, mana pun yang ada)
+dari recovery, atau jalankan `fastboot boot` dengan image stok lalu hapus di
+sana.
 
 <!-- tip -->
 
-- preinit is **not available** in **late-load mode** and on devices that do not
-  use a two stage init (devices launched with system-as-root before Android 10).
-- When the running kernel does not run preinit (late-load mode, `preinit=0`, or
-  a kernel built without it), ksud copies nothing to `/metadata` and
-  `ksud module preinit status` reports the modules as `unsupported`.
-- preinit can be disabled entirely with the `preinit=0` parameter of the
-  KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
-  `--no-preinit`.
-- Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust.
+- preinit **tidak tersedia** dalam **mode late-load** dan pada perangkat yang
+  tidak menggunakan init dua tahap (perangkat yang diluncurkan dengan
+  system-as-root sebelum Android 10).
+- Jika kernel yang berjalan tidak menjalankan preinit (mode late-load,
+  `preinit=0`, atau kernel yang dibangun tanpanya), ksud tidak menyalin apa pun
+  ke `/metadata` dan `ksud module preinit status` melaporkan modul sebagai
+  `unsupported`.
+- preinit dapat dinonaktifkan sepenuhnya dengan parameter `preinit=0` pada modul
+  kernel KernelSU, yang ditetapkan oleh `ksud boot-patch` / `boot-patch-v2`
+  dengan `--no-preinit`.
+- Siapa pun yang dapat menulis ke `/metadata` dapat menjalankan kode sedini ini.
+  Pasang hanya modul yang Anda percayai.
 
 <!-- /tip -->
 
@@ -549,7 +558,7 @@ paling sederhana hanyalah modul KernelSU yang dikemas sebagai file zip.
 ```txt
 module.zip
 │
-├── customize.sh                       <--- (Optional, more details later)
+├── customize.sh                       &lt;--- (Optional, more details later)
 │                                           This script will be sourced by update-binary
 ├── ...
 ├── ...  /* The rest of module's files */
@@ -584,8 +593,8 @@ Mandiri" diaktifkan. Variabel dan fungsi berikut tersedia:
 - `KSU` (bool): variabel untuk menandai bahwa skrip berjalan di lingkungan
   KernelSU, dan nilai variabel ini akan selalu benar. Anda dapat menggunakannya
   untuk membedakan antara KernelSU dan Magisk.
-- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
-  environment, and the value of this variable will always be true.
+- `BAKASU` (bool): variabel untuk menandai bahwa skrip berjalan di lingkungan
+  BakaSU, dan nilai variabel ini akan selalu true.
 - `KSU_VER` (string): string versi dari KernelSU yang diinstal saat ini (mis.
   `v0.4.0`)
 - `KSU_VER_CODE` (int): kode versi KernelSU yang terpasang saat ini di ruang
@@ -609,7 +618,7 @@ Mandiri" diaktifkan. Variabel dan fungsi berikut tersedia:
   modul kernel setelah boot).
 - `KSU_LATE_LOAD` (int?): jika KernelSU dimuat secara terlambat setelah boot,
   variabel ini diatur ke `1`; jika tidak, variabel ini tidak diatur.
-- `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
+- `KSU_HAS_HOT_INSTALL` (bool): `true` jika pemasang mendukung [hot
   install](#hot-install).
 
 <!-- warning -->
@@ -646,12 +655,12 @@ set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> 
        set_perm dir owner group dirpermission context
 ```
 
-### Hot install {#hot-install}
+### Instalasi hot {#hot-install}
 
-By default, a newly installed or updated module is staged in
-`/data/adb/modules_update` and only takes effect after a reboot. If your module
-does not depend on anything that only happens at boot, `customize.sh` can ask
-KernelSU to apply it right away:
+Secara default, modul yang baru dipasang atau diperbarui ditempatkan di
+`/data/adb/modules_update` dan hanya berlaku setelah reboot. Jika modul Anda
+tidak bergantung pada apa pun yang hanya terjadi saat boot, `customize.sh` dapat
+meminta KernelSU untuk menerapkannya segera:
 
 ```sh
 # customize.sh
@@ -660,57 +669,59 @@ export MODULE_HOT_INSTALL_REQUEST=true
 export MODULE_HOT_RUN_SCRIPT=hotinstall.sh
 ```
 
-The request is evaluated at install time, so the module decides whether a reboot
-is needed, for example by only requesting a hot install when the new version
-does not change its `system` files.
+Permintaan dievaluasi pada waktu pemasangan, sehingga modul yang memutuskan
+apakah reboot diperlukan, misalnya dengan hanya meminta hot install ketika versi
+baru tidak mengubah file `system`-nya.
 
-Once the installer (including `customize.sh` and a metamodule's
-`metainstall.sh`) finishes successfully, KernelSU:
+Setelah pemasang (termasuk `customize.sh` dan `metainstall.sh` milik metamodul)
+selesai dengan sukses, KernelSU:
 
-1. Replaces `/data/adb/modules/<id>` with the new version. The old directory is
-   moved aside and only deleted on the next boot, so processes and mounts still
-   using the old version keep working until then.
-2. Loads the module's `sepolicy.rule`. Rules are only ever added, so rules
-   dropped by the new version stay active until the next reboot.
-3. Runs `MODULE_HOT_RUN_SCRIPT`, a path relative to the module directory, the
-   same way as boot scripts: in the global mount namespace, with the script's
-   directory as the working directory. Its output is shown in the installer,
-   stdin is `/dev/null` and `SIGPIPE` is ignored, so background processes are
-   not killed when the installer goes away. The installer waits up to 30 seconds
-   for it; start long-running services in the background. If the script does not
-   exist it is skipped.
-4. Leaves no `update` flag behind, so the manager does not ask for a reboot.
+1. Mengganti `/data/adb/modules/<id>` dengan versi baru. Direktori lama
+   dipindahkan ke samping dan hanya dihapus pada boot berikutnya, sehingga
+   proses dan mount yang masih menggunakan versi lama tetap berfungsi hingga
+   saat itu.
+2. Memuat `sepolicy.rule` milik modul. Aturan hanya pernah ditambahkan, sehingga
+   aturan yang dihapus oleh versi baru tetap aktif hingga reboot berikutnya.
+3. Menjalankan `MODULE_HOT_RUN_SCRIPT`, yaitu jalur relatif terhadap direktori
+   modul, dengan cara yang sama seperti skrip boot: di namespace mount global,
+   dengan direktori skrip sebagai direktori kerja. Keluarannya ditampilkan di
+   pemasang, stdin-nya `/dev/null`, dan `SIGPIPE` diabaikan, sehingga proses
+   latar belakang tidak dihentikan saat pemasang berakhir. Pemasang menunggunya
+   hingga 30 detik; jalankan layanan yang berjalan lama di latar belakang. Jika
+   skrip tidak ada, skrip dilewati.
+4. Tidak meninggalkan flag `update`, sehingga manajer tidak meminta reboot.
 
-The module stays hot installed even if loading `sepolicy.rule` fails or the
-script fails or times out; check the installer output.
+Modul tetap terpasang secara hot meskipun pemuatan `sepolicy.rule` gagal atau
+skrip gagal atau kehabisan waktu; periksa keluaran pemasang.
 
-Like any install, this enables the module even if the previous version was
-disabled.
+Seperti instalasi lainnya, ini mengaktifkan modul meskipun versi sebelumnya
+dinonaktifkan.
 
-Effective immediately: the module files themselves, WebUI, `action.sh` and the
-information in `module.prop`.
+Berlaku segera: file modul itu sendiri, WebUI, `action.sh`, dan informasi di
+`module.prop`.
 
-Only applied on the next boot: files under `system` and the other partition
-directories (mounted by the metamodule), `system.prop`, `initrc`, `preinit`, and
-the `post-fs-data.sh`, `post-mount.sh`, `service.sh` and `boot-completed.sh`
-stages. They are **not** run during a hot install, but keep running on every
-boot as usual. If you need their effect now, do it in `MODULE_HOT_RUN_SCRIPT`,
-e.g. by starting your service or calling `resetprop`.
+Hanya diterapkan pada boot berikutnya: file di bawah `system` dan direktori
+partisi lainnya (yang di-mount oleh metamodul), `system.prop`, `initrc`,
+`preinit`, serta tahap `post-fs-data.sh`, `post-mount.sh`, `service.sh`, dan
+`boot-completed.sh`. Tahap-tahap itu **tidak** dijalankan selama hot install,
+tetapi tetap berjalan pada setiap boot seperti biasa. Jika Anda memerlukan
+efeknya sekarang, lakukan di `MODULE_HOT_RUN_SCRIPT`, misalnya dengan memulai
+layanan Anda atau memanggil `resetprop`.
 
-The old version is not stopped for you, and `uninstall.sh` is not run on
-updates. If your module runs a daemon, `MODULE_HOT_RUN_SCRIPT` should stop the
-old instance before starting the new one.
+Versi lama tidak dihentikan untuk Anda, dan `uninstall.sh` tidak dijalankan pada
+pembaruan. Jika modul Anda menjalankan daemon, `MODULE_HOT_RUN_SCRIPT` sebaiknya
+menghentikan instans lama sebelum memulai yang baru.
 
-KernelSU falls back to applying the module on the next reboot, and prints the
-reason, when:
+KernelSU beralih untuk menerapkan modul pada reboot berikutnya, dan mencetak
+alasannya, ketika:
 
-- The module being installed is a metamodule.
-- The device is in safe mode.
-- `MODULE_HOT_RUN_SCRIPT` is not a relative path to a file inside the module
-  (symlinks pointing outside the module are rejected).
-- The module directory cannot be replaced.
+- Modul yang sedang dipasang adalah metamodul.
+- Perangkat berada dalam mode aman.
+- `MODULE_HOT_RUN_SCRIPT` bukan jalur relatif ke file di dalam modul (symlink
+  yang mengarah ke luar modul ditolak).
+- Direktori modul tidak dapat diganti.
 
-## Boot scripts
+## Skrip boot
 
 Di KernelSU, skrip dibagi menjadi dua jenis berdasarkan mode operasinya: mode
 post-fs-data dan mode layanan late_start:
@@ -748,11 +759,11 @@ penyimpanannya: skrip umum dan skrip modul:
 Semua skrip boot akan berjalan di shell BusyBox `ash` KernelSU dengan "Mode
 Mandiri" diaktifkan.
 
-### Boot scripts process explanation
+### Penjelasan proses skrip boot
 
-The following is the relevant boot process for Android (some parts are omitted),
-which includes the operation of KernelSU (with leading asterisks), and can help
-you better understand the purpose of these module scripts:
+Berikut adalah proses boot Android yang relevan (sebagian bagian dihilangkan),
+yang mencakup cara kerja KernelSU (ditandai dengan tanda bintang di awal), dan
+dapat membantu Anda lebih memahami tujuan skrip-skrip modul ini:
 
 ```txt
 0. Bootloader (nothing on screen)
@@ -767,11 +778,11 @@ load kernel:
     - LKM mode: exec ksuinit, insmod kernelsu.ko, exec stock init
 mount /dev, /dev/pts, /proc, /sys, etc.
   *preinit: before loading SELinux policy, the kernel runs modules' preinit.conf
-property-init -> read default props
+property-init -&gt; read default props
 read init.rc
   *initrc injection: Kernel hook appends KernelSU core RC and module modules.rc to init.rc
 ...
-early-init -> init -> late_init
+early-init -&gt; init -&gt; late_init
 early-fs
    start vold
 fs
@@ -791,7 +802,7 @@ post-fs-data
 zygote-start
 load_all_props_action
   *execute resetprop (actual set props for resetprop with -n option)
-... -> boot
+... -&gt; boot
   class_start core
     start-service logd, console, vold, etc.
   class_start main
@@ -817,8 +828,8 @@ input password to decrypt /data/data
 start user apps (autostart)
 ```
 
-If you're interested in Android Init Language, it's recommended to read its
-[documentation](https://android.googlesource.com/platform/system/core/+/master/init/README.md).
+Jika Anda tertarik dengan Android Init Language, disarankan untuk membaca
+[dokumentasinya](https://android.googlesource.com/platform/system/core/+/master/init/README.md).
 
 ## Mode late-load {#soft-reboot}
 
@@ -839,10 +850,10 @@ ksud soft-reboot:
   7. Wait for sys.boot_completed and run boot-completed stage (non-blocking)
 ```
 
-Because init is not restarted, `preinit` and `initrc` injection do not re-run
-during a soft reboot (changes to them take effect on the next full reboot), and
-previously loaded `sepolicy.rule` statements remain active in the kernel while
-new rules are added.
+Karena init tidak dimulai ulang, `preinit` dan injeksi `initrc` tidak dijalankan
+ulang selama soft reboot (perubahannya baru berlaku pada reboot penuh
+berikutnya), dan pernyataan `sepolicy.rule` yang sebelumnya dimuat tetap aktif
+di kernel sementara aturan baru ditambahkan.
 
 ### Kapan late-load terjadi?
 
@@ -851,50 +862,50 @@ Late-load dipicu dengan menjalankan perintah `ksud late-load`. Perintah ini:
 Karena sistem sudah sepenuhnya berjalan, mekanisme tertentu saat boot tidak
 tersedia atau tidak diperlukan.
 
-## Late-load mode {#late-load-mode}
+## Mode late-load {#late-load-mode}
 
-In addition to the standard boot flow described above, KernelSU supports a
-**late-load mode** for LKM (Loadable Kernel Module) scenarios. In this mode, the
-KernelSU kernel module is loaded **after the system has fully booted**, rather
-than during the init process.
+Selain alur boot standar yang dijelaskan di atas, KernelSU mendukung **mode
+late-load** untuk skenario LKM (Loadable Kernel Module). Dalam mode ini, modul
+kernel KernelSU dimuat **setelah sistem selesai melakukan boot**, bukan selama
+proses init.
 
-### When does late-load happen?
+### Kapan late-load terjadi?
 
-Late-load is triggered by running the `ksud late-load` command. This command:
+Late-load dipicu dengan menjalankan perintah `ksud late-load`. Perintah ini:
 
-1. Detects the current KMI version and loads the corresponding `kernelsu.ko`
-   from embedded assets.
-2. Performs module initialization (SELinux rules, allowlist, features, etc.)
-   that would normally happen during boot.
+1. Mendeteksi versi KMI saat ini dan memuat `kernelsu.ko` yang sesuai dari aset
+   yang tertanam.
+2. Melakukan inisialisasi modul (aturan SELinux, daftar izin, fitur, dll.) yang
+   biasanya terjadi selama boot.
 
-Since the system is already fully running, certain boot-time mechanisms are
-unavailable or unnecessary.
+Karena sistem sudah berjalan sepenuhnya, mekanisme waktu boot tertentu tidak
+tersedia atau tidak diperlukan.
 
-### Differences from standard boot
+### Perbedaan dengan boot standar
 
-| Behavior                                          | Standard boot |        Late-load mode         |
-| ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
-| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
-| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
-| Magisk coexistence check                          |      Yes      |            Skipped            |
-| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
-| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Yes      |              Yes              |
-| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
-| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
-| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
-| Kernel info flag `0x4`                            |    Not set    |              Set              |
+| Perilaku                                         | Boot standar |          Mode late-load           |
+| ------------------------------------------------ | :----------: | :-------------------------------: |
+| Modul kernel dimuat oleh init (PID 1)            |      Ya      |    Tidak (dimuat setelah boot)    |
+| injeksi initrc (file `.rc` modul ke init.rc)     |      Ya      |          Tidak tersedia           |
+| preinit (modul `preinit/preinit.conf`)           |      Ya      |          Tidak tersedia           |
+| hook kprobe untuk ksud (execve/read/fstat/input) |      Ya      |             Dilewati              |
+| Deteksi mode aman (tombol volume)                |      Ya      |       Selalu dinonaktifkan        |
+| Pengambilan log boot (logcat/dmesg)              |      Ya      |             Dilewati              |
+| Pemeriksaan koeksistensi Magisk                  |      Ya      |             Dilewati              |
+| Event `post-fs-data` dilaporkan ke kernel        |      Ya      |             Dilewati              |
+| Event `boot-completed` dilaporkan ke kernel      |      Ya      |    Diatur langsung selama init    |
+| skrip `post-fs-data.sh` / `post-fs-data.d/`      |      Ya      | Digantikan oleh tahap `late-load` |
+| Pemuatan `system.prop`                           |      Ya      |                Ya                 |
+| Mount OverlayFS (metamodul)                      |      Ya      |                Ya                 |
+| skrip `post-mount.sh` / `post-mount.d/`          |      Ya      |                Ya                 |
+| skrip `service.sh` / `service.d/`                |      Ya      |                Ya                 |
+| skrip `boot-completed.sh` / `boot-completed.d/`  |      Ya      |                Ya                 |
+| Variabel lingkungan `KSU_LATE_LOAD`              | Belum diatur |           Diatur ke `1`           |
+| Flag info kernel `0x4`                           | Belum diatur |              Diatur               |
 
-### Script execution order
+### Urutan eksekusi skrip
 
-In late-load mode, the script execution order is:
+Dalam mode late-load, urutan eksekusi skrip adalah:
 
 ```txt
 ksud late-load:
@@ -908,19 +919,19 @@ ksud late-load:
   8. Execute boot-completed.d/ and module boot-completed.sh (non-blocking)
 ```
 
-### Late-load specific scripts
+### Skrip khusus late-load
 
-Modules can provide a `late-load.sh` script that runs **only** in late-load
-mode, as a replacement for `post-fs-data.sh`. This script runs before OverlayFS
-mounting, similar to `post-fs-data.sh` in the standard flow.
+Modul dapat menyediakan skrip `late-load.sh` yang berjalan **hanya** dalam mode
+late-load, sebagai pengganti `post-fs-data.sh`. Skrip ini berjalan sebelum
+mounting OverlayFS, mirip dengan `post-fs-data.sh` pada alur standar.
 
-Additionally, general scripts can be placed in `/data/adb/late-load.d/` to run
-during this stage.
+Selain itu, skrip umum dapat ditempatkan di `/data/adb/late-load.d/` untuk
+dijalankan selama tahap ini.
 
-### Detecting late-load mode in scripts
+### Mendeteksi mode late-load dalam skrip
 
-Modules can detect late-load mode by checking the `KSU_LATE_LOAD` environment
-variable:
+Modul dapat mendeteksi mode late-load dengan memeriksa variabel lingkungan
+`KSU_LATE_LOAD`:
 
 ```sh
 if [ "$KSU_LATE_LOAD" = "1" ]; then
@@ -929,5 +940,5 @@ if [ "$KSU_LATE_LOAD" = "1" ]; then
 fi
 ```
 
-This allows modules to adjust their behavior accordingly, for example skipping
-operations that are only needed during early boot.
+Ini memungkinkan modul menyesuaikan perilakunya, misalnya melewati operasi yang
+hanya diperlukan selama boot awal.

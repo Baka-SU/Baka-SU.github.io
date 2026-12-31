@@ -1,6 +1,6 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
+description: Как восстановить Android-устройство после загрузочного цикла (bootloop), вызванного прошивкой загрузочного образа KernelSU или установкой сломанного модуля.
 ---
 
 # Выход из циклической загрузки

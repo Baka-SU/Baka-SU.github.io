@@ -1,40 +1,43 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 8 }
-description: Compare BakaSU and KernelSU, including manager support, kernel compatibility, architectures, SUSFS, and Wear OS.
+sidebar: { group: "Perbedaan dengan KernelSU", order: 8 }
+description: Bandingkan BakaSU dan KernelSU, termasuk dukungan manajer, kompatibilitas kernel, arsitektur, SUSFS, dan Wear OS.
 ---
 
-# Summary
+# Ringkasan
 
-## Similarities {#common}
+## Persamaan {#common}
 
-- BakaSU is based on [KernelSU](https://github.com/tiann/KernelSU) and tracks
-  upstream updates.
-- BakaSU aims to match KernelSU's behavior across kernel versions, including how
-  it copies the SELinux policy database.
-- BakaSU keeps the interface between the kernel and userspace (UAPI) stable and
-  identical to KernelSU's.
+- BakaSU didasarkan pada [KernelSU](https://github.com/tiann/KernelSU) dan
+  mengikuti pembaruan upstream.
+- BakaSU bertujuan menyamai perilaku KernelSU pada berbagai versi kernel,
+  termasuk cara BakaSU menyalin basis data kebijakan SELinux.
+- BakaSU menjaga antarmuka antara kernel dan ruang pengguna (UAPI) tetap stabil
+  dan identik dengan KernelSU.
 
-## Differences {#difference}
+## Perbedaan {#difference}
 
-BakaSU adds the following features to KernelSU:
+BakaSU menambahkan fitur-fitur berikut ke KernelSU:
 
-- **[Multiple managers](/difference-with-kernelsu/manager-management/)**: By
-  default, you can use BakaSU Manager alongside the official KernelSU Manager or
-  KOWSU Manager without uninstalling either app.
-- **Configurable manager signatures**: With multi-manager support enabled, you
-  can save an additional trusted manager signature in BakaSU Manager. The
-  setting persists across reboots.
-- **Support for older kernels**: BakaSU supports Linux kernels from 3.4 through
-  the latest mainline release. On older devices, you need to [integrate BakaSU
-  and build the kernel yourself](/guide/build/).
-- **Multiple architectures**: BakaSU supports ARM32, ARM64, x86-64, and 64-bit
-  RISC-V. Each hook mode has its own [kernel and architecture
-  requirements](/guide/build/#tracepoint-syscall-redirect).
-- **[Built-in SUSFS support](/difference-with-kernelsu/susfs/)**: BakaSU Manager
-  provides a dedicated settings page for kernels with SUSFS support. `ksud`
-  applies the settings.
-- **Manager interface and Wear OS support**: BakaSU Manager uses Material 3
-  Expressive and has a separate interface for Wear OS. On compatible watches,
-  you can also use LKM mode with Tracepoint Syscall Redirect.
-- **Module WebUI**: BakaSU adds [Wear OS APIs](/difference-with-kernelsu/webui/)
-  for watch layouts, page scaling, and rotary input.
+- **[Multimanajer](/difference-with-kernelsu/manager-management/)**: Secara
+  default, Anda dapat menggunakan BakaSU Manager bersama KernelSU Manager resmi
+  atau KOWSU Manager tanpa menghapus salah satu dari kedua aplikasi tersebut.
+- **Tanda tangan manajer yang dapat dikonfigurasi**: Dengan dukungan
+  multimanajer diaktifkan, Anda dapat menyimpan satu tanda tangan manajer
+  tepercaya tambahan di BakaSU Manager. Pengaturan ini tetap bertahan setelah
+  reboot.
+- **Dukungan untuk kernel lama**: BakaSU mendukung kernel Linux dari versi 3.4
+  hingga rilis mainline terbaru. Pada perangkat lama, Anda perlu
+  [mengintegrasikan BakaSU dan membangun kernel sendiri](/guide/build/).
+- **Berbagai arsitektur**: BakaSU mendukung ARM32, ARM64, x86-64, dan RISC-V
+  64-bit. Setiap mode hook memiliki [persyaratan kernel dan
+  arsitektur](/guide/build/#tracepoint-syscall-redirect) tersendiri.
+- **[Dukungan SUSFS bawaan](/difference-with-kernelsu/susfs/)**: BakaSU Manager
+  menyediakan halaman pengaturan khusus untuk kernel dengan dukungan SUSFS.
+  `ksud` menerapkan pengaturan tersebut.
+- **Antarmuka manajer dan dukungan Wear OS**: BakaSU Manager menggunakan
+  Material 3 Expressive dan memiliki antarmuka terpisah untuk Wear OS. Pada jam
+  tangan yang kompatibel, Anda juga dapat menggunakan mode LKM dengan Tracepoint
+  Syscall Redirect.
+- **WebUI modul**: BakaSU menambahkan [API Wear
+  OS](/difference-with-kernelsu/webui/) untuk tata letak jam tangan, penskalaan
+  halaman, dan masukan rotary.

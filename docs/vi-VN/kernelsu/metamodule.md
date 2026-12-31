@@ -1,6 +1,6 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: Metamodule là các module KernelSU có thể cắm ghép, kiểm soát cách các module thông thường được mount và cài đặt. Tìm hiểu cách dùng một metamodule như meta-overlayfs hoặc tự xây dựng của riêng bạn.
 ---
 
 # Metamodule
@@ -179,12 +179,12 @@ Thuộc tính `metamodule=1` (hoặc `metamodule=true`) đánh dấu đây là m
 metamodule. Nếu không có thuộc tính này, module sẽ được coi là module thông
 thường.
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- Thuộc tính `metamodule=1` (hoặc `metamodule=true`) đánh dấu đây là metamodule.
+  Nếu không có thuộc tính này, module sẽ được xử lý như module thông thường.
+- **Quy ước đặt tên**: Rất khuyến nghị đặt ID metamodule của bạn bắt đầu bằng
+  `meta-` (ví dụ: `meta-overlayfs`, `meta-magicmount`, `meta-custom`). Điều này
+  giúp người dùng dễ nhận biết metamodule và tránh xung đột tên với các module
+  thông thường.
 
 ### Cấu trúc Tệp
 
@@ -320,9 +320,10 @@ Script này kế thừa tất cả các biến và hàm từ `install.sh` tích 
 
 **Lưu ý**: Script này **KHÔNG** được gọi khi cài đặt chính metamodule.
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Hot install**: KernelSU tự áp dụng các yêu cầu [hot
+install](/kernelsu/module#hot-install) sau khi `metainstall.sh` trả về. Nếu
+metamodule của bạn tự triển khai hot install, hãy bỏ qua nó khi
+`KSU_HAS_HOT_INSTALL` là `true`.
 
 #### 3. metauninstall.sh - Hook Dọn dẹp
 
@@ -393,9 +394,9 @@ Giai đoạn boot-completed:
   `boot-completed.sh`) luôn chạy trước các script module thông thường
 - Các script chung trong thư mục `.d` chạy trước các script metamodule
 - Giai đoạn `post-mount` chạy sau khi mount hoàn tất
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- Trong một lần [khởi động lại mềm](/kernelsu/module#soft-reboot), giai đoạn
+  `emulated-soft-reboot` chạy trước khi các dịch vụ không gian người dùng bị
+  dừng và trước khi `post-fs-data` và `metamount.sh` chạy lại
 
 ### Cơ chế Symlink
 

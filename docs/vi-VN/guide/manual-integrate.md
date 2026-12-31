@@ -1,23 +1,23 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "Tìm các hook bắt buộc và tùy chọn để tích hợp BakaSU vào kernel Linux, kèm ví dụ bản vá cho từng tệp mã nguồn."
+sidebar: { "label": "Hook thủ công", "order": 0, "group": "Bắt đầu", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# Tài liệu tham khảo tích hợp thủ công {#hooks}
 
-## Manual hooks
+## Hook thủ công
 
 <!-- danger title -->
 
-Notice：
+Lưu ý:
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+BakaSU sẽ kiểm tra mọi hook tại đây, và nếu thiếu bất kỳ hook nào, nó sẽ **khiến
+quá trình biên dịch thất bại**.
 
 <!-- /danger -->
 
-### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
+### Hook stat <Badge type="danger" text="Required"/> {#stat-hook}
 
 <!-- code-group -->
 
@@ -90,16 +90,16 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+Trong phần này, bạn cần tìm `newfstatat` và `newfstat` trong `fs/stat.c` và hook
+chúng. Đối với su 32-bit, bạn cũng cần hook `fstatat64` và `fstat64` để lấy giá
+trị trả về.
 
-### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
+### Hook execve <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+Vị trí hook của execve thay đổi tùy theo phiên bản kernel. Hãy chọn bản vá phù
+hợp với hàm và cấu trúc mã nguồn thực sự có trong `fs/exec.c`. Cả ba hàm đều
+dùng cùng một mẫu hook: gọi pre-hook trước khi quá trình exec bắt đầu và gọi
+post-hook tương ứng trước khi trả về.
 
 <!-- code-group -->
 
@@ -356,27 +356,27 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common` (≤ 3.13): nhận `const char *filename`; dùng
+  `ksu_handle_execve_common` và `ksu_handle_post_execve_common`.
+- `__do_execve_file` (4.18 – 5.8): là hàm thực hiện exec trong khoảng phiên bản
+  này. `do_execveat_common` chỉ là lớp bao mỏng gọi đến nó, vì vậy đừng hook cả
+  hai.
+- `do_execveat_common` (5.9 – 6.19): sử dụng `bprm_execve()` và `alloc_bprm()`;
+  hãy dùng bản vá tương ứng.
+- `do_execveat_common` (7.0+): sử dụng cơ chế dọn dẹp `CLASS(bprm, bprm)`. Bản
+  vá chuyển các câu lệnh `return` còn lại thành `goto out_ret` để post-hook chạy
+  trên mọi đường trả về.
+- Các phiên bản chuyển tiếp: trong 3.14 – 3.18, `do_execve_common` nhận
+  `struct filename *`, còn trong 3.19 – 4.17, `do_execveat_common` vẫn là phần
+  triển khai trực tiếp. Cả hai đều có cấu trúc gần giống `__do_execve_file`
+  (không có tham số `file`); hãy dùng `ksu_handle_execveat` và
+  `ksu_handle_post_execveat` và điều chỉnh bản vá `__do_execve_file` cho phù hợp
+  với chữ ký hàm.
 
-### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
+### Hook faccessat <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Đối với hook này, các phiên bản kernel khác nhau không thống nhất, nên phần này
+được giải thích riêng tại đây
 
 <!-- code-group -->
 
@@ -432,12 +432,12 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+Trong phần này, bạn cần tìm `faccessat` trong `fs/open.c` và hook nó.
 
-### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
+### Hook sys_reboot <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Đối với hook này, các phiên bản kernel khác nhau không thống nhất, nên phần này
+được giải thích riêng tại đây
 
 <!-- code-group -->
 
@@ -499,19 +499,19 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+Trong phần này, bạn cần tìm lời gọi hệ thống `reboot` trong `kernel/reboot.c` và
+hook nó. Lưu ý rằng với kernel 3.11 trở xuống, bạn cần hook `reboot` trong
+`kernel/sys.c` thay thế.
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### Hook input <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+Hook thủ công này thường không bắt buộc
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+Đối với các kernel mà trình xử lý input không bị hỏng, hook này có thể được áp
+dụng tự động thông qua trình xử lý input miễn là
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` được bật.
 
 <!-- /warning -->
 
@@ -547,17 +547,18 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+Trong phần này, bạn cần tìm `input_event` trong `drivers/input/input.c` và hook
+nó.
 
-### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
+### Hook setuid <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+Hầu hết các phiên bản không yêu cầu hook thủ công này.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+Đối với kernel 6.8 trở xuống (không bao gồm 6.8), hook này có thể được áp dụng
+tự động thông qua LSM miễn là `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` được
+bật.
 
 <!-- /warning -->
 
@@ -622,17 +623,18 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+Trong phần này, bạn cần tìm `__sys_setresuid` trong `kernel/sys.c` và hook
+chúng. Lưu ý rằng với kernel 4.17 trở xuống, bạn cần hook `setresuid` thay thế.
 
-### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
+### Hook sys_read <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+Hầu hết các phiên bản không yêu cầu hook thủ công này.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+Đối với kernel 6.8 trở xuống (không bao gồm 6.8), hook này có thể được áp dụng
+tự động thông qua LSM miễn là `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` được
+bật.
 
 <!-- /warning -->
 
@@ -690,26 +692,27 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+Trong phần này, bạn cần tìm `read` trong `fs/read_write.c` và hook nó. Lưu ý
+rằng với kernel 4.19 trở xuống, bạn chỉ cần hook `read` và có thể bỏ qua
+`ksys_read` vì nó được triển khai thông qua `read` trong những phiên bản đó.
 
-## Static symbol export {#static-symbol-export}
+## Xuất ký hiệu static {#static-symbol-export}
 
 <!-- tip title -->
 
 Mẹo
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+Bạn có thể chọn bật Kconfig `CONFIG_KALLSYMS_ALL` để tránh những thay đổi này.
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+Lưu ý:
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+Khi kernel không bật Kconfig `CONFIG_KALLSYMS_ALL`, BakaSU sẽ kiểm tra mọi ký
+hiệu được xuất tại đây; nếu thiếu bất kỳ ký hiệu nào, nó sẽ **khiến quá trình
+biên dịch thất bại**.
 
 <!-- /danger -->
 
@@ -739,9 +742,9 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+Tìm định nghĩa của `write_op` trong `security/selinux/selinuxfs.c` và xóa từ
+khóa `static` trước nó. Bắt đầu từ 4.19, định nghĩa có thêm `const`; hãy giữ
+`const` và chỉ xóa `static`.
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,7 +759,7 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
+Xóa `static` khỏi định nghĩa của `sel_handle_status_ops` trong
 `security/selinux/selinuxfs.c`.
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
@@ -798,10 +801,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+Xóa `static` khỏi định nghĩa của `security_dump_masked_av` trong
+`security/selinux/ss/services.c`. Bắt đầu từ 4.17, tham số đầu tiên là
+`struct policydb *policydb`; các kernel 4.16 trở về trước không có tham số này.
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +853,13 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
+Xóa `static` khỏi định nghĩa của `context_struct_compute_av` trong
+`security/selinux/ss/services.c`. Bắt đầu từ 4.3, hàm có thêm tham số
+`struct extended_perms *xperms`; bắt đầu từ 4.17, hàm có thêm
 `struct policydb *policydb`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Lưu ý: hãy xóa `static` khỏi khai báo chuyển tiếp (forward declaration) gần đầu
+tệp nữa:
 
 <!-- code-group -->
 
@@ -904,11 +906,11 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
+Xóa `static` khỏi định nghĩa của `inode_doinit_with_dentry` trong
 `security/selinux/hooks.c`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Lưu ý: hãy xóa `static` khỏi khai báo chuyển tiếp (forward declaration) gần đầu
+tệp nữa:
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +922,8 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+Khi kernel không có struct `selinux_state`, bạn nên sửa định nghĩa của
+`latest_granting`
 
 <!-- /info -->
 
@@ -935,15 +937,14 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
+Xóa `static` khỏi định nghĩa của `latest_granting` trong
 `security/selinux/ss/services.c`.
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+Khi kernel không có struct `selinux_state`, bạn nên sửa định nghĩa của `sidtab`.
 
 <!-- /info -->
 
@@ -955,17 +956,16 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+Xóa `static` khỏi định nghĩa của `sidtab` trong `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Nếu không tìm thấy định nghĩa này, vui lòng bỏ qua phần này.
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+Khi kernel không có struct `selinux_state`, bạn nên sửa các định nghĩa của
+`selinux_status_page` và `selinux_status_lock`.
 
 <!-- /info -->
 
@@ -982,17 +982,17 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+Xóa `static` khỏi các định nghĩa của `selinux_status_page` và
+`selinux_status_lock` trong `security/selinux/ss/status.c`
 
-If this definition not found,please ignore this part.
+Nếu không tìm thấy định nghĩa này, vui lòng bỏ qua phần này.
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+Khi kernel không có struct `selinux_state`, bạn nên sửa định nghĩa của
+`policy_rwlock`.
 
 <!-- /info -->
 
@@ -1012,17 +1012,17 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
+Xóa `static` khỏi định nghĩa của `policy_rwlock` trong
 `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Nếu không tìm thấy định nghĩa này, vui lòng bỏ qua phần này.
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+Khi kernel không có struct `selinux_state`, bạn nên sửa định nghĩa của
+`sel_mutex`.
 
 <!-- /info -->
 
@@ -1036,10 +1036,10 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
+Xóa `static` khỏi định nghĩa của `sel_mutex` trong
 `security/selinux/selinuxfs.c`
 
-If this definition not found,please ignore this part.
+Nếu không tìm thấy định nghĩa này, vui lòng bỏ qua phần này.
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1052,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+Xóa `static` khỏi định nghĩa của `selinux_ops` trong `security/selinux/hooks.c`.

@@ -1,23 +1,25 @@
 ---
+description: "bakasu.org ドメインを寄付してくださったスポンサーをご紹介し、スポンサーシップ、バグ報告、コード貢献による BakaSU への支援方法をご案内します。"
 layout: page
 ---
 
-# Our sponsors
+# スポンサー
 
-Thank you to the people helping BakaSU grow.
+BakaSU の成長を支えてくださる皆様に感謝します。
 
-## Domain sponsor
+## ドメインスポンサー
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![ミャオミャオジー
+(喵喵机)](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[ミャオミャオジー (喵喵机)](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+bakasu.org ドメインを寄贈していただきました
 
-## Support BakaSU
+## BakaSU を支援する
 
-Enjoy the project? Become a sponsor and support continued development.
+プロジェクトを気に入っていただけましたか? スポンサーになり、開発の継続を支援してください。
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[スポンサーになる](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+プロジェクトの共有、問題の報告、コードの貢献も重要です。

@@ -1,6 +1,6 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
+description: Cara memulihkan perangkat Android dari bootloop yang disebabkan oleh flash image boot KernelSU atau pemasangan modul yang rusak.
 ---
 
 # Recovery dari bootloop

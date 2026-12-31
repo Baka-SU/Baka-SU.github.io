@@ -1,5 +1,6 @@
 ---
-sidebar: { "label": "构建 BakaSU 内核", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+description: 了解如何将 BakaSU 集成到你的内核中。
 ---
 
 # 如何为内核集成 BakaSU {#introduction}
@@ -41,9 +42,9 @@ repo sync
 
 ### 开始构建 {#start-building}
 
-请先查看 [官方文档](https://source.android.com/docs/setup/build/building-kernels)。
+请先查看 [构建内核](https://source.android.com/docs/setup/build/building-kernels)。
 
-例如，我们需要构建 `aarch64` 内核镜像：
+例如，为了构建 `aarch64` 内核镜像：
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
@@ -73,7 +74,7 @@ curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh
 
 <!-- danger -->
 
-三种钩子模式互斥，请勿同时启用！
+三种钩子模式互斥，请勿同时启用。
 
 <!-- /danger -->
 
@@ -105,21 +106,19 @@ CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-然后将 [BakaSU 调用添加到内核源代码](manual-integrate.md) 中，改完之后重新编译内核。
+然后将 [BakaSU 调用添加到内核源代码](manual-integrate.md) 中并重新编译内核。
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS 官方 **已放弃 NonGKI 支持**，如需在 NonGKI 使用 SUSFS，请自行从
-`gki-android12-5.10` 移植。
+SUSFS 官方 **已放弃** NonGKI 支持，如需在 NonGKI 使用 SUSFS，请自行从 `gki-android12-5.10` 移植。
 
 <!-- /warning -->
 
 <!-- danger -->
 
-BakaSU 的 SUSFS 部分的内核代码是**跟随 SUSFS 仓库更新的**，如遇到构建错误或开机卡一屏等问题，请自行检查
-SUSFS 仓库的更新日志。
+BakaSU 的 SUSFS 部分的内核代码是**跟随 SUSFS 仓库更新的**，如遇到构建错误或开机卡一屏等问题，请自行检查 SUSFS 仓库的更新日志。
 
 如确认 BakaSU 的 SUSFS 部分的内核代码没有更新，再向 BakaSU 报告此问题。
 

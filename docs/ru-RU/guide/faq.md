@@ -1,34 +1,34 @@
 ---
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+description: "Решение ошибок сборки MODULE_DEVICE_TABLE и проблем с модулями BakaSU, которые перестают работать из-за несовместимых версий ядра и менеджера."
+sidebar: { "label": "FAQ", "order": 30, "group": "Начало работы" }
 ---
 
 # FAQ
 
-## Compilation error when invoking the `MODULE_DEVICE_TABLE` macro {#MODULE-DEVICE-TABLE}
+## Ошибка компиляции при вызове макроса `MODULE_DEVICE_TABLE` {#MODULE-DEVICE-TABLE}
 
-The error occurs because the `input handler` **in the kernel source code** is
-corrupted, which prevents the parameter type verification and syntax parsing
-from executing normally during macro invocation.
+Ошибка возникает из-за того, что `input handler` **в исходном коде ядра**
+повреждён, поэтому проверка типа параметра и синтаксический разбор не
+выполняются нормально при вызове макроса.
 
-Please add the corresponding calls to the kernel source code according to [the
-document](manual-integrate.md#input-hooks)
+Пожалуйста, добавьте соответствующие вызовы в исходный код ядра согласно
+[документации](manual-integrate.md#input-hooks)
 
-## Module not working {#MODULE-NOT-WORKING}
+## Модуль не работает {#MODULE-NOT-WORKING}
 
 <!-- info title -->
 
-Notes
+Примечания
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+Этот раздел относится только к модулям, требующим изменений sepolicy. Например,
+с такой проблемой столкнутся модули LSPosed/ZygiskNext.
 
 <!-- /info -->
 
-Since the BakaSU commit
-[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
-refactoring of the sepolicy part following the upstream KernelSU, modules may
-not work **if either the kernel or the manager is below version 34634 or from a
-version prior to this commit**.
+Начиная с коммита BakaSU
+[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333), из-за рефакторинга
+части sepolicy вслед за вышестоящим KernelSU модули могут не работать, **если
+ядро или менеджер ниже версии 34634 или относятся к версии до этого коммита**.
 
-Please <mark>upgrade **both** the kernel and the manager to version 34634 or
-later</mark> to resolve the issue.
+Пожалуйста, <mark>обновите **и ядро, и менеджер** до версии 34634 или
+новее</mark>, чтобы решить проблему.

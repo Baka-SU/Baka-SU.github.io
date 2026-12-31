@@ -1,23 +1,26 @@
 ---
+description: "उस प्रायोजक को जानें जिसने bakasu.org डोमेन दान किया और जानें कि प्रायोजन, बग रिपोर्ट या कोड योगदान के माध्यम से BakaSU का समर्थन कैसे करें।"
 layout: page
 ---
 
-# Our sponsors
+# हमारे प्रायोजक
 
-Thank you to the people helping BakaSU grow.
+BakaSU को आगे बढ़ाने में मदद करने वाले लोगों को धन्यवाद।
 
-## Domain sponsor
+## डोमेन प्रायोजक
 
-[![喵喵机](https://github.com/originalFactor.png)](https://github.com/originalFactor)
+[![MiaoMiaoJi
+(喵喵机)](https://github.com/originalFactor.png)](https://github.com/originalFactor)
 
-[喵喵机](https://github.com/originalFactor)
+[MiaoMiaoJi (喵喵机)](https://github.com/originalFactor)
 
-Donated the bakasu.org domain
+ने bakasu.org डोमेन दान किया
 
-## Support BakaSU
+## BakaSU का समर्थन करें
 
-Enjoy the project? Become a sponsor and support continued development.
+क्या आपको प्रोजेक्ट पसंद आया? प्रायोजक बनें और निरंतर विकास का समर्थन करें।
 
-[Become a sponsor](https://github.com/sponsors/ShiinaSaku)
+[प्रायोजक बनें](https://github.com/sponsors/ShiinaSaku)
 
-Sharing the project, reporting issues, and contributing code matter too.
+प्रोजेक्ट साझा करना, समस्याओं की रिपोर्ट करना और कोड में योगदान देना भी
+महत्वपूर्ण है।

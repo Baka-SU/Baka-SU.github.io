@@ -1,40 +1,36 @@
 ---
-sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "BakaSU カーネルのビルド", "order": 10, "group": "はじめに", "collapsed": true }
+description: BakaSU をカーネルに統合する方法を説明します。
 ---
 
-# How to integrate BakaSU {#introduction}
+# BakaSU の統合方法 {#introduction}
 
 <!-- info -->
 
-This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org).
+このドキュメントは [KernelSU 公式ドキュメント](https://kernelsu.org)を基に改編したものです。
 
 <!-- /info -->
 
-BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
-kernels down to <mark>**version 3.4**</mark> and may theoretically support older
-versions.
+BakaSU は GKI カーネルと非 GKI カーネルの両方に統合できます。現在は <mark>**バージョン 3.4**</mark>
+までのカーネルに対応しており、理論上はさらに古いバージョンにも対応する可能性があります。
 
-Due to the fragmentation of non-GKI kernels, we don't have a universal way to
-build them; therefore, we cannot provide a non-GKI boot.img. However, you can
-build the kernel with BakaSU integrated on your own.
+非 GKI カーネルは **断片化** しているため、汎用的なビルド方法は存在せず、非 GKI 用の boot.img
+を提供することもできません。ただし、BakaSU を統合したカーネルはご自身でビルドできます。
 
-First, you should be able to build a bootable kernel from kernel source code. If
-the kernel isn't open source, then it is difficult to run BakaSU for your
-device.
+まずはカーネルソースコードから起動可能なカーネルをビルドできる必要があります。カーネルがオープンソースでない場合、そのデバイスで BakaSU
+を動作させるのは困難です。
 
-If you're able to build a bootable kernel, you can add BakaSU into your kernel
-by following this guide.
+起動可能なカーネルをビルドできる場合は、このガイドに従って BakaSU をカーネルに追加できます。
 
-## Build your first kernel {#build-first-kernel}
+## 最初のカーネルをビルドする {#build-first-kernel}
 
 <!-- warning -->
 
-This section applies only to GKI devices.
+このセクションは GKI デバイスにのみ該当します。
 
 <!-- /warning -->
 
-### Sync the kernel source code {#sync-kernel-source}
+### カーネルソースコードを同期する {#sync-kernel-source}
 
 ```sh
 repo init -u https://android.googlesource.com/kernel/manifest
@@ -43,28 +39,26 @@ repo init -m manifest.xml
 repo sync
 ```
 
-The `<kernel_manifest.xml>` file is a manifest that uniquely identifies a build,
-allowing you to make it reproducible. To do this, you should download the
-manifest file from [GKI release
-builds](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
+`<kernel_manifest.xml>` ファイルは、ビルドを一意に識別して再現可能にするマニフェストです。このファイルは [GKI
+リリースビルド](https://source.android.com/docs/core/architecture/kernel/gki-release-builds)からダウンロードしてください。
 
-### Start building {#start-building}
+### ビルドを開始する {#start-building}
 
-Please check the [Building
-kernels](https://source.android.com/docs/setup/build/building-kernels) first.
+まず
+[カーネルのビルド](https://source.android.com/docs/setup/build/building-kernels)を確認してください。
 
-For example, to build an `aarch64` kernel image:
+たとえば、`aarch64` カーネルイメージをビルドするには次のようにします:
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 ```
 
-<mark>Don't forget to add the `LTO=thin` flag; otherwise, the build may fail if
-your computer has less than 24 GB of memory.</mark>
+<mark>`LTO=thin` フラグを追加するのを忘れないでください。追加しない場合、コンピューターのメモリが 24 GB
+未満だとビルドに失敗することがあります。</mark>
 
 <!-- tip -->
 
-Starting from Android 13, the kernel is built by `bazel`:
+Android 13 以降、カーネルは `bazel` でビルドされます:
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
@@ -72,86 +66,77 @@ tools/bazel build --config=fast //common:kernel_aarch64_dist
 
 <!-- /tip -->
 
-## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
+## BakaSU を統合したカーネルをビルドする {#build-kernel-with-bakasu}
 
-First, add BakaSU to your kernel source tree:
+まず、BakaSU をカーネルソースツリーに追加します:
 
 ```sh
 curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
 ```
 
-Choose **one** of the following hook modes to integrate BakaSU into your kernel:
+BakaSU をカーネルに統合するには、次のフックモードから **1 つ** を選びます:
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than
-one.
+3 つのフックモードは排他的です。2 つ以上を有効にしないでください。
 
 <!-- /danger -->
 
-### Hook modes {#hook-mode}
+### フックモード {#hook-mode}
 
 #### Tracepoint Syscall Redirect {#tracepoint-syscall-redirect}
 
-This is BakaSU’s default hook mode. Upstream KernelSU introduced the change on
-[March 22,
-2026](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
-and has used it by default since
-[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). It uses GKI
-tracepoints to redirect system calls, so you don’t need to insert hooks into the
-kernel source manually.
+これは BakaSU のデフォルトのフックモードです。上流の KernelSU は [2026 年 3 月 22
+日](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)にこの変更を導入し、[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0)以降はデフォルトでこれを使用しています。GKI
+の tracepoint を使ってシステムコールをリダイレクトするため、カーネルソースに手動でフックを挿入する必要はありません。
 
-This mode is guaranteed compatible only with **GKI 2.0 kernels running Linux
-5.10 or later** on `arm64-v8a` or `x86_64`. The kernel version alone is not
-enough. For non-GKI, GKI 1.0, or 32-bit ARM kernels, use the manual hooks
-described below.
+このモードは、`arm64-v8a` または `x86_64` 上の **Linux 5.10 以降を実行する GKI 2.0 カーネル**
+でのみ互換性が保証されています。カーネルバージョンだけでは十分ではありません。非 GKI、GKI 1.0、または 32 ビット ARM
+カーネルでは、後述する手動フックを使用してください。
 
-Enable these options in your device's `defconfig`:
+デバイスの `defconfig` で次のオプションを有効にします:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_TRACEPOINT_HOOK=y
 ```
 
-#### Manual hooks {#manual-hook}
+#### 手動フック {#manual-hook}
 
-Enable these options in your device's `defconfig`:
+デバイスの `defconfig` で次のオプションを有効にします:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
+次に、[BakaSU のフック](manual-integrate.md)をカーネルに追加して再ビルドします。
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS is no longer supported for non-GKI kernels. If you want to use
-SUSFS on a non-GKI kernel, manually backport the patches from the
-`gki-android12-5.10` branch.
+SUSFS は非 GKI カーネルでは **サポートされなくなりました**。非 GKI カーネルで SUSFS
+を使用したい場合は、`gki-android12-5.10` ブランチからパッチを手動でバックポートしてください。
 
 <!-- /warning -->
 
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
-repository**. If you encounter build errors or boot problems, please CHECK the
-update log of the SUSFS repository FIRST.
+BakaSU のカーネルコードにおける SUSFS 部分は **SUSFS リポジトリから更新されます**。ビルドエラーや起動の問題が発生した場合は、まず
+SUSFS リポジトリの更新ログを確認してください。
 
-If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU.
+BakaSU の SUSFS カーネルコードが更新されていないと確信できる場合は、この問題を BakaSU に報告してください。
 
 <!-- /danger -->
 
-Enable these options in your device's `defconfig`:
+デバイスの `defconfig` で次のオプションを有効にします:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
 ```
 
-Then, in the [SUSFS repository](https://gitlab.com/simonpunk/susfs4ksu), choose
-the branch that matches your kernel version and apply the **kernel-side
-patches** as instructed; after making the changes, rebuild the kernel.
+次に、[SUSFS
+リポジトリ](https://gitlab.com/simonpunk/susfs4ksu)でカーネルバージョンに合ったブランチを選び、手順に従って
+**カーネル側のパッチ** を適用します。変更後、カーネルを再ビルドしてください。

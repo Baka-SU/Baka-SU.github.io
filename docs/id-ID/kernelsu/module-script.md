@@ -1,20 +1,20 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: One-shot scripts are module-style ZIP files that the KernelSU manager runs once in a root shell instead of installing. Covers package layout, params.json, and publishing.
+description: Skrip sekali jalan adalah file ZIP bergaya modul yang dijalankan sekali oleh manajer KernelSU di shell root alih-alih dipasang. Membahas tata letak paket, params.json, dan publikasi.
 ---
 
 # Skrip sekali jalan
 
-Skrip sekali jalan (one-shot) adalah ZIP yang **dijalankan sekali** oleh manager
+Skrip sekali jalan adalah file ZIP yang **dijalankan sekali** oleh manajer
 KernelSU alih-alih dipasang. Skrip ini dikemas seperti modul, tetapi tidak ada
-yang tertinggal di perangkat: manager mengekstrak ZIP ke direktori privat,
-meminta parameter yang dideklarasikannya, menampilkan kode sumber `action.sh`,
-lalu menjalankannya di shell root. Gunakan untuk tugas seperti membuka
-pengaturan tersembunyi atau mengekspor log; apa pun yang harus berjalan saat
-boot atau memodifikasi partisi sistem sebaiknya dibuat sebagai
+yang tertinggal di perangkat: manajer mengekstrak ZIP ke direktori privat,
+menanyakan parameter yang dideklarasikannya, menampilkan kode sumber
+`action.sh`, dan menjalankannya di shell root. Gunakan untuk tugas-tugas seperti
+membuka pengaturan tersembunyi atau mengekspor log; apa pun yang harus berjalan
+saat boot atau memodifikasi partisi sistem sebaiknya berupa
 [modul](/kernelsu/module).
 
-## Struktur paket
+## Tata Letak Paket
 
 ```txt
 <id>-<version>.zip
@@ -38,78 +38,78 @@ description=Does a thing once
 oneshot=true
 ```
 
-`oneshot` dibaca dengan cara yang sama seperti `metamodule`: nilainya, tanpa
-spasi di sekitarnya, adalah `1` atau `true` (tidak peka huruf besar/kecil).
-Nilai lain, atau tidak adanya baris `oneshot`, berarti modul biasa.
+`oneshot` dibaca seperti `metamodule`: nilainya, dengan mengabaikan spasi di
+sekitarnya, adalah `1` atau `true` (tidak peka huruf besar-kecil). Nilai lain
+apa pun, atau tidak adanya baris `oneshot`, berarti modul biasa.
 
 Jangan sertakan file khusus modul seperti `post-fs-data.sh`, `service.sh`,
-`system.prop`, `sepolicy.rule` atau direktori `system/`: file-file tersebut
-tidak pernah digunakan oleh eksekusi sekali jalan. Skrip sekali jalan tidak
-dapat menjadi metamodule.
+`system.prop`, `sepolicy.rule`, atau direktori `system/`: file-file itu tidak
+pernah digunakan dalam eksekusi sekali jalan. Skrip sekali jalan tidak dapat
+berupa metamodul.
 
-## Menjalankan skrip
+## Menjalankan Skrip
 
 Ada dua cara untuk menjalankan skrip sekali jalan:
 
 - **Dari toko modul**: entri registri [KernelSU
   Modules](https://modules.kernelsu.org) dengan `kind: script` menampilkan
-  lencana "Script" dan tombol **Run** alih-alih **Pasang**. Unduhan diperiksa
-  terhadap ukuran dan SHA-256 dari registri, dan `module.prop` harus memuat `id`
-  yang terdaftar.
+  lencana "Skrip" dan tombol **Jalankan** alih-alih **Pasang**. Unduhan
+  diperiksa terhadap ukuran dan SHA-256 registri, dan `module.prop` harus memuat
+  `id` yang terdaftar.
 - **Dari ZIP lokal**: jika Anda memilih satu ZIP dari penyimpanan (atau
   membukanya dari aplikasi lain) dan `module.prop`-nya memiliki `oneshot=true`,
-  halaman eksekusi akan terbuka alih-alih penginstal. Halaman ini juga
-  menawarkan **Install as module anyway**.
+  halaman eksekusi akan terbuka alih-alih pemasang. Halaman tersebut juga
+  menawarkan **Tetap pasang sebagai modul**.
 
-Sebelum menjalankan, manager memeriksa bahwa `module.prop` mendeklarasikan
-`oneshot` dengan `id` yang valid dan bahwa `action.sh` ada di root ZIP, lalu
-mengekstrak ZIP. Path absolut, `..`, symlink, dan file khusus ditolak, dan isi
-yang diekstrak dibatasi hingga 64 MiB dan 4096 entri.
+Sebelum menjalankan, manajer memeriksa bahwa `module.prop` mendeklarasikan
+`oneshot` dengan `id` yang valid dan `action.sh` ada di root ZIP, lalu
+mengekstrak ZIP. Jalur absolut, `..`, symlink, dan file khusus ditolak, dan
+konten hasil ekstraksi dibatasi hingga 64 MiB dan 4096 entri.
 
 Halaman eksekusi menampilkan formulir parameter, kode sumber `action.sh`, dan
-eksekusi terakhir di perangkat ini. Setelah konfirmasi, manager menjalankan
-skrip di shell root baru dalam namespace mount global, seperti tombol Action
-pada modul:
+eksekusi terakhir di perangkat ini. Setelah konfirmasi, manajer menjalankan
+skrip dalam shell root baru di namespace mount global, seperti tombol Aksi pada
+modul:
 
 ```sh
 cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 ```
 
-Output ditampilkan seperti output Action dan dapat disimpan. Direktori hasil
-ekstraksi dihapus setelahnya. Manager hanya mengingat eksekusi terakhir (versi
-dan kode keluar); tidak ada status terpasang dan tidak ada pemeriksaan
+Keluarannya ditampilkan seperti keluaran Aksi dan dapat disimpan. Direktori
+hasil ekstraksi dihapus setelahnya. Manajer hanya mengingat eksekusi terakhir
+(versi dan kode keluar); tidak ada status terpasang dan tidak ada pemeriksaan
 pembaruan.
 
 ### Variabel lingkungan
 
-| Variabel                                         | Nilai                                                                               |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `ASH_STANDALONE`                                 | `1`                                                                                 |
-| `KSU`                                            | `true`                                                                              |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | Versi KernelSU, sama seperti untuk modul                                            |
-| `KSU_LATE_LOAD`                                  | `1` hanya dalam [mode late-load](/kernelsu/module#late-load-mode)                   |
-| `KSU_MODULE`                                     | ID skrip                                                                            |
-| `KSU_ONESHOT`                                    | `1`, untuk membedakan eksekusi sekali jalan dari tombol Action modul yang terpasang |
-| `MODPATH`                                        | direktori ekstraksi; baca file data Anda dari sini                                  |
-| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                           |
-| `KSU_PARAM_<KEY>`                                | satu untuk setiap parameter, lihat [`params.json`](#params-json)                    |
+| Variabel                                         | Nilai                                                                             |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `ASH_STANDALONE`                                 | `1`                                                                               |
+| `KSU`                                            | `true`                                                                            |
+| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | Versi KernelSU, seperti pada modul                                                |
+| `KSU_LATE_LOAD`                                  | `1` hanya dalam [mode late-load](/kernelsu/module#late-load-mode)                 |
+| `KSU_MODULE`                                     | ID skrip                                                                          |
+| `KSU_ONESHOT`                                    | `1`, untuk membedakan eksekusi sekali jalan dari tombol Aksi modul yang terpasang |
+| `MODPATH`                                        | direktori ekstraksi; baca file data Anda dari sini                                |
+| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                         |
+| `KSU_PARAM_<KEY>`                                | satu per parameter, lihat [`params.json`](#params-json)                           |
 
-Stdin adalah `/dev/null`, sehingga skrip tidak dapat membaca input secara
+Stdin adalah `/dev/null`, sehingga skrip tidak dapat membaca masukan secara
 interaktif; deklarasikan parameter sebagai gantinya.
 
 ### Kode keluar
 
-| Kode keluar | Arti                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `0`         | Berhasil.                                                                                      |
-| `2`         | Tidak berlaku untuk perangkat ini; ditampilkan sebagai pemberitahuan, bukan sebagai kegagalan. |
-| lainnya     | Gagal.                                                                                         |
+| Kode keluar   | Keterangan                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `0`           | Berhasil.                                                                                      |
+| `2`           | Tidak berlaku untuk perangkat ini; ditampilkan sebagai pemberitahuan, bukan sebagai kegagalan. |
+| nilai lainnya | Gagal.                                                                                         |
 
 ## `params.json` {#params-json}
 
-`params.json` bersifat opsional. File ini berada di root ZIP, berupa JSON UTF-8,
-dan berukuran maksimal 64 KiB. Manager membuat formulir darinya dan meneruskan
-setiap nilai ke `action.sh` sebagai `KSU_PARAM_<KEY>`.
+`params.json` bersifat opsional. File ini berada di root ZIP, berformat JSON
+UTF-8, dan berukuran paling besar 64 KiB. Manajer membangun formulir darinya dan
+meneruskan setiap nilai ke `action.sh` sebagai `KSU_PARAM_<KEY>`.
 
 ```json
 {
@@ -131,33 +131,33 @@ setiap nilai ke `action.sh` sebagai `KSU_PARAM_<KEY>`.
 }
 ```
 
-| Field           | Aturan                                                                             |
-| --------------- | ---------------------------------------------------------------------------------- |
-| `schemaVersion` | Harus `1`.                                                                         |
-| `params`        | Hingga 16 parameter.                                                               |
-| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, unik. Nilainya diterima skrip sebagai `KSU_PARAM_<key>`. |
-| `type`          | `bool`, `enum`, `string` atau `int`.                                               |
-| `label`         | Wajib, 1–200 karakter. Label ditampilkan sesuai yang ditulis (satu bahasa).        |
-| `description`   | Opsional, aturan sama seperti `label`.                                             |
+| Bidang          | Aturan                                                                              |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `schemaVersion` | Harus `1`.                                                                          |
+| `params`        | Hingga 16 parameter.                                                                |
+| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, unik. Nilainya sampai ke skrip sebagai `KSU_PARAM_<key>`. |
+| `type`          | `bool`, `enum`, `string`, atau `int`.                                               |
+| `label`         | Wajib, 1–200 karakter. Label ditampilkan sebagaimana ditulis (satu bahasa).         |
+| `description`   | Opsional, aturan sama seperti `label`.                                              |
 
 Per tipe:
 
-| Tipe     | Field                                                                                                                                                                             | Diteruskan sebagai     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `bool`   | `default`: `true` / `false` (default `false`).                                                                                                                                    | `true` / `false`       |
-| `enum`   | `options`: 1–32 entri `{value, label?}`; `value` cocok dengan `^[A-Za-z0-9._-]{1,64}$` dan unik. `default` harus salah satu dari nilai tersebut (default: opsi pertama).          | nilai opsi             |
-| `string` | `default` (default `""`), `maxLength` 1–1024 (default 256), `required` (default `false`; nilai kosong diperbolehkan kecuali wajib). Nilai tidak boleh berisi NUL atau baris baru. | sesuai yang dimasukkan |
-| `int`    | `min` / `max` dan `default` opsional (default `min`, atau `0` tanpa `min`); bilangan bulat bertanda 32-bit.                                                                       | desimal                |
+| Tipe     | Bidang                                                                                                                                                                                | Diteruskan sebagai     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `bool`   | `default`: `true` / `false` (nilai default `false`).                                                                                                                                  | `true` / `false`       |
+| `enum`   | `options`: 1–32 entri `{value, label?}`; `value` cocok dengan `^[A-Za-z0-9._-]{1,64}$` dan unik. `default` harus salah satu dari nilai tersebut (default: opsi pertama).              | nilai opsi             |
+| `string` | `default` (default `""`), `maxLength` 1–1024 (default 256), `required` (default `false`; nilai kosong diperbolehkan kecuali wajib). Nilai tidak boleh mengandung NUL atau baris baru. | sebagaimana dimasukkan |
+| `int`    | Opsional `min` / `max` dan `default` (default `min`, atau `0` tanpa `min`); bilangan bulat bertanda 32-bit.                                                                           | desimal                |
 
-`default` dari setiap parameter harus memenuhi batasannya sendiri. Jika
-`params.json` tidak valid, manager menolak menjalankan skrip.
+`default` setiap parameter harus memenuhi batasannya sendiri. Jika `params.json`
+tidak valid, manajer menolak menjalankan skrip.
 
 <!-- warning -->
 
 Tidak ada pemeriksaan format untuk nilai `string`. Setiap nilai diteruskan dalam
 tanda kutip tunggal, sehingga tidak pernah diekspansi oleh shell yang
 menjalankan `action.sh`, tetapi `action.sh` tetap harus memvalidasinya dan
-memberi tanda kutip saat menggunakannya.
+mengutipnya saat menggunakannya.
 
 <!-- /warning -->
 
@@ -180,13 +180,13 @@ fi
 echo "Done"
 ```
 
-## Kompatibilitas dengan manager lama
+## Kompatibilitas dengan manajer lama
 
-Manager yang tidak mendukung skrip sekali jalan akan memasang ZIP sebagai modul
-biasa yang tombol Action-nya menjalankan `action.sh`. Pastikan `action.sh` tetap
-berfungsi dalam kasus tersebut: di sana `KSU_ONESHOT`, `MODPATH` dan
-`KSU_PARAM_*` tidak diatur dan direktori kerjanya adalah direktori modul.
-Gunakan nilai default sebagai cadangan, seperti pada contoh di atas:
+Manajer tanpa dukungan sekali jalan akan memasang ZIP sebagai modul biasa yang
+tombol Aksinya menjalankan `action.sh`. Pastikan `action.sh` juga berfungsi
+dalam kasus itu: di sana `KSU_ONESHOT`, `MODPATH`, dan `KSU_PARAM_*` tidak
+diatur dan direktori kerja adalah direktori modul. Beralihlah ke nilai default,
+seperti pada contoh di atas:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
@@ -195,8 +195,8 @@ MODE=${KSU_PARAM_MODE:-a}
 
 ## Publikasi
 
-Untuk memublikasikan skrip sekali jalan di [KernelSU
+Untuk mempublikasikan skrip sekali jalan di [KernelSU
 Modules](https://modules.kernelsu.org), atur `kind: script` di `module.yaml`.
-Lihat [Script
-entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)
+Lihat [Entri
+skrip](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)
 untuk aturan registri.

@@ -1,42 +1,42 @@
 ---
-sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "Compilation d'un noyau pour BakaSU", "order": 10, "group": "Introduction", "collapsed": true }
+description: Comment intégrer BakaSU à votre noyau.
 ---
 
-# How to integrate BakaSU {#introduction}
+# Intégration de BakaSU à un noyau {#introduction}
 
 <!-- info -->
 
-This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org).
+Cette documentation est une adaptation de la [documentation officielle de
+KernelSU](https://kernelsu.org).
 
 <!-- /info -->
 
+BakaSU peut être intégré à des noyaux GKI et non-GKI. Il est actuellement
+compatible avec tous les noyaux depuis la <mark>**version 3.4**</mark> et
+pourrait théoriquement prendre en charge des versions plus anciennes.
 
-BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
-kernels down to <mark>**version 3.4**</mark> and may theoretically support older
-versions.
+En raison de la **fragmentation** des noyaux non-GKI, il n'existe pas de méthode
+universelle pour les compiler. Par conséquent, nous ne sommes pas en mesure de
+fournir un fichier boot.img non-GKI. Il est toutefois possible de compiler le
+noyau en y intégrant soi-même BakaSU.
 
-Due to the fragmentation of non-GKI kernels, we don't have a universal way to
-build them; therefore, we cannot provide a non-GKI boot.img. However, you can
-build the kernel with BakaSU integrated on your own.
+Pour commencer, il faut être en capacité de compiler un noyau bootable depuis
+son code source. Si le noyau n'est pas en open source, il sera difficile
+d'exécuter BakaSU sur l'appareil ciblé.
 
-First, you should be able to build a bootable kernel from kernel source code. If
-the kernel isn't open source, then it is difficult to run BakaSU for your
-device.
+Si la compilation d'un noyau bootable est possible, l'ajout de BakaSU à ce noyau
+s'effectue en suivant les étapes de ce guide.
 
-If you're able to build a bootable kernel, you can add BakaSU into your kernel
-by following this guide.
-
-## Build your first kernel {#build-first-kernel}
+## Compilation d'un premier noyau {#build-first-kernel}
 
 <!-- warning -->
 
-This section applies only to GKI devices.
+Cette section ne s'applique qu'aux appareils compatibles avec un noyau GKI.
 
 <!-- /warning -->
 
-
-### Sync the kernel source code {#sync-kernel-source}
+### Synchronisation du code source du noyau {#sync-kernel-source}
 
 ```sh
 repo init -u https://android.googlesource.com/kernel/manifest
@@ -45,29 +45,30 @@ repo init -m manifest.xml
 repo sync
 ```
 
-The `<kernel_manifest.xml>` file is a manifest that uniquely identifies a build,
-allowing you to make it reproducible. To do this, you should download the
-manifest file from [GKI release
-builds](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
+Le fichier `<kernel_manifest.xml>` est un manifeste qui identifie de manière
+unique une version compilée (build), ce qui permet de rendre cette compilation
+reproductible. Pour ce faire, télécharger le fichier manifeste depuis [les
+versions publique de
+GKI](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
 
-### Start building {#start-building}
+### Démarrage de la compilation {#start-building}
 
-Please check the [Building
-kernels](https://source.android.com/docs/setup/build/building-kernels) first.
+Commencer par lire [Compilation de
+noyaux](https://source.android.com/docs/setup/build/building-kernels).
 
-For example, to build an `aarch64` kernel image:
+Par exemple, pour compiler une image d'un noyau`aarch64` :
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 ```
 
-<mark>Don't forget to add the `LTO=thin` flag; otherwise, the build may fail if
-your computer has less than 24 GB of memory.</mark>
+<mark>Ne pas oublier d'ajouter le flag `LTO=thin` sinon la compilation pourrait
+échouer si l'ordinateur sur lequel elle est lancée dispose de moins de 24 Go de
+mémoire.</mark>
 
 <!-- tip -->
 
-
-Starting from Android 13, the kernel is built by `bazel`:
+À partir d'Android 13, le noyau est compilé avec `bazel` :
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
@@ -75,90 +76,89 @@ tools/bazel build --config=fast //common:kernel_aarch64_dist
 
 <!-- /tip -->
 
+## Compilation d'un noyau intégrant BakaSU {#build-kernel-with-bakasu}
 
-## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
-
-First, add BakaSU to your kernel source tree:
+Commencer par ajouter BakaSU à l'arborescence des sources du noyau à compiler :
 
 ```sh
 curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
 ```
 
-Choose **one** of the following hook modes to integrate BakaSU into your kernel:
+Choisir **un** des modes d'interception (hook) suivants pour intégrer BakaSU au
+noyau à compiler :
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than
-one.
+Les trois modes d'interception (hook) sont mutuellement exclusifs. N'en activer
+qu'un seul.
 
 <!-- /danger -->
 
+### Modes d'interception (hook) {#hook-mode}
 
-### Hook modes {#hook-mode}
+#### Redirection d'appels système Tracepoint {#tracepoint-syscall-redirect}
 
-#### Tracepoint Syscall Redirect {#tracepoint-syscall-redirect}
-
-This is BakaSU’s default hook mode. Upstream KernelSU introduced the change on
-[March 22,
+C'est le mode d'interception par défaut de BakaSU. La modification a été
+introduite dans KernelSU le [22 mars
 2026](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
-and has used it by default since
-[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). It uses GKI
-tracepoints to redirect system calls, so you don’t need to insert hooks into the
-kernel source manually.
+et est utilisée par défaut depuis la
+[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). Il s'appuie sur
+des points de trace (tracepoints) GKI pour rediriger les appels système, ce qui
+évite d'avoir à insérer manuellement des hooks dans les sources du noyau.
 
-This mode is guaranteed compatible only with **GKI 2.0 kernels running Linux
-5.10 or later** on `arm64-v8a` or `x86_64`. The kernel version alone is not
-enough. For non-GKI, GKI 1.0, or 32-bit ARM kernels, use the manual hooks
-described below.
+La compatibilité de ce mode n'est garantie qu'avec les **noyaux GKI 2.0
+exécutant Linux 5.10 ou plus récent** sur architecture `arm64-v8a` ou `x86_64`.
+La version du noyau seule ne suffit pas. Pour les noyaux non-GKI, GKI 1.0 ou ARM
+32 bits, utiliser plutôt les hooks manuels décrits ci-dessous.
 
-Enable these options in your device's `defconfig`:
+Activer ces options dans le fichier `defconfig` :
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_TRACEPOINT_HOOK=y
 ```
 
-#### Manual hooks {#manual-hook}
+#### Hooks manuels {#manual-hook}
 
-Enable these options in your device's `defconfig`:
+Activer ces options dans le fichier `defconfig` :
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
+Puis ajouter les [hooks de BakaSU](manual-integrate.md) au noyau et le compiler
+à nouveau.
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS is no longer supported for non-GKI kernels. If you want to use
-SUSFS on a non-GKI kernel, manually backport the patches from the
-`gki-android12-5.10` branch.
+SUSFS n’est **plus compatible** avec les noyaux non-GKI. Pout utiliser SUSFS
+avec un noyau non-GKI, il est nécessaire de rétroporter manuellement tous les
+correctifs depuis la branche `gki-android12-5.10`.
 
 <!-- /warning -->
 
-
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
-repository**. If you encounter build errors or boot problems, please CHECK the
-update log of the SUSFS repository FIRST.
+La portion SUSFS du code du noyau de BakaSU est **synchronisée depuis le dépôt
+de SUSFS**. En cas d'erreurs de compilation ou de problèmes de démarrage,
+consulter D'ABORD le journal des mises à jour du dépôt de SUSFS.
 
-If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU.
+En cas de certitude que le code noyau SUSFS de BakaSU n'a pas été mis à jour,
+signaler le problème aux mainteneurs du projet BakaSU.
 
 <!-- /danger -->
 
-
-Enable these options in your device's `defconfig`:
+Activer ces options dans le fichier `defconfig` :
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
 ```
 
-Then, in the [SUSFS repository](https://gitlab.com/simonpunk/susfs4ksu), choose
-the branch that matches your kernel version and apply the **kernel-side
-patches** as instructed; after making the changes, rebuild the kernel.
+Ensuite, dans le [dépôt de SUSFS](https://gitlab.com/simonpunk/susfs4ksu),
+sélectionner la branche correspondant à la version du noyau à compiler et
+appliquer les **correctifs du noyau** selon les instructions. Une fois les
+modifications apportées, recompiler le noyau.

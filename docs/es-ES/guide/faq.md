@@ -1,34 +1,36 @@
 ---
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+description: "Solución de errores de compilación de MODULE_DEVICE_TABLE y de módulos de BakaSU que dejan de funcionar por versiones incompatibles del kernel y del manager."
+sidebar: { "label": "FAQ", "order": 30, "group": "Introducción" }
 ---
 
 # FAQ
 
-## Compilation error when invoking the `MODULE_DEVICE_TABLE` macro {#MODULE-DEVICE-TABLE}
+## Error de compilación al invocar la macro `MODULE_DEVICE_TABLE` {#MODULE-DEVICE-TABLE}
 
-The error occurs because the `input handler` **in the kernel source code** is
-corrupted, which prevents the parameter type verification and syntax parsing
-from executing normally during macro invocation.
+El error se produce porque el `input handler` **en el código fuente del kernel**
+está dañado, lo que impide que la verificación de tipos de los parámetros y el
+análisis sintáctico se ejecuten con normalidad durante la invocación de la
+macro.
 
-Please add the corresponding calls to the kernel source code according to [the
-document](manual-integrate.md#input-hooks)
+Añade las llamadas correspondientes al código fuente del kernel siguiendo [el
+documento](manual-integrate.md#input-hooks)
 
-## Module not working {#MODULE-NOT-WORKING}
+## El módulo no funciona {#MODULE-NOT-WORKING}
 
 <!-- info title -->
 
-Notes
+Notas
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+Esta parte solo se responde para módulos que requieren cambios de sepolicy.
+Módulos como LSPosed/ZygiskNext tendrán este problema.
 
 <!-- /info -->
 
-Since the BakaSU commit
-[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
-refactoring of the sepolicy part following the upstream KernelSU, modules may
-not work **if either the kernel or the manager is below version 34634 or from a
-version prior to this commit**.
+Desde el commit [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) de
+BakaSU en adelante, debido a la refactorización de la parte de sepolicy
+siguiendo a KernelSU upstream, los módulos pueden no funcionar **si el kernel o
+el manager tienen una versión inferior a 34634 o son de una versión anterior a
+este commit**.
 
-Please <mark>upgrade **both** the kernel and the manager to version 34634 or
-later</mark> to resolve the issue.
+Por favor, <mark>actualiza **tanto** el kernel como el manager a la versión
+34634 o posterior</mark> para resolver el problema.

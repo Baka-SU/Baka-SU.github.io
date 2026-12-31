@@ -1,5 +1,6 @@
 ---
-description: Funciones poco conocidas de KernelSU, como cargar un archivo rc de shell personalizado para su desde /data/adb/ksu/.ksurc.
+sidebar: { group: KernelSU, order: 5 }
+description: "Funciones menos conocidas de KernelSU, como cargar un archivo rc de shell personalizado para su desde /data/adb/ksu/.ksurc."
 ---
 
 # Funciones ocultas
@@ -8,5 +9,5 @@ description: Funciones poco conocidas de KernelSU, como cargar un archivo rc de 
 
 De forma predeterminada, `/system/bin/sh` carga `/system/etc/mkshrc`.
 
-Puedes hacer que su cargue un archivo rc personalizado creando el archivo
+Puedes hacer que su cargue un archivo rc personalizado creando un archivo
 `/data/adb/ksu/.ksurc`.

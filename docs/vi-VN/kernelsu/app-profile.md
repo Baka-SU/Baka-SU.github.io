@@ -1,169 +1,166 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: App Profile restricts the uid, gid, groups, capabilities, and SELinux rules of root apps, and controls whether modules are unmounted for non-root apps.
+description: App Profile giới hạn uid, gid, nhóm, capabilities và quy tắc SELinux của ứng dụng root, đồng thời kiểm soát việc các module có được gỡ mount cho ứng dụng không phải root hay không.
 ---
 
 # App Profile
 
-App Profile là một cơ chế do KernelSU cung cấp để tùy chỉnh cấu hình của các ứng
-dụng khác nhau.
+App Profile là một cơ chế do KernelSU cung cấp để tùy chỉnh cấu hình cho nhiều
+ứng dụng khác nhau.
 
-Đối với các ứng dụng được cấp quyền root (tức là có thể sử dụng `su`), App
-Profile cũng có thể được gọi là Root Profile. Nó cho phép tùy chỉnh các quy tắc
-`uid`, `gid`, `groups`, `capabilities` và `SELinux` của lệnh `su`, do đó hạn chế
-các đặc quyền của người dùng root. Ví dụ: nó có thể chỉ cấp quyền mạng cho các
-ứng dụng tường lửa trong khi từ chối quyền truy cập tệp hoặc có thể cấp quyền
-shell thay vì quyền truy cập root đầy đủ cho các ứng dụng đóng băng: **giữ nguồn
-điện theo nguyên tắc đặc quyền tối thiểu.**
+Đối với các ứng dụng được cấp quyền root (tức là có thể dùng `su`), App Profile
+còn được gọi là Root Profile. Nó cho phép tùy chỉnh `uid`, `gid`, `groups`,
+`capabilities` và quy tắc `SELinux` của lệnh `su`, từ đó giới hạn đặc quyền của
+người dùng root. Ví dụ, nó có thể chỉ cấp quyền mạng cho ứng dụng tường lửa
+trong khi từ chối quyền truy cập tệp, hoặc cấp quyền shell thay vì toàn quyền
+root cho các ứng dụng đóng băng: **giữ quyền lực trong khuôn khổ nguyên tắc đặc
+quyền tối thiểu.**
 
 Đối với các ứng dụng thông thường không có quyền root, App Profile có thể kiểm
-soát hành vi của hệ thống kernel và mô-đun đối với các ứng dụng này. Ví dụ, nó
-có thể xác định liệu các sửa đổi do mô-đun tạo ra có nên được giải quyết hay
-không. Hệ thống kernel và mô-đun có thể đưa ra quyết định dựa trên cấu hình này,
-chẳng hạn như thực hiện các hoạt động tương tự như "hiding"
+soát cách kernel và hệ thống module đối xử với các ứng dụng này. Chẳng hạn, nó
+có thể quyết định xem các thay đổi do module tạo ra có được xử lý hay không.
+Kernel và hệ thống module có thể đưa ra quyết định dựa trên cấu hình này, chẳng
+hạn như thực hiện các thao tác tương tự "ẩn".
 
 ## Root Profile
 
-### UID, GID, và Groups
+### UID, GID và nhóm
 
-Hệ thống Linux có hai khái niệm: người dùng (user) và nhóm (group). Mỗi người
-dùng có một user ID (UID) và một người dùng có thể thuộc nhiều nhóm, mỗi nhóm có
-group ID (GID) riêng. Những ID này được sử dụng để xác định người dùng trong hệ
-thống và xác định tài nguyên hệ thống nào họ có thể truy cập.
+Hệ thống Linux có hai khái niệm: người dùng và nhóm. Mỗi người dùng có một mã
+người dùng (UID), và một người dùng có thể thuộc nhiều nhóm, mỗi nhóm có mã nhóm
+(GID) riêng. Các mã này được dùng để nhận diện người dùng trong hệ thống và xác
+định tài nguyên hệ thống nào họ có thể truy cập.
 
-Người dùng có UID bằng 0 được gọi là người dùng root và các nhóm có GID bằng 0
-được gọi là nhóm root. Nhóm người dùng root thường giữ các đặc quyền hệ thống
-cao nhất.
+Người dùng có UID bằng 0 được gọi là người dùng root, và nhóm có GID bằng 0 được
+gọi là nhóm root. Nhóm người dùng root thường có đặc quyền hệ thống cao nhất.
 
-Trong trường hợp hệ thống Android, mỗi ứng dụng là một người dùng riêng biệt
-(không bao gồm các trường hợp UID dùng chung) với một UID duy nhất. Ví dụ: `0`
-đại diện cho người dùng root, `1000` đại diện cho `system`, `2000` đại diện cho
-ADB shell và các UID từ 10000 đến 19999 đại diện cho các ứng dụng thông thường.
+Trong hệ thống Android, mỗi ứng dụng hoạt động như một người dùng riêng (trừ
+trường hợp dùng chung UID) với một UID duy nhất. Ví dụ, `0` đại diện cho người
+dùng root, `1000` đại diện cho `system`, `2000` đại diện cho shell ADB, và các
+UID từ `10000` đến `19999` đại diện cho ứng dụng thông thường.
 
 <!-- info -->
 
-Ở đây, UID được đề cập không giống với khái niệm nhiều người dùng hoặc hồ sơ
-công việc (Work profile) trong hệ thống Android. Hồ sơ công việc thực sự được
-triển khai bằng cách phân vùng phạm vi UID. Ví dụ: 10000-19999 đại diện cho
-người dùng chính, trong khi 110000-119999 đại diện cho hồ sơ công việc. Mỗi ứng
-dụng thông thường trong số đó đều có UID riêng.
+Ở đây, UID được nhắc đến không giống với khái niệm nhiều người dùng hay hồ sơ
+công việc (work profile) trong hệ thống Android. Hồ sơ công việc thực chất được
+triển khai bằng cách phân vùng dải UID. Ví dụ, 10000-19999 đại diện cho người
+dùng chính, còn 110000-119999 đại diện cho hồ sơ công việc. Mỗi ứng dụng thông
+thường trong số đó có UID duy nhất của riêng mình.
 
 <!-- /info -->
 
-Mỗi ứng dụng có thể có nhiều nhóm, với GID đại diện cho nhóm chính, thường khớp
-với UID. Các nhóm khác được gọi là nhóm bổ sung. Một số quyền nhất định được
-kiểm soát thông qua các nhóm, chẳng hạn như quyền truy cập mạng hoặc truy cập
+Mỗi ứng dụng có thể thuộc nhiều nhóm, trong đó GID đại diện cho nhóm chính,
+thường trùng với UID. Các nhóm khác được gọi là nhóm bổ sung. Một số quyền được
+kiểm soát thông qua nhóm, chẳng hạn như quyền truy cập mạng hoặc quyền truy cập
 Bluetooth.
 
-Ví dụ: nếu chúng ta thực thi lệnh `id` trong shell ADB, kết quả đầu ra có thể
-trông như thế này:
+Ví dụ, nếu chúng ta chạy lệnh `id` trong shell ADB, kết quả có thể trông như
+sau:
 
 ```sh
 oriole:/ $ id
 uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
 ```
 
-Ở đây, UID là `2000` và GID (ID nhóm chính) cũng là `2000`. Ngoài ra, nó thuộc
-một số nhóm bổ sung, chẳng hạn như `inet` (biểu thị khả năng tạo ổ cắm `AF_INET`
-và `AF_INET6`) và `sdcard_rw` (biểu thị quyền đọc/ghi đối với thẻ SD).
+Ở đây, UID là `2000`, và GID (mã nhóm chính) cũng là `2000`. Ngoài ra, tiến
+trình còn thuộc một số nhóm bổ sung, chẳng hạn như `inet` (cho biết khả năng tạo
+socket `AF_INET` và `AF_INET6`) và `sdcard_rw` (cho biết quyền đọc/ghi thẻ SD).
 
-Root Profile của KernelSU cho phép tùy chỉnh UID, GID và các nhóm cho quy trình
-gốc sau khi thực thi `su`. Ví dụ: Cấu hình gốc của ứng dụng gốc có thể đặt UID
-của nó thành `2000`, có nghĩa là khi sử dụng `su`, các quyền thực tế của ứng
-dụng sẽ ở cấp shell ADB. Nhóm `inet` có thể bị xóa, ngăn lệnh `su` truy cập
-mạng.
+Root Profile của KernelSU cho phép tùy chỉnh UID, GID và nhóm cho tiến trình
+root sau khi thực thi `su`. Ví dụ, Root Profile của một ứng dụng root có thể đặt
+UID của nó thành `2000`, nghĩa là khi dùng `su`, quyền thực tế của ứng dụng ở
+mức shell ADB. Ngoài ra, có thể xóa nhóm `inet`, ngăn lệnh `su` truy cập mạng.
 
 <!-- tip title -->
 
-Ghi chú
+LƯU Ý
 
-Hồ sơ ứng dụng chỉ kiểm soát các quyền của tiến trình gốc sau khi sử dụng `su`;
-nó không kiểm soát các quyền của ứng dụng. Nếu một ứng dụng đã yêu cầu quyền
-truy cập mạng, ứng dụng đó vẫn có thể truy cập mạng ngay cả khi không sử dụng
-`su`. Việc xóa nhóm `inet` khỏi `su` chỉ ngăn `su` truy cập mạng.
+App Profile chỉ kiểm soát quyền của tiến trình root sau khi dùng `su` và không
+kiểm soát quyền của chính ứng dụng. Nếu một ứng dụng đã yêu cầu quyền truy cập
+mạng, nó vẫn có thể truy cập mạng ngay cả khi không dùng `su`. Việc xóa nhóm
+`inet` khỏi `su` chỉ ngăn `su` truy cập mạng.
 
 <!-- /tip -->
 
 Root Profile được thực thi trong kernel và không dựa vào hành vi tự nguyện của
-các ứng dụng root, không giống như việc chuyển đổi người dùng hoặc nhóm thông
-qua `su`, việc cấp quyền `su` hoàn toàn phụ thuộc vào người dùng chứ không phải
-nhà phát triển.
+các ứng dụng root, khác với việc chuyển đổi người dùng hoặc nhóm thông qua `su`.
+Việc cấp quyền `su` hoàn toàn do người dùng kiểm soát, không phải nhà phát
+triển.
 
 ### Capabilities
 
-Capabilities (khả năng) là một cơ chế phân tách đặc quyền trong Linux.
+Capabilities là một cơ chế phân tách đặc quyền trong Linux.
 
-Với mục đích thực hiện kiểm tra quyền, việc triển khai UNIX truyền thống phân
-biệt hai loại quy trình: quy trình đặc quyền (có ID người dùng hiệu quả là 0,
-được gọi là siêu người dùng hoặc root) và quy trình không có đặc quyền (có UID
-hiệu dụng khác 0). Các quy trình đặc quyền bỏ qua tất cả các bước kiểm tra quyền
-của kernel, trong khi các quy trình không có đặc quyền phải chịu sự kiểm tra
-quyền đầy đủ dựa trên thông tin xác thực của quy trình (thường là: UID hiệu quả,
-GID hiệu quả và danh sách nhóm bổ sung).
+Để thực hiện việc kiểm tra quyền, các bản triển khai `UNIX` truyền thống phân
+biệt hai loại tiến trình: tiến trình đặc quyền (có user ID hiệu lực là `0`, gọi
+là superuser hay root) và tiến trình không đặc quyền (có UID hiệu lực khác 0).
+Tiến trình đặc quyền bỏ qua mọi kiểm tra quyền của kernel, trong khi tiến trình
+không đặc quyền phải chịu kiểm tra quyền đầy đủ dựa trên thông tin xác thực của
+tiến trình (thường là UID hiệu lực, GID hiệu lực và danh sách nhóm bổ sung).
 
-Bắt đầu với Linux 2.2, Linux chia các đặc quyền truyền thống được liên kết với
-siêu người dùng thành các đơn vị riêng biệt, được gọi là các khả năng, có thể
-được bật và tắt một cách độc lập.
+Bắt đầu từ Linux 2.2, Linux chia các đặc quyền vốn thuộc về superuser thành các
+đơn vị riêng biệt gọi là capabilities, có thể được bật và tắt độc lập.
 
-Mỗi Khả năng đại diện cho một hoặc nhiều đặc quyền. Ví dụ: `CAP_DAC_READ_SEARCH`
-thể hiện khả năng bỏ qua việc kiểm tra quyền để đọc tệp cũng như quyền đọc và
-thực thi thư mục. Nếu người dùng có UID hiệu dụng là `0` (người dùng root) thiếu
-khả năng `CAP_DAC_READ_SEARCH` hoặc cao hơn, điều này có nghĩa là ngay cả khi họ
-là root, họ không thể tùy ý đọc tệp.
+Mỗi capability đại diện cho một hoặc nhiều đặc quyền. Ví dụ,
+`CAP_DAC_READ_SEARCH` đại diện cho khả năng bỏ qua kiểm tra quyền khi đọc tệp,
+cũng như quyền đọc và thực thi thư mục. Nếu người dùng có UID hiệu lực là `0`
+(người dùng root) không có capability `CAP_DAC_READ_SEARCH` hoặc cao hơn, điều
+đó nghĩa là ngay cả khi là root, họ cũng không thể tự do đọc tệp.
 
-Cấu hình gốc của KernelSU cho phép tùy chỉnh các Khả năng của tiến trình gốc sau
-khi thực thi `su`, nhờ đó đạt được việc cấp một phần "quyền root". Không giống
-như UID và GID đã nói ở trên, một số ứng dụng gốc nhất định yêu cầu UID là `0`
-sau khi sử dụng `su`. Trong những trường hợp như vậy, việc giới hạn Khả năng của
-người dùng root này bằng UID `0` có thể hạn chế các hoạt động được phép của họ.
+Root Profile của KernelSU cho phép tùy chỉnh capabilities của tiến trình root
+sau khi thực thi `su`, qua đó cấp "đặc quyền root" một phần. Khác với UID và GID
+nêu trên, một số ứng dụng root yêu cầu UID là `0` sau khi dùng `su`. Trong những
+trường hợp đó, việc giới hạn capabilities của người dùng root có UID `0` này có
+thể hạn chế các thao tác mà họ được phép thực hiện.
 
 <!-- tip title -->
 
-Rất Khuyến Nghị
+KHUYẾN NGHỊ MẠNH
 
-Capabilities của Linux [tài liệu chính
-thức](https://man7.org/linux/man-pages/man7/capabilities.7.html) cung cấp giải
-thích chi tiết về các khả năng mà mỗi Capabilities thể hiện. Nếu bạn có ý định
-tùy chỉnh Capabilities, bạn nên đọc tài liệu này trước.
+[Tài liệu chính thức](https://man7.org/linux/man-pages/man7/capabilities.7.html)
+về capability của Linux giải thích chi tiết những khả năng mà mỗi capability đại
+diện. Nếu bạn dự định tùy chỉnh capabilities, rất khuyến khích bạn đọc tài liệu
+này trước.
 
 <!-- /tip -->
 
 ### SELinux
 
-SELinux là một cơ chế Kiểm Soát Truy Cập Bắt Buộc (Mandatory Access Control:
-MAC) mạnh mẽ. Nó hoạt động theo nguyên tắc **từ chối mặc định**: bất kỳ hành
-động nào không được cho phép rõ ràng đều bị từ chối.
+SELinux là một cơ chế Kiểm soát Truy cập Bắt buộc (MAC) mạnh mẽ. Nó hoạt động
+theo nguyên tắc **mặc định từ chối**. Mọi hành động không được cho phép rõ ràng
+đều bị từ chối.
 
-SELinux có thể chạy ở hai chế độ chung:
+SELinux có thể chạy ở hai chế độ toàn cục:
 
-1. Chế độ cho phép (Permissive mode): Các sự kiện từ chối được ghi lại nhưng
-   không được thực thi.
-2. Chế độ thực thi (Enforcing mode): Các sự kiện từ chối được ghi lại và thực
-   thi.
+1. Chế độ Permissive: Các sự kiện từ chối được ghi log nhưng không bị cưỡng chế.
+2. Chế độ Enforcing: Các sự kiện từ chối được ghi log và bị cưỡng chế.
 
 <!-- warning -->
 
-Cảnh báo
+Các hệ thống Android hiện đại phụ thuộc rất nhiều vào SELinux để đảm bảo an ninh
+toàn hệ thống. Rất khuyến nghị không sử dụng bất kỳ hệ thống tùy chỉnh nào chạy
+ở "Chế độ Permissive", vì nó không mang lại lợi ích đáng kể nào so với một hệ
+thống hoàn toàn mở.
 
 <!-- /warning -->
 
-Các hệ thống Android hiện đại phụ thuộc rất nhiều vào SELinux để đảm bảo an ninh
-hệ thống tổng thể. Chúng tôi khuyên bạn không nên sử dụng bất kỳ hệ thống tùy
-chỉnh nào chạy ở "chế độ cho phép" vì nó không mang lại lợi thế đáng kể nào so
-với hệ thống mở hoàn toàn.
+Giải thích đầy đủ khái niệm SELinux khá phức tạp và nằm ngoài phạm vi tài liệu
+này. Nên tìm hiểu cách nó hoạt động trước thông qua các tài nguyên sau:
 
 1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
 2. [Red Hat: What Is
    SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
 3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
-Việc giải thích khái niệm đầy đủ về SELinux rất phức tạp và nằm ngoài phạm vi
-của tài liệu này. Trước tiên nên hiểu hoạt động của nó thông qua các tài nguyên
-sau:
+Root Profile của KernelSU cho phép tùy chỉnh ngữ cảnh SELinux của tiến trình
+root sau khi thực thi `su`. Có thể đặt các quy tắc kiểm soát truy cập cụ thể cho
+ngữ cảnh này, cho phép kiểm soát chi tiết quyền root.
 
-Root Profile của KernelSU cho phép tùy chỉnh ngữ cảnh SELinux của tiến trình gốc
-sau khi thực thi `su`. Các quy tắc kiểm soát truy cập cụ thể có thể được đặt cho
-bối cảnh này để cho phép kiểm soát chi tiết hơn các quyền .
+Trong các tình huống điển hình, khi một ứng dụng thực thi `su`, tiến trình được
+chuyển sang miền SELinux có **quyền truy cập không hạn chế**, chẳng hạn như
+`u:r:ksu:s0`. Thông qua Root Profile, miền này có thể được chuyển sang một miền
+tùy chỉnh, ví dụ `u:r:app1:s0`, và có thể định nghĩa một loạt quy tắc cho miền
+đó:
 
 ```sh
 type app1
@@ -172,61 +169,59 @@ typeattribute app1 mlstrustedsubject
 allow app1 * * *
 ```
 
-Trong các trường hợp điển hình, khi một ứng dụng thực thi `su`, nó sẽ chuyển quy
-trình sang miền SELinux với **quyền truy cập không hạn chế**, chẳng hạn như
-`u:r:ksu:s0`. Thông qua Root Profile, miền này có thể được chuyển sang miền tùy
-chỉnh, chẳng hạn như `u:r:app1:s0` và một loạt quy tắc có thể được xác định cho
-miền này:
+Lưu ý rằng quy tắc `allow app1 * * *` chỉ dùng cho mục đích minh họa. Trong thực
+tế, không nên sử dụng quy tắc này một cách rộng rãi, vì nó không khác mấy so với
+chế độ Permissive.
 
-### Escalation
+### Leo thang đặc quyền
 
-Nếu cấu hình của Root Profile không được đặt đúng cách, một tình huống
-escalation (leo thang) có thể xảy ra: các hạn chế do Root Profile áp đặt có thể
-vô tình bị lỗi.
+Nếu cấu hình của Root Profile không được đặt đúng, có thể xảy ra tình huống leo
+thang đặc quyền. Các giới hạn mà Root Profile áp đặt có thể vô tình không có
+hiệu lực.
 
-Ví dụ: nếu bạn cấp quyền root cho người dùng shell ADB (đây là trường hợp phổ
-biến), sau đó bạn cấp quyền root cho một ứng dụng thông thường nhưng định cấu
-hình cấu hình gốc của nó bằng UID 2000 (là UID của người dùng shell ADB) , ứng
-dụng có thể có được quyền truy cập root đầy đủ bằng cách thực hiện lệnh `su` hai
-lần:
+Ví dụ, nếu bạn cấp quyền root cho người dùng shell ADB (một trường hợp phổ biến)
+rồi cấp quyền root cho một ứng dụng thông thường, nhưng cấu hình Root Profile
+của ứng dụng đó với UID 2000 (UID của người dùng shell ADB), thì ứng dụng có thể
+có toàn quyền root bằng cách thực thi lệnh `su` hai lần:
 
-1. Lần thực thi `su` đầu tiên phải tuân theo sự thực thi của App Profile và sẽ
-   chuyển sang UID `2000` (adb shell) thay vì `0` (root).
-2. Lần thực thi `su` thứ hai, vì UID là `2000` và bạn đã cấp quyền truy cập root
-   cho UID `2000` (adb shell) trong cấu hình, ứng dụng sẽ có toàn quyền root.
+1. Lần thực thi `su` đầu tiên sẽ chịu sự điều chỉnh của App Profile và chuyển
+   sang UID `2000` (shell ADB) thay vì `0` (root).
+2. Ở lần thực thi `su` thứ hai, vì UID là `2000` và quyền root đã được cấp cho
+   UID `2000` (shell ADB) trong cấu hình, ứng dụng sẽ có đầy đủ đặc quyền root.
 
 <!-- tip title -->
 
 mẹo
 
-Bạn có thể bật cờ `NO_NEW_PRIVS` trong `App Profile` tùy chỉnh của mình.
-
-Điều này ngăn tiến trình thoát ra và leo thang đặc quyền một lần nữa thông qua
+Bạn có thể bật cờ `NO_NEW_PRIVS` trong `App Profile` tùy chỉnh của mình. Điều
+này ngăn tiến trình thoát khỏi giới hạn và leo thang đặc quyền trở lại thông qua
 lệnh `su`.
 
-Tuy nhiên, cờ này **chỉ** ngăn KernelSU leo thang đặc quyền cho tiến trình; nó
-vẫn có thể thoát ra bằng các cơ chế Linux khác.
+Tuy nhiên, cờ này **chỉ** ngăn KernelSU leo thang đặc quyền cho tiến trình; tiến
+trình vẫn có thể thoát khỏi giới hạn bằng các cơ chế Linux khác.
+
+Vì vậy, hãy hết sức cẩn thận với cài đặt quyền của bạn.
 
 <!-- /tip -->
 
 ## Non-root profile
 
-### Umount Modules
+### Gỡ mount module
 
-Even MetaModule provides a systemless mechanism to modify system
-partitions.However, some apps may be sensitive to this behavior. In this case,
-we can unload modules mounted in these apps by setting the "Umount modules"
-option.
+Ngay cả MetaModule cũng cung cấp cơ chế systemless để sửa đổi các phân vùng hệ
+thống. Tuy nhiên, một số ứng dụng có thể nhạy cảm với hành vi này. Trong trường
+hợp đó, chúng ta có thể gỡ mount các module được mount trong những ứng dụng này
+bằng cách bật tùy chọn "Umount modules".
 
-Ngoài ra, giao diện cài đặt của trình quản lý KernelSU cung cấp một công tắc cho
-"umount modules by default". Theo mặc định, công tắc này được **bật**, có nghĩa
-là KernelSU hoặc một số mô-đun sẽ hủy tải các mô-đun cho ứng dụng này trừ khi áp
-dụng cài đặt bổ sung. Nếu bạn không thích cài đặt này hoặc nếu nó ảnh hưởng đến
-một số ứng dụng nhất định, bạn có các tùy chọn sau:
+Ngoài ra, giao diện cài đặt của KernelSU Manager cung cấp tùy chọn "Umount
+modules by default". Theo mặc định, tùy chọn này được **bật**, nghĩa là KernelSU
+hoặc một số module sẽ gỡ mount module đối với ứng dụng này trừ khi có thêm cài
+đặt khác. Nếu bạn không muốn dùng cài đặt này hoặc nếu nó ảnh hưởng đến một số
+ứng dụng nhất định, bạn có các lựa chọn sau:
 
-1. Giữ nút chuyển cho "umount modules by default" và tắt riêng tùy chọn "umount
-   modules" trong App Profile đối với các ứng dụng yêu cầu tải mô-đun (hoạt động
-   như "whitelist").
-2. Tắt khóa chuyển cho "umount modules by default" và bật riêng tùy chọn "umount
-   modules" trong App Profile cho các ứng dụng yêu cầu dỡ bỏ mô-đun (hoạt động
-   như "blacklist").
+1. Giữ tùy chọn "Umount modules by default" ở trạng thái bật và tắt riêng tùy
+   chọn "Umount modules" trong App Profile đối với các ứng dụng cần nạp module
+   (hoạt động như một "danh sách cho phép").
+2. Tắt tùy chọn "Umount modules by default" và bật riêng tùy chọn "Umount
+   modules" trong App Profile đối với các ứng dụng cần nạp module (hoạt động như
+   một "danh sách chặn").

@@ -1,30 +1,32 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+description: Configuration clé-valeur intégrée pour les modules KernelSU, avec des valeurs persistantes et temporaires gérées via la commande ksud module config.
 ---
 
-# Module Configuration
+# Configuration des modules
 
-KernelSU provides a built-in configuration system that allows modules to store
-persistent or temporary key-value settings. Configurations are stored in a
-binary format at `/data/adb/ksu/module_configs/<module_id>/` with the following
-characteristics:
+KernelSU fournit un système de configuration intégré permettant aux modules de
+stocker des paramètres clé-valeur persistants ou temporaires. Les configurations
+sont stockées dans un format binaire à l’emplacement
+`/data/adb/ksu/module_configs/<module_id>/` et présentent les caractéristiques
+suivantes :
 
-## Configuration Types
+## Types de configuration
 
-- **Persist Config** (`persist.config`): Survives reboots and persists until
-  explicitly deleted or the module is uninstalled
-- **Temp Config** (`tmp.config`): Automatically cleared during the post-fs-data
-  stage on every boot
+- **Configuration persistante** (`persist.config`) : survit aux redémarrages et
+  persiste jusqu’à sa suppression explicite ou la désinstallation du module
+- **Configuration temporaire** (`tmp.config`) : automatiquement effacée lors de
+  l’étape post-fs-data à chaque démarrage
 
-When reading configurations, temporary values take priority over persistent
-values for the same key.
+Lors de la lecture des configurations, les valeurs temporaires sont prioritaires
+sur les valeurs persistantes pour une même clé.
 
-## Using Configuration in Module Scripts
+## Utilisation de la configuration dans les scripts de module
 
-All module scripts (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`, etc.)
-run with the `KSU_MODULE` environment variable set to the module ID. You can use
-the `ksud module config` commands to manage your module's configuration:
+Tous les scripts de module (`post-fs-data.sh`, `service.sh`,
+`boot-completed.sh`, etc.) s’exécutent avec la variable d’environnement
+`KSU_MODULE` définie sur l’ID du module. Vous pouvez utiliser les commandes
+`ksud module config` pour gérer la configuration de votre module :
 
 ```bash
 # Get a configuration value
@@ -64,87 +66,95 @@ ksud module config clear
 ksud module config clear --temp
 ```
 
-## Validation Limits
+## Limites de validation
 
-The configuration system enforces the following limits:
+Le système de configuration applique les limites suivantes :
 
-- **Maximum key length**: 256 bytes
-- **Maximum value length**: 1MB (1048576 bytes)
-- **Maximum config entries**: 32 per module
-- **Key format**: Must match `^[a-zA-Z][a-zA-Z0-9._-]+$` (same as module ID)
-  - Must start with a letter (a-zA-Z)
-  - Can contain letters, numbers, dots (`.`), underscores (`_`), or hyphens
-    (`-`)
-  - Minimum length: 2 characters
-- **Value format**: No restrictions - can contain any UTF-8 characters including
-  newlines, control characters, etc.
-  - Stored in binary format with length prefix, ensuring safe handling of all
-    data
+- **Longueur maximale des clés** : 256 octets
+- **Longueur maximale des valeurs** : 1 Mo (1048576 octets)
+- **Nombre maximal d’entrées de configuration** : 32 par module
+- **Format des clés** : doit correspondre à `^[a-zA-Z][a-zA-Z0-9._-]+$` (comme
+  l’ID de module)
+  - Doit commencer par une lettre (a-zA-Z)
+  - Peut contenir des lettres, des chiffres, des points (`.`), des traits de
+    soulignement (`_`) ou des tirets (`-`)
+  - Longueur minimale : 2 caractères
+- **Format des valeurs** : aucune restriction – peut contenir n’importe quel
+  caractère UTF-8, y compris des retours à la ligne, des caractères de contrôle,
+  etc.
+  - Stockées dans un format binaire avec préfixe de longueur, garantissant un
+    traitement sûr de toutes les données
 
-## Lifecycle
+## Cycle de vie
 
-- **On boot**: All temporary configurations are cleared during the post-fs-data
-  stage
-- **On module uninstall**: All configurations (both persist and temp) are
-  removed automatically
-- Configurations are stored in a binary format with magic number `0x4b53554d`
-  ("KSUM") and version validation
+- **Au démarrage** : toutes les configurations temporaires sont effacées lors de
+  l’étape post-fs-data
+- **À la désinstallation du module** : toutes les configurations (persistantes
+  et temporaires) sont supprimées automatiquement
+- Les configurations sont stockées dans un format binaire avec le nombre magique
+  `0x4b53554d` (« KSUM ») et une validation de version
 
-## Use Cases
+## Cas d’utilisation
 
-The configuration system is ideal for:
+Le système de configuration est idéal pour :
 
-- **User preferences**: Store module settings that users configure through WebUI
-  or action scripts
-- **Feature flags**: Enable/disable module features without reinstalling
-- **Runtime state**: Track temporary state that should reset on reboot (use temp
-  config)
-- **Installation settings**: Remember choices made during module installation
-- **Complex data**: Store JSON, multiline text, Base64 encoded data, or any
-  structured content (up to 1MB)
+- **Préférences utilisateur** : stocker les paramètres du module que les
+  utilisateurs configurent via la WebUI ou des scripts d’action
+- **Indicateurs de fonctionnalité** : activer ou désactiver des fonctionnalités
+  du module sans le réinstaller
+- **État d’exécution** : suivre un état temporaire qui doit être réinitialisé au
+  redémarrage (utilisez la configuration temporaire)
+- **Paramètres d’installation** : mémoriser les choix effectués lors de
+  l’installation du module
+- **Données complexes** : stocker du JSON, du texte multiligne, des données
+  encodées en Base64 ou tout contenu structuré (jusqu’à 1 Mo)
 
 <!-- tip title -->
 
-BEST PRACTICES
+BONNES PRATIQUES
 
-- Use persistent configs for user preferences that should survive reboots
-- Use temporary configs for runtime state or feature toggles that should reset
-  on boot
-- Validate configuration values in your scripts before using them
-- Use the `ksud module config list` command to debug configuration issues
+- Utilisez des configurations persistantes pour les préférences utilisateur qui
+  doivent survivre aux redémarrages
+- Utilisez des configurations temporaires pour l’état d’exécution ou les
+  bascules de fonctionnalités qui doivent être réinitialisés au démarrage
+- Validez les valeurs de configuration dans vos scripts avant de les utiliser
+- Utilisez la commande `ksud module config list` pour déboguer les problèmes de
+  configuration
 
 <!-- /tip -->
 
-## Advanced Features
+## Fonctionnalités avancées
 
-The module configuration system provides special configuration keys for advanced
-use cases:
+Le système de configuration des modules fournit des clés de configuration
+spéciales pour des cas d’utilisation avancés :
 
-### Overriding Module Description {#overriding-module-description}
+### Remplacement de la description du module {#overriding-module-description}
 
-You can dynamically override the `description` field from `module.prop` by
-setting the `override.description` configuration key:
+Vous pouvez remplacer dynamiquement le champ `description` de `module.prop` en
+définissant la clé de configuration `override.description` :
 
 ```bash
 # Override module description
 ksud module config set override.description "Custom description shown in the manager"
 ```
 
-When the module list is retrieved, if the `override.description` config exists,
-it will replace the original description from `module.prop`. This is useful for:
-- Displaying dynamic status information in the module description
-- Showing runtime configuration details to users
-- Updating description based on module state without reinstalling
+Lors de la récupération de la liste des modules, si la configuration
+`override.description` existe, elle remplacera la description d’origine de
+`module.prop`. Cela est utile pour :
+- Afficher des informations d’état dynamiques dans la description du module
+- Montrer aux utilisateurs les détails de la configuration d’exécution
+- Mettre à jour la description en fonction de l’état du module sans le
+  réinstaller
 
-### Declaring Managed Features
+### Déclaration des fonctionnalités gérées
 
-Modules can declare which KernelSU features they manage using the
-`manage.<feature>` configuration pattern. The supported features correspond to
-KernelSU's internal `FeatureId` enum:
+Les modules peuvent déclarer les fonctionnalités de KernelSU qu’ils gèrent à
+l’aide du schéma de configuration `manage.<feature>`. Les fonctionnalités prises
+en charge correspondent à l’énumération interne `FeatureId` de KernelSU :
 
-**Supported Features:**
-- `su_compat` - SU compatibility mode
-- `kernel_umount` - Kernel automatic unmount
+**Fonctionnalités prises en charge :**
+- `su_compat` – mode de compatibilité SU
+- `kernel_umount` – démontage automatique par le kernel
 
 ```bash
 # Declare that this module manages SU compatibility and enables it
@@ -157,25 +167,31 @@ ksud module config set manage.kernel_umount false
 ksud module config delete manage.su_compat
 ```
 
-**How it works:**
-- The presence of a `manage.<feature>` key indicates the module is managing that
-  feature
-- The value indicates the desired state: `true`/`1` for enabled, `false`/`0` (or
-  any other value) for disabled
-- To stop managing a feature, delete the configuration key entirely
+**Fonctionnement :**
+- La présence d’une clé `manage.<feature>` indique que le module gère cette
+  fonctionnalité
+- La valeur indique l’état souhaité : `true`/`1` pour activé, `false`/`0` (ou
+  toute autre valeur) pour désactivé
+- Pour arrêter de gérer une fonctionnalité, supprimez entièrement la clé de
+  configuration
 
-Managed features are exposed through the module list API as a `managedFeatures`
-field (comma-separated string). This allows:
-- KernelSU manager to detect which modules manage which KernelSU features
-- Prevention of conflicts when multiple modules try to manage the same feature
-- Better coordination between modules and core KernelSU functionality
+Les fonctionnalités gérées sont exposées via l’API de liste des modules sous la
+forme d’un champ `managedFeatures` (chaîne séparée par des virgules). Cela
+permet :
+- Au gestionnaire KernelSU de détecter quels modules gèrent quelles
+  fonctionnalités de KernelSU
+- D’éviter les conflits lorsque plusieurs modules tentent de gérer la même
+  fonctionnalité
+- Une meilleure coordination entre les modules et les fonctionnalités
+  principales de KernelSU
 
 <!-- warning title -->
 
-SUPPORTED FEATURES ONLY
+FONCTIONNALITÉS PRISES EN CHARGE UNIQUEMENT
 
-Only use the predefined feature names listed above (`su_compat`,
-`kernel_umount`). These correspond to actual KernelSU internal features. Using
-other feature names will not cause errors but serves no functional purpose.
+N’utilisez que les noms de fonctionnalités prédéfinis listés ci-dessus
+(`su_compat`, `kernel_umount`). Ils correspondent aux fonctionnalités internes
+réelles de KernelSU. L’utilisation d’autres noms de fonctionnalités ne
+provoquera pas d’erreur, mais n’a aucune utilité fonctionnelle.
 
 <!-- /warning -->

@@ -1,143 +1,146 @@
 ---
 sidebar: { group: KernelSU, order: 5, collapsed: true }
-description: Guide to developing KernelSU modules, including module layout, module.prop, the customize.sh installer, boot scripts, soft reboot, and late-load mode.
+description: Anleitung zur Entwicklung von KernelSU-Modulen, einschließlich Modulaufbau, module.prop, customize.sh-Installer, Boot-Skripten, Soft-Reboot und Late-Load-Modus.
 ---
 
-# Module guide
+# Modulanleitung
 
-KernelSU provides a module mechanism that achieves the effect of modifying the
-system directory while maintaining the integrity of the system partition. This
-mechanism is commonly known as "systemless".
+KernelSU bietet einen Modulmechanismus, mit dem sich das Systemverzeichnis
+verändern lässt, während die Integrität der Systempartition gewahrt bleibt.
+Dieser Mechanismus ist allgemein als „systemless“ bekannt.
 
-The module mechanism of KernelSU is almost the same as that of Magisk. If you're
-familiar with Magisk module development, developing KernelSU modules is very
-similar. You can skip the introduction of modules below and just read
-[Difference with Magisk](/kernelsu/difference-with-magisk).
+Der Modulmechanismus von KernelSU ist nahezu identisch mit dem von Magisk. Wenn
+du mit der Entwicklung von Magisk-Modulen vertraut bist, ist die Entwicklung von
+KernelSU-Modulen sehr ähnlich. Du kannst die folgende Einführung in Module
+überspringen und direkt [Unterschiede zu
+Magisk](/kernelsu/difference-with-magisk) lesen.
 
 <!-- warning title -->
 
-METAMODULE ONLY NEEDED FOR SYSTEM FILE MODIFICATION
+METAMODUL NUR FÜR SYSTEMDATEI-ÄNDERUNGEN ERFORDERLICH
 
-KernelSU uses a [metamodule](/kernelsu/metamodule) architecture for mounting the
-`system` directory. **Only if your module needs to modify `/system` files** (via
-the `system` directory) do you need to install a metamodule (such as
-[meta-overlayfs](https://github.com/tiann/KernelSU/releases)). Other module
-features like scripts, sepolicy rules, and system.prop work without a
-metamodule.
+KernelSU verwendet eine [Metamodul](/kernelsu/metamodule)-Architektur zum
+Mounten des Verzeichnisses `system`. **Nur wenn dein Modul `/system`-Dateien
+ändern muss** (über das Verzeichnis `system`), musst du ein Metamodul (etwa
+[meta-overlayfs](https://github.com/tiann/KernelSU/releases)) installieren.
+Andere Modulfunktionen wie Skripte, sepolicy-Regeln und system.prop
+funktionieren ohne Metamodul.
 
 <!-- /warning -->
 
 ## WebUI
 
-KernelSU's modules support displaying interfaces and interacting with users. For
-more details, refer to the [WebUI documentation](/kernelsu/module-webui).
+Die Module von KernelSU unterstützen die Anzeige von Oberflächen und die
+Interaktion mit Benutzern. Weitere Details findest du in der
+[WebUI-Dokumentation](/kernelsu/module-webui).
 
-## Module Configuration
+## Modulkonfiguration
 
-KernelSU provides a built-in configuration system that allows modules to store
-persistent or temporary key-value settings. For more details, refer to the
-[Module Configuration documentation](/kernelsu/module-config).
+KernelSU bietet ein integriertes Konfigurationssystem, mit dem Module
+persistente oder temporäre Schlüssel-Wert-Einstellungen speichern können.
+Weitere Details findest du in der [Dokumentation zur
+Modulkonfiguration](/kernelsu/module-config).
 
-## One-shot Scripts
+## Einmal-Skripte
 
-A module ZIP can also be a one-shot script that the KernelSU manager runs once
-instead of installing. For more details, refer to the [One-shot Scripts
-documentation](/kernelsu/module-script).
+Eine Modul-ZIP-Datei kann auch ein Einmal-Skript sein, das der KernelSU-Manager
+einmalig ausführt, anstatt es zu installieren. Weitere Details findest du in der
+[Dokumentation zu Einmal-Skripten](/kernelsu/module-script).
 
 ## BusyBox
 
-KernelSU ships with a feature-complete BusyBox binary (including full SELinux
-support). The executable is located at `/data/adb/ksu/bin/busybox`. KernelSU's
-BusyBox supports runtime toggle-able "ASH Standalone Shell Mode". What this
-Standalone Mode means is that when running in the `ash` shell of BusyBox, every
-single command will directly use the applet within BusyBox, regardless of what
-is set as `PATH`. For example, commands like `ls`, `rm`, `chmod` will **NOT**
-use what is in `PATH` (in the case of Android by default it will be
-`/system/bin/ls`, `/system/bin/rm`, and `/system/bin/chmod` respectively), but
-will instead directly call internal BusyBox applets. This makes sure that
-scripts always run in a predictable environment and always have the full suite
-of commands no matter which Android version it is running on. To force a command
-_not_ to use BusyBox, you have to call the executable with full paths.
+KernelSU wird mit einer funktionsvollständigen BusyBox-Binärdatei ausgeliefert
+(einschließlich vollständiger SELinux-Unterstützung). Die ausführbare Datei
+befindet sich unter `/data/adb/ksu/bin/busybox`. Die BusyBox von KernelSU
+unterstützt den zur Laufzeit umschaltbaren „ASH Standalone Shell Mode“. Dieser
+Standalone-Modus bedeutet, dass in der `ash`-Shell von BusyBox jeder einzelne
+Befehl direkt das Applet innerhalb von BusyBox verwendet, unabhängig davon, was
+in `PATH` gesetzt ist. So verwenden Befehle wie `ls`, `rm` und `chmod` **NICHT**
+das, was in `PATH` steht (unter Android standardmäßig `/system/bin/ls`,
+`/system/bin/rm` bzw. `/system/bin/chmod`), sondern rufen direkt interne
+BusyBox-Applets auf. Dadurch laufen Skripte stets in einer vorhersehbaren
+Umgebung und verfügen immer über die vollständige Befehlssammlung, unabhängig
+von der Android-Version. Um einen Befehl zu erzwingen, _nicht_ BusyBox zu
+verwenden, musst du die ausführbare Datei mit vollständigen Pfaden aufrufen.
 
-Every single shell script running in the context of KernelSU will be executed in
-BusyBox's `ash` shell with Standalone Mode enabled. For what is relevant to 3rd
-party developers, this includes all boot scripts and module installation
-scripts.
+Jedes einzelne Shell-Skript, das im Kontext von KernelSU läuft, wird in der
+`ash`-Shell von BusyBox mit aktiviertem Standalone-Modus ausgeführt. Für
+Drittanbieter-Entwickler betrifft dies alle Boot-Skripte und Skripte zur
+Modulinstallation.
 
-For those who want to use this Standalone Mode feature outside of KernelSU,
-there are 2 ways to enable it:
+Für alle, die diesen Standalone-Modus außerhalb von KernelSU nutzen möchten,
+gibt es zwei Möglichkeiten, ihn zu aktivieren:
 
-1. Set environment variable `ASH_STANDALONE` to `1` <br>Example:
+1. Setze die Umgebungsvariable `ASH_STANDALONE` auf `1` <br>Beispiel:
    `ASH_STANDALONE=1 /data/adb/ksu/bin/busybox sh <script>`
-2. Toggle with command-line
-   options:<br>`/data/adb/ksu/bin/busybox sh -o standalone <script>`
+2. Mit Befehlszeilenoptionen
+   umschalten:<br>`/data/adb/ksu/bin/busybox sh -o standalone <script>`
 
-To make sure all subsequent `sh` shell executed also runs in Standalone Mode,
-option 1 is the preferred method (and this is what KernelSU and the KernelSU
-manager use internally) as environment variables are inherited down to child
-processes.
+Damit auch jede danach ausgeführte `sh`-Shell im Standalone-Modus läuft, ist
+Option 1 die bevorzugte Methode (und wird intern von KernelSU und dem
+KernelSU-Manager verwendet), da Umgebungsvariablen an untergeordnete Prozesse
+vererbt werden.
 
 <!-- tip title -->
 
-DIFFERENCE WITH MAGISK
+UNTERSCHIED ZU MAGISK
 
-KernelSU's BusyBox is now using the binary file compiled directly from the
-Magisk project. **Thanks to Magisk!** Therefore, you don't need to worry about
-compatibility issues between BusyBox scripts in Magisk and KernelSU, as they're
-exactly the same!
+Die BusyBox von KernelSU verwendet inzwischen die direkt aus dem Magisk-Projekt
+kompilierte Binärdatei. **Vielen Dank an Magisk!** Daher musst du dir keine
+Gedanken über Kompatibilitätsprobleme zwischen BusyBox-Skripten in Magisk und
+KernelSU machen, denn sie sind genau gleich!
 
 <!-- /tip -->
 
-## KernelSU modules
+## KernelSU-Module
 
-A KernelSU module is a folder placed in `/data/adb/modules` with the structure
-below:
+Ein KernelSU-Modul ist ein Ordner in `/data/adb/modules` mit folgender Struktur:
 
 ```txt
 /data/adb/modules
 ├── .
 ├── .
 |
-├── $MODID                  <--- The folder is named with the ID of the module
+├── $MODID                  &lt;--- The folder is named with the ID of the module
 │   │
 │   │      *** Module Identity ***
 │   │
-│   ├── module.prop         <--- This file stores the metadata of the module
+│   ├── module.prop         &lt;--- This file stores the metadata of the module
 │   │
 │   │      *** Main Contents ***
 │   │
-│   ├── system              <--- This folder will be mounted if skip_mount does not exist
+│   ├── system              &lt;--- This folder will be mounted if skip_mount does not exist
 │   │   ├── ...
 │   │   ├── ...
 │   │   └── ...
 │   │
 │   │      *** Status Flags ***
 │   │
-│   ├── skip_mount          <--- If exists, KernelSU will NOT mount your system folder
-│   ├── disable             <--- If exists, the module will be disabled
-│   ├── remove              <--- If exists, the module will be removed next reboot
+│   ├── skip_mount          &lt;--- If exists, KernelSU will NOT mount your system folder
+│   ├── disable             &lt;--- If exists, the module will be disabled
+│   ├── remove              &lt;--- If exists, the module will be removed next reboot
 │   │
 │   │      *** Optional Files ***
 │   │
-│   ├── post-fs-data.sh     <--- This script will be executed in post-fs-data
-│   ├── post-mount.sh       <--- This script will be executed in post-mount
-│   ├── service.sh          <--- This script will be executed in late_start service
-│   ├── boot-completed.sh   <--- This script will be executed on boot completed
-│   ├── emulated-soft-reboot.sh <--- This script will be executed during soft reboot
-|   ├── uninstall.sh        <--- This script will be executed when KernelSU removes your module
-|   ├── action.sh           <--- This script will be executed when user click the Action button in KernelSU app
-│   ├── system.prop         <--- Properties in this file will be loaded as system properties by resetprop
-│   ├── sepolicy.rule       <--- Additional custom sepolicy rules
-│   ├── initrc/             <--- .rc files in this directory will be injected into init.rc on boot
+│   ├── post-fs-data.sh     &lt;--- This script will be executed in post-fs-data
+│   ├── post-mount.sh       &lt;--- This script will be executed in post-mount
+│   ├── service.sh          &lt;--- This script will be executed in late_start service
+│   ├── boot-completed.sh   &lt;--- This script will be executed on boot completed
+│   ├── emulated-soft-reboot.sh &lt;--- This script will be executed during soft reboot
+|   ├── uninstall.sh        &lt;--- This script will be executed when KernelSU removes your module
+|   ├── action.sh           &lt;--- This script will be executed when user click the Action button in KernelSU app
+│   ├── system.prop         &lt;--- Properties in this file will be loaded as system properties by resetprop
+│   ├── sepolicy.rule       &lt;--- Additional custom sepolicy rules
+│   ├── initrc/             &lt;--- .rc files in this directory will be injected into init.rc on boot
 │   │   ├── myservice.rc
 │   │   └── ...
-│   ├── preinit/            <--- preinit.conf and its files, run before SELinux policy is loaded
+│   ├── preinit/            &lt;--- preinit.conf and its files, run before SELinux policy is loaded
 │   │
 │   │      *** Auto Generated, DO NOT MANUALLY CREATE OR MODIFY ***
 │   │
-│   ├── vendor              <--- A symlink to $MODID/system/vendor
-│   ├── product             <--- A symlink to $MODID/system/product
-│   ├── system_ext          <--- A symlink to $MODID/system/system_ext
+│   ├── vendor              &lt;--- A symlink to $MODID/system/vendor
+│   ├── product             &lt;--- A symlink to $MODID/system/product
+│   ├── system_ext          &lt;--- A symlink to $MODID/system/system_ext
 │   │
 │   │      *** Any additional files / folders are allowed ***
 │   │
@@ -153,21 +156,21 @@ below:
 
 <!-- tip title -->
 
-DIFFERENCE WITH MAGISK
+UNTERSCHIED ZU MAGISK
 
-KernelSU doesn't have built-in support for Zygisk, so there is no content
-related to Zygisk in the module. However, you can use
-[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) to support Zygisk modules.
-In this case, the content of the Zygisk module is identical to that supported by
-Magisk.
+KernelSU bietet keine integrierte Unterstützung für Zygisk, daher gibt es im
+Modul keine Zygisk-bezogenen Inhalte. Du kannst jedoch
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) verwenden, um Zygisk-Module
+zu unterstützen. In diesem Fall ist der Inhalt von Zygisk-Modulen identisch mit
+dem von Magisk unterstützten.
 
 <!-- /tip -->
 
 ### module.prop
 
-`module.prop` is a configuration file for a module. In KernelSU, if a module
-doesn't contain this file, it won't be recognized as a module. The format of
-this file is as follows:
+`module.prop` ist eine Konfigurationsdatei für ein Modul. In KernelSU wird ein
+Modul nicht als solches erkannt, wenn diese Datei fehlt. Das Format dieser Datei
+lautet wie folgt:
 
 ```txt
 id=<string>
@@ -181,78 +184,84 @@ actionIcon=<path> (optional)
 webuiIcon=<path> (optional)
 ```
 
-- `id` has to match this regular expression: `^[a-zA-Z][a-zA-Z0-9._-]+$`<br>
-  Example: ✓ `a_module`, ✓ `a.module`, ✓ `module-101`, ✗ `a module`, ✗
-  `1_module`, ✗ `-a-module`<br> This is the **unique identifier** of your
-  module. You should not change it once published.
-- `versionCode` has to be an **integer**. This is used to compare versions.
-- Others that were not mentioned above can be any **single line** string.
-- Make sure to use the `UNIX (LF)` line break type and not the `Windows (CR+LF)`
-  or `Macintosh (CR)`.
-- `actionIcon` and `webuiIcon` are optional icon paths used as the default icons
-  for the module action shortcut and WebUI shortcut in the Manager. These paths
-  must be relative to the module root directory. For example,
-  `actionIcon=icon/icon.png` will be resolved as `<MODDIR>/icon/icon.png`.
+- `id` muss diesem regulären Ausdruck entsprechen:
+  `^[a-zA-Z][a-zA-Z0-9._-]+$`<br> Beispiele: ✓ `a_module`, ✓ `a.module`, ✓
+  `module-101`, ✗ `a module`, ✗ `1_module`, ✗ `-a-module`<br> Dies ist die
+  **eindeutige Kennung** deines Moduls. Du solltest sie nach der
+  Veröffentlichung nicht mehr ändern.
+- `versionCode` muss eine **Ganzzahl** sein. Sie wird zum Vergleichen von
+  Versionen verwendet.
+- Alle oben nicht genannten Felder können beliebige **einzeilige** Zeichenketten
+  sein.
+- Achte darauf, den Zeilenumbruchtyp `UNIX (LF)` und nicht `Windows (CR+LF)`
+  oder `Macintosh (CR)` zu verwenden.
+- `actionIcon` und `webuiIcon` sind optionale Icon-Pfade, die als
+  Standardsymbole für die Modul-Aktionsverknüpfung und die WebUI-Verknüpfung im
+  Manager verwendet werden. Diese Pfade müssen relativ zum Stammverzeichnis des
+  Moduls sein. Beispielsweise wird `actionIcon=icon/icon.png` als
+  `<MODDIR>/icon/icon.png` aufgelöst.
 
 <!-- tip title -->
 
-DYNAMIC DESCRIPTION
+DYNAMISCHE BESCHREIBUNG
 
-The `description` field can be dynamically overridden at runtime using the
-module configuration system. See [Overriding Module
-Description](/kernelsu/module-config#overriding-module-description) for details.
+Das Feld `description` kann zur Laufzeit über das Modulkonfigurationssystem
+dynamisch überschrieben werden. Siehe [Modulbeschreibung
+überschreiben](/kernelsu/module-config#overriding-module-description) für
+Details.
 
 <!-- /tip -->
 
-### Shell scripts
+### Shell-Skripte
 
-Please read the [Boot scripts](#boot-scripts) section to understand the
-difference between `post-fs-data.sh` and `service.sh`. For most module
-developers, `service.sh` should be good enough if you just need to run a boot
-script, if you need to run the script after boot completed, please use
-`boot-completed.sh`. If you want to do something after mounting OverlayFS,
-please use `post-mount.sh`.
+Bitte lies den Abschnitt [Boot-Skripte](#boot-scripts), um den Unterschied
+zwischen `post-fs-data.sh` und `service.sh` zu verstehen. Für die meisten
+Modulentwickler reicht `service.sh` aus, wenn du nur ein Skript beim Start
+ausführen musst; wenn das Skript nach Abschluss des Bootvorgangs laufen soll,
+verwende bitte `boot-completed.sh`. Wenn du etwas nach dem Mounten von OverlayFS
+ausführen möchtest, verwende bitte `post-mount.sh`.
 
-In all scripts of your module, please use `MODDIR=${0%/*}` to get your module's
-base directory path; do **NOT** hardcode your module path in scripts.
+Verwende in allen Skripten deines Moduls `MODDIR=${0%/*}`, um den Basispfad
+deines Moduls zu ermitteln; **codiere deinen Modulpfad NICHT** fest in Skripten.
 
 <!-- tip title -->
 
-DIFFERENCE WITH MAGISK
+UNTERSCHIED ZU MAGISK
 
-You can use the environment variable `KSU` to determine if a script is running
-in KernelSU or Magisk. If running in KernelSU, this value will be set to `true`.
+Mit der Umgebungsvariable `KSU` kannst du feststellen, ob ein Skript in KernelSU
+oder Magisk läuft. In KernelSU wird dieser Wert auf `true` gesetzt.
 
 <!-- /tip -->
 
 <!-- tip title -->
 
-DIFFERENCE WITH KERNELSU
+UNTERSCHIED ZU KERNELSU
 
-You can use the environment variable `BAKASU` to determine if a script is
-running in BakaSU. If running in BakaSU, this value will be set to `true`.
+Mit der Umgebungsvariable `BAKASU` kannst du feststellen, ob ein Skript in
+BakaSU läuft. In BakaSU wird dieser Wert auf `true` gesetzt.
 
 <!-- /tip -->
 
-### `system` directory
+### `system`-Verzeichnis
 
-KernelSU delegates mounting the `system` directory to a metamodule. The
-following examples assume you have installed `meta-overlayfs`, which uses
-OverlayFS to layer the module's `system` directory over `/system` at boot:
+KernelSU delegiert das Mounten des Verzeichnisses `system` an ein Metamodul. Die
+folgenden Beispiele gehen davon aus, dass du `meta-overlayfs` installiert hast,
+das OverlayFS nutzt, um das `system`-Verzeichnis des Moduls beim Start über
+`/system` zu legen:
 
-1. A file in the module takes precedence over the system file at the same path.
-2. Directories at the same path merge by default.
+1. Eine Datei im Modul hat Vorrang vor der Systemdatei am selben Pfad.
+2. Verzeichnisse am selben Pfad werden standardmäßig zusammengeführt.
 
-If you want to delete a file or folder in the original system directory, you
-need to create a file with the same name as the file/folder in the module
-directory using `mknod filename c 0 0`. This way, the OverlayFS system will
-automatically "whiteout" this file as if it has been deleted (the /system
-partition isn't actually changed).
+Wenn du eine Datei oder einen Ordner im ursprünglichen Systemverzeichnis löschen
+möchtest, musst du im Modulverzeichnis eine Datei mit demselben Namen wie die
+Datei bzw. den Ordner mit `mknod filename c 0 0` erstellen. So blendet das
+OverlayFS-System diese Datei automatisch aus („Whiteout“), als wäre sie gelöscht
+worden (die Partition /system wird dabei nicht tatsächlich verändert).
 
-You can also declare a variable named `REMOVE` containing a list of directories
-in `customize.sh` to execute removal operations, and KernelSU will automatically
-execute `mknod <TARGET> c 0 0` in the corresponding directories of the module.
-For example:
+Du kannst auch eine Variable namens `REMOVE` mit einer Liste von Verzeichnissen
+in `customize.sh` deklarieren, um Löschvorgänge auszuführen; KernelSU führt dann
+automatisch `mknod <TARGET> c 0 0` in den entsprechenden Verzeichnissen des
+Moduls aus. Zum Beispiel:
 
 ```sh
 REMOVE="
@@ -261,19 +270,20 @@ REMOVE="
 "
 ```
 
-The above list will execute `mknod $MODPATH/system/app/YouTube c 0 0` and
-`mknod $MODPATH/system/app/Bloatware c 0 0`, `/system/app/YouTube` and
-`/system/app/Bloatware` will be removed after the module takes effect.
+Die obige Liste führt `mknod $MODPATH/system/app/YouTube c 0 0` und
+`mknod $MODPATH/system/app/Bloatware c 0 0` aus; `/system/app/YouTube` und
+`/system/app/Bloatware` werden entfernt, sobald das Modul wirksam wird.
 
-If you want to replace a directory in the system, you need to create a directory
-with the same path in your module directory, and then set the attribute
-`setfattr -n trusted.overlay.opaque -v y <TARGET>` for this directory. This way,
-the OverlayFS system will automatically replace the corresponding directory in
-the system (without changing the /system partition).
+Wenn du ein Verzeichnis im System ersetzen möchtest, musst du im
+Modulverzeichnis ein Verzeichnis mit demselben Pfad erstellen und für dieses
+Verzeichnis das Attribut `setfattr -n trusted.overlay.opaque -v y <TARGET>`
+setzen. So ersetzt das OverlayFS-System automatisch das entsprechende
+Verzeichnis im System (ohne die Partition /system zu verändern).
 
-You can declare a variable named `REPLACE` in your `customize.sh` file, which
-includes a list of directories to be replaced, and KernelSU will automatically
-perform the corresponding operations in your module directory. For example:
+Du kannst eine Variable namens `REPLACE` in deiner Datei `customize.sh`
+deklarieren, die eine Liste zu ersetzender Verzeichnisse enthält; KernelSU führt
+dann automatisch die entsprechenden Vorgänge in deinem Modulverzeichnis aus. Zum
+Beispiel:
 
 ```sh
 REPLACE="
@@ -282,58 +292,61 @@ REPLACE="
 "
 ```
 
-This list will automatically create the directories
-`$MODPATH/system/app/YouTube` and `$MODPATH/system/app/Bloatware`, and then
-execute `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/YouTube`
-and `setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/Bloatware`.
-After the module takes effect, `/system/app/YouTube` and `/system/app/Bloatware`
-will be replaced with empty directories.
+Diese Liste erstellt automatisch die Verzeichnisse `$MODPATH/system/app/YouTube`
+und `$MODPATH/system/app/Bloatware` und führt anschließend
+`setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/YouTube` und
+`setfattr -n trusted.overlay.opaque -v y $MODPATH/system/app/Bloatware` aus.
+Nachdem das Modul wirksam geworden ist, werden `/system/app/YouTube` und
+`/system/app/Bloatware` durch leere Verzeichnisse ersetzt.
 
 <!-- tip title -->
 
-DIFFERENCE WITH MAGISK
+UNTERSCHIED ZU MAGISK
 
-KernelSU lets the installed metamodule decide how to mount files. Magisk uses
-its built-in Magic Mount mechanism (bind mounts). Both change the files visible
-under `/system` without modifying the underlying partition.
+KernelSU überlässt dem installierten Metamodul die Entscheidung, wie Dateien
+gemountet werden. Magisk verwendet seinen integrierten Magic-Mount-Mechanismus
+(Bind-Mounts). Beide verändern die unter `/system` sichtbaren Dateien, ohne die
+zugrunde liegende Partition zu ändern.
 
 <!-- /tip -->
 
-For more on how KernelSU handles mounting, see the [Metamodule
-Guide](/kernelsu/metamodule).
+Weitere Informationen dazu, wie KernelSU das Mounten handhabt, findest du in der
+[Metamodul-Anleitung](/kernelsu/metamodule).
 
 ### system.prop
 
-This file follows the same format as `build.prop`. Each line comprises of
+Diese Datei folgt demselben Format wie `build.prop`. Jede Zeile besteht aus
 `[key]=[value]`.
 
 ### sepolicy.rule
 
-If your module requires some additional sepolicy patches, please add those rules
-into this file. Each line in this file will be treated as a policy statement.
+Wenn dein Modul zusätzliche sepolicy-Patches benötigt, füge diese Regeln in
+diese Datei ein. Jede Zeile in dieser Datei wird als Policy-Anweisung behandelt.
 
-### initrc Injection {#initrc-injection}
+### initrc-Injection {#initrc-injection}
 
-KernelSU provides a mechanism to inject custom Android Init RC directives into
-the system's `init.rc`. This allows modules to register custom Android services,
-set property triggers, or perform other Init language actions without modifying
-the system partition.
+KernelSU bietet einen Mechanismus, um benutzerdefinierte
+Android-Init-RC-Anweisungen in die `init.rc` des Systems einzuschleusen. Dadurch
+können Module benutzerdefinierte Android-Dienste registrieren, Property-Trigger
+setzen oder andere Aktionen der Init-Sprache ausführen, ohne die Systempartition
+zu verändern.
 
-During boot, the KernelSU kernel module intercepts `read()` and `fstat()` system
-calls. When the Android init process reads `/system/etc/init/hw/init.rc`,
-KernelSU transparently appends the custom RC content to the end of the file. The
-init process parses these injected directives just like the original init.rc
-content.
+Während des Bootvorgangs fängt das KernelSU-Kernelmodul die Systemaufrufe
+`read()` und `fstat()` ab. Wenn der Android-Init-Prozess
+`/system/etc/init/hw/init.rc` liest, hängt KernelSU den benutzerdefinierten
+RC-Inhalt transparent an das Ende der Datei an. Der Init-Prozess parst diese
+eingeschleusten Anweisungen genauso wie die ursprünglichen init.rc-Inhalte.
 
-On the userspace side, ksud concatenates all `.rc` files from enabled modules
-into a single `modules.rc` file, stored on the `/metadata` partition. This file
-is automatically regenerated whenever a module's state changes (install, enable,
-disable, uninstall, etc.).
+Auf der Userspace-Seite fasst ksud alle `.rc`-Dateien aktivierter Module zu
+einer einzigen Datei `modules.rc` zusammen, die auf der Partition `/metadata`
+gespeichert wird. Diese Datei wird automatisch neu erzeugt, wann immer sich der
+Zustand eines Moduls ändert (Installieren, Aktivieren, Deaktivieren,
+Deinstallieren usw.).
 
-#### Module initrc Files
+#### Modul-initrc-Dateien
 
-Create an `initrc/` subdirectory in your module directory and place your `.rc`
-files there:
+Erstelle ein Unterverzeichnis `initrc/` in deinem Modulverzeichnis und lege
+deine `.rc`-Dateien darin ab:
 
 ```txt
 /data/adb/modules/<MODID>/
@@ -345,18 +358,19 @@ files there:
 
 <!-- tip -->
 
-- Files must have an `.rc` extension.
-- As long as the module is enabled, all `.rc` files in the `initrc/` directory
-  will be included (executable permission is not required).
-- Files are processed in **alphabetical order of file name** within the
-  directory, and modules are processed in **alphabetical order of module ID**.
+- Dateien müssen die Erweiterung `.rc` haben.
+- Solange das Modul aktiviert ist, werden alle `.rc`-Dateien im Verzeichnis
+  `initrc/` eingebunden (Ausführungsberechtigung ist nicht erforderlich).
+- Dateien werden innerhalb des Verzeichnisses in **alphabetischer Reihenfolge
+  der Dateinamen** verarbeitet, Module in **alphabetischer Reihenfolge der
+  Modul-IDs**.
 
 <!-- /tip -->
 
-#### General initrc Files
+#### Allgemeine initrc-Dateien
 
-In addition to module-level RC files, you can place `.rc` files in the global
-directory:
+Zusätzlich zu RC-Dateien auf Modulebene kannst du `.rc`-Dateien im globalen
+Verzeichnis ablegen:
 
 ```txt
 /data/adb/initrc.d/
@@ -366,19 +380,21 @@ directory:
 
 <!-- warning title -->
 
-General initrc files require executable permission
+Allgemeine initrc-Dateien erfordern eine Ausführungsberechtigung
 
-Unlike the module `initrc/` directory, files in `/data/adb/initrc.d/` **must
-have executable permissions** to be included. Non-executable `.rc` files will be
-silently skipped.
+Anders als beim Modulverzeichnis `initrc/` **müssen Dateien in
+`/data/adb/initrc.d/` Ausführungsberechtigungen besitzen**, um eingebunden zu
+werden. Nicht ausführbare `.rc`-Dateien werden stillschweigend übersprungen.
 
 <!-- /warning -->
 
-General `initrc.d/` files are processed before any module RC files.
+Allgemeine `initrc.d/`-Dateien werden vor allen RC-Dateien von Modulen
+verarbeitet.
 
-#### Example
+#### Beispiel
 
-Here is an example `.rc` file that registers a custom Android service:
+Hier ist ein Beispiel für eine `.rc`-Datei, die einen benutzerdefinierten
+Android-Dienst registriert:
 
 ```rc
 service myservice /data/adb/modules/mymodule/bin/myservice
@@ -391,14 +407,14 @@ on property:sys.boot_completed=1
     start myservice
 ```
 
-If this file is placed at `/data/adb/modules/mymodule/initrc/myservice.rc`, it
-will register a service named `myservice` at boot and start it when
-`sys.boot_completed=1` is reached.
+Wenn diese Datei unter `/data/adb/modules/mymodule/initrc/myservice.rc` abgelegt
+wird, registriert sie beim Start einen Dienst namens `myservice` und startet
+ihn, sobald `sys.boot_completed=1` erreicht ist.
 
-#### Manual Refresh
+#### Manuelles Aktualisieren
 
-You can manually trigger the regeneration of `modules.rc` with the following
-command (changes take effect on the next boot):
+Du kannst die Neuerzeugung von `modules.rc` mit dem folgenden Befehl manuell
+auslösen (Änderungen werden beim nächsten Start wirksam):
 
 ```sh
 ksud initrc refresh
@@ -406,24 +422,25 @@ ksud initrc refresh
 
 <!-- tip -->
 
-- initrc injection happens extremely early in the boot process (when init reads
-  init.rc), **before** post-fs-data and any module scripts are executed.
-- The injected RC content is treated by init as part of the original init.rc,
-  supporting all Android Init language syntax (service definitions, triggers,
-  property settings, etc.).
-- initrc injection is **not available** in **late-load mode**, as the system
-  call hooks are not installed in that mode.
-- Module RC injection can be disabled by passing the `--no-custom-rc` parameter
-  when patching the image with ksud.
+- Die initrc-Injection erfolgt extrem früh im Bootvorgang (wenn init die init.rc
+  liest), **bevor** post-fs-data und jegliche Modulskripte ausgeführt werden.
+- Der eingeschleuste RC-Inhalt wird von init als Teil der ursprünglichen init.rc
+  behandelt und unterstützt die gesamte Syntax der Android-Init-Sprache
+  (Dienstdefinitionen, Trigger, Property-Einstellungen usw.).
+- Die initrc-Injection ist im **Late-Load-Modus** **nicht verfügbar**, da die
+  Systemaufruf-Hooks in diesem Modus nicht installiert werden.
+- Die RC-Injection von Modulen kann deaktiviert werden, indem du beim Patchen
+  des Images mit ksud den Parameter `--no-custom-rc` übergibst.
 
 <!-- /tip -->
 
 ### preinit {#preinit}
 
-A module can run a few actions **before the SELinux policy is loaded and before
-init.rc is parsed**, for example to load a kernel module, run a static program
-or write procfs/sysfs. Put them in a `preinit/` directory described by
-`preinit/preinit.conf`:
+Ein Modul kann einige Aktionen **ausführen, bevor die SELinux-Richtlinie geladen
+und bevor die init.rc geparst wird**, etwa um ein Kernelmodul zu laden, ein
+statisches Programm auszuführen oder in procfs/sysfs zu schreiben. Lege sie in
+einem Verzeichnis `preinit/` ab, das durch `preinit/preinit.conf` beschrieben
+wird:
 
 ```txt
 /data/adb/modules/<MODID>/
@@ -434,30 +451,32 @@ or write procfs/sysfs. Put them in a `preinit/` directory described by
 └── ...
 ```
 
-ksud copies the whole `preinit/` directory of every enabled module to the
-`/metadata` partition. On the next boot a runner embedded in the KernelSU kernel
-module executes the actions when first stage init hands over to
-`/system/bin/init selinux_setup`. At this point `/metadata`, `/system` and
-`/vendor` are mounted and `/proc`, `/sys` and `/dev` are available, but there is
-no policy, no property service and no ueventd yet. Modules are processed in
-alphabetical order of module ID.
+ksud kopiert das gesamte Verzeichnis `preinit/` jedes aktivierten Moduls auf die
+Partition `/metadata`. Beim nächsten Start führt ein im KernelSU-Kernelmodul
+eingebetteter Runner die Aktionen aus, wenn die erste Init-Stufe an
+`/system/bin/init selinux_setup` übergibt. Zu diesem Zeitpunkt sind `/metadata`,
+`/system` und `/vendor` gemountet und `/proc`, `/sys` und `/dev` verfügbar, aber
+es gibt noch keine Policy, keinen Property-Dienst und kein ueventd. Module
+werden in alphabetischer Reihenfolge ihrer Modul-IDs verarbeitet.
 
 #### preinit.conf
 
-One action per line. Lines starting with `#` and empty lines are ignored.
-Arguments are separated by blanks; use double quotes to keep blanks in an
-argument and `\"` / `\\` for a literal quote or backslash. Variables are **not**
-expanded. Relative paths are relative to the module's preinit directory. Lines
-are at most 4 KB and the file at most 64 KB.
+Eine Aktion pro Zeile. Zeilen, die mit `#` beginnen, und leere Zeilen werden
+ignoriert. Argumente werden durch Leerzeichen getrennt; verwende doppelte
+Anführungszeichen, um Leerzeichen in einem Argument zu erhalten, sowie `\"` /
+`\\` für ein wörtliches Anführungszeichen oder einen Backslash. Variablen werden
+**nicht** expandiert. Relative Pfade beziehen sich auf das preinit-Verzeichnis
+des Moduls. Zeilen sind höchstens 4 KB und die Datei höchstens 64 KB lang.
 
-| Action   | Syntax                            | Meaning                                                                                                                                                                                                                                                         |
-| -------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `insmod` | `insmod <ko> [params...]`         | Load a kernel module. Undefined symbols are looked up in the kernel's kallsyms and bound before `init_module`, so the module may use non-exported symbols; a module that needs no such binding is loaded with `finit_module`. Parameters are joined with spaces |
-| `exec`   | `exec [-t <ms>] <prog> [args...]` | Run a program and wait for it. A non-zero exit status is a failure. It is killed after 5000 ms by default                                                                                                                                                       |
-| `write`  | `write <path> <content>`          | Write `content` to an existing file, without a trailing newline. Meant for procfs/sysfs                                                                                                                                                                         |
+| Aktion   | Syntax                            | Bedeutung                                                                                                                                                                                                                                                                                                         |
+| -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `insmod` | `insmod <ko> [params...]`         | Lädt ein Kernelmodul. Undefinierte Symbole werden in den kallsyms des Kernels nachgeschlagen und vor `init_module` gebunden, sodass das Modul nicht exportierte Symbole verwenden kann; ein Modul, das keine solche Bindung benötigt, wird mit `finit_module` geladen. Parameter werden mit Leerzeichen verbunden |
+| `exec`   | `exec [-t <ms>] <prog> [args...]` | Führt ein Programm aus und wartet darauf. Ein Exit-Status ungleich null gilt als Fehler. Das Programm wird standardmäßig nach 5000 ms beendet                                                                                                                                                                     |
+| `write`  | `write <path> <content>`          | Schreibt `content` in eine vorhandene Datei, ohne abschließenden Zeilenumbruch. Gedacht für procfs/sysfs                                                                                                                                                                                                          |
 
-Append `?` to an action to ignore its failure. Any other failing action stops
-the rest of **this** module; the next module still runs.
+Hänge `?` an eine Aktion an, um ihr Fehlschlagen zu ignorieren. Jede andere
+fehlgeschlagene Aktion stoppt den Rest **dieses** Moduls; das nächste Modul
+läuft trotzdem.
 
 ```txt
 # preinit/preinit.conf
@@ -467,91 +486,101 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-Programs started by `exec` run as root with full capabilities and no SELinux
-restriction. Their working directory is the module's preinit directory, stdin is
-`/dev/null` and stdout/stderr are forwarded to the kernel log line by line with
-a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
-`KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
+Von `exec` gestartete Programme laufen als Root mit vollen Capabilities und ohne
+SELinux-Beschränkung. Ihr Arbeitsverzeichnis ist das preinit-Verzeichnis des
+Moduls, Stdin ist `/dev/null` und Stdout/Stderr werden zeilenweise mit dem
+Präfix `ksu_preinit[<MODID>]:` an das Kernel-Log weitergeleitet. Die Umgebung
+enthält nur `KSU=true`, `KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` und
+`PATH=/system/bin:/vendor/bin`.
 
 <!-- warning title -->
 
-LIMITATIONS
+EINSCHRÄNKUNGEN
 
-- There is no shell: only **statically linked** programs work, `/apex` is not
-  mounted yet.
-- `/dev` only contains the nodes created by first stage init; ueventd is not
-  running.
-- The firmware loader has no userspace fallback, firmware must be loadable
-  directly from `/vendor/firmware` and similar paths.
-- Properties can neither be read nor set.
-- Only the vendor modules of first stage are loaded. A `.ko` that depends on
-  symbols from vendor_dlkm (loaded in second stage) fails to load.
-- Nothing may keep running: all processes left over when preinit ends are
-  killed. The whole preinit stage is limited to 30 seconds.
-- Changes take effect on the **next boot**; a hot install does not run preinit.
-- The directory and `preinit.conf` (and the `.ko` / program files used) must be
-  owned by root and not writable by group or others. ksud takes care of this
-  when copying.
-- ksud keeps the permission bits of each file (minus group/other write). The
-  installer sets module files to `0644`, so programs run by `exec` need
+- Es gibt keine Shell: Nur **statisch gelinkte** Programme funktionieren,
+  `/apex` ist noch nicht gemountet.
+- `/dev` enthält nur die von der ersten Init-Stufe erstellten Knoten; ueventd
+  läuft nicht.
+- Der Firmware-Loader hat keinen Userspace-Fallback; Firmware muss direkt aus
+  `/vendor/firmware` und ähnlichen Pfaden ladbar sein.
+- Properties können weder gelesen noch gesetzt werden.
+- Nur die Vendor-Module der ersten Stufe werden geladen. Ein `.ko`, das von
+  Symbolen aus vendor_dlkm (geladen in der zweiten Stufe) abhängt, kann nicht
+  geladen werden.
+- Nichts darf weiterlaufen: Alle Prozesse, die beim Ende von preinit noch
+  vorhanden sind, werden beendet. Die gesamte preinit-Phase ist auf 30 Sekunden
+  begrenzt.
+- Änderungen werden beim **nächsten Start** wirksam; ein Hot-Install führt kein
+  preinit aus.
+- Das Verzeichnis und `preinit.conf` (sowie die verwendeten
+  `.ko`-/Programmdateien) müssen dem Benutzer root gehören und dürfen weder für
+  Gruppe noch für andere beschreibbar sein. ksud kümmert sich beim Kopieren
+  darum.
+- ksud behält die Berechtigungsbits jeder Datei bei (abzüglich Schreibrechten
+  für Gruppe/andere). Der Installer setzt Moduldateien auf `0644`, daher
+  benötigen Programme, die von `exec` ausgeführt werden, ein
   `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
 
 <!-- /warning -->
 
-#### Space on /metadata
+#### Speicherplatz auf /metadata
 
-`/metadata` is small (often around 10 MB) and also holds encryption keys and OTA
-state. ksud therefore keeps at least 8 MB free and uses at most 4 MB for
-preinit. Modules are copied in alphabetical order of module ID; a module that
-does not fit is skipped entirely, and the installer prints a warning. Check the
-result with:
+`/metadata` ist klein (oft etwa 10 MB) und enthält auch
+Verschlüsselungsschlüssel und OTA-Zustand. Daher hält ksud mindestens 8 MB frei
+und verwendet höchstens 4 MB für preinit. Module werden in alphabetischer
+Reihenfolge der Modul-IDs kopiert; ein Modul, das nicht passt, wird vollständig
+übersprungen und der Installer gibt eine Warnung aus. Prüfe das Ergebnis mit:
 
 ```sh
 ksud module preinit status
 ```
 
-#### Bootloop protection
+#### Bootloop-Schutz
 
-Before running any action the runner increments a boot counter, which ksud
-clears when boot completes. After 3 boots in a row that did not complete,
-preinit is skipped and stays disabled until the preinit content of a module
-changes or you run:
+Bevor der Runner eine Aktion ausführt, erhöht er einen Boot-Zähler, den ksud
+löscht, wenn der Start abgeschlossen ist. Nach 3 aufeinanderfolgenden nicht
+abgeschlossenen Starts wird preinit übersprungen und bleibt deaktiviert, bis
+sich der preinit-Inhalt eines Moduls ändert oder du Folgendes ausführst:
 
 ```sh
 ksud module preinit reset
 ```
 
-preinit is also not run in charger mode, and safe mode disables all modules,
-which removes their preinit content for the next boot. To get out of a bootloop
-by hand, delete `/metadata/vold/ksu/preinit` (or
-`/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
-from recovery, or `fastboot boot` the stock image and delete it there.
+preinit wird außerdem nicht im Ladegerät-Modus ausgeführt, und der abgesicherte
+Modus deaktiviert alle Module, wodurch deren preinit-Inhalt für den nächsten
+Start entfernt wird. Um manuell aus einem Bootloop herauszukommen, lösche
+`/metadata/vold/ksu/preinit` (oder `/metadata/watchdog/ksu/preinit`,
+`/metadata/ksu/preinit`, je nachdem, was existiert) aus der Recovery oder starte
+mit `fastboot boot` das Stock-Image und lösche die Datei dort.
 
 <!-- tip -->
 
-- preinit is **not available** in **late-load mode** and on devices that do not
-  use a two stage init (devices launched with system-as-root before Android 10).
-- When the running kernel does not run preinit (late-load mode, `preinit=0`, or
-  a kernel built without it), ksud copies nothing to `/metadata` and
-  `ksud module preinit status` reports the modules as `unsupported`.
-- preinit can be disabled entirely with the `preinit=0` parameter of the
-  KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
-  `--no-preinit`.
-- Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust.
+- preinit ist im **Late-Load-Modus** und auf Geräten **nicht verfügbar**, die
+  kein zweistufiges init verwenden (Geräte, die vor Android 10 mit
+  system-as-root gestartet wurden).
+- Wenn der laufende Kernel kein preinit ausführt (Late-Load-Modus, `preinit=0`
+  oder ein ohne diese Funktion gebauter Kernel), kopiert ksud nichts nach
+  `/metadata` und `ksud module preinit status` meldet die Module als
+  `unsupported`.
+- preinit kann vollständig über den Parameter `preinit=0` des
+  KernelSU-Kernelmoduls deaktiviert werden; `ksud boot-patch` / `boot-patch-v2`
+  setzen ihn mit `--no-preinit`.
+- Jeder, der in `/metadata` schreiben kann, kann Code so früh ausführen.
+  Installiere nur Module, denen du vertraust.
 
 <!-- /tip -->
 
-## Module installer
+## Modul-Installer
 
-A KernelSU module installer is a KernelSU module packaged in a ZIP file that can
-be flashed in the KernelSU manager. The simplest KernelSU module installer is
-just a KernelSU module packed as a ZIP file.
+Ein KernelSU-Modul-Installer ist ein als ZIP-Datei verpacktes KernelSU-Modul,
+das im KernelSU-Manager geflasht werden kann. Der einfachste
+KernelSU-Modul-Installer ist einfach ein als ZIP-Datei verpacktes
+KernelSU-Modul.
 
 ```txt
 module.zip
 │
-├── customize.sh                       <--- (Optional, more details later)
+├── customize.sh                       &lt;--- (Optional, more details later)
 │                                           This script will be sourced by update-binary
 ├── ...
 ├── ...  /* The rest of module's files */
@@ -560,70 +589,75 @@ module.zip
 
 <!-- warning -->
 
-KernelSU module is **NOT** compatible for installation in a custom Recovery!
+KernelSU-Module sind **NICHT** für die Installation in einer benutzerdefinierten
+Recovery geeignet!
 
 <!-- /warning -->
 
-### Customization
+### Anpassung
 
-If you need to customize the module installation process, optionally you can
-create a script in the installer named `customize.sh`. This script will be
-**sourced** (not executed) by the module installer script after all files are
-extracted and default permissions and secontext are applied. This is very useful
-if your module requires additional setup based on the device ABI, or you need to
-set special permissions/secontext for some of your module files.
+Wenn du den Modulinstallationsprozess anpassen musst, kannst du optional ein
+Skript namens `customize.sh` im Installer erstellen. Dieses Skript wird vom
+Modulinstallationsskript **eingebunden** (sourced, nicht ausgeführt), nachdem
+alle Dateien extrahiert und Standardberechtigungen sowie
+Standard-SELinux-Kontexte (secontext) angewendet wurden. Das ist sehr nützlich,
+wenn dein Modul je nach Geräte-ABI zusätzliche Einrichtung benötigt oder du
+spezielle Berechtigungen/secontext für einige deiner Moduldateien festlegen
+musst.
 
-If you would like to fully control and customize the installation process,
-declare `SKIPUNZIP=1` in `customize.sh` to skip all default installation steps.
-By doing so, your `customize.sh` will be responsible to install everything by
-itself.
+Wenn du den Installationsprozess vollständig steuern und anpassen möchtest,
+deklariere `SKIPUNZIP=1` in `customize.sh`, um alle
+Standardinstallationsschritte zu überspringen. Dein `customize.sh` ist dann
+selbst dafür verantwortlich, alles zu installieren.
 
-The `customize.sh` script runs in KernelSU's BusyBox `ash` shell with Standalone
-Mode enabled. The following variables and functions are available:
+Das Skript `customize.sh` läuft in KernelSUs BusyBox-`ash`-Shell mit aktiviertem
+Standalone-Modus. Die folgenden Variablen und Funktionen stehen zur Verfügung:
 
-#### Variables
+#### Variablen
 
-- `KSU` (bool): a variable to mark that the script is running in the KernelSU
-  environment, and the value of this variable will always be true. You can use
-  it to distinguish between KernelSU and Magisk.
-- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
-  environment, and the value of this variable will always be true.
-- `KSU_VER` (string): the version string of currently installed KernelSU (e.g.
-  `v0.4.0`).
-- `KSU_VER_CODE` (int): the version code of currently installed KernelSU in
-  userspace (e.g. `10672`).
-- `KSU_KERNEL_VER_CODE` (int): the version code of currently installed KernelSU
-  in kernel space (e.g. `10672`).
-- `BOOTMODE` (bool): always be `true` in KernelSU.
-- `MODPATH` (path): the path where your module files should be installed.
-- `TMPDIR` (path): a place where you can temporarily store files.
-- `ZIPFILE` (path): your module's installation ZIP.
-- `ARCH` (string): the CPU architecture of the device. Value is either `arm`,
-  `arm64`, `x86`, `x64`, or `riscv64`.
-- `IS64BIT` (bool): `true` if `$ARCH` is either `arm64`, `x64`, or `riscv64`.
-- `API` (int): the API level (Android version) of the device (e.g., `23` for
+- `KSU` (bool): Eine Variable, die kennzeichnet, dass das Skript in der
+  KernelSU-Umgebung läuft; ihr Wert ist immer true. Du kannst sie verwenden, um
+  zwischen KernelSU und Magisk zu unterscheiden.
+- `BAKASU` (bool): Eine Variable, die kennzeichnet, dass das Skript in der
+  BakaSU-Umgebung läuft; ihr Wert ist immer true.
+- `KSU_VER` (string): Die Versionszeichenkette des aktuell installierten
+  KernelSU (z. B. `v0.4.0`).
+- `KSU_VER_CODE` (int): Der Versionscode des aktuell installierten KernelSU im
+  Userspace (z. B. `10672`).
+- `KSU_KERNEL_VER_CODE` (int): Der Versionscode des aktuell installierten
+  KernelSU im Kernelspace (z. B. `10672`).
+- `BOOTMODE` (bool): In KernelSU immer `true`.
+- `MODPATH` (path): Der Pfad, in dem deine Moduldateien installiert werden
+  sollen.
+- `TMPDIR` (path): Ein Ort, an dem du vorübergehend Dateien speichern kannst.
+- `ZIPFILE` (path): Die Installations-ZIP deines Moduls.
+- `ARCH` (string): Die CPU-Architektur des Geräts. Der Wert ist entweder `arm`,
+  `arm64`, `x86`, `x64` oder `riscv64`.
+- `IS64BIT` (bool): `true`, wenn `$ARCH` entweder `arm64`, `x64` oder `riscv64`
+  ist.
+- `API` (int): Die API-Ebene (Android-Version) des Geräts (z. B. `23` für
   Android 6.0).
-- `KSU_UAPI_VER` (int): the UAPI version of KernelSU userspace (ksud) (e.g.,
-  `2`). This version is incremented when there are breaking changes in the
-  kernel driver, and can be used by modules to check compatibility.
-- `KSU_RUNTIME_MODE` (string): the current KernelSU runtime mode. Possible
-  values are `built-in` (a.k.a. GKI mode, compiled into the kernel), `lkm`
-  (loaded as a kernel module at boot), or `late-load` (loaded as a kernel module
-  after boot).
-- `KSU_LATE_LOAD` (int?): if KernelSU is late-loaded after boot, this variable
-  is set to `1`; otherwise it is not set.
-- `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
-  install](#hot-install).
+- `KSU_UAPI_VER` (int): Die UAPI-Version des KernelSU-Userspace (ksud) (z. B.
+  `2`). Diese Version wird erhöht, wenn es inkompatible Änderungen am
+  Kernel-Treiber gibt, und kann von Modulen zur Kompatibilitätsprüfung verwendet
+  werden.
+- `KSU_RUNTIME_MODE` (string): Der aktuelle KernelSU-Laufzeitmodus. Mögliche
+  Werte sind `built-in` (auch als GKI-Modus bezeichnet, in den Kernel
+  einkompiliert), `lkm` (beim Start als Kernelmodul geladen) oder `late-load`
+  (nach dem Start als Kernelmodul geladen).
+- `KSU_LATE_LOAD` (int?): Wenn KernelSU nach dem Start nachgeladen (late-load)
+  wurde, ist diese Variable auf `1` gesetzt; andernfalls ist sie nicht gesetzt.
+- `KSU_HAS_HOT_INSTALL` (bool): `true`, wenn der Installer [Hot
+  Install](#hot-install) unterstützt.
 
 <!-- warning -->
 
-In KernelSU, `MAGISK_VER_CODE` is always `25200`, and `MAGISK_VER` is always
-`v25.2`. Please don't use these two variables to determine whether KernelSU is
-running or not.
+In KernelSU ist `MAGISK_VER_CODE` immer `25200` und `MAGISK_VER` immer `v25.2`.
+Bitte verwende diese beiden Variablen nicht, um zu bestimmen, ob KernelSU läuft.
 
 <!-- /warning -->
 
-#### Functions
+#### Funktionen
 
 ```txt
 ui_print <msg>
@@ -649,12 +683,12 @@ set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> 
        set_perm dir owner group dirpermission context
 ```
 
-### Hot install {#hot-install}
+### Hot Install {#hot-install}
 
-By default, a newly installed or updated module is staged in
-`/data/adb/modules_update` and only takes effect after a reboot. If your module
-does not depend on anything that only happens at boot, `customize.sh` can ask
-KernelSU to apply it right away:
+Standardmäßig wird ein neu installiertes oder aktualisiertes Modul in
+`/data/adb/modules_update` bereitgestellt und wirkt erst nach einem Neustart.
+Wenn dein Modul nicht von etwas abhängt, das nur beim Start passiert, kann
+`customize.sh` KernelSU bitten, es sofort anzuwenden:
 
 ```sh
 # customize.sh
@@ -663,101 +697,109 @@ export MODULE_HOT_INSTALL_REQUEST=true
 export MODULE_HOT_RUN_SCRIPT=hotinstall.sh
 ```
 
-The request is evaluated at install time, so the module decides whether a reboot
-is needed, for example by only requesting a hot install when the new version
-does not change its `system` files.
+Die Anfrage wird zum Installationszeitpunkt ausgewertet, sodass das Modul selbst
+entscheidet, ob ein Neustart nötig ist – zum Beispiel, indem es Hot Install nur
+anfordert, wenn die neue Version seine `system`-Dateien nicht ändert.
 
-Once the installer (including `customize.sh` and a metamodule's
-`metainstall.sh`) finishes successfully, KernelSU:
+Sobald der Installer (einschließlich `customize.sh` und `metainstall.sh` eines
+Metamoduls) erfolgreich abgeschlossen ist, erledigt KernelSU Folgendes:
 
-1. Replaces `/data/adb/modules/<id>` with the new version. The old directory is
-   moved aside and only deleted on the next boot, so processes and mounts still
-   using the old version keep working until then.
-2. Loads the module's `sepolicy.rule`. Rules are only ever added, so rules
-   dropped by the new version stay active until the next reboot.
-3. Runs `MODULE_HOT_RUN_SCRIPT`, a path relative to the module directory, the
-   same way as boot scripts: in the global mount namespace, with the script's
-   directory as the working directory. Its output is shown in the installer,
-   stdin is `/dev/null` and `SIGPIPE` is ignored, so background processes are
-   not killed when the installer goes away. The installer waits up to 30 seconds
-   for it; start long-running services in the background. If the script does not
-   exist it is skipped.
-4. Leaves no `update` flag behind, so the manager does not ask for a reboot.
+1. Ersetzt `/data/adb/modules/<id>` durch die neue Version. Das alte Verzeichnis
+   wird beiseitegeschoben und erst beim nächsten Start gelöscht, sodass Prozesse
+   und Mounts, die noch die alte Version verwenden, bis dahin weiter
+   funktionieren.
+2. Lädt die Datei `sepolicy.rule` des Moduls. Regeln werden ausschließlich
+   hinzugefügt, daher bleiben Regeln, die in der neuen Version entfallen sind,
+   bis zum nächsten Neustart aktiv.
+3. Führt `MODULE_HOT_RUN_SCRIPT` aus – einen Pfad relativ zum Modulverzeichnis –
+   auf dieselbe Weise wie Startskripte: im globalen Mount-Namespace und mit dem
+   Skriptverzeichnis als Arbeitsverzeichnis. Die Ausgabe wird im Installer
+   angezeigt, stdin ist `/dev/null` und `SIGPIPE` wird ignoriert, damit
+   Hintergrundprozesse nicht beendet werden, wenn der Installer verschwindet.
+   Der Installer wartet bis zu 30 Sekunden darauf; starte lang laufende Dienste
+   im Hintergrund. Wenn das Skript nicht existiert, wird es übersprungen.
+4. Lässt kein `update`-Flag zurück, sodass der Manager nicht zu einem Neustart
+   auffordert.
 
-The module stays hot installed even if loading `sepolicy.rule` fails or the
-script fails or times out; check the installer output.
+Das Modul bleibt auch dann per Hot Install installiert, wenn das Laden von
+`sepolicy.rule` fehlschlägt oder das Skript fehlschlägt bzw. in ein Timeout
+läuft; prüfe die Ausgabe des Installers.
 
-Like any install, this enables the module even if the previous version was
-disabled.
+Wie bei jeder Installation wird das Modul dabei aktiviert, auch wenn die
+vorherige Version deaktiviert war.
 
-Effective immediately: the module files themselves, WebUI, `action.sh` and the
-information in `module.prop`.
+Sofort wirksam: die Moduldateien selbst, WebUI, `action.sh` und die
+Informationen in `module.prop`.
 
-Only applied on the next boot: files under `system` and the other partition
-directories (mounted by the metamodule), `system.prop`, `initrc`, `preinit`, and
-the `post-fs-data.sh`, `post-mount.sh`, `service.sh` and `boot-completed.sh`
-stages. They are **not** run during a hot install, but keep running on every
-boot as usual. If you need their effect now, do it in `MODULE_HOT_RUN_SCRIPT`,
-e.g. by starting your service or calling `resetprop`.
+Erst beim nächsten Start angewendet: Dateien unter `system` und in den übrigen
+Partitionsverzeichnissen (vom Metamodul gemountet), `system.prop`, `initrc`,
+`preinit` sowie die Phasen `post-fs-data.sh`, `post-mount.sh`, `service.sh` und
+`boot-completed.sh`. Sie werden während eines Hot Install **nicht** ausgeführt,
+laufen aber weiterhin bei jedem Start wie gewohnt. Wenn du ihre Wirkung sofort
+brauchst, erledige das in `MODULE_HOT_RUN_SCRIPT`, z. B. indem du deinen Dienst
+startest oder `resetprop` aufrufst.
 
-The old version is not stopped for you, and `uninstall.sh` is not run on
-updates. If your module runs a daemon, `MODULE_HOT_RUN_SCRIPT` should stop the
-old instance before starting the new one.
+Die alte Version wird nicht für dich gestoppt, und `uninstall.sh` wird bei
+Updates nicht ausgeführt. Wenn dein Modul einen Daemon betreibt, sollte
+`MODULE_HOT_RUN_SCRIPT` die alte Instanz beenden, bevor du die neue startest.
 
-KernelSU falls back to applying the module on the next reboot, and prints the
-reason, when:
+KernelSU fällt auf die Anwendung des Moduls beim nächsten Neustart zurück und
+gibt den Grund aus, wenn:
 
-- The module being installed is a metamodule.
-- The device is in safe mode.
-- `MODULE_HOT_RUN_SCRIPT` is not a relative path to a file inside the module
-  (symlinks pointing outside the module are rejected).
-- The module directory cannot be replaced.
+- Das installierte Modul ein Metamodul ist.
+- Sich das Gerät im Safe Mode befindet.
+- `MODULE_HOT_RUN_SCRIPT` kein relativer Pfad zu einer Datei innerhalb des
+  Moduls ist (Symlinks, die aus dem Modul herauszeigen, werden abgelehnt).
+- Das Modulverzeichnis nicht ersetzt werden kann.
 
-## Boot scripts
+## Startskripte
 
-In KernelSU, scripts are divided into two types based on their running mode:
-post-fs-data mode and late_start service mode.
+In KernelSU werden Skripte nach ihrem Ausführungsmodus in zwei Typen unterteilt:
+post-fs-data-Modus und late_start-Service-Modus.
 
-- post-fs-data mode
-  - This stage is BLOCKING. The boot process is paused before execution is done
-    or after 10 seconds.
-  - Scripts run before any modules are mounted. This allows a module developer
-    to dynamically adjust their modules before it gets mounted.
-  - This stage happens before Zygote is started, which pretty much means
-    everything in Android.
-  - **WARNING:** Using `setprop` will deadlock the boot process! Please use
-    `resetprop -n <prop_name> <prop_value>` instead.
-  - **Only run scripts in this mode if necessary**.
-- late_start service mode
-  - This stage is NON-BLOCKING. Your script runs in parallel with the rest of
-    the booting process.
-  - **This is the recommended stage to run most scripts**.
+- post-fs-data-Modus
+  - Diese Phase ist BLOCKIEREND. Der Startvorgang wird angehalten, bis die
+    Ausführung abgeschlossen ist oder 10 Sekunden vergangen sind.
+  - Skripte werden ausgeführt, bevor Module gemountet werden. Dadurch kann ein
+    Modulentwickler seine Module dynamisch anpassen, bevor sie gemountet werden.
+  - Diese Phase findet vor dem Start von Zygote statt, also praktisch bevor in
+    Android alles läuft.
+  - **WARNUNG:** Die Verwendung von `setprop` führt zu einem Deadlock beim
+    Startvorgang! Verwende stattdessen bitte
+    `resetprop -n <prop_name> <prop_value>`.
+  - **Führe Skripte in diesem Modus nur aus, wenn es nötig ist**.
+- late_start-Service-Modus
+  - Diese Phase ist NICHT BLOCKIEREND. Dein Skript läuft parallel zum restlichen
+    Startvorgang.
+  - **Dies ist die empfohlene Phase für die meisten Skripte**.
 
-In KernelSU, startup scripts are divided into two types based on their storage
-location: general scripts and module scripts.
+In KernelSU werden Startskripte nach ihrem Speicherort in zwei Typen unterteilt:
+allgemeine Skripte und Modulskripte.
 
-- General scripts
-  - Placed in `/data/adb/post-fs-data.d`, `/data/adb/service.d`,
-    `/data/adb/post-mount.d` or `/data/adb/boot-completed.d`.
-  - Only executed if the script is set as executable (`chmod +x script.sh`).
-  - Scripts in `post-fs-data.d` runs in post-fs-data mode, and scripts in
-    `service.d` runs in late_start service mode.
-  - Modules should **NOT** add general scripts during installation.
-- Module scripts
-  - Placed in the module's own folder.
-  - Only executed if the module is enabled.
-  - `post-fs-data.sh` runs in post-fs-data mode, `service.sh` runs in late_start
-    service mode, `boot-completed.sh` runs on boot completed, `post-mount.sh`
-    runs on OverlayFS mounted.
+- Allgemeine Skripte
+  - Abgelegt in `/data/adb/post-fs-data.d`, `/data/adb/service.d`,
+    `/data/adb/post-mount.d` oder `/data/adb/boot-completed.d`.
+  - Nur ausgeführt, wenn das Skript als ausführbar markiert ist
+    (`chmod +x script.sh`).
+  - Skripte in `post-fs-data.d` laufen im post-fs-data-Modus, Skripte in
+    `service.d` laufen im late_start-Service-Modus.
+  - Module sollten bei der Installation **KEINE** allgemeinen Skripte
+    hinzufügen.
+- Modulskripte
+  - Im eigenen Ordner des Moduls abgelegt.
+  - Nur ausgeführt, wenn das Modul aktiviert ist.
+  - `post-fs-data.sh` läuft im post-fs-data-Modus, `service.sh` im
+    late_start-Service-Modus, `boot-completed.sh` bei abgeschlossenem Start und
+    `post-mount.sh`, sobald OverlayFS gemountet ist.
 
-All boot scripts will run in KernelSU's BusyBox `ash` shell with Standalone Mode
-enabled.
+Alle Startskripte laufen in KernelSUs BusyBox-`ash`-Shell mit aktiviertem
+Standalone-Modus.
 
-### Boot scripts process explanation
+### Erklärung des Startskript-Ablaufs
 
-The following is the relevant boot process for Android (some parts are omitted),
-which includes the operation of KernelSU (with leading asterisks), and can help
-you better understand the purpose of these module scripts:
+Der folgende relevante Startablauf für Android (einige Teile sind ausgelassen),
+einschließlich der Vorgänge von KernelSU (durch führende Sternchen markiert),
+hilft dir, den Zweck dieser Modulskripte besser zu verstehen:
 
 ```txt
 0. Bootloader (nothing on screen)
@@ -772,11 +814,11 @@ load kernel:
     - LKM mode: exec ksuinit, insmod kernelsu.ko, exec stock init
 mount /dev, /dev/pts, /proc, /sys, etc.
   *preinit: before loading SELinux policy, the kernel runs modules' preinit.conf
-property-init -> read default props
+property-init -&gt; read default props
 read init.rc
   *initrc injection: Kernel hook appends KernelSU core RC and module modules.rc to init.rc
 ...
-early-init -> init -> late_init
+early-init -&gt; init -&gt; late_init
 early-fs
    start vold
 fs
@@ -796,7 +838,7 @@ post-fs-data
 zygote-start
 load_all_props_action
   *execute resetprop (actual set props for resetprop with -n option)
-... -> boot
+... -&gt; boot
   class_start core
     start-service logd, console, vold, etc.
   class_start main
@@ -822,17 +864,19 @@ input password to decrypt /data/data
 start user apps (autostart)
 ```
 
-If you're interested in Android Init Language, it's recommended to read its
-[documentation](https://android.googlesource.com/platform/system/core/+/master/init/README.md).
+Wenn du dich für die Android Init Language interessierst, empfiehlt es sich, die
+[Dokumentation](https://android.googlesource.com/platform/system/core/+/master/init/README.md)
+zu lesen.
 
-## Soft reboot {#soft-reboot}
+## Soft-Reboot {#soft-reboot}
 
-KernelSU supports an emulated soft reboot (`ksud soft-reboot`, or **Soft
-restart** in the Manager) that restarts Android userspace and re-runs the
-userspace boot stages without rebooting the kernel. This applies pending module
-installations, updates, removals, and enable/disable changes, including in
-[late-load mode](#late-load-mode) where a full reboot would unload the kernel
-module.
+KernelSU unterstützt einen emulierten Soft-Reboot (`ksud soft-reboot` oder
+**Soft Restart** im Manager), der den Android-Userspace neu startet und die
+Userspace-Startphasen erneut durchläuft, ohne den Kernel neu zu starten. Dadurch
+werden ausstehende Modulinstallationen, -aktualisierungen, -entfernungen und
+Aktivierungs-/Deaktivierungsänderungen angewendet, einschließlich im
+[Late-Load-Modus](#late-load-mode), in dem ein vollständiger Neustart das
+Kernelmodul entladen würde.
 
 ```txt
 ksud soft-reboot:
@@ -846,68 +890,72 @@ ksud soft-reboot:
   7. Wait for sys.boot_completed and run boot-completed stage (non-blocking)
 ```
 
-Because init is not restarted, `preinit` and `initrc` injection do not re-run
-during a soft reboot (changes to them take effect on the next full reboot), and
-previously loaded `sepolicy.rule` statements remain active in the kernel while
-new rules are added.
+Da init nicht neu gestartet wird, werden `preinit` und die `initrc`-Injektion
+bei einem Soft-Reboot nicht erneut ausgeführt (Änderungen daran werden erst beim
+nächsten vollständigen Neustart wirksam), und zuvor geladene
+`sepolicy.rule`-Anweisungen bleiben im Kernel aktiv, während neue Regeln
+hinzugefügt werden.
 
 ### emulated-soft-reboot.sh
 
-Modules can provide an `emulated-soft-reboot.sh` script to clean up (for
-example, stopping daemons or releasing resources) before userspace services are
-stopped and `post-fs-data` runs again. General executable scripts can also be
-placed in `/data/adb/emulated-soft-reboot.d/`.
+Module können ein Skript `emulated-soft-reboot.sh` bereitstellen, um vor dem
+Stoppen der Userspace-Dienste und dem erneuten Lauf von `post-fs-data`
+aufzuräumen (zum Beispiel Daemons zu beenden oder Ressourcen freizugeben).
+Allgemeine ausführbare Skripte können auch in
+`/data/adb/emulated-soft-reboot.d/` abgelegt werden.
 
-Scripts run in the global mount namespace under BusyBox `ash` Standalone Mode
-with the standard module script environment variables, in the usual stage order:
-`emulated-soft-reboot.d/` -> metamodule -> enabled regular modules. All scripts
-in this stage share a 5-second timeout; once it expires, `ksud` stops waiting
-without killing scripts that are still running.
+Skripte laufen im globalen Mount-Namespace unter BusyBox-`ash` im
+Standalone-Modus mit den Standard-Umgebungsvariablen für Modulskripte, in der
+üblichen Phasenreihenfolge: `emulated-soft-reboot.d/` -> Metamodul -> aktivierte
+reguläre Module. Alle Skripte in dieser Phase teilen sich ein Timeout von 5
+Sekunden; sobald es abläuft, stellt `ksud` das Warten ein, ohne noch laufende
+Skripte zu beenden.
 
-## Late-load mode {#late-load-mode}
+## Late-Load-Modus {#late-load-mode}
 
-In addition to the standard boot flow described above, KernelSU supports a
-**late-load mode** for LKM (Loadable Kernel Module) scenarios. In this mode, the
-KernelSU kernel module is loaded **after the system has fully booted**, rather
-than during the init process.
+Zusätzlich zum oben beschriebenen Standard-Startablauf unterstützt KernelSU
+einen **Late-Load-Modus** für LKM-Szenarien (Loadable Kernel Module). In diesem
+Modus wird das KernelSU-Kernelmodul **nach dem vollständigen Hochfahren des
+Systems** geladen und nicht während des init-Prozesses.
 
-### When does late-load happen?
+### Wann findet Late-Load statt?
 
-Late-load is triggered by running the `ksud late-load` command. This command:
+Late-Load wird durch Ausführen des Befehls `ksud late-load` ausgelöst. Dieser
+Befehl:
 
-1. Detects the current KMI version and loads the corresponding `kernelsu.ko`
-   from embedded assets.
-2. Performs module initialization (SELinux rules, allowlist, features, etc.)
-   that would normally happen during boot.
+1. Erkennt die aktuelle KMI-Version und lädt die entsprechende `kernelsu.ko` aus
+   den eingebetteten Assets.
+2. Führt die Modulinitialisierung durch (SELinux-Regeln, Allowlist, Funktionen
+   usw.), die normalerweise beim Start erfolgen würde.
 
-Since the system is already fully running, certain boot-time mechanisms are
-unavailable or unnecessary.
+Da das System bereits vollständig läuft, sind bestimmte Startmechanismen nicht
+verfügbar oder nicht erforderlich.
 
-### Differences from standard boot
+### Unterschiede zum Standard-Start
 
-| Behavior                                          | Standard boot |        Late-load mode         |
-| ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
-| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
-| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
-| Magisk coexistence check                          |      Yes      |            Skipped            |
-| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
-| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Yes      |              Yes              |
-| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
-| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
-| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
-| Kernel info flag `0x4`                            |    Not set    |              Set              |
+| Verhalten                                              | Standard-Start |           Late-Load-Modus           |
+| ------------------------------------------------------ | :------------: | :---------------------------------: |
+| Kernelmodul von init (PID 1) geladen                   |       Ja       |    Nein (nach dem Start geladen)    |
+| initrc-Injektion (`.rc`-Dateien des Moduls in init.rc) |       Ja       |           Nicht verfügbar           |
+| preinit (Modul-`preinit/preinit.conf`)                 |       Ja       |           Nicht verfügbar           |
+| kprobe-Hooks für ksud (execve/read/fstat/input)        |       Ja       |            Übersprungen             |
+| Safe-Mode-Erkennung (Lautstärketaste)                  |       Ja       |          Immer deaktiviert          |
+| Startprotokoll-Erfassung (logcat/dmesg)                |       Ja       |            Übersprungen             |
+| Magisk-Koexistenzprüfung                               |       Ja       |            Übersprungen             |
+| An den Kernel gemeldetes `post-fs-data`-Ereignis       |       Ja       |            Übersprungen             |
+| An den Kernel gemeldetes `boot-completed`-Ereignis     |       Ja       |     Direkt während init gesetzt     |
+| Skripte `post-fs-data.sh` / `post-fs-data.d/`          |       Ja       | Ersetzt durch die `late-load`-Phase |
+| Laden von `system.prop`                                |       Ja       |                 Ja                  |
+| OverlayFS-Mount (Metamodul)                            |       Ja       |                 Ja                  |
+| Skripte `post-mount.sh` / `post-mount.d/`              |       Ja       |                 Ja                  |
+| Skripte `service.sh` / `service.d/`                    |       Ja       |                 Ja                  |
+| Skripte `boot-completed.sh` / `boot-completed.d/`      |       Ja       |                 Ja                  |
+| Umgebungsvariable `KSU_LATE_LOAD`                      | Nicht gesetzt  |           Auf `1` gesetzt           |
+| Kernel-Info-Flag `0x4`                                 | Nicht gesetzt  |               Gesetzt               |
 
-### Script execution order
+### Reihenfolge der Skriptausführung
 
-In late-load mode, the script execution order is:
+Im Late-Load-Modus lautet die Reihenfolge der Skriptausführung:
 
 ```txt
 ksud late-load:
@@ -921,19 +969,19 @@ ksud late-load:
   8. Execute boot-completed.d/ and module boot-completed.sh (non-blocking)
 ```
 
-### Late-load specific scripts
+### Late-Load-spezifische Skripte
 
-Modules can provide a `late-load.sh` script that runs **only** in late-load
-mode, as a replacement for `post-fs-data.sh`. This script runs before OverlayFS
-mounting, similar to `post-fs-data.sh` in the standard flow.
+Module können ein Skript `late-load.sh` bereitstellen, das **nur** im
+Late-Load-Modus als Ersatz für `post-fs-data.sh` läuft. Dieses Skript läuft vor
+dem OverlayFS-Mount, ähnlich wie `post-fs-data.sh` im Standardablauf.
 
-Additionally, general scripts can be placed in `/data/adb/late-load.d/` to run
-during this stage.
+Zusätzlich können allgemeine Skripte in `/data/adb/late-load.d/` abgelegt
+werden, um in dieser Phase ausgeführt zu werden.
 
-### Detecting late-load mode in scripts
+### Late-Load-Modus in Skripten erkennen
 
-Modules can detect late-load mode by checking the `KSU_LATE_LOAD` environment
-variable:
+Module können den Late-Load-Modus erkennen, indem sie die Umgebungsvariable
+`KSU_LATE_LOAD` prüfen:
 
 ```sh
 if [ "$KSU_LATE_LOAD" = "1" ]; then
@@ -942,5 +990,5 @@ if [ "$KSU_LATE_LOAD" = "1" ]; then
 fi
 ```
 
-This allows modules to adjust their behavior accordingly, for example skipping
-operations that are only needed during early boot.
+Dadurch können Module ihr Verhalten entsprechend anpassen, zum Beispiel Vorgänge
+überspringen, die nur beim frühen Start benötigt werden.

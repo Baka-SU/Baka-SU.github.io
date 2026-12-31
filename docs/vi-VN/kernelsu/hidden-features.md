@@ -1,12 +1,13 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: Lesser-known KernelSU features, such as loading a custom shell rc file for su from /data/adb/ksu/.ksurc.
+description: Các tính năng ít được biết đến của KernelSU, chẳng hạn như nạp tệp rc shell tùy chỉnh cho su từ /data/adb/ksu/.ksurc.
 ---
 
-# Tính Năng Ẩn
+# Tính năng ẩn
 
 ## .ksurc
 
-Theo mặc định, `/system/bin/sh` tải `/system/etc/mkshrc`.
+Theo mặc định, `/system/bin/sh` nạp `/system/etc/mkshrc`.
 
-Bạn có thể tạo su tải tệp rc tùy chỉnh bằng cách tạo tệp `/data/adb/ksu/.ksurc`.
+Bạn có thể khiến su nạp tệp rc tùy chỉnh bằng cách tạo tệp
+`/data/adb/ksu/.ksurc`.

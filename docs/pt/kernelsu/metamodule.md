@@ -1,6 +1,6 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: Metamódulos são módulos do KernelSU conectáveis que controlam como os módulos comuns são montados e instalados. Aprenda a usar um, como o meta-overlayfs, ou crie o seu próprio.
 ---
 
 # Metamódulo
@@ -183,12 +183,12 @@ metamodule=1
 A propriedade `metamodule=1` (ou `metamodule=true`) marca isso como um
 metamódulo. Sem essa propriedade, o módulo será tratado como um módulo regular.
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- A propriedade `metamodule=1` (ou `metamodule=true`) marca este módulo como um
+  metamódulo. Sem essa propriedade, o módulo será tratado como um módulo comum.
+- **Convenção de nomenclatura**: é altamente recomendável nomear o ID do seu
+  metamódulo começando com `meta-` (por exemplo, `meta-overlayfs`,
+  `meta-magicmount`, `meta-custom`). Isso ajuda os usuários a identificar
+  facilmente os metamódulos e evita conflitos de nome com módulos comuns.
 
 ### Estrutura de Arquivos
 
@@ -327,9 +327,10 @@ Este script herda todas as variáveis e funções do `install.sh` embutido:
 
 **Nota**: Este script **NÃO** é chamado ao instalar o próprio metamódulo.
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Instalação a quente**: o KernelSU aplica as solicitações de [instalação a
+quente](/kernelsu/module#hot-install) por conta própria depois que
+`metainstall.sh` retorna. Se o seu metamódulo implementar sua própria instalação
+a quente, ignore-a quando `KSU_HAS_HOT_INSTALL` for `true`.
 
 #### 3. metauninstall.sh - Hook de Limpeza
 
@@ -403,9 +404,10 @@ estágio boot-completed:
 - Scripts comuns em diretórios `.d` são executados antes dos scripts de
   metamódulo
 - O estágio `post-mount` é executado após a conclusão da montagem
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- Durante uma [reinicialização suave](/kernelsu/module#soft-reboot), o estágio
+  `emulated-soft-reboot` é executado antes de os serviços do espaço do usuário
+  serem interrompidos e antes de `post-fs-data` e `metamount.sh` serem
+  executados novamente
 
 ### Mecanismo de Symlink
 

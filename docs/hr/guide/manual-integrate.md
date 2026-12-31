@@ -1,23 +1,23 @@
 ---
-description: "Find the required and optional hooks for integrating BakaSU into the Linux kernel, with patch examples for each source file."
-sidebar: { "label": "Manual Hooks", "order": 0, "group": "Get started", "parent": "/guide/build" }
+description: "Pronađite obavezne i neobavezne kuke za integraciju BakaSU-a u Linux jezgru, s primjerima zakrpa za svaku izvornu datoteku."
+sidebar: { "label": "Ručne kuke", "order": 0, "group": "Početak rada", "parent": "/guide/build" }
 cbf: [4]
 ---
 
-# Manual Integrate reference {#hooks}
+# Referenca za ručnu integraciju {#hooks}
 
-## Manual hooks
+## Ručne kuke
 
 <!-- danger title -->
 
-Notice：
+Napomena：
 
-BakaSU will check every hook here, and if any are missing, it will **cause
-compilation to fail**.
+BakaSU će provjeriti svaku kuku navedenu ovdje, a ako neka nedostaje,
+**uzrokovat će neuspjeh izgradnje**.
 
 <!-- /danger -->
 
-### stat hook <Badge type="danger" text="Required"/> {#stat-hook}
+### Kuka za stat <Badge type="danger" text="Required"/> {#stat-hook}
 
 <!-- code-group -->
 
@@ -90,16 +90,16 @@ compilation to fail**.
 
 <!-- /code-group -->
 
-In this part, you should find `newfstatat` and `newfstat` in `fs/stat.c` and
-hook them. For 32-bit su,You also need to hook `fstatat64` and `fstat64` for the
-return value.
+U ovom dijelu trebate pronaći `newfstatat` i `newfstat` u `fs/stat.c` i zakačiti
+ih. Za 32-bitni su također trebate zakačiti `fstatat64` i `fstat64` zbog
+povratne vrijednosti.
 
-### execve hook <Badge type="danger" text="Required"/> {#execve-hooks}
+### Kuka za execve <Badge type="danger" text="Required"/> {#execve-hooks}
 
-The hook location for execve varies between kernel versions. Choose the patch
-that matches the function and source structure actually present in `fs/exec.c`.
-All three functions use the same hook pattern: call the pre-hook before the exec
-starts, and call the matching post-hook before returning.
+Mjesto kuke za execve razlikuje se između verzija jezgre. Odaberite zakrpu koja
+odgovara funkciji i strukturi izvornog koda koja je doista prisutna u
+`fs/exec.c`. Sve tri funkcije koriste isti uzorak kuke: pozovite pre-kuku prije
+nego exec započne i odgovarajuću post-kuku prije povratka.
 
 <!-- code-group -->
 
@@ -356,27 +356,27 @@ index 9ea3a77..8d172be 100644
 
 <!-- /code-group -->
 
-- `do_execve_common` (≤ 3.13): takes `const char *filename`; use
-  `ksu_handle_execve_common` and `ksu_handle_post_execve_common`.
-- `__do_execve_file` (4.18 – 5.8): the function that performs exec in this
-  range. `do_execveat_common` is only a thin wrapper that calls it, so do not
-  hook both.
-- `do_execveat_common` (5.9 – 6.19): uses `bprm_execve()` and `alloc_bprm()`;
-  use the matching patch.
-- `do_execveat_common` (7.0+): uses `CLASS(bprm, bprm)` cleanup. The patch
-  converts the remaining `return` statements to `goto out_ret` so the post-hook
-  runs on every return path.
-- Transitional versions: in 3.14 – 3.18 `do_execve_common` takes
-  `struct filename *`, and in 3.19 – 4.17 `do_execveat_common` is still the
-  direct implementation. Both are structurally close to `__do_execve_file`
-  (without the `file` parameter); use `ksu_handle_execveat` and
-  `ksu_handle_post_execveat` and adapt the `__do_execve_file` patch to the
-  function signature.
+- `do_execve_common` (≤ 3.13): prima `const char *filename`; koristite
+  `ksu_handle_execve_common` i `ksu_handle_post_execve_common`.
+- `__do_execve_file` (4.18 – 5.8): funkcija koja izvršava exec u tom rasponu.
+  `do_execveat_common` je samo tanki omotač koji je poziva, zato nemojte
+  zakačiti obje.
+- `do_execveat_common` (5.9 – 6.19): koristi `bprm_execve()` i `alloc_bprm()`;
+  koristite odgovarajuću zakrpu.
+- `do_execveat_common` (7.0+): koristi `CLASS(bprm, bprm)` čišćenje. Zakrpa
+  pretvara preostale `return` naredbe u `goto out_ret` kako bi se post-kuka
+  izvršila na svakom putu povratka.
+- Prijelazne verzije: u 3.14 – 3.18 `do_execve_common` prima
+  `struct filename *`, a u 3.19 – 4.17 `do_execveat_common` je još uvijek
+  izravna implementacija. Obje su strukturno bliske funkciji `__do_execve_file`
+  (bez parametra `file`); koristite `ksu_handle_execveat` i
+  `ksu_handle_post_execveat` te prilagodite zakrpu za `__do_execve_file` potpisu
+  funkcije.
 
-### faccessat hook <Badge type="danger" text="Required"/> {#faccessat-hook}
+### Kuka za faccessat <Badge type="danger" text="Required"/> {#faccessat-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Za ovu kuku različite verzije jezgre nisu usklađene, pa je ovdje objašnjena
+zasebno
 
 <!-- code-group -->
 
@@ -432,12 +432,12 @@ separately here
 
 <!-- /code-group -->
 
-In this part, you should find `faccessat` in `fs/open.c` and hook it.
+U ovom dijelu trebate pronaći `faccessat` u `fs/open.c` i zakačiti ga.
 
-### sys_reboot hook <Badge type="danger" text="Required"/> {#sys-reboot-hook}
+### Kuka za sys_reboot <Badge type="danger" text="Required"/> {#sys-reboot-hook}
 
-For this hook, different kernel versions are inconsistent, so it is explained
-separately here
+Za ovu kuku različite verzije jezgre nisu usklađene, pa je ovdje objašnjena
+zasebno
 
 <!-- code-group -->
 
@@ -499,19 +499,19 @@ index a3bef5bd..08d196f5 100644
 
 <!-- /code-group -->
 
-In this part, you should find `reboot` SYSCALL in `kernel/reboot.c` and hook it.
-Note that for 3.11- kernels, you need to hook `reboot` in `kernel/sys.c`
-instead.
+U ovom dijelu trebate pronaći `reboot` SYSCALL u `kernel/reboot.c` i zakačiti
+ga. Imajte na umu da za jezgre 3.11- morate umjesto toga zakačiti `reboot` u
+`kernel/sys.c`.
 
-### input hook <Badge type="tip" text="Conditionally Required"/> {#input-hook}
+### Kuka za input <Badge type="tip" text="Conditionally Required"/> {#input-hook}
 
 <!-- warning title -->
 
-This manual hook is generally not required
+Ova ručna kuka općenito nije potrebna
 
-For kernels where the input handler is not corrupted, this hook can be
-automatically applied via the input handler as long as
-`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK` is enabled.
+Za jezgre u kojima input handler nije oštećen, ova se kuka može automatski
+primijeniti putem input handlera sve dok je omogućen
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK`.
 
 <!-- /warning -->
 
@@ -547,17 +547,18 @@ automatically applied via the input handler as long as
 
 <!-- /code-group -->
 
-In this part, you should find `input_event` in `drivers/input/input.c` and hook
-it.
+U ovom dijelu trebate pronaći `input_event` u `drivers/input/input.c` i zakačiti
+ga.
 
-### setuid hook <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
+### Kuka za setuid <Badge type="warning" text="6.8+ Required"/> {#setuid-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+Većina verzija ne zahtijeva ovu ručnu kuku.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK` is enabled.
+Za jezgru 6.8 (ne uključujući 6.8) i starije, ova se kuka može automatski
+primijeniti putem LSM-a sve dok je omogućen
+`CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK`.
 
 <!-- /warning -->
 
@@ -622,17 +623,18 @@ index a3bef5bd..0b116d7c 100644
 
 <!-- /code-group -->
 
-In this part, you should find `__sys_setresuid` in `kernel/sys.c` and hook them.
-Note that for 4.17- kernels, you need to hook `setresuid` instead.
+U ovom dijelu trebate pronaći `__sys_setresuid` u `kernel/sys.c` i zakačiti ih.
+Imajte na umu da za jezgre 4.17- morate umjesto toga zakačiti `setresuid`.
 
-### sys_read hook <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
+### Kuka za sys_read <Badge type="warning" text="6.8+ Required"/> {#sys-read-hook}
 
 <!-- warning title -->
 
-Most versions doesn't require this manual hook.
+Većina verzija ne zahtijeva ovu ručnu kuku.
 
-For kernel 6.8 (not included 6.8) and below, This hook can be automatically
-applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
+Za jezgru 6.8 (ne uključujući 6.8) i starije, ova se kuka može automatski
+primijeniti putem LSM-a sve dok je omogućen
+`CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK`.
 
 <!-- /warning -->
 
@@ -690,26 +692,28 @@ applied via LSM as long as `CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK` is enabled.
 
 <!-- /code-group -->
 
-In this part, you should find `read` in `fs/read_write.c` and hook it. Note that
-for 4.19- kernels, you only need to hook `read`, and you can ignore `ksys_read`
-as it is implemented via `read` in those versions.
+U ovom dijelu trebate pronaći `read` u `fs/read_write.c` i zakačiti ga. Imajte
+na umu da za jezgre 4.19- trebate zakačiti samo `read`, a `ksys_read` možete
+zanemariti jer je u tim verzijama implementiran putem `read`.
 
-## Static symbol export {#static-symbol-export}
+## Izvoz statičkih simbola {#static-symbol-export}
 
 <!-- tip title -->
 
-Tip
+Savjet
 
-You can choose enable `CONFIG_KALLSYMS_ALL` Kconfig to avoid these changes.
+Možete odabrati omogućavanje Kconfig opcije `CONFIG_KALLSYMS_ALL` kako biste
+izbjegli te promjene.
 
 <!-- /tip -->
 
 <!-- danger title -->
 
-Notice：
+Napomena：
 
-When kernel does not enable `CONFIG_KALLSYMS_ALL` Kconfig, BakaSU will check
-every exports here, if any are missing, it will **cause compilation to fail**.
+Kada jezgra ne omogućuje Kconfig opciju `CONFIG_KALLSYMS_ALL`, BakaSU će
+provjeriti svaki izvoz naveden ovdje; ako neki nedostaje, **uzrokovat će
+neuspjeh izgradnje**.
 
 <!-- /danger -->
 
@@ -739,9 +743,9 @@ every exports here, if any are missing, it will **cause compilation to fail**.
 
 <!-- /code-group -->
 
-Find the definition of `write_op` in `security/selinux/selinuxfs.c` and remove
-the `static` keyword before it. Starting with 4.19 the definition has `const`;
-keep `const` and only remove `static`.
+Pronađite definiciju `write_op` u `security/selinux/selinuxfs.c` i uklonite
+ključnu riječ `static` ispred nje. Počevši od 4.19, definicija sadrži `const`;
+zadržite `const` i uklonite samo `static`.
 
 ### sel_handle_status_ops <Badge type="danger" text="Required"/>
 
@@ -756,7 +760,7 @@ keep `const` and only remove `static`.
  	.mmap		= sel_mmap_handle_status,
 ```
 
-Remove `static` from the definition of `sel_handle_status_ops` in
+Uklonite `static` iz definicije `sel_handle_status_ops` u
 `security/selinux/selinuxfs.c`.
 
 ### security_dump_masked_av <Badge type="danger" text="Required"/>
@@ -798,10 +802,9 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `security_dump_masked_av` in
-`security/selinux/ss/services.c`. Starting with 4.17 the first parameter is
-`struct policydb *policydb`; kernels 4.16 and earlier do not have this
-parameter.
+Uklonite `static` iz definicije `security_dump_masked_av` u
+`security/selinux/ss/services.c`. Počevši od 4.17, prvi parametar je
+`struct policydb *policydb`; jezgre 4.16 i starije nemaju taj parametar.
 
 ### context_struct_compute_av <Badge type="danger" text="Required"/>
 
@@ -851,13 +854,12 @@ diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
 
 <!-- /code-group -->
 
-Remove `static` from the definition of `context_struct_compute_av` in
-`security/selinux/ss/services.c`. Starting with 4.3 it adds the
-`struct extended_perms *xperms` parameter; starting with 4.17 it adds
+Uklonite `static` iz definicije `context_struct_compute_av` u
+`security/selinux/ss/services.c`. Počevši od 4.3, dodaje parametar
+`struct extended_perms *xperms`; počevši od 4.17, dodaje
 `struct policydb *policydb`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Napomena: uklonite `static` i iz prethodne deklaracije pri vrhu datoteke:
 
 <!-- code-group -->
 
@@ -904,11 +906,10 @@ well:
 +int inode_doinit_with_dentry(struct inode *inode, struct dentry *opt_dentry)
 ```
 
-Remove `static` from the definition of `inode_doinit_with_dentry` in
+Uklonite `static` iz definicije `inode_doinit_with_dentry` u
 `security/selinux/hooks.c`.
 
-Note: remove `static` from the forward declaration near the top of the file as
-well:
+Napomena: uklonite `static` i iz prethodne deklaracije pri vrhu datoteke:
 
 ```diff
 @@ -XXXX,X +XXXX,X @@
@@ -920,8 +921,8 @@ well:
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, You should modify the
-definition of `latest_granting`
+Kada jezgra nema strukturu `selinux_state`, trebate izmijeniti definiciju
+`latest_granting`
 
 <!-- /info -->
 
@@ -935,15 +936,15 @@ definition of `latest_granting`
 +u32 latest_granting;
 ```
 
-Remove `static` from the definition of `latest_granting` in
+Uklonite `static` iz definicije `latest_granting` u
 `security/selinux/ss/services.c`.
 
 ### sidtab <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sidtab`.
+Kada jezgra nema strukturu `selinux_state`, trebate izmijeniti definiciju
+`sidtab`.
 
 <!-- /info -->
 
@@ -955,17 +956,16 @@ definition of `sidtab`.
 +struct sidtab sidtab;
 ```
 
-Remove `static` from the definition of `sidtab` in
-`security/selinux/ss/services.c`
+Uklonite `static` iz definicije `sidtab` u `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Ako ova definicija nije pronađena, zanemarite ovaj dio.
 
 ### selinux_status_page & selinux_status_lock <Badge type="warning" text="4.17- Conditionally Required"/>
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definitions of `selinux_status_page` and `selinux_status_lock`.
+Kada jezgra nema strukturu `selinux_state`, trebate izmijeniti definicije
+`selinux_status_page` i `selinux_status_lock`.
 
 <!-- /info -->
 
@@ -982,17 +982,17 @@ definitions of `selinux_status_page` and `selinux_status_lock`.
 +DEFINE_MUTEX(selinux_status_lock);
 ```
 
-Remove `static` from the definitions of `selinux_status_page` and
-`selinux_status_lock` in `security/selinux/ss/status.c`
+Uklonite `static` iz definicija `selinux_status_page` i `selinux_status_lock` u
+`security/selinux/ss/status.c`
 
-If this definition not found,please ignore this part.
+Ako ova definicija nije pronađena, zanemarite ovaj dio.
 
 ### policy_rwlock <Badge type="warning" text="4.17- Conditionally Required"/> {#policy-rwlock-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `policy_rwlock`.
+Kada jezgra nema strukturu `selinux_state`, trebate izmijeniti definiciju
+`policy_rwlock`.
 
 <!-- /info -->
 
@@ -1012,17 +1012,17 @@ index b818410d2418..ea2f3022744f 100644
  struct policydb policydb;
 ```
 
-Remove `static` from the definition of `policy_rwlock` in
+Uklonite `static` iz definicije `policy_rwlock` u
 `security/selinux/ss/services.c`
 
-If this definition not found,please ignore this part.
+Ako ova definicija nije pronađena, zanemarite ovaj dio.
 
 ### sel_mutex <Badge type="warning" text="4.17- Conditionally Required"/> {#sel-mutex-export}
 
 <!-- info -->
 
-When kernel does not have `selinux_state` struct, you should modify the
-definition of `sel_mutex`.
+Kada jezgra nema strukturu `selinux_state`, trebate izmijeniti definiciju
+`sel_mutex`.
 
 <!-- /info -->
 
@@ -1036,10 +1036,9 @@ definition of `sel_mutex`.
 +DEFINE_MUTEX(sel_mutex);
 ```
 
-Remove `static` from the definition of `sel_mutex` in
-`security/selinux/selinuxfs.c`
+Uklonite `static` iz definicije `sel_mutex` u `security/selinux/selinuxfs.c`
 
-If this definition not found,please ignore this part.
+Ako ova definicija nije pronađena, zanemarite ovaj dio.
 
 ### selinux_ops <Badge type="danger" text="4.2- Required"/> {#selinux-ops-export}
 
@@ -1052,5 +1051,4 @@ If this definition not found,please ignore this part.
    .name =        "selinux",
 ```
 
-Remove `static` from the definition of `selinux_ops` in
-`security/selinux/hooks.c`.
+Uklonite `static` iz definicije `selinux_ops` u `security/selinux/hooks.c`.

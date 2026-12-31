@@ -1,6 +1,6 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: メタモジュールは、通常のモジュールのマウントとインストール方法を制御する、プラグイン可能な KernelSU モジュールです。meta-overlayfs などの使い方や、独自のメタモジュールの作り方を学びます。
 ---
 
 # メタモジュール
@@ -153,12 +153,10 @@ metamodule=1
 `metamodule=1`(または
 `metamodule=true`)プロパティは、これをメタモジュールとしてマークします。このプロパティがない場合、モジュールは通常のモジュールとして扱われます。
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- `metamodule=1`（または
+  `metamodule=true`）プロパティを指定すると、そのモジュールはメタモジュールとして扱われます。このプロパティがない場合、モジュールは通常のモジュールとして扱われます。
+- **命名規則**: メタモジュールの ID は `meta-` で始めることを強くおすすめします（例:
+  `meta-overlayfs`、`meta-magicmount`、`meta-custom`）。これによりユーザーがメタモジュールを識別しやすくなり、通常のモジュールとの名前の衝突を防げます。
 
 ### ファイル構造
 
@@ -287,9 +285,9 @@ done
 
 **注意**: このスクリプトは、メタモジュール自体をインストールする際には**呼び出されません**。
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**ホットインストール**: KernelSU は `metainstall.sh`
+が戻った後に、[ホットインストール](/kernelsu/module#hot-install)のリクエストを自身で適用します。メタモジュールが独自のホットインストールを実装している場合は、`KSU_HAS_HOT_INSTALL`
+が `true` のときにその処理をスキップしてください。
 
 #### 3. metauninstall.sh - クリーンアップフック
 
@@ -357,9 +355,8 @@ boot-completed ステージ:
 - メタモジュールのライフサイクルスクリプト(`post-fs-data.sh`、`service.sh`、`boot-completed.sh`)は、常に通常のモジュールスクリプトの前に実行されます
 - `.d` ディレクトリの共通スクリプトは、メタモジュールスクリプトの前に実行されます
 - `post-mount` ステージは、マウントが完了した後に実行されます
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- [ソフトリブート](/kernelsu/module#soft-reboot)中は、`emulated-soft-reboot`
+  ステージが、ユーザー空間のサービスが停止される前、かつ `post-fs-data` と `metamount.sh` が再実行される前に実行されます
 
 ### シンボリックリンクメカニズム
 

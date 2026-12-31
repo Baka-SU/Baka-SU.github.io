@@ -1,19 +1,19 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: One-shot scripts are module-style ZIP files that the KernelSU manager runs once in a root shell instead of installing. Covers package layout, params.json, and publishing.
+description: Одноразові скрипти — це ZIP-файли у стилі модулів, які менеджер KernelSU запускає один раз в оболонці root замість встановлення. Охоплює структуру пакета, params.json і публікацію.
 ---
 
-# One-shot scripts
+# Одноразові скрипти
 
-A one-shot script is a ZIP that the KernelSU manager **runs once** instead of
-installing. It is packaged like a module, but nothing stays on the device: the
-manager extracts the ZIP to a private directory, asks for the parameters it
-declares, shows the `action.sh` source and runs it in a root shell. Use it for
-tasks such as unlocking a hidden setting or exporting a log; anything that must
-run at boot or modify the system partitions should be a
-[module](/kernelsu/module).
+Одноразовий скрипт — це ZIP-архів, який менеджер KernelSU **запускає один раз**
+замість встановлення. Він пакується як модуль, але на пристрої нічого не
+залишається: менеджер розпаковує ZIP у приватний каталог, запитує параметри,
+оголошені в ньому, показує джерельний код `action.sh` і запускає його в оболонці
+root. Використовуйте його для таких завдань, як увімкнення прихованого
+налаштування або експорт журналу; усе, що має виконуватися під час завантаження
+або змінювати системні розділи, має бути [модулем](/kernelsu/module).
 
-## Package layout
+## Структура пакета
 
 ```txt
 <id>-<version>.zip
@@ -24,8 +24,8 @@ run at boot or modify the system partitions should be a
 └── other files      # data the script reads via $MODPATH
 ```
 
-`module.prop` uses the same fields as a [module](/kernelsu/module#module-prop)
-and adds `oneshot`:
+`module.prop` використовує ті самі поля, що й
+[модуль](/kernelsu/module#module-prop), і додає `oneshot`:
 
 ```txt
 id=example_script
@@ -37,74 +37,76 @@ description=Does a thing once
 oneshot=true
 ```
 
-`oneshot` is read like `metamodule`: the value, ignoring surrounding whitespace,
-is `1` or `true` (case-insensitive). Anything else, or no `oneshot` line, means
-a regular module.
+`oneshot` читається так само, як `metamodule`: значення, без урахування пробілів
+навколо, дорівнює `1` або `true` (без урахування регістру). Будь-що інше або
+відсутність рядка `oneshot` означає звичайний модуль.
 
-Do not ship module-only files such as `post-fs-data.sh`, `service.sh`,
-`system.prop`, `sepolicy.rule` or a `system/` directory: they are never used by
-a one-shot run. A one-shot script cannot be a metamodule.
+Не додавайте файли, призначені лише для модулів, як-от `post-fs-data.sh`,
+`service.sh`, `system.prop`, `sepolicy.rule` або каталог `system/`: вони ніколи
+не використовуються під час одноразового запуску. Одноразовий скрипт не може
+бути метамодулем.
 
-## Running a script
+## Запуск скрипту
 
-There are two ways to run a one-shot script:
+Є два способи запустити одноразовий скрипт:
 
-- **From the module store**: entries of the [KernelSU
-  Modules](https://modules.kernelsu.org) registry with `kind: script` show a
-  "Script" badge and a **Run** button instead of **Install**. The download is
-  checked against the registry's size and SHA-256, and `module.prop` must carry
-  the registered `id`.
-- **From a local ZIP**: if you pick a single ZIP from storage (or open one from
-  another app) and its `module.prop` has `oneshot=true`, the run page opens
-  instead of the installer. The page also offers **Install as module anyway**.
+- **З магазину модулів**: записи реєстру [KernelSU
+  Modules](https://modules.kernelsu.org) із `kind: script` показують позначку
+  «Скрипт» і кнопку **Запустити** замість **Встановити**. Завантаження
+  перевіряється за розміром і SHA-256 із реєстру, а `module.prop` має містити
+  зареєстрований `id`.
+- **З локального ZIP-архіву**: якщо ви вибираєте один ZIP-архів зі сховища (або
+  відкриваєте його з іншого застосунку) і його `module.prop` містить
+  `oneshot=true`, відкривається сторінка запуску замість інсталятора. На цій
+  сторінці також є опція **Усе одно встановити як модуль**.
 
-Before running, the manager checks that `module.prop` declares `oneshot` with a
-valid `id` and that `action.sh` exists at the ZIP root, then extracts the ZIP.
-Absolute paths, `..`, symlinks and special files are rejected, and the extracted
-contents are limited to 64 MiB and 4096 entries.
+Перед запуском менеджер перевіряє, що `module.prop` оголошує `oneshot` з
+коректним `id`, а `action.sh` існує в корені ZIP-архіву, після чого розпаковує
+ZIP. Абсолютні шляхи, `..`, символьні посилання й спеціальні файли відхиляються,
+а розпакований вміст обмежено 64 МіБ і 4096 записами.
 
-The run page shows the parameter form, the `action.sh` source and the last run
-on this device. After a confirmation, the manager runs the script in a new root
-shell in the global mount namespace, like a module's Action button:
+Сторінка запуску показує форму параметрів, джерельний код `action.sh` і останній
+запуск на цьому пристрої. Після підтвердження менеджер запускає скрипт у новій
+оболонці root у глобальному просторі імен монтування, як кнопка «Дія» модуля:
 
 ```sh
 cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 ```
 
-The output is shown like the Action output and can be saved. The extracted
-directory is removed afterwards. The manager only remembers the last run
-(version and exit code); there is no installed state and no update check.
+Вивід показується так само, як вивід дії, і його можна зберегти. Розпакований
+каталог після цього видаляється. Менеджер запам'ятовує лише останній запуск
+(версію й код виходу); встановленого стану й перевірки оновлень немає.
 
-### Environment variables
+### Змінні середовища
 
-| Variable                                         | Value                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------- |
-| `ASH_STANDALONE`                                 | `1`                                                                       |
-| `KSU`                                            | `true`                                                                    |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | KernelSU versions, as for modules                                         |
-| `KSU_LATE_LOAD`                                  | `1` in [late-load mode](/kernelsu/module#late-load-mode) only             |
-| `KSU_MODULE`                                     | the script ID                                                             |
-| `KSU_ONESHOT`                                    | `1`, to tell a one-shot run from the Action button of an installed module |
-| `MODPATH`                                        | the extraction directory; read your data files from here                  |
-| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                 |
-| `KSU_PARAM_<KEY>`                                | one per parameter, see [`params.json`](#params-json)                      |
+| Змінна                                           | Значення                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `ASH_STANDALONE`                                 | `1`                                                                          |
+| `KSU`                                            | `true`                                                                       |
+| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | Версії KernelSU, як і для модулів                                            |
+| `KSU_LATE_LOAD`                                  | `1` лише в [режимі late-load](/kernelsu/module#late-load-mode)               |
+| `KSU_MODULE`                                     | ідентифікатор скрипту                                                        |
+| `KSU_ONESHOT`                                    | `1`, щоб відрізнити одноразовий запуск від кнопки «Дія» встановленого модуля |
+| `MODPATH`                                        | каталог розпакування; звідси читайте свої файли даних                        |
+| `PATH`                                           | `$PATH:/data/adb/ksu/bin`                                                    |
+| `KSU_PARAM_<KEY>`                                | по одному на параметр, див. [`params.json`](#params-json)                    |
 
-Stdin is `/dev/null`, so the script cannot read input interactively; declare
-parameters instead.
+Стандартний ввід — `/dev/null`, тому скрипт не може читати ввід інтерактивно;
+натомість оголошуйте параметри.
 
-### Exit codes
+### Коди виходу
 
-| Exit code     | Meaning                                                             |
-| ------------- | ------------------------------------------------------------------- |
-| `0`           | Success.                                                            |
-| `2`           | Not applicable to this device; shown as a notice, not as a failure. |
-| anything else | Failure.                                                            |
+| Код виходу   | Значення                                                                       |
+| ------------ | ------------------------------------------------------------------------------ |
+| `0`          | Успіх.                                                                         |
+| `2`          | Не застосовно до цього пристрою; показується як повідомлення, а не як помилка. |
+| будь-що інше | Помилка.                                                                       |
 
 ## `params.json` {#params-json}
 
-`params.json` is optional. It lives at the ZIP root, is UTF-8 JSON and is at
-most 64 KiB. The manager builds a form from it and passes every value to
-`action.sh` as `KSU_PARAM_<KEY>`.
+`params.json` необов'язковий. Він лежить у корені ZIP-архіву, має формат UTF-8
+JSON і розмір не більше 64 КіБ. Менеджер будує з нього форму й передає кожне
+значення до `action.sh` як `KSU_PARAM_<KEY>`.
 
 ```json
 {
@@ -126,36 +128,37 @@ most 64 KiB. The manager builds a form from it and passes every value to
 }
 ```
 
-| Field           | Rule                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `schemaVersion` | Must be `1`.                                                                         |
-| `params`        | Up to 16 parameters.                                                                 |
-| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, unique. The value reaches the script as `KSU_PARAM_<key>`. |
-| `type`          | `bool`, `enum`, `string` or `int`.                                                   |
-| `label`         | Required, 1–200 characters. Labels are shown as written (single-language).           |
-| `description`   | Optional, same rules as `label`.                                                     |
+| Поле            | Правило                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `schemaVersion` | Має бути `1`.                                                                             |
+| `params`        | До 16 параметрів.                                                                         |
+| `key`           | `^[A-Z][A-Z0-9_]{0,31}$`, унікальний. Значення потрапляє до скрипту як `KSU_PARAM_<key>`. |
+| `type`          | `bool`, `enum`, `string` або `int`.                                                       |
+| `label`         | Обов'язково, 1–200 символів. Написи показуються як є (однією мовою).                      |
+| `description`   | Необов'язково, ті самі правила, що й для `label`.                                         |
 
-Per type:
+Залежно від типу:
 
-| Type     | Fields                                                                                                                                                                         | Passed as        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| `bool`   | `default`: `true` / `false` (default `false`).                                                                                                                                 | `true` / `false` |
-| `enum`   | `options`: 1–32 entries `{value, label?}`; `value` matches `^[A-Za-z0-9._-]{1,64}$` and is unique. `default` must be one of the values (default: the first option).            | the option value |
-| `string` | `default` (default `""`), `maxLength` 1–1024 (default 256), `required` (default `false`; an empty value is allowed unless required). Values cannot contain NUL or line breaks. | as entered       |
-| `int`    | Optional `min` / `max` and `default` (default `min`, or `0` without `min`); 32-bit signed integers.                                                                            | decimal          |
+| Тип      | Поля                                                                                                                                                                                                                          | Передається як    |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `bool`   | `default`: `true` / `false` (за замовчуванням `false`).                                                                                                                                                                       | `true` / `false`  |
+| `enum`   | `options`: 1–32 записи `{value, label?}`; `value` відповідає `^[A-Za-z0-9._-]{1,64}$` і є унікальним. `default` має бути одним із значень (за замовчуванням — перший варіант).                                                | значення варіанта |
+| `string` | `default` (за замовчуванням `""`), `maxLength` 1–1024 (за замовчуванням 256), `required` (за замовчуванням `false`; порожнє значення дозволено, якщо не вказано required). Значення не можуть містити NUL або розриви рядків. | як введено        |
+| `int`    | Необов'язкові `min` / `max` і `default` (за замовчуванням `min` або `0` без `min`); 32-бітні цілі числа зі знаком.                                                                                                            | десяткове число   |
 
-The `default` of every parameter must satisfy its own constraints. If
-`params.json` is invalid, the manager refuses to run the script.
+`default` кожного параметра має задовольняти його власні обмеження. Якщо
+`params.json` недійсний, менеджер відмовляється запускати скрипт.
 
 <!-- warning -->
 
-There is no format check for `string` values. Every value is passed
-single-quoted, so it is never expanded by the shell that starts `action.sh`, but
-`action.sh` must still validate it and quote it when using it.
+Для значень `string` перевірки формату немає. Кожне значення передається в
+одинарних лапках, тому оболонка, яка запускає `action.sh`, ніколи його не
+розкриває, але `action.sh` усе одно має перевіряти його й брати в лапки під час
+використання.
 
 <!-- /warning -->
 
-## Example
+## Приклад
 
 ```sh
 #!/system/bin/sh
@@ -174,22 +177,23 @@ fi
 echo "Done"
 ```
 
-## Compatibility with older managers
+## Сумісність зі старішими менеджерами
 
-Managers without one-shot support install the ZIP as a regular module whose
-Action button runs `action.sh`. Keep `action.sh` working in that case too: there
-`KSU_ONESHOT`, `MODPATH` and `KSU_PARAM_*` are not set and the working directory
-is the module directory. Fall back to defaults, as in the example above:
+Менеджери без підтримки одноразових скриптів встановлюють ZIP як звичайний
+модуль, кнопка «Дія» якого запускає `action.sh`. Подбайте, щоб `action.sh`
+працював і в цьому разі: тоді `KSU_ONESHOT`, `MODPATH` і `KSU_PARAM_*` не
+встановлені, а робочий каталог — це каталог модуля. Повертайтеся до значень за
+замовчуванням, як у наведеному вище прикладі:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
 MODE=${KSU_PARAM_MODE:-a}
 ```
 
-## Publishing
+## Публікація
 
-To publish a one-shot script on [KernelSU
-Modules](https://modules.kernelsu.org), set `kind: script` in `module.yaml`. See
-[Script
-entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)
-for the registry rules.
+Щоб опублікувати одноразовий скрипт на [KernelSU
+Modules](https://modules.kernelsu.org), установіть `kind: script` у
+`module.yaml`. Див. [Записи
+скриптів](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)
+щодо правил реєстру.

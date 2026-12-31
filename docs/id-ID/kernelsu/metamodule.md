@@ -1,6 +1,6 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: Metamodul adalah modul KernelSU yang dapat dipasang-pasang (pluggable) yang mengontrol cara modul biasa di-mount dan dipasang. Pelajari cara menggunakan metamodul seperti meta-overlayfs, atau bangun sendiri.
 ---
 
 # Metamodul
@@ -132,7 +132,7 @@ Untuk beralih metamodul:
 
 1. Hapus instalasi semua modul biasa
 2. Hapus instalasi metamodul saat ini
-3. Reboot
+3. Mulai ulang
 4. Instal metamodul baru
 5. Instal ulang modul biasa Anda
 6. Reboot lagi
@@ -181,12 +181,12 @@ metamodule=1
 Properti `metamodule=1` (atau `metamodule=true`) menandai ini sebagai metamodul.
 Tanpa properti ini, modul akan diperlakukan sebagai modul biasa.
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- Properti `metamodule=1` (atau `metamodule=true`) menandai modul ini sebagai
+  metamodul. Tanpa properti ini, modul akan diperlakukan sebagai modul biasa.
+- **Konvensi penamaan**: Sangat disarankan untuk menamai ID metamodul Anda
+  dengan awalan `meta-` (mis., `meta-overlayfs`, `meta-magicmount`,
+  `meta-custom`). Ini membantu pengguna dengan mudah mengidentifikasi metamodul
+  dan mencegah konflik penamaan dengan modul biasa.
 
 ### Struktur File
 
@@ -322,9 +322,10 @@ Skrip ini mewarisi semua variabel dan fungsi dari `install.sh` bawaan:
 **Catatan**: Skrip ini **TIDAK** dipanggil saat menginstal metamodul itu
 sendiri.
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Hot install**: KernelSU menerapkan permintaan [hot
+install](/kernelsu/module#hot-install) sendiri setelah `metainstall.sh` selesai.
+Jika metamodul Anda menerapkan hot install-nya sendiri, lewati saat
+`KSU_HAS_HOT_INSTALL` bernilai `true`.
 
 #### 3. metauninstall.sh - Hook Pembersihan
 
@@ -395,9 +396,9 @@ tahap boot-completed:
   `boot-completed.sh`) selalu berjalan sebelum skrip modul biasa
 - Skrip umum di direktori `.d` berjalan sebelum skrip metamodul
 - Tahap `post-mount` berjalan setelah pemasangan selesai
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- Selama [soft reboot](/kernelsu/module#soft-reboot), tahap
+  `emulated-soft-reboot` berjalan sebelum layanan ruang pengguna dihentikan dan
+  sebelum `post-fs-data` serta `metamount.sh` berjalan lagi
 
 ### Mekanisme Symlink
 

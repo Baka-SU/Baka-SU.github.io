@@ -1,6 +1,6 @@
 ---
 sidebar: { group: KernelSU, order: 5, collapsed: true }
-description: Guide to developing KernelSU modules, including module layout, module.prop, the customize.sh installer, boot scripts, soft reboot, and late-load mode.
+description: モジュール構成、module.prop、customize.sh インストーラー、起動スクリプト、ソフトリブート、レイトロードモードなど、KernelSU モジュールの開発ガイドです。
 ---
 
 # モジュールのガイド
@@ -196,10 +196,10 @@ Magisk との違い
 
 <!-- tip title -->
 
-DIFFERENCE WITH KERNELSU
+KernelSU との違い
 
-You can use the environment variable `BAKASU` to determine if a script is
-running in BakaSU. If running in BakaSU, this value will be set to `true`.
+環境変数 `BAKASU` を使うと、スクリプトが BakaSU 環境で実行されているかを判別できます。BakaSU で実行されている場合、この値は
+`true` に設定されます。
 
 <!-- /tip -->
 
@@ -362,10 +362,9 @@ ksud initrc refresh
 
 ### preinit {#preinit}
 
-A module can run a few actions **before the SELinux policy is loaded and before
-init.rc is parsed**, for example to load a kernel module, run a static program
-or write procfs/sysfs. Put them in a `preinit/` directory described by
-`preinit/preinit.conf`:
+モジュールは、**SELinux ポリシーが読み込まれる前、かつ init.rc が解析される前**
+にいくつかのアクションを実行できます。たとえば、カーネルモジュールの読み込み、静的プログラムの実行、procfs/sysfs
+への書き込みなどです。これらのアクションは、`preinit/` ディレクトリ（`preinit/preinit.conf` で記述）に配置します:
 
 ```txt
 /data/adb/modules/<MODID>/
@@ -376,30 +375,27 @@ or write procfs/sysfs. Put them in a `preinit/` directory described by
 └── ...
 ```
 
-ksud copies the whole `preinit/` directory of every enabled module to the
-`/metadata` partition. On the next boot a runner embedded in the KernelSU kernel
-module executes the actions when first stage init hands over to
-`/system/bin/init selinux_setup`. At this point `/metadata`, `/system` and
-`/vendor` are mounted and `/proc`, `/sys` and `/dev` are available, but there is
-no policy, no property service and no ueventd yet. Modules are processed in
-alphabetical order of module ID.
+ksud は、有効なすべてのモジュールの `preinit/` ディレクトリ全体を `/metadata`
+パーティションにコピーします。次の起動時には、KernelSU カーネルモジュールに組み込まれたランナーが、ファーストステージの init が
+`/system/bin/init selinux_setup` に処理を引き渡すタイミングでアクションを実行します。この時点で
+`/metadata`、`/system`、`/vendor` はマウント済みで、`/proc`、`/sys`、`/dev`
+も利用可能ですが、ポリシー、プロパティサービス、ueventd はまだありません。モジュールはモジュール ID のアルファベット順に処理されます。
 
 #### preinit.conf
 
-One action per line. Lines starting with `#` and empty lines are ignored.
-Arguments are separated by blanks; use double quotes to keep blanks in an
-argument and `\"` / `\\` for a literal quote or backslash. Variables are **not**
-expanded. Relative paths are relative to the module's preinit directory. Lines
-are at most 4 KB and the file at most 64 KB.
+1 行につき 1 つのアクションを記述します。`#`
+で始まる行と空行は無視されます。引数は空白で区切ります。引数内の空白を保持するには二重引用符を使用し、引用符やバックスラッシュ自体を表すには `\"` /
+`\\` を使用します。変数は **展開されません**。相対パスはモジュールの preinit ディレクトリを基準に解決されます。各行は最大 4
+KB、ファイル全体は最大 64 KB です。
 
-| Action   | Syntax                            | Meaning                                                                                                                                                                                                                                                         |
-| -------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `insmod` | `insmod <ko> [params...]`         | Load a kernel module. Undefined symbols are looked up in the kernel's kallsyms and bound before `init_module`, so the module may use non-exported symbols; a module that needs no such binding is loaded with `finit_module`. Parameters are joined with spaces |
-| `exec`   | `exec [-t <ms>] <prog> [args...]` | Run a program and wait for it. A non-zero exit status is a failure. It is killed after 5000 ms by default                                                                                                                                                       |
-| `write`  | `write <path> <content>`          | Write `content` to an existing file, without a trailing newline. Meant for procfs/sysfs                                                                                                                                                                         |
+| アクション    | 構文                                | 意味                                                                                                                                                                      |
+| -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `insmod` | `insmod <ko> [params...]`         | カーネルモジュールを読み込みます。未定義のシンボルはカーネルの kallsyms から検索され、`init_module` の前にバインドされるため、モジュールはエクスポートされていないシンボルを使用できます。このようなバインドが不要なモジュールは `finit_module` で読み込まれます。パラメーターはスペースで結合されます |
+| `exec`   | `exec [-t <ms>] <prog> [args...]` | プログラムを実行し、終了を待ちます。終了ステータスが 0 以外の場合は失敗です。デフォルトでは 5000 ms 後に強制終了されます                                                                                                      |
+| `write`  | `write <path> <content>`          | 既存のファイルに末尾改行なしで `content` を書き込みます。procfs/sysfs 向けです                                                                                                                     |
 
-Append `?` to an action to ignore its failure. Any other failing action stops
-the rest of **this** module; the next module still runs.
+アクションの末尾に `?` を付けると、その失敗を無視します。それ以外のアクションが失敗すると、**この**
+モジュールの残りの処理は停止されますが、次のモジュールは引き続き実行されます。
 
 ```txt
 # preinit/preinit.conf
@@ -409,78 +405,68 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-Programs started by `exec` run as root with full capabilities and no SELinux
-restriction. Their working directory is the module's preinit directory, stdin is
-`/dev/null` and stdout/stderr are forwarded to the kernel log line by line with
-a `ksu_preinit[<MODID>]:` prefix. The environment contains only `KSU=true`,
-`KSU_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
+`exec` で起動されたプログラムは、root として完全なケーパビリティを持ち、SELinux の制限なしで実行されます。作業ディレクトリはモジュールの
+preinit ディレクトリ、標準入力は `/dev/null`、標準出力と標準エラーは `ksu_preinit[<MODID>]:`
+というプレフィックスを付けて 1 行ずつカーネルログへ転送されます。環境変数には
+`KSU=true`、`KSU_PREINIT=1`、`MODID`、`PREINIT_DIR`、`PATH=/system/bin:/vendor/bin`
+のみが含まれます。
 
 <!-- warning title -->
 
-LIMITATIONS
+制限事項
 
-- There is no shell: only **statically linked** programs work, `/apex` is not
-  mounted yet.
-- `/dev` only contains the nodes created by first stage init; ueventd is not
-  running.
-- The firmware loader has no userspace fallback, firmware must be loadable
-  directly from `/vendor/firmware` and similar paths.
-- Properties can neither be read nor set.
-- Only the vendor modules of first stage are loaded. A `.ko` that depends on
-  symbols from vendor_dlkm (loaded in second stage) fails to load.
-- Nothing may keep running: all processes left over when preinit ends are
-  killed. The whole preinit stage is limited to 30 seconds.
-- Changes take effect on the **next boot**; a hot install does not run preinit.
-- The directory and `preinit.conf` (and the `.ko` / program files used) must be
-  owned by root and not writable by group or others. ksud takes care of this
-  when copying.
-- ksud keeps the permission bits of each file (minus group/other write). The
-  installer sets module files to `0644`, so programs run by `exec` need
-  `set_perm $MODPATH/preinit/bin/xxx 0 0 0755` in `customize.sh`.
+- シェルはありません。動作するのは **静的リンクされた** プログラムのみで、`/apex` はまだマウントされていません。
+- `/dev` にはファーストステージの init が作成したノードのみが含まれ、ueventd は実行されていません。
+- ファームウェアローダーにはユーザー空間へのフォールバックがないため、ファームウェアは `/vendor/firmware`
+  などのパスから直接読み込める必要があります。
+- プロパティは読み取りも設定もできません。
+- 読み込まれるのはファーストステージのベンダーモジュールのみです。vendor_dlkm（セカンドステージで読み込まれる）のシンボルに依存する `.ko`
+  は読み込みに失敗します。
+- 実行し続けるプロセスは許されません。preinit の終了時に残っているプロセスはすべて強制終了されます。preinit ステージ全体は 30
+  秒に制限されています。
+- 変更は **次回の起動** から有効になります。ホットインストールでは preinit は実行されません。
+- ディレクトリと `preinit.conf`（および使用する `.ko` やプログラムファイル）は root
+  が所有し、グループやその他のユーザーから書き込み可能でない必要があります。ksud はコピー時にこの処理を行います。
+- ksud は各ファイルのパーミッションビット（グループおよびその他の書き込み権限を除く）を保持します。インストーラーはモジュールファイルを `0644`
+  に設定するため、`exec` で実行するプログラムには、`set_perm $MODPATH/preinit/bin/xxx 0 0 0755` を
+  `customize.sh` に記述する必要があります。
 
 <!-- /warning -->
 
-#### Space on /metadata
+#### /metadata の空き容量
 
-`/metadata` is small (often around 10 MB) and also holds encryption keys and OTA
-state. ksud therefore keeps at least 8 MB free and uses at most 4 MB for
-preinit. Modules are copied in alphabetical order of module ID; a module that
-does not fit is skipped entirely, and the installer prints a warning. Check the
-result with:
+`/metadata` は小さく（多くの場合 10 MB 程度）、暗号化キーや OTA の状態も保存しています。そのため ksud は常に少なくとも 8 MB
+の空きを確保し、preinit には最大 4 MB を使用します。モジュールはモジュール ID
+のアルファベット順にコピーされ、収まらないモジュールは完全にスキップされ、インストーラーが警告を表示します。結果は次のコマンドで確認できます:
 
 ```sh
 ksud module preinit status
 ```
 
-#### Bootloop protection
+#### ブートループ保護
 
-Before running any action the runner increments a boot counter, which ksud
-clears when boot completes. After 3 boots in a row that did not complete,
-preinit is skipped and stays disabled until the preinit content of a module
-changes or you run:
+ランナーはアクションを実行する前に起動カウンターをインクリメントし、起動が完了すると ksud がこれをクリアします。連続して 3
+回起動が完了しなかった場合、preinit はスキップされ、モジュールの preinit 内容が変更されるか、次のコマンドを実行するまで無効のままになります:
 
 ```sh
 ksud module preinit reset
 ```
 
-preinit is also not run in charger mode, and safe mode disables all modules,
-which removes their preinit content for the next boot. To get out of a bootloop
-by hand, delete `/metadata/vold/ksu/preinit` (or
-`/metadata/watchdog/ksu/preinit`, `/metadata/ksu/preinit`, whichever exists)
-from recovery, or `fastboot boot` the stock image and delete it there.
+preinit はチャージャーモードでは実行されず、セーフモードではすべてのモジュールが無効になるため、次回起動用の preinit
+内容も削除されます。手動でブートループから復旧するには、リカバリで `/metadata/vold/ksu/preinit`（または
+`/metadata/watchdog/ksu/preinit`、`/metadata/ksu/preinit`
+のうち存在するもの）を削除するか、ストックイメージを `fastboot boot` してからそこで削除します。
 
 <!-- tip -->
 
-- preinit is **not available** in **late-load mode** and on devices that do not
-  use a two stage init (devices launched with system-as-root before Android 10).
-- When the running kernel does not run preinit (late-load mode, `preinit=0`, or
-  a kernel built without it), ksud copies nothing to `/metadata` and
-  `ksud module preinit status` reports the modules as `unsupported`.
-- preinit can be disabled entirely with the `preinit=0` parameter of the
-  KernelSU kernel module, which `ksud boot-patch` / `boot-patch-v2` set with
-  `--no-preinit`.
-- Anyone who can write to `/metadata` can run code this early. Only install
-  modules you trust.
+- preinit は **レイトロードモード** や、2 段階の init を使用しないデバイス（Android 10 以前に system-as-root
+  でリリースされたデバイス）では **利用できません**。
+- 実行中のカーネルが preinit を実行しない場合（レイトロードモード、`preinit=0`、または preinit
+  なしでビルドされたカーネル）、ksud は `/metadata` に何もコピーせず、`ksud module preinit status`
+  はモジュールを `unsupported` と報告します。
+- preinit は KernelSU カーネルモジュールの `preinit=0` パラメーターで完全に無効にできます。このパラメーターは
+  `ksud boot-patch` / `boot-patch-v2` が `--no-preinit` を指定すると設定されます。
+- `/metadata` に書き込めるユーザーは誰でもこの早い段階でコードを実行できます。信頼できるモジュールのみをインストールしてください。
 
 <!-- /tip -->
 
@@ -523,8 +509,7 @@ module.zip
 
 - `KSU` (bool): スクリプトが KernelSU 環境で実行されていることを示すための変数で、この変数の値は常に true
   になります。KernelSU と Magisk を区別するために使用できます。
-- `BAKASU` (bool): a variable to mark that the script is running in the BakaSU
-  environment, and the value of this variable will always be true.
+- `BAKASU` (bool): スクリプトが BakaSU 環境で実行されていることを示す変数です。この変数の値は常に true になります。
 - `KSU_VER` (string): 現在インストールされている KernelSU のバージョン文字列 (例: `v0.4.0`)
 - `KSU_VER_CODE` (int): ユーザー空間に現在インストールされているKernelSUのバージョンコード (例: `10672`)
 - `KSU_KERNEL_VER_CODE` (int): 現在インストールされている KernelSU
@@ -544,8 +529,8 @@ module.zip
   `late-load`（起動後にカーネルモジュールとして読み込み）のいずれかです。
 - `KSU_LATE_LOAD` (int?): KernelSU が起動後に遅延読み込みされた場合、この変数の値は `1`
   になります。それ以外の場合、この変数は設定されません。
-- `KSU_HAS_HOT_INSTALL` (bool): `true` if the installer supports [hot
-  install](#hot-install).
+- `KSU_HAS_HOT_INSTALL` (bool): インストーラーが[ホットインストール](#hot-install)に対応している場合に
+  `true` になります。
 
 <!-- warning -->
 
@@ -579,12 +564,11 @@ set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> 
        set_perm dir owner group dirpermission context
 ```
 
-### Hot install {#hot-install}
+### ホットインストール {#hot-install}
 
-By default, a newly installed or updated module is staged in
-`/data/adb/modules_update` and only takes effect after a reboot. If your module
-does not depend on anything that only happens at boot, `customize.sh` can ask
-KernelSU to apply it right away:
+デフォルトでは、新しくインストールまたは更新されたモジュールは `/data/adb/modules_update`
+にステージングされ、再起動後にのみ有効になります。モジュールが起動時にしか行えない処理に依存していない場合は、`customize.sh` から
+KernelSU に即時適用を依頼できます:
 
 ```sh
 # customize.sh
@@ -593,55 +577,45 @@ export MODULE_HOT_INSTALL_REQUEST=true
 export MODULE_HOT_RUN_SCRIPT=hotinstall.sh
 ```
 
-The request is evaluated at install time, so the module decides whether a reboot
-is needed, for example by only requesting a hot install when the new version
-does not change its `system` files.
+リクエストはインストール時に評価されるため、たとえば新しいバージョンが `system`
+ファイルを変更しない場合にのみホットインストールを要求するなど、再起動が必要かどうかはモジュール自身が判断できます。
 
-Once the installer (including `customize.sh` and a metamodule's
-`metainstall.sh`) finishes successfully, KernelSU:
+インストーラー（`customize.sh` およびメタモジュールの `metainstall.sh` を含む）が正常に完了すると、KernelSU
+は次の処理を行います:
 
-1. Replaces `/data/adb/modules/<id>` with the new version. The old directory is
-   moved aside and only deleted on the next boot, so processes and mounts still
-   using the old version keep working until then.
-2. Loads the module's `sepolicy.rule`. Rules are only ever added, so rules
-   dropped by the new version stay active until the next reboot.
-3. Runs `MODULE_HOT_RUN_SCRIPT`, a path relative to the module directory, the
-   same way as boot scripts: in the global mount namespace, with the script's
-   directory as the working directory. Its output is shown in the installer,
-   stdin is `/dev/null` and `SIGPIPE` is ignored, so background processes are
-   not killed when the installer goes away. The installer waits up to 30 seconds
-   for it; start long-running services in the background. If the script does not
-   exist it is skipped.
-4. Leaves no `update` flag behind, so the manager does not ask for a reboot.
+1. `/data/adb/modules/<id>`
+   を新しいバージョンに置き換えます。古いディレクトリは別の場所に移動され、次の起動時にのみ削除されるため、古いバージョンを使用しているプロセスやマウントはそれまで動作を続けます。
+2. モジュールの `sepolicy.rule`
+   を読み込みます。ルールは追加のみ行われるため、新しいバージョンで削除されたルールも次回の再起動まで有効なままです。
+3. `MODULE_HOT_RUN_SCRIPT`（モジュールディレクトリからの相対パス）を起動スクリプトと同じ方法で実行します。グローバルマウント名前空間内で、スクリプトのディレクトリを作業ディレクトリとして実行します。出力はインストーラーに表示され、標準入力は
+   `/dev/null`、`SIGPIPE` は無視されるため、インストーラーが終了してもバックグラウンドプロセスは強制終了されません。インストーラーは最大
+   30 秒間これを待ちます。長時間実行するサービスはバックグラウンドで起動してください。スクリプトが存在しない場合はスキップされます。
+4. `update` フラグを残さないため、マネージャーは再起動を求めません。
 
-The module stays hot installed even if loading `sepolicy.rule` fails or the
-script fails or times out; check the installer output.
+`sepolicy.rule`
+の読み込みに失敗した場合や、スクリプトが失敗またはタイムアウトした場合でも、モジュールはホットインストールされたままになります。インストーラーの出力を確認してください。
 
-Like any install, this enables the module even if the previous version was
-disabled.
+通常のインストールと同様、以前のバージョンが無効になっていた場合でも、このインストールによりモジュールは有効になります。
 
-Effective immediately: the module files themselves, WebUI, `action.sh` and the
-information in `module.prop`.
+すぐに反映されるもの: モジュールファイル自体、WebUI、`action.sh`、`module.prop` の情報。
 
-Only applied on the next boot: files under `system` and the other partition
-directories (mounted by the metamodule), `system.prop`, `initrc`, `preinit`, and
-the `post-fs-data.sh`, `post-mount.sh`, `service.sh` and `boot-completed.sh`
-stages. They are **not** run during a hot install, but keep running on every
-boot as usual. If you need their effect now, do it in `MODULE_HOT_RUN_SCRIPT`,
-e.g. by starting your service or calling `resetprop`.
+次回の起動時のみ適用されるもの: `system`
+やその他のパーティションディレクトリ（メタモジュールがマウント）配下のファイル、`system.prop`、`initrc`、`preinit`、および
+`post-fs-data.sh`、`post-mount.sh`、`service.sh`、`boot-completed.sh`
+の各ステージ。これらはホットインストール中には **実行されません**
+が、通常どおり毎回の起動で実行され続けます。今すぐ効果が必要な場合は、`MODULE_HOT_RUN_SCRIPT` 内でサービスを起動したり
+`resetprop` を呼び出したりしてください。
 
-The old version is not stopped for you, and `uninstall.sh` is not run on
-updates. If your module runs a daemon, `MODULE_HOT_RUN_SCRIPT` should stop the
-old instance before starting the new one.
+古いバージョンは自動的に停止されず、更新時に `uninstall.sh`
+も実行されません。モジュールがデーモンを実行する場合は、`MODULE_HOT_RUN_SCRIPT`
+で新しいインスタンスを起動する前に古いインスタンスを停止してください。
 
-KernelSU falls back to applying the module on the next reboot, and prints the
-reason, when:
+次の場合は、KernelSU はモジュールを次回の再起動時に適用するようフォールバックし、理由を表示します:
 
-- The module being installed is a metamodule.
-- The device is in safe mode.
-- `MODULE_HOT_RUN_SCRIPT` is not a relative path to a file inside the module
-  (symlinks pointing outside the module are rejected).
-- The module directory cannot be replaced.
+- インストールしようとしているモジュールがメタモジュールである。
+- デバイスがセーフモードになっている。
+- `MODULE_HOT_RUN_SCRIPT` がモジュール内のファイルへの相対パスでない（モジュール外を指すシンボリックリンクは拒否されます）。
+- モジュールディレクトリを置き換えられない。
 
 ## ブートスクリプト
 
@@ -674,77 +648,76 @@ KernelSU では、起動スクリプトは保存場所によって一般スク�
 
 すべてのブートスクリプトは、KernelSU の Busybox `ash` シェルで「スタンドアロンモード」を有効にした状態で実行されます。
 
-### Boot scripts process explanation
+### 起動スクリプトの処理の説明
 
-The following is the relevant boot process for Android (some parts are omitted),
-which includes the operation of KernelSU (with leading asterisks), and can help
-you better understand the purpose of these module scripts:
+以下は Android の起動プロセスのうち関連する部分（一部省略）で、KernelSU
+の動作（先頭にアスタリスクを付けたもの）も含まれており、これらのモジュールスクリプトの目的をよりよく理解するのに役立ちます:
 
 ```txt
-0. Bootloader (nothing on screen)
-load patched boot.img
-load kernel:
-    - GKI mode: GKI kernel with KernelSU integrated
-    - LKM mode: stock kernel
+0. ブートローダー（画面には何も表示されない）
+パッチ済み boot.img を読み込む
+カーネルを読み込む:
+    - GKI モード: KernelSU を統合した GKI カーネル
+    - LKM モード: ストックカーネル
 ...
 
-1. kernel exec init (OEM logo on screen):
-    - GKI mode: stock init
-    - LKM mode: exec ksuinit, insmod kernelsu.ko, exec stock init
-mount /dev, /dev/pts, /proc, /sys, etc.
-  *preinit: before loading SELinux policy, the kernel runs modules' preinit.conf
-property-init -> read default props
-read init.rc
-  *initrc injection: Kernel hook appends KernelSU core RC and module modules.rc to init.rc
+1. カーネルが init を実行（画面に OEM ロゴが表示される）:
+    - GKI モード: ストックの init
+    - LKM モード: ksuinit を exec、kernelsu.ko を insmod、ストックの init を exec
+/dev、/dev/pts、/proc、/sys などをマウント
+  *preinit: SELinux ポリシーを読み込む前に、カーネルがモジュールの preinit.conf を実行
+property-init -&gt; デフォルトプロパティを読み込む
+init.rc を読み込む
+  *initrc インジェクション: カーネルフックが KernelSU のコア RC とモジュールの modules.rc を init.rc に追加
 ...
-early-init -> init -> late_init
+early-init -&gt; init -&gt; late_init
 early-fs
-   start vold
+   vold を起動
 fs
-  mount /vendor, /system, /persist, etc.
+  /vendor、/system、/persist などをマウント
 post-fs-data
-  *safe mode check
-  *execute general scripts in post-fs-data.d/
-  *load sepolicy.rule
-  *execute metamodule's post-fs-data.sh (if exists)
-  *execute module scripts post-fs-data.sh
+  *セーフモードの確認
+  *post-fs-data.d/ 内の一般スクリプトを実行
+  *sepolicy.rule を読み込む
+  *メタモジュールの post-fs-data.sh を実行（存在する場合）
+  *モジュールスクリプト post-fs-data.sh を実行
     **(Zygisk)./bin/zygisk-ptrace64 monitor
-  *(pre)load system.prop (same as resetprop -n)
-  *execute metamodule's metamount.sh (mounts all modules)
-  *execute general scripts in post-mount.d/
-  *execute metamodule's post-mount.sh (if exists)
-  *execute module scripts post-mount.sh
+  *system.prop を（事前）読み込み（resetprop -n と同じ）
+  *メタモジュールの metamount.sh を実行（すべてのモジュールをマウント）
+  *post-mount.d/ 内の一般スクリプトを実行
+  *メタモジュールの post-mount.sh を実行（存在する場合）
+  *モジュールスクリプト post-mount.sh を実行
 zygote-start
 load_all_props_action
-  *execute resetprop (actual set props for resetprop with -n option)
-... -> boot
+  *resetprop を実行（-n オプション付き resetprop の実際のプロパティ設定）
+... -&gt; boot
   class_start core
-    start-service logd, console, vold, etc.
+    logd、console、vold などのサービスを起動
   class_start main
-    start-service adb, netd (iptables), zygote, etc.
+    adb、netd（iptables）、zygote などのサービスを起動
 
-2. kernel2user init (ROM animation on screen, start by service bootanim)
-*execute general scripts in service.d/
-*execute metamodule's service.sh (if exists)
-*execute module scripts service.sh
-*set props for resetprop without -p option
-  **(Zygisk) hook zygote (start zygiskd)
-  **(Zygisk) mount zygisksu/module.prop
-start system apps (autostart)
+2. カーネルからユーザー空間への init（画面に ROM のアニメーションが表示され、サービス bootanim により開始）
+*service.d/ 内の一般スクリプトを実行
+*メタモジュールの service.sh を実行（存在する場合）
+*モジュールスクリプト service.sh を実行
+*-p オプションなしの resetprop 用にプロパティを設定
+  **(Zygisk) zygote をフック（zygiskd を起動）
+  **(Zygisk) zygisksu/module.prop をマウント
+システムアプリを起動（自動起動）
 ...
-boot complete (broadcast ACTION_BOOT_COMPLETED event)
-*execute general scripts in boot-completed.d/
-*execute metamodule's boot-completed.sh (if exists)
-*execute module scripts boot-completed.sh
+起動完了（ACTION_BOOT_COMPLETED イベントをブロードキャスト）
+*boot-completed.d/ 内の一般スクリプトを実行
+*メタモジュールの boot-completed.sh を実行（存在する場合）
+*モジュールスクリプト boot-completed.sh を実行
 
-3. User operable (lock screen)
-input password to decrypt /data/data
-*actual set props for resetprop with -p option
-start user apps (autostart)
+3. ユーザーが操作可能（ロック画面）
+/data/data を復号するパスワードを入力
+*-p オプション付き resetprop の実際のプロパティ設定
+ユーザーアプリを起動（自動起動）
 ```
 
-If you're interested in Android Init Language, it's recommended to read its
-[documentation](https://android.googlesource.com/platform/system/core/+/master/init/README.md).
+Android Init Language
+に興味がある場合は、その[ドキュメント](https://android.googlesource.com/platform/system/core/+/master/init/README.md)を読むことをおすすめします。
 
 ## Late-load モード {#soft-reboot}
 
@@ -754,20 +727,19 @@ If you're interested in Android Init Language, it's recommended to read its
 
 ```txt
 ksud soft-reboot:
-  1. Reset sys.boot_completed to 0
-  2. Run emulated-soft-reboot stage (blocking, up to 5s)
-  3. Stop Android userspace services (stop) and wait for them to exit
-  4. Run post-fs-data stage (module updates/removals, sepolicy.rule,
-     post-fs-data.sh, system.prop, metamount.sh, post-mount.sh)
-  5. Start Android userspace services (start)
-  6. Run service stage (non-blocking)
-  7. Wait for sys.boot_completed and run boot-completed stage (non-blocking)
+  1. sys.boot_completed を 0 にリセット
+  2. emulated-soft-reboot ステージを実行（ブロッキング、最大 5 秒）
+  3. Android のユーザー空間サービスを停止 (stop) し、終了を待機
+  4. post-fs-data ステージを実行（モジュールの更新／削除、sepolicy.rule、
+     post-fs-data.sh、system.prop、metamount.sh、post-mount.sh）
+  5. Android のユーザー空間サービスを開始 (start)
+  6. service ステージを実行（ノンブロッキング）
+  7. sys.boot_completed を待機し、boot-completed ステージを実行（ノンブロッキング）
 ```
 
-Because init is not restarted, `preinit` and `initrc` injection do not re-run
-during a soft reboot (changes to them take effect on the next full reboot), and
-previously loaded `sepolicy.rule` statements remain active in the kernel while
-new rules are added.
+init は再起動されないため、ソフトリブート中に `preinit` と `initrc`
+のインジェクションが再実行されることはありません（これらへの変更は次回の完全な再起動で有効になります）。また、以前に読み込まれた `sepolicy.rule`
+のステートメントはカーネル内で有効なままで、新しいルールが追加されます。
 
 ### late-load はいつ発生するか？
 
@@ -775,76 +747,68 @@ new rules are added.
 
 システムが既に完全に稼働しているため、起動時の特定のメカニズムは利用不可または不要です。
 
-## Late-load mode {#late-load-mode}
+## レイトロードモード {#late-load-mode}
 
-In addition to the standard boot flow described above, KernelSU supports a
-**late-load mode** for LKM (Loadable Kernel Module) scenarios. In this mode, the
-KernelSU kernel module is loaded **after the system has fully booted**, rather
-than during the init process.
+上記の標準的な起動フローに加えて、KernelSU は LKM（Loadable Kernel Module）向けの **レイトロードモード**
+に対応しています。このモードでは、KernelSU カーネルモジュールは init プロセス中ではなく、**システムが完全に起動した後** に読み込まれます。
 
-### When does late-load happen?
+### レイトロードはいつ行われるか?
 
-Late-load is triggered by running the `ksud late-load` command. This command:
+レイトロードは `ksud late-load` コマンドを実行することで開始されます。このコマンドは次の処理を行います:
 
-1. Detects the current KMI version and loads the corresponding `kernelsu.ko`
-   from embedded assets.
-2. Performs module initialization (SELinux rules, allowlist, features, etc.)
-   that would normally happen during boot.
+1. 現在の KMI バージョンを検出し、埋め込みアセットから対応する `kernelsu.ko` を読み込みます。
+2. 通常は起動中に行われるモジュールの初期化（SELinux ルール、許可リスト、機能など）を実行します。
 
-Since the system is already fully running, certain boot-time mechanisms are
-unavailable or unnecessary.
+システムはすでに完全に動作しているため、一部の起動時メカニズムは利用できないか不要です。
 
-### Differences from standard boot
+### 標準の起動との違い
 
-| Behavior                                          | Standard boot |        Late-load mode         |
-| ------------------------------------------------- | :-----------: | :---------------------------: |
-| Kernel module loaded by init (PID 1)              |      Yes      |    No (loaded after boot)     |
-| initrc injection (module `.rc` files to init.rc)  |      Yes      |          Unavailable          |
-| preinit (module `preinit/preinit.conf`)           |      Yes      |          Unavailable          |
-| kprobe hooks for ksud (execve/read/fstat/input)   |      Yes      |            Skipped            |
-| Safe mode detection (volume key)                  |      Yes      |        Always disabled        |
-| Boot log capture (logcat/dmesg)                   |      Yes      |            Skipped            |
-| Magisk coexistence check                          |      Yes      |            Skipped            |
-| `post-fs-data` event reported to kernel           |      Yes      |            Skipped            |
-| `boot-completed` event reported to kernel         |      Yes      |   Set directly during init    |
-| `post-fs-data.sh` / `post-fs-data.d/` scripts     |      Yes      | Replaced by `late-load` stage |
-| `system.prop` loading                             |      Yes      |              Yes              |
-| OverlayFS mount (metamodule)                      |      Yes      |              Yes              |
-| `post-mount.sh` / `post-mount.d/` scripts         |      Yes      |              Yes              |
-| `service.sh` / `service.d/` scripts               |      Yes      |              Yes              |
-| `boot-completed.sh` / `boot-completed.d/` scripts |      Yes      |              Yes              |
-| `KSU_LATE_LOAD` environment variable              |    Not set    |          Set to `1`           |
-| Kernel info flag `0x4`                            |    Not set    |              Set              |
+| 動作                                              | 標準の起動  |       レイトロードモード       |
+| ----------------------------------------------- | :----: | :-------------------: |
+| カーネルモジュールを init (PID 1) が読み込む                   |   はい   |    いいえ（起動後に読み込まれる）    |
+| initrc インジェクション（モジュールの `.rc` ファイルを init.rc に追加） |   はい   |         利用不可          |
+| preinit（モジュールの `preinit/preinit.conf`）          |   はい   |         利用不可          |
+| ksud 用の kprobe フック（execve/read/fstat/input）     |   はい   |         スキップ          |
+| セーフモード検出（ボリュームキー）                               |   はい   |         常に無効          |
+| 起動ログのキャプチャ（logcat/dmesg）                        |   はい   |         スキップ          |
+| Magisk との共存チェック                                 |   はい   |         スキップ          |
+| `post-fs-data` イベントをカーネルに通知                     |   はい   |         スキップ          |
+| `boot-completed` イベントをカーネルに通知                   |   はい   |      init 中に直接設定      |
+| `post-fs-data.sh` / `post-fs-data.d/` スクリプト     |   はい   | `late-load` ステージに置き換え |
+| `system.prop` の読み込み                             |   はい   |          はい           |
+| OverlayFS マウント（メタモジュール）                         |   はい   |          はい           |
+| `post-mount.sh` / `post-mount.d/` スクリプト         |   はい   |          はい           |
+| `service.sh` / `service.d/` スクリプト               |   はい   |          はい           |
+| `boot-completed.sh` / `boot-completed.d/` スクリプト |   はい   |          はい           |
+| `KSU_LATE_LOAD` 環境変数                            | 設定されない |        `1` に設定        |
+| カーネル情報フラグ `0x4`                                 | 設定されない |         設定される         |
 
-### Script execution order
+### スクリプトの実行順序
 
-In late-load mode, the script execution order is:
+レイトロードモードでのスクリプトの実行順序は次のとおりです:
 
 ```txt
 ksud late-load:
-  1. Load kernelsu.ko (if not already loaded)
-  2. Extract binaries, handle module updates, load SELinux rules, init features
-  3. Execute late-load.d/ and module late-load scripts (blocking)
-  4. Load system.prop (resetprop -n)
-  5. Execute metamodule mount script (OverlayFS)
-  6. Execute post-mount.d/ and module post-mount.sh (blocking)
-  7. Execute service.d/ and module service.sh (non-blocking)
-  8. Execute boot-completed.d/ and module boot-completed.sh (non-blocking)
+  1. kernelsu.ko を読み込む（まだ読み込まれていない場合）
+  2. バイナリを展開し、モジュールの更新を処理し、SELinux ルールを読み込み、機能を初期化
+  3. late-load.d/ とモジュールの late-load スクリプトを実行（ブロッキング）
+  4. system.prop を読み込む（resetprop -n）
+  5. メタモジュールのマウントスクリプトを実行（OverlayFS）
+  6. post-mount.d/ とモジュールの post-mount.sh を実行（ブロッキング）
+  7. service.d/ とモジュールの service.sh を実行（ノンブロッキング）
+  8. boot-completed.d/ とモジュールの boot-completed.sh を実行（ノンブロッキング）
 ```
 
-### Late-load specific scripts
+### レイトロード専用スクリプト
 
-Modules can provide a `late-load.sh` script that runs **only** in late-load
-mode, as a replacement for `post-fs-data.sh`. This script runs before OverlayFS
-mounting, similar to `post-fs-data.sh` in the standard flow.
+モジュールは、**レイトロードモードでのみ** 実行される `late-load.sh` スクリプトを `post-fs-data.sh`
+の代替として提供できます。このスクリプトは、標準フローの `post-fs-data.sh` と同様に、OverlayFS のマウント前に実行されます。
 
-Additionally, general scripts can be placed in `/data/adb/late-load.d/` to run
-during this stage.
+さらに、このステージで実行する一般的なスクリプトを `/data/adb/late-load.d/` に配置できます。
 
-### Detecting late-load mode in scripts
+### スクリプトでレイトロードモードを検出する
 
-Modules can detect late-load mode by checking the `KSU_LATE_LOAD` environment
-variable:
+モジュールは `KSU_LATE_LOAD` 環境変数を確認することで、レイトロードモードを検出できます:
 
 ```sh
 if [ "$KSU_LATE_LOAD" = "1" ]; then
@@ -853,5 +817,4 @@ if [ "$KSU_LATE_LOAD" = "1" ]; then
 fi
 ```
 
-This allows modules to adjust their behavior accordingly, for example skipping
-operations that are only needed during early boot.
+これにより、モジュールは動作を適切に調整できます。たとえば、起動の早い段階でのみ必要な処理をスキップしたりできます。

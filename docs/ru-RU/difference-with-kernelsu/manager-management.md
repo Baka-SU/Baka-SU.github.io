@@ -1,86 +1,88 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 10 }
-description: Use BakaSU Manager alongside other compatible managers and understand what CONFIG_KSU_MULTI_MANAGER_SUPPORT changes.
+sidebar: { group: "Отличия от KernelSU", order: 10 }
+description: Используйте BakaSU Manager вместе с другими совместимыми менеджерами и узнайте, что меняет CONFIG_KSU_MULTI_MANAGER_SUPPORT.
 ---
 
-# Multi manager support
+# Поддержка нескольких менеджеров
 
-By default, BakaSU lets you use **multiple managers at the same time**.
+По умолчанию BakaSU позволяет использовать **несколько менеджеров
+одновременно**.
 
-For example, if you already use the official KernelSU Manager, you can install
-BakaSU Manager alongside it without uninstalling or disabling the original app.
+Например, если вы уже используете официальный KernelSU Manager, можно установить
+BakaSU Manager рядом с ним, не удаляя и не отключая исходное приложение.
 
-All managers use the same BakaSU kernel driver. If you change an app's root
-permissions in one manager, the change applies across all managers.
+Все менеджеры используют один и тот же драйвер ядра BakaSU. Если вы измените
+root-права приложения в одном менеджере, изменение применится ко всем
+менеджерам.
 
 <!-- tip title -->
 
-How BakaSU reports the active manager
+Как BakaSU сообщает об активном менеджере
 
-When several managers are
-installed, the UAPI supercall that identifies the manager to userspace reports
-**the manager you used most recently**. If you haven't opened any manager yet,
-it reports **the first manager the driver found during its scan**.
+Когда установлено несколько менеджеров, UAPI-супервызов, определяющий менеджер
+для пользовательского пространства, сообщает **менеджер, который вы использовали
+последним**. Если вы ещё не открывали ни одного менеджера, он сообщает **первый
+менеджер, обнаруженный драйвером при сканировании**.
 
-BakaSU does not tell userspace whether the loadable kernel module (LKM) is
-embedded. This helps prevent third-party managers from prompting you to update
-the embedded LKM.
+BakaSU не сообщает пользовательскому пространству, встроен ли загружаемый модуль
+ядра (LKM). Это помогает не давать сторонним менеджерам предлагать обновить
+встроенный LKM.
 
 <!-- /tip -->
 
-## Enabled {#enabled}
+## Включено {#enabled}
 
-Keep the default setting, `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, if you want to
-use a manager other than BakaSU Manager.
+Оставьте значение по умолчанию `CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`, если хотите
+использовать менеджер, отличный от BakaSU Manager.
 
-The driver recognizes the signing certificates of **BakaSU Manager**, **the
-official KernelSU Manager**, and **KOWSU Manager** by default. It can recognize
-several matching apps at once.
+Драйвер по умолчанию распознаёт сертификаты подписи **BakaSU Manager**,
+**официального KernelSU Manager** и **KOWSU Manager**. Он может распознавать
+несколько подходящих приложений одновременно.
 
 <!-- warning title -->
 
-KernelSU signing requirements
+Требования KernelSU к подписи
 
-KernelSU signs its manager APK with a
-2048-bit RSA key and uses only APK Signature Scheme v2. **The driver may not
-support managers that use a different key type or length, omit v2, or combine v2
-with another signing scheme.**
+KernelSU подписывает APK менеджера 2048-битным ключом RSA и использует только
+APK Signature Scheme v2. **Драйвер может не поддерживать менеджеры с другим
+типом или длиной ключа, без v2 или с сочетанием v2 с другой схемой подписи.**
 
 <!-- /warning -->
 
-You can configure one additional trusted manager signature in BakaSU Manager.
-When the kernel scans for managers, it checks each APK against this signature as
-well as the built-in signatures.
+В BakaSU Manager можно настроить одну дополнительную доверенную подпись
+менеджера. При сканировании менеджеров ядро проверяет каждый APK как по этой
+подписи, так и по встроенным подписям.
 
 <!-- tip title -->
 
-BakaSU package name checks
+Проверка имён пакетов BakaSU
 
-Enabling multi-manager support disables the
-restriction to a fixed set of manager package names. This can increase the
-security risk. **By enabling this feature, you acknowledge the risk and accept
-responsibility for the consequences.**
+Включение поддержки нескольких менеджеров снимает ограничение на фиксированный
+набор имён пакетов менеджеров. Это может повысить риск безопасности. **Включая
+эту функцию, вы признаёте риск и берёте на себя ответственность за
+последствия.**
 
 <!-- /tip -->
 
-## Disabled {#disabled}
+## Отключено {#disabled}
 
-If you maintain a kernel and want to limit manager access to BakaSU Manager,
-disable this option.
+Если вы сопровождаете ядро и хотите ограничить доступ менеджеров только BakaSU
+Manager, отключите эту опцию.
 
-With `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set`, the driver checks only
-BakaSU Manager's package name and signature.
+При `# CONFIG_KSU_MULTI_MANAGER_SUPPORT is not set` драйвер проверяет только имя
+пакета и подпись BakaSU Manager.
 
-Third-party managers can stay installed, but the driver no longer recognizes
-them as managers. You also cannot add a manager signature at runtime.
+Сторонние менеджеры могут оставаться установленными, но драйвер больше не
+распознаёт их как менеджеры. Вы также не сможете добавить подпись менеджера во
+время выполнения.
 
-## Where to change it {#configuration}
+## Где это изменить {#configuration}
 
-`CONFIG_KSU_MULTI_MANAGER_SUPPORT` is a **build-time option**, not a switch in
-the manager app.
+`CONFIG_KSU_MULTI_MANAGER_SUPPORT` — это **опция времени сборки**, а не
+переключатель в приложении менеджера.
 
-In the kernel's `menuconfig`, go to **KernelSU → Multi KernelSU manager
-support**. You can also set the option in your kernel's `defconfig`.
+В `menuconfig` ядра перейдите в **KernelSU → Поддержка нескольких менеджеров
+KernelSU**. Опцию также можно задать в `defconfig` вашего ядра.
 
-Setting `CONFIG_KSU_DISABLE_MANAGER=y` **disables manager APK detection
-entirely**. Multi-manager support is then unavailable.
+Установка `CONFIG_KSU_DISABLE_MANAGER=y` **полностью отключает обнаружение APK
+менеджера**. Поддержка нескольких менеджеров после этого недоступна.

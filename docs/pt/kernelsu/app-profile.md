@@ -1,171 +1,178 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: App Profile restricts the uid, gid, groups, capabilities, and SELinux rules of root apps, and controls whether modules are unmounted for non-root apps.
+description: O App Profile restringe o uid, o gid, os grupos, as capacidades e as regras do SELinux de aplicativos com root e controla se os módulos são desmontados para aplicativos sem root.
 ---
 
 # App Profile
 
-O Perfil do Aplicativo é um mecanismo fornecido pelo KernelSU para personalizar
-a configuração de vários apps.
+O App Profile é um mecanismo fornecido pelo KernelSU para personalizar a
+configuração de vários aplicativos.
 
-Para apps com privilégios root (ou seja, capazes de usar `su`), o Perfil do
-Aplicativo também pode ser chamado de Perfil root. Ele permite a customização
-das regras `uid`, `gid`, `grupos`, `capacidades` e `SELinux` do comando `su`,
-restringindo assim os privilégios do usuário root. Por exemplo, ele pode
-conceder permissões de rede apenas para apps de firewall enquanto nega
+Para aplicativos com permissões de root concedidas (ou seja, que podem usar
+`su`), o App Profile também pode ser chamado de Root Profile. Ele permite
+personalizar as regras de `uid`, `gid`, `groups`, `capabilities` e `SELinux` do
+comando `su`, restringindo assim os privilégios do usuário root. Por exemplo,
+pode conceder permissões de rede apenas a aplicativos de firewall enquanto nega
 permissões de acesso a arquivos, ou pode conceder permissões de shell em vez de
-acesso root completo para apps congelados: **mantendo o poder confinado com o
-princípio do menor privilégio.**
+acesso root completo para aplicativos de congelamento: **mantendo o poder
+limitado com o princípio do menor privilégio.**
 
-Para apps comuns sem privilégios root, o Perfil do Aplicativo pode controlar o
-comportamento do kernel e do sistema de módulos em relação a esses apps. Por
-exemplo, pode determinar se as modificações resultantes dos módulos devem ser
-abordadas. O kernel e o sistema de módulos podem tomar decisões com base nesta
+Para aplicativos comuns sem permissões de root, o App Profile pode controlar o
+comportamento do kernel e do sistema de módulos em relação a esses aplicativos.
+Por exemplo, pode determinar se modificações resultantes de módulos devem ser
+aplicadas. O kernel e o sistema de módulos podem tomar decisões com base nessa
 configuração, como realizar operações semelhantes a "ocultar".
 
 ## Root Profile
 
-### UID, GID e Grupos
+### UID, GID e grupos
 
-Os sistemas Linux possuem dois conceitos: usuários e grupos. Cada usuário possui
-um ID de usuário (UID) e pode pertencer a vários grupos, cada um com seu próprio
-ID de grupo (GID). Esses IDs são usados ​​para identificar usuários no sistema e
+Os sistemas Linux têm dois conceitos: usuários e grupos. Cada usuário tem um ID
+de usuário (UID) e pode pertencer a vários grupos, cada um com seu próprio ID de
+grupo (GID). Esses IDs são usados para identificar usuários no sistema e
 determinar quais recursos do sistema eles podem acessar.
 
-Os usuários com UID 0 são conhecidos como usuários root, e grupos com GID 0 são
-chamados de grupos root. O grupo de usuários root geralmente tem os privilégios
-mais altos no sistema.
+Usuários com UID 0 são conhecidos como usuários root, e grupos com GID 0 são
+conhecidos como grupos root. O grupo de usuários root geralmente tem os maiores
+privilégios do sistema.
 
-No caso do sistema Android, cada app funciona como um usuário separado (exceto
-em casos de UID compartilhado) e recebe um UID exclusivo. Por exemplo, `0`
-representa o usuário root, `1000` representa `system`, `2000` ao ADB shell e os
-UIDs de `10000` a `19999` são atribuídos a apps comuns.
+No caso do sistema Android, cada aplicativo funciona como um usuário separado
+(exceto em casos de UIDs compartilhados) com um UID exclusivo. Por exemplo, `0`
+representa o usuário root, `1000` representa `system`, `2000` representa o shell
+do ADB e UIDs de `10000` a `19999` representam aplicativos comuns.
 
 <!-- info -->
 
-INFORMAÇÕES
+Aqui, o UID mencionado não é o mesmo que o conceito de vários usuários ou perfis
+de trabalho no sistema Android. Os perfis de trabalho são, na verdade,
+implementados particionando o intervalo de UIDs. Por exemplo, 10000-19999
+representa o usuário principal, enquanto 110000-119999 representa um perfil de
+trabalho. Cada aplicativo comum entre eles tem seu próprio UID exclusivo.
 
 <!-- /info -->
 
-Aqui, o UID mencionado não é o mesmo que o conceito de múltiplos usuários ou
-perfis de trabalho no sistema Android. Os perfis de trabalho são, na verdade,
-implementados particionando o intervalo UID. Por exemplo, 10000-19999 representa
-o usuário principal, enquanto 110000-119999 representa um perfil de trabalho.
-Cada app comum entre eles possui seu próprio UID exclusivo.
+Cada aplicativo pode ter vários grupos, com o GID representando o grupo
+primário, que geralmente corresponde ao UID. Outros grupos são conhecidos como
+grupos suplementares. Certas permissões são controladas por meio de grupos, como
+permissões de acesso à rede ou acesso ao Bluetooth.
 
-Cada app pode ter vários grupos, com o GID representando o grupo principal, que
-geralmente corresponde ao UID. Outros grupos são conhecidos como grupos
-suplementares. Certas permissões são controladas por meio de grupos, como
-permissões de acesso à rede ou acesso Bluetooth.
+Por exemplo, se executarmos o comando `id` no shell do ADB, a saída poderá ser
+semelhante a esta:
 
 ```sh
 oriole:/ $ id
 uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
 ```
 
-Por exemplo, se executarmos o comando `id` no ADB shell, a saída pode ser
-semelhante a esta:
-
 Aqui, o UID é `2000` e o GID (ID do grupo primário) também é `2000`. Além disso,
-pertence a vários grupos suplementares, como `inet` (indicando a capacidade de
-criar soquetes `AF_INET` e `AF_INET6`) e `sdcard_rw` (indicando permissões de
-leitura/gravação para o cartão SD).
+ele pertence a vários grupos suplementares, como `inet` (indicando a capacidade
+de criar soquetes `AF_INET` e `AF_INET6`) e `sdcard_rw` (indicando permissões de
+leitura e gravação no cartão SD).
+
+O Root Profile do KernelSU permite personalizar o UID, o GID e os grupos do
+processo root após a execução de `su`. Por exemplo, o Root Profile de um
+aplicativo root pode definir seu UID como `2000`, o que significa que, ao usar
+`su`, as permissões reais do aplicativo ficam no nível do shell do ADB. Além
+disso, o grupo `inet` pode ser removido, impedindo que o comando `su` acesse a
+rede.
 
 <!-- tip title -->
 
-O Perfil root do KernelSU permite personalizar o UID, GID e grupos para o
-processo root após a execução de `su`. Por exemplo, o Perfil root de um app root
-pode definir seu UID como `2000`, o que significa que, ao usar `su`, as
-permissões reais do app estão no nível do ADB shell. Além disso, o grupo `inet`
-pode ser removido, evitando que o comando `su` tenha acesso à rede.
+NOTA
 
-OBSERVAÇÃO
+O App Profile controla apenas as permissões do processo root após o uso de `su`
+e não controla as permissões do próprio aplicativo. Se um aplicativo solicitou
+permissão de acesso à rede, ele ainda poderá acessar a rede mesmo sem usar `su`.
+Remover o grupo `inet` de `su` impede apenas que `su` acesse a rede.
 
 <!-- /tip -->
 
-O Perfil do Aplicativo controla apenas as permissões do processo root após usar
-`su` e não afeta as permissões do próprio app. Se um app solicitou permissão
-para acessar a rede, ele ainda poderá acessar a rede mesmo sem usar `su`.
-Remover o grupo `inet` de `su` apenas impede que `su` acesse a rede.
+O Root Profile é aplicado no kernel e não depende do comportamento voluntário
+dos aplicativos root, diferentemente da troca de usuários ou grupos por meio de
+`su`. A concessão de permissões de `su` é controlada inteiramente pelo usuário,
+não pelo desenvolvedor.
 
 ### Capacidades
 
-As capacidades são um mecanismo para separação de privilégios no Linux.
+As capacidades são um mecanismo de separação de privilégios no Linux.
 
-Para realizar verificações de permissão, as implementações tradicionais do
-`UNIX` distinguem duas categorias de processos: processos privilegiados (cujo ID
-de usuário efetivo é `0`, referido como superusuário ou root) e processos sem
-privilégios (cujo UID efetivo é diferente de zero). Os processos privilegiados
-ignoram todas as verificações de permissão do kernel, enquanto os processos não
-privilegiados estão sujeitos à verificação completa de permissão com base nas
+Para fins de verificação de permissões, as implementações tradicionais do `UNIX`
+distinguem duas categorias de processos: processos privilegiados (cujo ID de
+usuário efetivo é `0`, chamado de superusuário ou root) e processos sem
+privilégios (cujo UID efetivo é diferente de zero). Processos privilegiados
+ignoram todas as verificações de permissão do kernel, enquanto processos sem
+privilégios estão sujeitos à verificação completa de permissões com base nas
 credenciais do processo (geralmente: UID efetivo, GID efetivo e lista de grupos
 suplementares).
 
 A partir do Linux 2.2, o Linux divide os privilégios tradicionalmente associados
 ao superusuário em unidades distintas, conhecidas como capacidades, que podem
-ser ativadas e desativadas de forma independente.
+ser ativadas e desativadas independentemente.
 
 Cada capacidade representa um ou mais privilégios. Por exemplo,
 `CAP_DAC_READ_SEARCH` representa a capacidade de ignorar verificações de
 permissão para leitura de arquivos, bem como permissões de leitura e execução de
-diretório. Se um usuário com um UID efetivo `0` (usuário root) não tiver a
-capacidade `CAP_DAC_READ_SEARCH` ou superiores, isso significa que mesmo sendo
-root, ele não pode ler arquivos à vontade.
+diretórios. Se um usuário com UID efetivo `0` (usuário root) não tiver a
+capacidade `CAP_DAC_READ_SEARCH` ou superior, isso significa que, mesmo como
+root, ele não poderá ler arquivos livremente.
 
-O Perfil root do KernelSU permite a personalização das capacidades do processo
-root após a execução de `su`, concedendo assim "privilégios root" de forma
-parcial. Ao contrário do UID e GID mencionados acima, certos apps root exigem um
-UID de `0` após usar `su`. Nesses casos, limitar as capacidades deste usuário
-root com UID `0` pode restringir as operações que ele pode realizar.
+O Root Profile do KernelSU permite personalizar as capacidades do processo root
+após a execução de `su`, concedendo assim "privilégios de root" parciais.
+Diferentemente do UID e do GID mencionados acima, certos aplicativos root exigem
+um UID `0` após usar `su`. Nesses casos, limitar as capacidades desse usuário
+root com UID `0` pode restringir as operações que ele tem permissão para
+realizar.
 
 <!-- tip title -->
 
-FORTE RECOMENDAÇÃO
+RECOMENDAÇÃO FORTE
 
 A [documentação
-oficial](https://man7.org/linux/man-pages/man7/capabilities.7.html) da
-capacidade do Linux fornece explicações detalhadas das habilidades representadas
-por cada capacidade. Se você pretende customizar as capacidade, é altamente
-recomendável que você leia este documento primeiro.
+oficial](https://man7.org/linux/man-pages/man7/capabilities.7.html) das
+capacidades do Linux explica em detalhes as habilidades representadas por cada
+capacidade. Se você pretende personalizar as capacidades, é altamente
+recomendável ler este documento primeiro.
 
 <!-- /tip -->
 
 ### SELinux
 
-SELinux é um poderoso mecanismo do Controle de Acesso Obrigatório (MAC). Ele
-opera com base no princípio de **negação padrão**. Qualquer ação não
-explicitamente permitida é negada.
+O SELinux é um poderoso mecanismo de Controle de Acesso Obrigatório (MAC). Ele
+opera com o princípio de **negar por padrão**. Qualquer ação não permitida
+explicitamente é negada.
 
 O SELinux pode ser executado em dois modos globais:
 
-1. Modo permissivo (Permissive): Os eventos de negação são registrados, mas não
-   aplicados.
-2. Modo impondo (Enforcing): Os eventos de negação são registrados e aplicados.
+1. Modo permissivo: os eventos de negação são registrados, mas não aplicados.
+2. Modo enforcing: os eventos de negação são registrados e aplicados.
 
 <!-- warning -->
 
-AVISO
+Os sistemas Android modernos dependem fortemente do SELinux para garantir a
+segurança geral do sistema. É altamente recomendável não usar sistemas
+personalizados executados no "modo permissivo", pois ele não oferece vantagens
+significativas em relação a um sistema completamente aberto.
 
 <!-- /warning -->
 
-Os sistemas Android modernos dependem fortemente do SELinux para garantir a
-segurança geral do sistema. É altamente recomendável não usar nenhum sistema
-personalizado executado em "Modo permissivo", pois ele não oferece vantagens
-significativas em relação a um sistema completamente aberto.
+Explicar todo o conceito do SELinux é complexo e está além do escopo deste
+documento. Recomenda-se primeiro entender como ele funciona por meio dos
+seguintes recursos:
 
 1. [Wikipedia](https://en.wikipedia.org/wiki/Security-Enhanced_Linux)
 2. [Red Hat: What Is
    SELinux?](https://www.redhat.com/en/topics/linux/what-is-selinux)
 3. [ArchLinux: SELinux](https://wiki.archlinux.org/title/SELinux)
 
-Explicar o conceito completo do SELinux é complexo e está além do objetivo deste
-documento. Recomenda-se primeiro entender seu funcionamento através dos
-seguintes recursos:
+O Root Profile do KernelSU permite personalizar o contexto SELinux do processo
+root após a execução de `su`. Regras de controle de acesso específicas podem ser
+definidas para esse contexto, permitindo um controle granular das permissões de
+root.
 
-O Perfil root do KernelSU permite a personalização do contexto SELinux do
-processo root após a execução de `su`. Regras específicas de controle de acesso
-podem ser definidas para este contexto, possibilitando um controle refinado
-sobre os privilégios root.
+Em cenários típicos, quando um aplicativo executa `su`, ele muda o processo para
+um domínio SELinux com **acesso irrestrito**, como `u:r:ksu:s0`. Por meio do
+Root Profile, esse domínio pode ser alterado para um domínio personalizado, como
+`u:r:app1:s0`, e uma série de regras pode ser definida para esse domínio:
 
 ```sh
 type app1
@@ -174,40 +181,40 @@ typeattribute app1 mlstrustedsubject
 allow app1 * * *
 ```
 
-Em cenários típicos, quando um app executa `su`, ele alterna o processo para um
-domínio SELinux com **acesso irrestrito**, como `u:r:ksu:s0`. Através do Perfil
-root, esse domínio pode ser mudado para um domínio personalizado, como
-`u:r:app1:s0`, e uma série de regras podem ser definidas para esse domínio:
+Observe que a regra `allow app1 * * *` é usada apenas para fins de demonstração.
+Na prática, essa regra não deve ser usada de forma abrangente, pois não é muito
+diferente do modo permissivo.
 
-### Escalação
+### Escalonamento
 
-Se a configuração do Perfil root não estiver definida corretamente, poderá
-ocorrer um cenário de escalação. As restrições impostas pelo Perfil root poderão
-falhar involuntariamente.
+Se a configuração do Root Profile não for definida corretamente, poderá ocorrer
+um cenário de escalonamento. As restrições impostas pelo Root Profile podem
+falhar de maneira não intencional.
 
-Por exemplo, se você conceder permissão root a um usuário ADB shell (que é um
-caso comum) e, em seguida, conceder permissão root a um app normal, mas
-configurar seu Perfil root com o UID 2000 (o UID do usuário ADB shell), o app
-pode obter acesso root completo ao executar o comando `su` duas vezes:
+Por exemplo, se você conceder permissão de root a um usuário do shell do ADB (o
+que é um caso comum) e depois conceder permissão de root a um aplicativo comum,
+mas configurar o Root Profile dele com UID 2000 (que é o UID do usuário do shell
+do ADB), o aplicativo poderá obter acesso root completo executando o comando
+`su` duas vezes:
 
-1. A primeira execução de `su` será sujeita ao Perfil do Aplicativo, e mudará
-   para o UID `2000` (ADB shell) em vez de `0` (root).
-2. A segunda execução de `su`, como o UID é `2000` e você concedeu acesso root
-   ao UID `2000` (ADB shell) na configuração, o app obterá privilégios root
-   completo.
+1. A primeira execução de `su` estará sujeita ao App Profile e alternará para o
+   UID `2000` (shell do ADB) em vez de `0` (root).
+2. Na segunda execução de `su`, como o UID é `2000` e o acesso root foi
+   concedido ao UID `2000` (shell do ADB) na configuração, o aplicativo obterá
+   privilégios de root completos.
 
 <!-- tip title -->
 
 dica
 
-Você pode habilitar a flag `NO_NEW_PRIVS` no seu `App Profile` personalizado.
+Você pode ativar o sinalizador `NO_NEW_PRIVS` em seu `App Profile`
+personalizado. Isso impede que o processo escape e escale privilégios novamente
+por meio do comando `su`.
 
-Isso impede que o processo escape e eleve seus privilégios novamente usando o
-comando `su`.
+No entanto, esse sinalizador **apenas** impede que o KernelSU escale privilégios
+para o processo; ele ainda pode escapar usando outros mecanismos do Linux.
 
-No entanto, essa flag **apenas** impede que o KernelSU eleve os privilégios do
-processo; ele ainda pode escapar usando outros mecanismos do Linux. Portanto,
-tenha muito cuidado com suas configurações de permissão.
+Portanto, tome muito cuidado com suas configurações de permissão.
 
 <!-- /tip -->
 
@@ -215,21 +222,21 @@ tenha muito cuidado com suas configurações de permissão.
 
 ### Desmontar módulos
 
-Even MetaModule provides a systemless mechanism to modify system
-partitions.However, some apps may be sensitive to this behavior. In this case,
-we can unload modules mounted in these apps by setting the "Umount modules"
-option.
+Embora o MetaModule forneça um mecanismo systemless para modificar as partições
+do sistema, alguns aplicativos podem ser sensíveis a esse comportamento. Nesse
+caso, podemos desmontar os módulos montados nesses aplicativos ativando a opção
+"Desmontar módulos".
 
 Além disso, a interface de configurações do gerenciador do KernelSU oferece a
 opção "Desmontar módulos por padrão". Por padrão, essa opção está **ativada**, o
-que significa que o KernelSU ou alguns módulos descarregarão módulos para este
-app, a menos que configurações adicionais sejam aplicadas. Se você não preferir
-esta configuração ou se ela afetar determinados apps, você terá as seguintes
-opções:
+que significa que o KernelSU ou alguns módulos desmontarão os módulos para esse
+aplicativo, a menos que configurações adicionais sejam aplicadas. Se você não
+preferir essa configuração ou se ela afetar determinados aplicativos, você tem
+as seguintes opções:
 
-1. Manter a opção "Desmontar módulos por padrão" ativada e desative
-   individualmente a opção "Desmontar módulos" no Perfil do Aplicativo para apps
-   que exigem o carregamento do módulo (agindo como uma "lista de permissões").
+1. Manter a opção "Desmontar módulos por padrão" ativada e desativar
+   individualmente a opção "Desmontar módulos" no App Profile dos aplicativos
+   que precisam carregar módulos (funcionando como uma "lista de permissões").
 2. Desativar a opção "Desmontar módulos por padrão" e ativar individualmente a
-   opção "Desmontar módulos" no Perfil do Aplicativo para apps que exigem o
-   descarregamento do módulo (agindo como uma "lista negra").
+   opção "Desmontar módulos" no App Profile dos aplicativos que precisam
+   carregar módulos (funcionando como uma "lista de bloqueio").

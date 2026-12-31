@@ -1,42 +1,40 @@
 ---
-sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "Збирання ядра BakaSU", "order": 10, "group": "Початок роботи", "collapsed": true }
+description: Як інтегрувати BakaSU у своє ядро.
 ---
 
-# How to integrate BakaSU {#introduction}
+# Як інтегрувати BakaSU {#introduction}
 
 <!-- info -->
 
-This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org).
+::: info This document is adapted from the [KernelSU Official
+Documentation](https://kernelsu.org). :::
 
 <!-- /info -->
 
+BakaSU можна інтегрувати в ядра GKI та non-GKI. Наразі він підтримує ядра аж до
+<mark>**версії 3.4**</mark> і теоретично може підтримувати старіші версії.
 
-BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
-kernels down to <mark>**version 3.4**</mark> and may theoretically support older
-versions.
+Через **фрагментацію** ядер non-GKI ми не маємо універсального способу їх
+збирання; тому ми не можемо надати boot.img для non-GKI. Однак ви можете
+самостійно зібрати ядро з інтегрованим BakaSU.
 
-Due to the fragmentation of non-GKI kernels, we don't have a universal way to
-build them; therefore, we cannot provide a non-GKI boot.img. However, you can
-build the kernel with BakaSU integrated on your own.
+Спершу ви повинні мати змогу зібрати завантажуване ядро з вихідного коду ядра.
+Якщо ядро не має відкритого вихідного коду, то запустити BakaSU на вашому
+пристрої буде складно.
 
-First, you should be able to build a bootable kernel from kernel source code. If
-the kernel isn't open source, then it is difficult to run BakaSU for your
-device.
+Якщо ви можете зібрати завантажуване ядро, ви можете додати BakaSU до свого
+ядра, дотримуючись цього посібника.
 
-If you're able to build a bootable kernel, you can add BakaSU into your kernel
-by following this guide.
-
-## Build your first kernel {#build-first-kernel}
+## Зберіть своє перше ядро {#build-first-kernel}
 
 <!-- warning -->
 
-This section applies only to GKI devices.
+::: warning This section applies only to GKI devices. :::
 
 <!-- /warning -->
 
-
-### Sync the kernel source code {#sync-kernel-source}
+### Синхронізуйте вихідний код ядра {#sync-kernel-source}
 
 ```sh
 repo init -u https://android.googlesource.com/kernel/manifest
@@ -45,29 +43,28 @@ repo init -m manifest.xml
 repo sync
 ```
 
-The `<kernel_manifest.xml>` file is a manifest that uniquely identifies a build,
-allowing you to make it reproducible. To do this, you should download the
-manifest file from [GKI release
-builds](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
+Файл `<kernel_manifest.xml>` — це маніфест, який однозначно ідентифікує збірку,
+що дає змогу зробити її відтворюваною. Для цього вам слід завантажити файл
+маніфесту з [випусків
+GKI](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
 
-### Start building {#start-building}
+### Почніть збирання {#start-building}
 
-Please check the [Building
-kernels](https://source.android.com/docs/setup/build/building-kernels) first.
+Спершу ознайомтеся з [Поясненням щодо збирання
+ядер](https://source.android.com/docs/setup/build/building-kernels).
 
-For example, to build an `aarch64` kernel image:
+Наприклад, щоб зібрати образ ядра `aarch64`:
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 ```
 
-<mark>Don't forget to add the `LTO=thin` flag; otherwise, the build may fail if
-your computer has less than 24 GB of memory.</mark>
+<mark>Не забудьте додати прапорець `LTO=thin`; інакше збирання може завершитися
+помилкою, якщо на вашому комп'ютері менше 24 ГБ пам'яті.</mark>
 
 <!-- tip -->
 
-
-Starting from Android 13, the kernel is built by `bazel`:
+::: tip
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
@@ -75,90 +72,88 @@ tools/bazel build --config=fast //common:kernel_aarch64_dist
 
 <!-- /tip -->
 
+## Збирання ядра з інтегрованим BakaSU {#build-kernel-with-bakasu}
 
-## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
-
-First, add BakaSU to your kernel source tree:
+Спершу додайте BakaSU до дерева вихідного коду ядра:
 
 ```sh
 curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
 ```
 
-Choose **one** of the following hook modes to integrate BakaSU into your kernel:
+Виберіть **один** із наведених режимів хуків, щоб інтегрувати BakaSU у своє
+ядро:
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than
-one.
+::: danger The three hook modes are mutually exclusive. Do not enable more than
+one. :::
 
 <!-- /danger -->
 
-
-### Hook modes {#hook-mode}
+### Режими хуків {#hook-mode}
 
 #### Tracepoint Syscall Redirect {#tracepoint-syscall-redirect}
 
-This is BakaSU’s default hook mode. Upstream KernelSU introduced the change on
-[March 22,
-2026](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
-and has used it by default since
-[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). It uses GKI
-tracepoints to redirect system calls, so you don’t need to insert hooks into the
-kernel source manually.
+Це стандартний режим хуків BakaSU. Upstream KernelSU представив цю зміну [22
+березня 2026
+року](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
+і використовує її за замовчуванням від
+[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). Він
+використовує tracepoint-точки GKI для перенаправлення системних викликів, тож
+вам не потрібно вставляти хуки у вихідний код ядра вручну.
 
-This mode is guaranteed compatible only with **GKI 2.0 kernels running Linux
-5.10 or later** on `arm64-v8a` or `x86_64`. The kernel version alone is not
-enough. For non-GKI, GKI 1.0, or 32-bit ARM kernels, use the manual hooks
-described below.
+Цей режим гарантовано сумісний лише з **ядрами GKI 2.0 на Linux 5.10 або
+новіших** на `arm64-v8a` або `x86_64`. Самої лише версії ядра недостатньо. Для
+ядер non-GKI, GKI 1.0 або 32-бітних ARM використовуйте ручні хуки, описані
+нижче.
 
-Enable these options in your device's `defconfig`:
+Увімкніть ці опції в `defconfig` вашого пристрою:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_TRACEPOINT_HOOK=y
 ```
 
-#### Manual hooks {#manual-hook}
+#### Ручні хуки {#manual-hook}
 
-Enable these options in your device's `defconfig`:
+Увімкніть ці опції в `defconfig` вашого пристрою:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
+Потім додайте [хуки BakaSU](manual-integrate.md) до свого ядра й перезберіть
+його.
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS is no longer supported for non-GKI kernels. If you want to use
-SUSFS on a non-GKI kernel, manually backport the patches from the
-`gki-android12-5.10` branch.
+SUSFS **більше не підтримується** для ядер non-GKI. Якщо ви хочете
+використовувати SUSFS на ядрі non-GKI, вручну перенесіть патчі з гілки
+`gki-android12-5.10`.
 
 <!-- /warning -->
 
-
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
+::: danger BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
 repository**. If you encounter build errors or boot problems, please CHECK the
 update log of the SUSFS repository FIRST.
 
 If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU.
+report this issue to BakaSU. :::
 
 <!-- /danger -->
 
-
-Enable these options in your device's `defconfig`:
+Увімкніть ці опції в `defconfig` вашого пристрою:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
 ```
 
-Then, in the [SUSFS repository](https://gitlab.com/simonpunk/susfs4ksu), choose
-the branch that matches your kernel version and apply the **kernel-side
-patches** as instructed; after making the changes, rebuild the kernel.
+Потім у [репозиторії SUSFS](https://gitlab.com/simonpunk/susfs4ksu) виберіть
+гілку, що відповідає версії вашого ядра, і застосуйте **патчі на боці ядра**, як
+описано; після внесення змін перезберіть ядро.

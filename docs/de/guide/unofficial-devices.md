@@ -1,29 +1,30 @@
 ---
-description: "Browse community-maintained BakaSU kernel projects for GKI and non-GKI devices and learn how to submit your own project for inclusion."
-sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get started" }
+description: "Durchsuche von der Community gepflegte BakaSU-Kernelprojekte für GKI- und Nicht-GKI-Geräte und erfahre, wie du dein eigenes Projekt zur Aufnahme einreichst."
+sidebar: { "label": "Inoffiziell unterstützte Geräte", "order": 20, "group": "Erste Schritte" }
 ---
 
-# Unofficially supported devices/project
+# Inoffiziell unterstützte Geräte/Projekte
 
 <!-- warning -->
 
-In this page, there are kernels/projects for GKI/non-GKI devices supporting
-BakaSU maintained by other developers.
+Auf dieser Seite findest du von anderen Entwicklern gepflegte Kernel/Projekte
+für GKI-/Nicht-GKI-Geräte, die BakaSU unterstützen.
 
 <!-- /warning -->
 
 <!-- warning -->
 
-This page is intended only to help you find the source code/project
-corresponding to your device. It **DOES NOT** mean that the source code/project
-has been reviewed by BakaSU developers. You should use it at your own risk.
+Diese Seite soll dir lediglich helfen, den Quellcode bzw. das Projekt für dein
+Gerät zu finden. Sie bedeutet **NICHT**, dass der Quellcode bzw. das Projekt von
+BakaSU-Entwicklern geprüft wurde. Du nutzt ihn auf eigenes Risiko.
 
 <!-- /warning -->
 
 <!-- info -->
 
-You can [submit a issue](https://github.com/Baka-SU/Baka-SU.github.io/issues) to
-the document repo to add devices you maintaining.
+Du kannst [ein Issue
+einreichen](https://github.com/Baka-SU/Baka-SU.github.io/issues), um im
+Dokumentations-Repository Geräte hinzuzufügen, die du pflegst.
 
 <!-- /info -->
 

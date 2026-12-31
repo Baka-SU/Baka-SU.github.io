@@ -1,40 +1,41 @@
 ---
-sidebar: { "label": "Building BakaSU Kernel", "order": 10, "group": "Get started", "collapsed": true }
+sidebar: { "label": "Biên dịch kernel BakaSU", "order": 10, "group": "Bắt đầu", "collapsed": true }
+description: Cách tích hợp BakaSU vào kernel của bạn.
 ---
 
-# How to integrate BakaSU {#introduction}
+# Cách tích hợp BakaSU {#introduction}
 
 <!-- info -->
 
-This document is adapted from the [KernelSU Official
-Documentation](https://kernelsu.org).
+Tài liệu này được chuyển thể từ [Tài liệu chính thức của
+KernelSU](https://kernelsu.org).
 
 <!-- /info -->
 
-BakaSU can be integrated into GKI and non-GKI kernels. It currently supports
-kernels down to <mark>**version 3.4**</mark> and may theoretically support older
-versions.
+BakaSU có thể được tích hợp vào kernel GKI và không GKI. Hiện tại nó hỗ trợ các
+kernel từ <mark>**phiên bản 3.4**</mark> trở lên và về lý thuyết có thể hỗ trợ
+các phiên bản cũ hơn.
 
-Due to the fragmentation of non-GKI kernels, we don't have a universal way to
-build them; therefore, we cannot provide a non-GKI boot.img. However, you can
-build the kernel with BakaSU integrated on your own.
+Do tính **phân mảnh** của kernel không GKI, chúng tôi không có cách biên dịch
+chung cho chúng; vì vậy, chúng tôi không thể cung cấp boot.img cho kernel không
+GKI. Tuy nhiên, bạn có thể tự biên dịch kernel với BakaSU được tích hợp.
 
-First, you should be able to build a bootable kernel from kernel source code. If
-the kernel isn't open source, then it is difficult to run BakaSU for your
-device.
+Trước tiên, bạn cần có khả năng biên dịch một kernel có thể khởi động từ mã
+nguồn kernel. Nếu kernel không phải mã nguồn mở, việc chạy BakaSU cho thiết bị
+của bạn sẽ rất khó khăn.
 
-If you're able to build a bootable kernel, you can add BakaSU into your kernel
-by following this guide.
+Nếu bạn có thể biên dịch một kernel có thể khởi động, bạn có thể thêm BakaSU vào
+kernel của mình bằng cách làm theo hướng dẫn này.
 
-## Build your first kernel {#build-first-kernel}
+## Biên dịch kernel đầu tiên của bạn {#build-first-kernel}
 
 <!-- warning -->
 
-This section applies only to GKI devices.
+Phần này chỉ áp dụng cho thiết bị GKI.
 
 <!-- /warning -->
 
-### Sync the kernel source code {#sync-kernel-source}
+### Đồng bộ mã nguồn kernel {#sync-kernel-source}
 
 ```sh
 repo init -u https://android.googlesource.com/kernel/manifest
@@ -43,28 +44,28 @@ repo init -m manifest.xml
 repo sync
 ```
 
-The `<kernel_manifest.xml>` file is a manifest that uniquely identifies a build,
-allowing you to make it reproducible. To do this, you should download the
-manifest file from [GKI release
-builds](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
+Tệp `<kernel_manifest.xml>` là một manifest xác định duy nhất một bản build, cho
+phép bạn tái tạo nó một cách nhất quán. Để làm việc này, bạn nên tải tệp
+manifest từ [các bản build phát hành
+GKI](https://source.android.com/docs/core/architecture/kernel/gki-release-builds).
 
-### Start building {#start-building}
+### Bắt đầu biên dịch {#start-building}
 
-Please check the [Building
-kernels](https://source.android.com/docs/setup/build/building-kernels) first.
+Vui lòng xem [Biên dịch
+kernel](https://source.android.com/docs/setup/build/building-kernels) trước.
 
-For example, to build an `aarch64` kernel image:
+Ví dụ, để biên dịch ảnh kernel `aarch64`:
 
 ```sh
 LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
 ```
 
-<mark>Don't forget to add the `LTO=thin` flag; otherwise, the build may fail if
-your computer has less than 24 GB of memory.</mark>
+<mark>Đừng quên thêm cờ `LTO=thin`; nếu không, quá trình biên dịch có thể thất
+bại nếu máy tính của bạn có ít hơn 24 GB bộ nhớ.</mark>
 
 <!-- tip -->
 
-Starting from Android 13, the kernel is built by `bazel`:
+Bắt đầu từ Android 13, kernel được biên dịch bằng `bazel`:
 
 ```sh
 tools/bazel build --config=fast //common:kernel_aarch64_dist
@@ -72,86 +73,87 @@ tools/bazel build --config=fast //common:kernel_aarch64_dist
 
 <!-- /tip -->
 
-## Build a kernel with BakaSU integrated {#build-kernel-with-bakasu}
+## Biên dịch kernel với BakaSU được tích hợp {#build-kernel-with-bakasu}
 
-First, add BakaSU to your kernel source tree:
+Trước tiên, hãy thêm BakaSU vào cây mã nguồn kernel của bạn:
 
 ```sh
 curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
 ```
 
-Choose **one** of the following hook modes to integrate BakaSU into your kernel:
+Chọn **một** trong các chế độ hook sau để tích hợp BakaSU vào kernel của bạn:
 
 <!-- danger -->
 
-The three hook modes are mutually exclusive. Do not enable more than
-one.
+Ba chế độ hook loại trừ lẫn nhau. Đừng bật nhiều hơn một chế độ.
 
 <!-- /danger -->
 
-### Hook modes {#hook-mode}
+### Các chế độ hook {#hook-mode}
 
 #### Tracepoint Syscall Redirect {#tracepoint-syscall-redirect}
 
-This is BakaSU’s default hook mode. Upstream KernelSU introduced the change on
-[March 22,
+Đây là chế độ hook mặc định của BakaSU. KernelSU upstream đã giới thiệu thay đổi
+này vào [ngày 22 tháng 3 năm
 2026](https://github.com/tiann/KernelSU/commit/225ffbbf6bd48e22c6b232a31e705a538664eade)
-and has used it by default since
-[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). It uses GKI
-tracepoints to redirect system calls, so you don’t need to insert hooks into the
-kernel source manually.
+và sử dụng nó làm mặc định kể từ
+[v3.2.0](https://github.com/tiann/KernelSU/releases/tag/v3.2.0). Nó dùng các
+tracepoint GKI để chuyển hướng các lời gọi hệ thống, vì vậy bạn không cần tự tay
+chèn hook vào mã nguồn kernel.
 
-This mode is guaranteed compatible only with **GKI 2.0 kernels running Linux
-5.10 or later** on `arm64-v8a` or `x86_64`. The kernel version alone is not
-enough. For non-GKI, GKI 1.0, or 32-bit ARM kernels, use the manual hooks
-described below.
+Chế độ này chỉ được đảm bảo tương thích với **kernel GKI 2.0 chạy Linux 5.10 trở
+lên** trên `arm64-v8a` hoặc `x86_64`. Chỉ phiên bản kernel thôi là không đủ. Đối
+với kernel không GKI, GKI 1.0 hoặc ARM 32-bit, hãy dùng hook thủ công được mô tả
+bên dưới.
 
-Enable these options in your device's `defconfig`:
+Hãy bật các tùy chọn này trong `defconfig` của thiết bị:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_TRACEPOINT_HOOK=y
 ```
 
-#### Manual hooks {#manual-hook}
+#### Hook thủ công {#manual-hook}
 
-Enable these options in your device's `defconfig`:
+Hãy bật các tùy chọn này trong `defconfig` của thiết bị:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-Then add [BakaSU's hooks](manual-integrate.md) to your kernel and rebuild it.
+Sau đó thêm [các hook của BakaSU](manual-integrate.md) vào kernel của bạn và
+biên dịch lại.
 
 #### SUSFS {#susfs}
 
 <!-- warning -->
 
-SUSFS is no longer supported for non-GKI kernels. If you want to use
-SUSFS on a non-GKI kernel, manually backport the patches from the
-`gki-android12-5.10` branch.
+SUSFS **không còn được hỗ trợ** cho kernel không GKI. Nếu bạn muốn dùng SUSFS
+trên kernel không GKI, hãy tự tay backport các bản vá từ nhánh
+`gki-android12-5.10`.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-BakaSU's SUSFS part of the kernel code is **updated from the SUSFS
-repository**. If you encounter build errors or boot problems, please CHECK the
-update log of the SUSFS repository FIRST.
+Phần mã kernel SUSFS của BakaSU được **cập nhật từ kho lưu trữ SUSFS**. Nếu bạn
+gặp lỗi biên dịch hoặc sự cố khởi động, trước tiên hãy KIỂM TRA nhật ký cập nhật
+của kho lưu trữ SUSFS.
 
-If you are sure that BakaSU's SUSFS kernel code has not been updated, please
-report this issue to BakaSU.
+Nếu bạn chắc chắn rằng mã kernel SUSFS của BakaSU chưa được cập nhật, vui lòng
+báo cáo vấn đề này cho BakaSU.
 
 <!-- /danger -->
 
-Enable these options in your device's `defconfig`:
+Hãy bật các tùy chọn này trong `defconfig` của thiết bị:
 
 ```ini
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
 ```
 
-Then, in the [SUSFS repository](https://gitlab.com/simonpunk/susfs4ksu), choose
-the branch that matches your kernel version and apply the **kernel-side
-patches** as instructed; after making the changes, rebuild the kernel.
+Sau đó, trong [kho lưu trữ SUSFS](https://gitlab.com/simonpunk/susfs4ksu), hãy
+chọn nhánh khớp với phiên bản kernel của bạn và áp dụng **các bản vá phía
+kernel** theo hướng dẫn; sau khi thực hiện các thay đổi, hãy biên dịch lại
+kernel.

@@ -1,28 +1,31 @@
 ---
-description: "Learn why non-GKI devices need a device-specific kernel and where to find community builds or instructions for integrating BakaSU yourself."
+description: "Дізнайтеся, чому пристроям Non-GKI потрібне ядро під конкретний пристрій і де знайти збірки спільноти або інструкції для самостійної інтеграції BakaSU."
 sidebar:
-  { "label": "Non-GKI Devices", "order": 10, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Пристрої Non-GKI", "order": 10, "group": "Початок роботи", "parent": "/guide/install" }
 ---
 
-# Non-GKI Devices
+# Пристрої Non-GKI
 
-This page covers the BakaSU installation process for Non-GKI devices.
+Ця сторінка описує процес встановлення BakaSU на пристрої Non-GKI.
 
 <!-- warning -->
 
-Non-GKI kernels
+Ядра Non-GKI дуже фрагментовані й потребують інтеграції та компіляції під
+конкретний пристрій. Загальні образи не можна використовувати напряму.
 
 <!-- /warning -->
 
 <!-- danger -->
 
-are highly fragmented and require device-specific integration and compilation.
-Generic images cannot be used directly.
+Зазвичай спершу потрібно знайти ядро, яке завантажується, перш ніж продовжити.
+Це може бути складно на пристроях із неповним або повністю недоступним вихідним
+кодом.
 
 <!-- /danger -->
 
-You generally need to find a bootable kernel before you can continue. This may
-be difficult on devices with incomplete or entirely unavailable source code.
+Див. [Збірка ядра](/guide/build) і [Ручні хуки](/guide/manual-integrate), щоб
+ознайомитися з процесом інтеграції.
 
-See [Building Kernel](/guide/unofficial-devices) and [Manual Hooks]{2} for the
-integration workflow.
+Ви також можете пошукати ядра, зібрані іншими розробниками, наприклад перелічені
+в розділі [Неофіційні пристрої та проєкти, підтримувані
+BakaSU](/guide/unofficial-devices).

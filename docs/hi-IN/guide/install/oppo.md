@@ -1,32 +1,32 @@
 ---
-description: "Compare LKM installation with custom kernel builds for OPPO devices and learn why OPPO's F2FS changes rule out generic GKI images."
+description: "OPPO डिवाइस के लिए LKM इंस्टॉलेशन की तुलना कस्टम कर्नेल बिल्ड से करें और जानें कि OPPO के F2FS परिवर्तन सामान्य GKI इमेज को क्यों असंभव बनाते हैं।"
 sidebar:
-  { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
+  { "label": "OPPO डिवाइस", "order": 20, "group": "शुरुआत करें", "parent": "/guide/install" }
 ---
 
-# OPPO Devices
+# OPPO डिवाइस
 
-This page covers the BakaSU installation process for OPPO devices.
+यह पेज OPPO डिवाइस के लिए BakaSU इंस्टॉलेशन प्रक्रिया को कवर करता है।
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your current system
-version before flashing.
+फ़्लैश करने से पहले महत्वपूर्ण डेटा का बैकअप लें और अपने वर्तमान सिस्टम संस्करण
+से मेल खाने वाली स्टॉक इमेज तैयार करें।
 
 <!-- /warning -->
 
-## LKM Installation
+## LKM इंस्टॉलेशन
 
-LKM installation is identical to that on a standard GKI device. See [LKM
-installation for generic GKI devices](/guide/install/gki/#lkm).
+LKM इंस्टॉलेशन सामान्य GKI डिवाइस जैसा ही होता है। [सामान्य GKI डिवाइस के लिए
+LKM इंस्टॉलेशन](/guide/install/gki/#lkm) देखें।
 
-## GKI Installation
+## GKI इंस्टॉलेशन
 
-Due to OPPO's modifications to `f2fs`, generic GKI images cannot be used. You
-need to compile a kernel yourself from OPPO's open-source code. See the [GKI
-device kernel build guide](/guide/install/gki/#built-in).
+OPPO द्वारा `f2fs` में किए गए बदलावों के कारण सामान्य GKI इमेज का उपयोग नहीं
+किया जा सकता। आपको OPPO के ओपन-सोर्स कोड से स्वयं कर्नेल कंपाइल करना होगा। [GKI
+डिवाइस कर्नेल बिल्ड गाइड](/guide/install/gki/#built-in) देखें।
 
-The following projects also use `GitHub Actions` to quickly build kernel images
-with `BakaSU`.
+निम्नलिखित प्रोजेक्ट भी `GitHub Actions` का उपयोग करके `BakaSU` के साथ तेज़ी से
+कर्नेल इमेज बनाते हैं।
 
 <!-- devices: oppo_kernel_action_build.json -->

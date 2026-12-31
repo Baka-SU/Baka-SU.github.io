@@ -1,166 +1,176 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: I metamoduli sono moduli KernelSU collegabili che controllano come vengono montati e installati i moduli normali. Scopri come usarne uno come meta-overlayfs o come crearne uno tuo.
 ---
 
-# Metamodule
+# Metamodulo
 
-Metamodules are a revolutionary feature in KernelSU that transfers critical
-module system capabilities from the core to pluggable modules. This
-architectural shift maintains KernelSU's stability and security while unleashing
-greater innovation potential for the module ecosystem.
+I metamoduli sono una funzionalità rivoluzionaria di KernelSU che trasferisce le
+capacità cruciali del sistema dei moduli dal core a moduli collegabili. Questo
+cambiamento architetturale mantiene la stabilità e la sicurezza di KernelSU,
+liberando al contempo un maggiore potenziale di innovazione per l'ecosistema dei
+moduli.
 
-## What is a Metamodule?
+## Che cos'è un metamodulo?
 
-A metamodule is a special type of KernelSU module that provides core
-infrastructure functionality for the module system. Unlike regular modules that
-modify system files, metamodules control *how* regular modules are installed and
-mounted.
+Un metamodulo è un tipo speciale di modulo KernelSU che fornisce funzionalità
+infrastrutturali di base per il sistema dei moduli. A differenza dei moduli
+normali che modificano i file di sistema, i metamoduli controllano *come* i
+moduli normali vengono installati e montati.
 
-Metamodules are a plugin-based extension mechanism that allows complete
-customization of KernelSU's module management infrastructure. By delegating
-mounting and installation logic to metamodules, KernelSU avoids being a fragile
-detection point while enabling diverse implementation strategies.
+I metamoduli sono un meccanismo di estensione basato su plugin che consente di
+personalizzare completamente l'infrastruttura di gestione dei moduli di
+KernelSU. Delegando la logica di montaggio e installazione ai metamoduli,
+KernelSU evita di essere un fragile punto di rilevamento, consentendo al
+contempo strategie di implementazione diversificate.
 
-**Key characteristics:**
+**Caratteristiche principali:**
 
-- **Infrastructure role**: Metamodules provide services that regular modules
-  depend on
-- **Single instance**: Only one metamodule can be installed at a time
-- **Priority execution**: Metamodule scripts run before regular module scripts
-- **Special hooks**: Provides three hook scripts for installation, mounting, and
-  cleanup
+- **Ruolo infrastrutturale**: i metamoduli forniscono servizi da cui dipendono i
+  moduli normali
+- **Istanza singola**: è possibile installare un solo metamodulo alla volta
+- **Esecuzione prioritaria**: gli script del metamodulo vengono eseguiti prima
+  di quelli dei moduli normali
+- **Hook speciali**: fornisce tre script di hook per installazione, montaggio e
+  pulizia
 
-## Why Metamodules?
+## Perché i metamoduli?
 
-Traditional root solutions bake mounting logic into their core, making them
-easier to detect and harder to evolve. KernelSU's metamodule architecture solves
-these problems through separation of concerns.
+Le soluzioni root tradizionali integrano la logica di montaggio nel proprio
+core, rendendole più facili da rilevare e più difficili da evolvere.
+L'architettura a metamoduli di KernelSU risolve questi problemi attraverso la
+separazione delle responsabilità.
 
-**Strategic advantages:**
+**Vantaggi strategici:**
 
-- **Reduced detection surface**: KernelSU itself doesn't perform mounts,
-  reducing detection vectors
-- **Stability**: Core remains stable while mounting implementations can evolve
-- **Innovation**: Community can develop alternative mounting strategies without
-  forking KernelSU
-- **Choice**: Users can select the implementation that best fits their needs
+- **Superficie di rilevamento ridotta**: KernelSU stesso non esegue montaggi,
+  riducendo i vettori di rilevamento
+- **Stabilità**: il core rimane stabile mentre le implementazioni di montaggio
+  possono evolvere
+- **Innovazione**: la community può sviluppare strategie di montaggio
+  alternative senza creare fork di KernelSU
+- **Scelta**: gli utenti possono selezionare l'implementazione più adatta alle
+  proprie esigenze
 
-**Mounting flexibility:**
+**Flessibilità di montaggio:**
 
-- **No mounting**: For users with mountless-only modules, avoid mounting
-  overhead entirely
-- **OverlayFS mounting**: Traditional approach with read-write layer support
-  (via `meta-overlayfs`)
-- **Magic mount**: Magisk-compatible mounting for better app compatibility
-- **Custom implementations**: FUSE-based overlays, custom VFS mounts, or
-  entirely new approaches
+- **Nessun montaggio**: per gli utenti con soli moduli mountless, evita del
+  tutto il sovraccarico del montaggio
+- **Montaggio OverlayFS**: approccio tradizionale con supporto per lo strato di
+  lettura-scrittura (tramite `meta-overlayfs`)
+- **Magic mount**: montaggio compatibile con Magisk per una migliore
+  compatibilità delle app
+- **Implementazioni personalizzate**: overlay basati su FUSE, montaggi VFS
+  personalizzati o approcci completamente nuovi
 
-**Beyond mounting:**
+**Oltre il montaggio:**
 
-- **Extensibility**: Add features like kernel module support without modifying
-  core KernelSU
-- **Modularity**: Update implementations independently of KernelSU releases
-- **Customization**: Create specialized solutions for specific devices or use
-  cases
+- **Estensibilità**: aggiungi funzionalità come il supporto per i moduli del
+  kernel senza modificare il core di KernelSU
+- **Modularità**: aggiorna le implementazioni indipendentemente dalle release di
+  KernelSU
+- **Personalizzazione**: crea soluzioni specializzate per dispositivi o casi
+  d'uso specifici
 
 <!-- warning title -->
 
-IMPORTANT
+IMPORTANTE
 
-Without a metamodule installed, modules will **NOT** be mounted. Fresh KernelSU
-installations require installing a metamodule (such as `meta-overlayfs`) for
-modules to function.
+Senza un metamodulo installato, i moduli **NON** verranno montati. Le nuove
+installazioni di KernelSU richiedono l'installazione di un metamodulo (come
+`meta-overlayfs`) affinché i moduli funzionino.
 
 <!-- /warning -->
 
-## For Users
+## Per gli utenti
 
-### Installing a Metamodule
+### Installare un metamodulo
 
-Install a metamodule the same way as regular modules:
+Installa un metamodulo allo stesso modo dei moduli normali:
 
-1. Download the metamodule ZIP file (e.g., `meta-overlayfs.zip`)
-2. Open KernelSU Manager app
-3. Tap the floating action button (➕)
-4. Select the metamodule ZIP file
-5. Reboot your device
+1. Scarica il file ZIP del metamodulo (ad esempio `meta-overlayfs.zip`)
+2. Apri l'app KernelSU Manager
+3. Tocca il pulsante di azione flottante (➕)
+4. Seleziona il file ZIP del metamodulo
+5. Riavvia il dispositivo
 
-The `meta-overlayfs` metamodule is the official reference implementation that
-provides traditional overlayfs-based module mounting with ext4 image support.
+Il metamodulo `meta-overlayfs` è l'implementazione di riferimento ufficiale che
+fornisce il tradizionale montaggio dei moduli basato su overlayfs con supporto
+per immagini ext4.
 
-### Checking Active Metamodule
+### Verificare il metamodulo attivo
 
-You can check which metamodule is currently active in the KernelSU Manager app's
-Module page. The active metamodule will be displayed in your module list with
-its special designation.
+Puoi verificare quale metamodulo è attualmente attivo nella pagina Moduli
+dell'app KernelSU Manager. Il metamodulo attivo verrà visualizzato nel tuo
+elenco dei moduli con la sua designazione speciale.
 
-### Uninstalling a Metamodule
+### Disinstallare un metamodulo
 
 <!-- danger title -->
 
-WARNING
+AVVERTENZA
 
-Uninstalling a metamodule will affect **ALL** modules. After removal, modules
-will no longer be mounted until you install another metamodule.
+La disinstallazione di un metamodulo influirà su **TUTTI** i moduli. Dopo la
+rimozione, i moduli non verranno più montati finché non installi un altro
+metamodulo.
 
 <!-- /danger -->
 
-To uninstall:
+Per disinstallarlo:
 
-1. Open KernelSU Manager
-2. Find the metamodule in your module list
-3. Tap uninstall (you'll see a special warning)
-4. Confirm the action
-5. Reboot your device
+1. Apri KernelSU Manager
+2. Trova il metamodulo nel tuo elenco dei moduli
+3. Tocca disinstalla (visualizzerai un avviso speciale)
+4. Conferma l'operazione
+5. Riavvia il dispositivo
 
-After uninstalling, you should install another metamodule if you want modules to
-continue working.
+Dopo la disinstallazione, dovresti installare un altro metamodulo se vuoi che i
+moduli continuino a funzionare.
 
-### Single Metamodule Constraint
+### Vincolo di un solo metamodulo
 
-Only one metamodule can be installed at a time. If you try to install a second
-metamodule, KernelSU will prevent the installation to avoid conflicts.
+È possibile installare un solo metamodulo alla volta. Se tenti di installare un
+secondo metamodulo, KernelSU impedirà l'installazione per evitare conflitti.
 
-To switch metamodules:
+Per cambiare metamodulo:
 
-1. Uninstall all regular modules
-2. Uninstall the current metamodule
-3. Reboot
-4. Install the new metamodule
-5. Reinstall your regular modules
-6. Reboot again
+1. Disinstalla tutti i moduli normali
+2. Disinstalla il metamodulo attuale
+3. Riavvia
+4. Installa il nuovo metamodulo
+5. Reinstalla i tuoi moduli normali
+6. Riavvia di nuovo
 
-## For Module Developers
+## Per gli sviluppatori di moduli
 
-If you're developing regular KernelSU modules, you don't need to worry much
-about metamodules. Your modules will work as long as users have a compatible
-metamodule installed (like `meta-overlayfs`).
+Se sviluppi moduli KernelSU normali, non devi preoccuparti molto dei metamoduli.
+I tuoi moduli funzioneranno purché gli utenti abbiano installato un metamodulo
+compatibile (come `meta-overlayfs`).
 
-**What you need to know:**
+**Cosa devi sapere:**
 
-- **Mounting requires a metamodule**: The `system` directory in your module will
-  only be mounted if the user has a metamodule installed that provides mounting
-  functionality
-- **No code changes needed**: Existing modules continue to work without
-  modification
+- **Il montaggio richiede un metamodulo**: la directory `system` del tuo modulo
+  verrà montata solo se l'utente ha installato un metamodulo che fornisce la
+  funzionalità di montaggio
+- **Nessuna modifica al codice necessaria**: i moduli esistenti continuano a
+  funzionare senza modifiche
 
 <!-- tip -->
 
-If you're familiar with Magisk module development, your modules will work the
-same way in KernelSU when metamodule is installed, as it provides
-Magisk-compatible mounting.
+Se hai familiarità con lo sviluppo di moduli Magisk, i tuoi moduli funzioneranno
+allo stesso modo in KernelSU quando è installato un metamodulo, poiché fornisce
+un montaggio compatibile con Magisk.
 
 <!-- /tip -->
 
-## For Metamodule Developers
+## Per gli sviluppatori di metamoduli
 
-Creating a metamodule allows you to customize how KernelSU handles module
-installation, mounting, and uninstallation.
+Creare un metamodulo consente di personalizzare il modo in cui KernelSU gestisce
+installazione, montaggio e disinstallazione dei moduli.
 
-### Basic Requirements
+### Requisiti di base
 
-A metamodule is identified by a special property in its `module.prop`:
+Un metamodulo è identificato da una proprietà speciale nel suo `module.prop`:
 
 ```txt
 id=meta-example
@@ -172,18 +182,20 @@ description=Custom module mounting implementation
 metamodule=1
 ```
 
-**Key requirements:**
+**Requisiti principali:**
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- La proprietà `metamodule=1` (o `metamodule=true`) contrassegna il modulo come
+  metamodulo. Senza questa proprietà, il modulo verrà trattato come un modulo
+  normale.
+- **Convenzione di denominazione**: si raccomanda vivamente di assegnare all'ID
+  del metamodulo un nome che inizi con `meta-` (ad esempio `meta-overlayfs`,
+  `meta-magicmount`, `meta-custom`). Questo aiuta gli utenti a identificare
+  facilmente i metamoduli e previene conflitti di denominazione con i moduli
+  normali.
 
-### File Structure
+### Struttura dei file
 
-A metamodule structure:
+La struttura di un metamodulo:
 
 ```txt
 meta-example/
@@ -204,55 +216,58 @@ meta-example/
 └── [any additional files]
 ```
 
-Metamodules can use all standard module features (lifecycle scripts, etc.) in
-addition to their special metamodule hooks.
+I metamoduli possono usare tutte le funzionalità standard dei moduli (script del
+ciclo di vita ecc.) in aggiunta ai loro hook specifici per metamoduli.
 
-### Hook Scripts
+### Script di hook
 
-Metamodules can provide up to three special hook scripts:
+I metamoduli possono fornire fino a tre script di hook speciali:
 
-#### 1. metamount.sh - Mount Handler
+#### 1. metamount.sh - Gestore del montaggio
 
-**Purpose**: Controls how modules are mounted during boot.
+**Scopo**: controlla come vengono montati i moduli durante l'avvio.
 
-**When executed**: [Execution Order](#execution-order) below.
+**Quando viene eseguito**: [Ordine di esecuzione](#execution-order) riportato di
+seguito.
 
-**Environment variables:**
+**Variabili d'ambiente:**
 
-- `MODDIR`: The metamodule's directory path (e.g.,
+- `MODDIR`: il percorso della directory del metamodulo (ad esempio
   `/data/adb/modules/meta-example`)
-- All standard KernelSU environment variables
+- Tutte le variabili d'ambiente standard di KernelSU
 
-**Responsibilities:**
+**Responsabilità:**
 
-- Mount all enabled modules systemlessly
-- Check for `skip_mount` flags
-- Handle module-specific mounting requirements
+- Montare tutti i moduli abilitati in modo systemless
+- Controllare i flag `skip_mount`
+- Gestire i requisiti di montaggio specifici dei moduli
 
 <!-- danger title -->
 
-CRITICAL REQUIREMENT
+REQUISITO FONDAMENTALE
 
-When performing mount operations, you **MUST** set the source/device name to
-`"KSU"`. This identifies mounts as belonging to KernelSU.
+Quando esegui operazioni di montaggio, **DEVI** impostare il nome del
+sorgente/dispositivo su `"KSU"`. Questo identifica i montaggi come appartenenti
+a KernelSU.
 
-**Example (correct):**
+**Esempio (corretto):**
 
 ```sh
 mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
 ```
 
-**For modern mount APIs**, set the source string:
+**Per le API di montaggio moderne**, imposta la stringa di origine:
 
 ```rust
 fsconfig_set_string(fs, "source", "KSU")?;
 ```
 
-This is essential for KernelSU to identify and manage its mounts properly.
+Questo è essenziale affinché KernelSU possa identificare e gestire correttamente
+i propri montaggi.
 
 <!-- /danger -->
 
-**Example script:**
+**Script di esempio:**
 
 ```sh
 #!/system/bin/sh
@@ -271,72 +286,77 @@ for module in /data/adb/modules/*; do
 done
 ```
 
-#### 2. metainstall.sh - Installation Hook
+#### 2. metainstall.sh - Hook di installazione
 
-**Purpose**: Customize how regular modules are installed.
+**Scopo**: personalizzare il modo in cui vengono installati i moduli normali.
 
 <!-- warning -->
 
-If the metamodule provides `metainstall.sh`, it **must call `install_module`**
-in that script. Otherwise, the installer will not execute the regular module
-package's `customize.sh`.
+Se il metamodulo fornisce `metainstall.sh`, **deve chiamare `install_module`**
+in quello script. In caso contrario, l'installer non eseguirà `customize.sh` del
+pacchetto del modulo normale.
 
 <!-- /warning -->
 
-**When executed**: During module installation, after files are extracted but
-before installation completes. This script is **sourced** (not executed) by the
-built-in installer, similar to how `customize.sh` works.
+**Quando viene eseguito**: durante l'installazione del modulo, dopo l'estrazione
+dei file ma prima del completamento dell'installazione. Questo script viene
+**incluso tramite source** (non eseguito) dall'installer integrato, in modo
+simile a come funziona `customize.sh`.
 
-**Environment variables and functions:**
+**Variabili d'ambiente e funzioni:**
 
-This script inherits all variables and functions from the built-in `install.sh`:
+Questo script eredita tutte le variabili e le funzioni da `install.sh`
+integrato:
 
-- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`,
+- **Variabili**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`,
   `KSU`, `KSU_VER`, `KSU_VER_CODE`, `KSU_UAPI_VER`, `KSU_RUNTIME_MODE`,
-  `KSU_LATE_LOAD`, `BOOTMODE`, etc.
+  `KSU_LATE_LOAD`, `BOOTMODE` ecc.
 
-- **Functions**:
-  - `ui_print <msg>` - Print message to console
-  - `abort <msg>` - Print error and terminate installation
-  - `set_perm <target> <owner> <group> <permission> [context]` - Set file
-    permissions
+- **Funzioni**:
+  - `ui_print <msg>` - Stampa un messaggio sulla console
+  - `abort <msg>` - Stampa un errore e termina l'installazione
+  - `set_perm <target> <owner> <group> <permission> [context]` - Imposta i
+    permessi dei file
   - `set_perm_recursive <directory> <owner> <group> <dirpermission> <filepermission> [context]`
-  - `install_module` - Call the built-in module installation process
+  - `install_module` - Richiama il processo di installazione integrato dei
+    moduli
 
-**Use cases:**
+**Casi d'uso:**
 
-- Process module files before or after built-in installation (call
-  `install_module` when ready)
-- Move module files
-- Validate module compatibility
-- Set up special directory structures
-- Initialize module-specific resources
+- Elaborare i file del modulo prima o dopo l'installazione integrata (chiama
+  `install_module` quando sei pronto)
+- Spostare i file del modulo
+- Convalidare la compatibilità del modulo
+- Configurare strutture di directory speciali
+- Inizializzare risorse specifiche del modulo
 
-**Note**: This script is **NOT** called when installing the metamodule itself.
+**Nota**: questo script **NON** viene chiamato durante l'installazione del
+metamodulo stesso.
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Hot install**: KernelSU applica autonomamente le richieste di [hot
+install](/kernelsu/module#hot-install) dopo il ritorno di `metainstall.sh`. Se
+il tuo metamodulo implementa un proprio hot install, salta questa parte quando
+`KSU_HAS_HOT_INSTALL` è `true`.
 
-#### 3. metauninstall.sh - Cleanup Hook
+#### 3. metauninstall.sh - Hook di pulizia
 
-**Purpose**: Clean up resources when regular modules are uninstalled.
+**Scopo**: liberare le risorse quando i moduli normali vengono disinstallati.
 
-**When executed**: During module uninstallation, before the module directory is
-removed.
+**Quando viene eseguito**: durante la disinstallazione di un modulo, prima della
+rimozione della directory del modulo.
 
-**Environment variables:**
+**Variabili d'ambiente:**
 
-- `MODULE_ID`: The ID of the module being uninstalled
+- `MODULE_ID`: l'ID del modulo in fase di disinstallazione
 
-**Use cases:**
+**Casi d'uso:**
 
-- Process files
-- Clean up symlinks
-- Free allocated resources
-- Update internal tracking
+- Elaborare file
+- Pulire i collegamenti simbolici
+- Liberare le risorse allocate
+- Aggiornare il tracciamento interno
 
-**Example script:**
+**Script di esempio:**
 
 ```sh
 #!/system/bin/sh
@@ -350,87 +370,90 @@ if [ -d "$IMG_MNT/$MODULE_ID" ]; then
 fi
 ```
 
-### Execution Order {#execution-order}
+### Ordine di esecuzione {#execution-order}
 
-Understanding the boot execution order is crucial for metamodule development:
+Comprendere l'ordine di esecuzione all'avvio è fondamentale per lo sviluppo di
+metamoduli:
 
 ```txt
-post-fs-data stage:
-  1. Common post-fs-data.d scripts execute
-  2. Prune modules, restorecon, load sepolicy.rule
-  3. Metamodule's post-fs-data.sh executes (if exists)
-  4. Regular modules' post-fs-data.sh execute
-  5. Load system.prop
-  6. Metamodule's metamount.sh executes
-     └─> Mounts all modules systemlessly
-  7. post-mount.d stage runs
-     - Common post-mount.d scripts
-     - Metamodule's post-mount.sh (if exists)
-     - Regular modules' post-mount.sh
+fase post-fs-data:
+  1. Vengono eseguiti gli script comuni in post-fs-data.d
+  2. Pulizia dei moduli, restorecon, caricamento di sepolicy.rule
+  3. Viene eseguito il post-fs-data.sh del metamodulo (se presente)
+  4. Vengono eseguiti i post-fs-data.sh dei moduli normali
+  5. Caricamento di system.prop
+  6. Viene eseguito il metamount.sh del metamodulo
+     └─&gt; Monta tutti i moduli in modo systemless
+  7. Viene eseguita la fase post-mount.d
+     - Script comuni in post-mount.d
+     - post-mount.sh del metamodulo (se presente)
+     - post-mount.sh dei moduli normali
 
-service stage:
-  1. Common service.d scripts execute
-  2. Metamodule's service.sh executes (if exists)
-  3. Regular modules' service.sh execute
+fase service:
+  1. Vengono eseguiti gli script comuni in service.d
+  2. Viene eseguito il service.sh del metamodulo (se presente)
+  3. Vengono eseguiti i service.sh dei moduli normali
 
-boot-completed stage:
-  1. Common boot-completed.d scripts execute
-  2. Metamodule's boot-completed.sh executes (if exists)
-  3. Regular modules' boot-completed.sh execute
+fase boot-completed:
+  1. Vengono eseguiti gli script comuni in boot-completed.d
+  2. Viene eseguito il boot-completed.sh del metamodulo (se presente)
+  3. Vengono eseguiti i boot-completed.sh dei moduli normali
 ```
 
-**Key points:**
+**Punti chiave:**
 
-- `metamount.sh` runs **AFTER** all post-fs-data scripts (both metamodule and
-  regular modules)
-- Metamodule lifecycle scripts (`post-fs-data.sh`, `service.sh`,
-  `boot-completed.sh`, `emulated-soft-reboot.sh`) always run before regular
-  module scripts
-- Common scripts in `.d` directories run before metamodule scripts
-- The `post-mount` stage runs after mounting is complete
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- `metamount.sh` viene eseguito **DOPO** tutti gli script post-fs-data (sia del
+  metamodulo sia dei moduli normali)
+- Gli script del ciclo di vita del metamodulo (`post-fs-data.sh`, `service.sh`,
+  `boot-completed.sh`, `emulated-soft-reboot.sh`) vengono sempre eseguiti prima
+  degli script dei moduli normali
+- Gli script comuni nelle directory `.d` vengono eseguiti prima degli script del
+  metamodulo
+- La fase `post-mount` viene eseguita al termine del montaggio
+- Durante un [riavvio software](/kernelsu/module#soft-reboot), la fase
+  `emulated-soft-reboot` viene eseguita prima dell'arresto dei servizi dello
+  spazio utente e prima che `post-fs-data` e `metamount.sh` vengano eseguiti di
+  nuovo
 
-### Symlink Mechanism
+### Meccanismo del collegamento simbolico
 
-When a metamodule is installed, KernelSU creates a symlink:
+Quando viene installato un metamodulo, KernelSU crea un collegamento simbolico:
 
 ```sh
 /data/adb/metamodule -> /data/adb/modules/<metamodule_id>
 ```
 
-This provides a stable path for accessing the active metamodule, regardless of
-its ID.
+Questo fornisce un percorso stabile per accedere al metamodulo attivo,
+indipendentemente dal suo ID.
 
-**Benefits:**
+**Vantaggi:**
 
-- Consistent access path
-- Easy detection of active metamodule
-- Simplifies configuration
+- Percorso di accesso coerente
+- Facile rilevamento del metamodulo attivo
+- Semplifica la configurazione
 
-### Real-World Example: meta-overlayfs
+### Esempio reale: meta-overlayfs
 
-The `meta-overlayfs` metamodule is the official reference implementation. It
-demonstrates best practices for metamodule development.
+Il metamodulo `meta-overlayfs` è l'implementazione di riferimento ufficiale.
+Dimostra le buone pratiche per lo sviluppo di metamoduli.
 
-#### Architecture
+#### Architettura
 
-`meta-overlayfs` uses a **dual-directory architecture**:
+`meta-overlayfs` usa un'**architettura a doppia directory**:
 
-1. **Metadata directory**: `/data/adb/modules/`
-   - Contains `module.prop`, `disable`, `skip_mount` markers
-   - Fast to scan during boot
-   - Small storage footprint
+1. **Directory dei metadati**: `/data/adb/modules/`
+   - Contiene i marker `module.prop`, `disable`, `skip_mount`
+   - Scansione rapida durante l'avvio
+   - Ingombro di archiviazione ridotto
 
-2. **Content directory**: `/data/adb/metamodule/mnt/`
-   - Contains actual module files (system, vendor, product, etc.)
-   - Stored in an ext4 image (`modules.img`)
-   - Space-optimized with ext4 features
+2. **Directory dei contenuti**: `/data/adb/metamodule/mnt/`
+   - Contiene i file effettivi dei moduli (system, vendor, product ecc.)
+   - Archiviata in un'immagine ext4 (`modules.img`)
+   - Spazio ottimizzato con le funzionalità di ext4
 
-#### metamount.sh Implementation
+#### Implementazione di metamount.sh
 
-Here's how `meta-overlayfs` implements the mount handler:
+Ecco come `meta-overlayfs` implementa il gestore del montaggio:
 
 ```sh
 #!/system/bin/sh
@@ -453,79 +476,85 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 "$MODDIR/meta-overlayfs"
 ```
 
-#### Key Features
+#### Funzionalità principali
 
-**Overlayfs mounting:**
+**Montaggio Overlayfs:**
 
-- Uses kernel overlayfs for true systemless modifications
-- Supports multiple partitions (system, vendor, product, system_ext, odm, oem)
-- Read-write layer support via `/data/adb/modules/.rw/`
+- Usa overlayfs del kernel per vere modifiche systemless
+- Supporta più partizioni (system, vendor, product, system_ext, odm, oem)
+- Supporto per lo strato di lettura-scrittura tramite `/data/adb/modules/.rw/`
 
-**Source identification:**
+**Identificazione dell'origine:**
 
 ```rust
 // From meta-overlayfs/src/mount.rs
 fsconfig_set_string(fs, "source", "KSU")?;  // REQUIRED!
 ```
 
-This sets `dev=KSU` for all overlay mounts, enabling proper identification.
+Questo imposta `dev=KSU` per tutti i montaggi overlay, consentendo una corretta
+identificazione.
 
-### Best Practices
+### Buone pratiche
 
-When developing metamodules:
+Quando sviluppi metamoduli:
 
-1. **Always set source to "KSU"** for mount operations - kernel umount and
-   zygisksu umount need this to umount correctly
-2. **Handle errors gracefully** - boot processes are time-sensitive
-3. **Respect standard flags** - support `skip_mount` and `disable`
-4. **Log operations** - use `echo` or logging for debugging
-5. **Test thoroughly** - mounting errors can cause boot loops
-6. **Document behavior** - clearly explain what your metamodule does
-7. **Provide migration paths** - help users switch from other solutions
+1. **Imposta sempre l'origine su "KSU"** per le operazioni di montaggio - kernel
+   umount e zygisksu umount ne hanno bisogno per smontare correttamente
+2. **Gestisci gli errori con cura** - i processi di avvio sono sensibili ai
+   tempi
+3. **Rispetta i flag standard** - supporta `skip_mount` e `disable`
+4. **Registra le operazioni** - usa `echo` o il logging per il debug
+5. **Testa a fondo** - gli errori di montaggio possono causare boot loop
+6. **Documenta il comportamento** - spiega chiaramente cosa fa il tuo metamodulo
+7. **Fornisci percorsi di migrazione** - aiuta gli utenti a passare da altre
+   soluzioni
 
-### Testing Your Metamodule
+### Testare il metamodulo
 
-Before releasing:
+Prima del rilascio:
 
-1. **Test installation** on a clean KernelSU setup
-2. **Verify mounting** with various module types
-3. **Check compatibility** with common modules
-4. **Test uninstallation** and cleanup
-5. **Validate boot performance** (metamount.sh is blocking!)
-6. **Ensure proper error handling** to avoid boot loops
+1. **Testa l'installazione** su un'installazione pulita di KernelSU
+2. **Verifica il montaggio** con vari tipi di modulo
+3. **Controlla la compatibilità** con i moduli comuni
+4. **Testa la disinstallazione** e la pulizia
+5. **Convalida le prestazioni di avvio** (metamount.sh è bloccante!)
+6. **Assicurati di gestire correttamente gli errori** per evitare boot loop
 
-## Frequently Asked Questions
+## Domande frequenti
 
-### Do I need a metamodule?
+### Ho bisogno di un metamodulo?
 
-**For users**: Only if you want to use modules that require mounting. If you
-only use modules that run scripts without modifying system files, you don't need
-a metamodule.
+**Per gli utenti**: solo se vuoi usare moduli che richiedono il montaggio. Se
+usi solo moduli che eseguono script senza modificare i file di sistema, non hai
+bisogno di un metamodulo.
 
-**For module developers**: No, you develop modules normally. Users need a
-metamodule only if your module requires mounting.
+**Per gli sviluppatori di moduli**: no, sviluppi i moduli normalmente. Gli
+utenti hanno bisogno di un metamodulo solo se il tuo modulo richiede il
+montaggio.
 
-**For advanced users**: Only if you want to customize mounting behavior or
-create alternative mounting implementations.
+**Per gli utenti avanzati**: solo se vuoi personalizzare il comportamento di
+montaggio o creare implementazioni di montaggio alternative.
 
-### Can I have multiple metamodules?
+### Posso avere più metamoduli?
 
-No. Only one metamodule can be installed at a time. This prevents conflicts and
-ensures predictable behavior.
+No. È possibile installare un solo metamodulo alla volta. Questo previene
+conflitti e garantisce un comportamento prevedibile.
 
-### What happens if I uninstall my only metamodule?
+### Cosa succede se disinstallo il mio unico metamodulo?
 
-Modules will no longer be mounted. Your device will boot normally, but module
-modifications won't apply until you install another metamodule.
+I moduli non verranno più montati. Il dispositivo si avvierà normalmente, ma le
+modifiche dei moduli non verranno applicate finché non installi un altro
+metamodulo.
 
-### Is meta-overlayfs required?
+### meta-overlayfs è obbligatorio?
 
-No. It provides standard overlayfs mounting compatible with most modules. You
-can create your own metamodule if you need different behavior.
+No. Fornisce il montaggio overlayfs standard compatibile con la maggior parte
+dei moduli. Puoi creare il tuo metamodulo se hai bisogno di un comportamento
+diverso.
 
-## See Also
+## Vedi anche
 
-- [Module Guide](/kernelsu/module) - General module development
-- [Difference with Magisk](/kernelsu/difference-with-magisk) - Comparing
-  KernelSU and Magisk
-- [How to Build](/guide/build) - Building KernelSU from source
+- [Guida ai moduli](/kernelsu/module) - Sviluppo generale dei moduli
+- [Differenze con Magisk](/kernelsu/difference-with-magisk) - Confronto tra
+  KernelSU e Magisk
+- [Come compilare](/guide/build) - Compilare KernelSU dai sorgenti

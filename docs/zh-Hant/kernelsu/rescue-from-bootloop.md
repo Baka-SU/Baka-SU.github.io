@@ -1,6 +1,6 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: How to recover an Android device from a bootloop caused by flashing a KernelSU boot image or by installing a broken module.
+description: 說明如何讓因刷入 KernelSU 開機映像檔或安裝損壞模組而不斷重開機的 Android 裝置復原。
 ---
 
 # 搶救開機迴圈

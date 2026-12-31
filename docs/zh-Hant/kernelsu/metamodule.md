@@ -1,6 +1,6 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: 元模組是可插拔的 KernelSU 模組，用於控制一般模組的掛載與安裝方式。了解如何使用 meta-overlayfs 等元模組，或自行建置。
 ---
 
 # 元模組
@@ -140,12 +140,9 @@ metamodule=1
 
 `metamodule=1`(或 `metamodule=true`)屬性將此模組標記為元模組。沒有此屬性,模組將被視為常規模組。
 
-- The `metamodule=1` (or `metamodule=true`) property marks this as a metamodule.
-  Without this property, the module will be treated as a regular module.
-- **Naming convention**: It is strongly recommended to name your metamodule ID
-  starting with `meta-` (e.g., `meta-overlayfs`, `meta-magicmount`,
-  `meta-custom`). This helps users easily identify metamodules and prevents
-  naming conflicts with regular modules.
+- `metamodule=1`（或 `metamodule=true`）屬性會將此模組標記為元模組。若沒有此屬性，該模組將被視為一般模組。
+- **命名慣例**：強烈建議讓元模組 ID 以 `meta-` 開頭（例如
+  `meta-overlayfs`、`meta-magicmount`、`meta-custom`）。這有助於使用者輕鬆辨識元模組，並避免與一般模組的名稱衝突。
 
 ### 檔案結構
 
@@ -272,9 +269,9 @@ done
 
 **注意**: 安裝元模組本身時**不會**呼叫此腳本。
 
-**Hot install**: KernelSU applies [hot install](/kernelsu/module#hot-install)
-requests itself after `metainstall.sh` returns. If your metamodule implements
-its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**熱安裝**：KernelSU 會在 `metainstall.sh`
+傳回後自行套用[熱安裝](/kernelsu/module#hot-install)請求。如果您的元模組實作了自己的熱安裝，請在
+`KSU_HAS_HOT_INSTALL` 為 `true` 時略過。
 
 #### 3. metauninstall.sh - 清理鉤子
 
@@ -342,9 +339,8 @@ boot-completed 階段:
 - 元模組生命週期腳本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh`)始終在常規模組腳本之前執行
 - `.d` 目錄中的通用腳本在元模組腳本之前執行
 - `post-mount` 階段在掛載完成後執行
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- 在[軟重開機](/kernelsu/module#soft-reboot)期間，`emulated-soft-reboot`
+  階段會在使用者空間服務停止之前執行，並在 `post-fs-data` 與 `metamount.sh` 再次執行之前完成
 
 ### 符號連結機制
 

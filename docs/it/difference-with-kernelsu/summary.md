@@ -1,40 +1,41 @@
 ---
-sidebar: { group: "Difference with KernelSU", order: 8 }
-description: Compare BakaSU and KernelSU, including manager support, kernel compatibility, architectures, SUSFS, and Wear OS.
+sidebar: { group: "Differenze con KernelSU", order: 8 }
+description: Confronta BakaSU e KernelSU, inclusi il supporto ai manager, la compatibilità con i kernel, le architetture, SUSFS e Wear OS.
 ---
 
-# Summary
+# Riepilogo
 
-## Similarities {#common}
+## Punti in comune {#common}
 
-- BakaSU is based on [KernelSU](https://github.com/tiann/KernelSU) and tracks
-  upstream updates.
-- BakaSU aims to match KernelSU's behavior across kernel versions, including how
-  it copies the SELinux policy database.
-- BakaSU keeps the interface between the kernel and userspace (UAPI) stable and
-  identical to KernelSU's.
+- BakaSU è basato su [KernelSU](https://github.com/tiann/KernelSU) e segue gli
+  aggiornamenti upstream.
+- BakaSU mira a replicare il comportamento di KernelSU su tutte le versioni del
+  kernel, inclusa la modalità con cui copia il database delle policy SELinux.
+- BakaSU mantiene l'interfaccia tra kernel e spazio utente (UAPI) stabile e
+  identica a quella di KernelSU.
 
-## Differences {#difference}
+## Differenze {#difference}
 
-BakaSU adds the following features to KernelSU:
+BakaSU aggiunge le seguenti funzionalità a KernelSU:
 
-- **[Multiple managers](/difference-with-kernelsu/manager-management/)**: By
-  default, you can use BakaSU Manager alongside the official KernelSU Manager or
-  KOWSU Manager without uninstalling either app.
-- **Configurable manager signatures**: With multi-manager support enabled, you
-  can save an additional trusted manager signature in BakaSU Manager. The
-  setting persists across reboots.
-- **Support for older kernels**: BakaSU supports Linux kernels from 3.4 through
-  the latest mainline release. On older devices, you need to [integrate BakaSU
-  and build the kernel yourself](/guide/build/).
-- **Multiple architectures**: BakaSU supports ARM32, ARM64, x86-64, and 64-bit
-  RISC-V. Each hook mode has its own [kernel and architecture
-  requirements](/guide/build/#tracepoint-syscall-redirect).
-- **[Built-in SUSFS support](/difference-with-kernelsu/susfs/)**: BakaSU Manager
-  provides a dedicated settings page for kernels with SUSFS support. `ksud`
-  applies the settings.
-- **Manager interface and Wear OS support**: BakaSU Manager uses Material 3
-  Expressive and has a separate interface for Wear OS. On compatible watches,
-  you can also use LKM mode with Tracepoint Syscall Redirect.
-- **Module WebUI**: BakaSU adds [Wear OS APIs](/difference-with-kernelsu/webui/)
-  for watch layouts, page scaling, and rotary input.
+- **[Più manager](/difference-with-kernelsu/manager-management/)**: per
+  impostazione predefinita, puoi usare BakaSU Manager insieme al KernelSU
+  Manager ufficiale o a KOWSU Manager senza disinstallare nessuna delle due app.
+- **Firme dei manager configurabili**: con il supporto multi-manager abilitato,
+  puoi salvare in BakaSU Manager un'ulteriore firma di manager attendibile.
+  L'impostazione resta attiva dopo il riavvio.
+- **Supporto per kernel meno recenti**: BakaSU supporta i kernel Linux dalla
+  versione 3.4 fino all'ultima release mainline. Su dispositivi meno recenti
+  devi [integrare BakaSU e compilare il kernel autonomamente](/guide/build/).
+- **Più architetture**: BakaSU supporta ARM32, ARM64, x86-64 e RISC-V a 64 bit.
+  Ogni modalità di hook ha i propri [requisiti di kernel e
+  architettura](/guide/build/#tracepoint-syscall-redirect).
+- **[Supporto SUSFS integrato](/difference-with-kernelsu/susfs/)**: BakaSU
+  Manager offre una pagina di impostazioni dedicata per i kernel con supporto
+  SUSFS. `ksud` applica le impostazioni.
+- **Interfaccia del manager e supporto Wear OS**: BakaSU Manager usa Material 3
+  Expressive e dispone di un'interfaccia separata per Wear OS. Sugli orologi
+  compatibili puoi usare anche la modalità LKM con Tracepoint Syscall Redirect.
+- **WebUI dei moduli**: BakaSU aggiunge [API Wear
+  OS](/difference-with-kernelsu/webui/) per i layout degli orologi, il
+  ridimensionamento delle pagine e l'input rotativo.

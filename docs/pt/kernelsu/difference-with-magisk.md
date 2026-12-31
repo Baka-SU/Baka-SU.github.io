@@ -1,62 +1,58 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: Similarities and differences between KernelSU and Magisk modules, covering the shared module format, boot scripts, and KernelSU-specific behavior.
+description: Semelhanças e diferenças entre os módulos do KernelSU e do Magisk, abordando o formato de módulo compartilhado, os scripts de inicialização e o comportamento específico do KernelSU.
 ---
 
-# Diferenças com Magisk {#title}
+# Diferenças em relação ao Magisk {#title}
 
-Embora os módulos do KernelSU e do Magisk tenham muitas semelhanças, existem
-inevitavelmente algumas diferenças devido aos seus mecanismos de implementação
-completamente diferentes. Se você deseja que seu módulo funcione tanto no Magisk
-quanto no KernelSU, é essencial compreender essas diferenças.
+Os módulos do KernelSU e do Magisk compartilham um formato comum, mas os dois
+sistemas lidam de maneira diferente com a instalação, a montagem e a
+inicialização. Se você deseja que seu módulo funcione com ambos, considere as
+diferenças abaixo.
 
 ## Semelhanças {#similarities}
 
-- Formato de arquivo do módulo: Ambos usam o formato ZIP para organizar os
-  módulos, e o formato dos módulos é praticamente o mesmo.
-- Diretório de instalação do módulo: Ambos estão localizados em
-  `/data/adb/modules`.
-- Sem sistema: Ambos suportam a modificação de `/system` de forma sem sistema
-  por meio de módulos.
-- post-fs-data.sh: O tempo de execução e a semântica são exatamente os mesmos.
-- service.sh: O tempo de execução e a semântica são exatamente os mesmos.
-- system.prop: Completamente o mesmo.
-- sepolicy.rule: Completamente o mesmo.
-- BusyBox: Os scripts são executados no BusyBox com o "Modo Autônomo" ativado em
-  ambos os casos.
+- **Formato de módulo**: ambos empacotam os módulos como arquivos ZIP com
+  layouts quase idênticos.
+- **Diretório de instalação**: ambos instalam os módulos em `/data/adb/modules`.
+- **Modificações systemless**: ambos permitem que os módulos alterem os arquivos
+  visíveis em `/system` sem modificar a própria partição.
+- `post-fs-data.sh` é executado no mesmo estágio e se comporta da mesma forma em
+  ambos os sistemas.
+- `service.sh` também é executado no mesmo estágio e se comporta da mesma forma
+  em ambos os sistemas.
+- Ambos usam o mesmo formato de `system.prop`.
+- Ambos usam o mesmo formato de `sepolicy.rule`.
+- **BusyBox**: ambos executam scripts no modo autônomo do BusyBox.
 
 ## Diferenças {#differences}
 
-Antes de entender as diferenças, é importante saber como identificar se o seu
-módulo está sendo executado no KernelSU ou no Magisk. Você pode usar a variável
-de ambiente `KSU` para diferenciá-lo em todos os locais onde você pode executar
-os scripts do módulo (`customize.sh`, `post-fs-data.sh`, `service.sh`). No
-KernelSU, essa variável de ambiente será definida como `true`.
+Para saber qual sistema está executando seu módulo, verifique a variável de
+ambiente `KSU`. O KernelSU a define como `true` nos scripts de módulo, incluindo
+`customize.sh`, `post-fs-data.sh` e `service.sh`.
 
-1. Os módulos KernelSU não podem ser instalados no modo Recovery.
-2. Os módulos KernelSU não oferece suporte nativo ao Zygisk, mas você pode usar
-   módulos Zygisk através do
+1. O KernelSU não oferece suporte à instalação de módulos no modo de
+   recuperação.
+2. O KernelSU não inclui o Zygisk, mas você pode executar módulos Zygisk com o
    [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext).
-3. **Arquitetura de montagem de módulos**: KernelSU usa um [sistema
-   metamodule](/kernelsu/metamodule), delegando a montagem a metamodules
-   plugáveis (por exemplo, `meta-overlayfs`), enquanto o Magisk tem a montagem
-   integrada em seu núcleo. KernelSU requer instalar um metamodule para
-   habilitar a montagem de módulos.
-4. O método para substituir ou excluir arquivos nos módulos do KernelSU é
-   completamente diferente do Magisk. O KernelSU não suporta o método
-   `.replace`. Em vez disso, você deve criar um arquivo com o comando
-   `mknod filename c 0 0` para excluir o arquivo correspondente.
-5. Os diretórios do BusyBox são diferentes. O BusyBox integrado no KernelSU está
-   localizado em `/data/adb/ksu/bin/busybox`, enquanto no Magisk está em
-   `/data/adb/magisk/busybox`. **Observe que este é um comportamento interno do
-   KernelSU e pode mudar no futuro!**
-6. O KernelSU não suporta arquivos `.replace`, mas oferece suporte às variáveis
-   ​​`REMOVE` e `REPLACE` para remover ou substituir arquivos e pastas.
-7. O KernelSU adiciona um script `boot-completed.sh` para executar tarefas após
-   a conclusão da inicialização do sistema Android.
-8. O KernelSU adiciona um script `post-mount.sh` para executar tarefas após a
-   conclusão da montagem do módulo.
-9. KernelSU adds a [preinit stage](/kernelsu/module#preinit) that runs **before
-   Android loads the SELinux policy and before `init` parses `init.rc`**. At
-   this stage, modules can load kernel modules, run statically linked programs,
-   or write to `procfs` and `sysfs`.
+3. **Montagem de módulos**: o Magisk cuida da montagem internamente. O KernelSU
+   delega essa tarefa a um [metamódulo](/kernelsu/metamodule). Para montar
+   arquivos de módulo, instale um metamódulo como o `meta-overlayfs`.
+4. O KernelSU fornece o BusyBox em `/data/adb/ksu/bin/busybox`, enquanto o
+   Magisk usa `/data/adb/magisk/busybox`. **O caminho do BusyBox do KernelSU é
+   um detalhe de implementação e pode mudar.**
+5. O KernelSU executa `boot-completed.sh` depois que o Android termina a
+   inicialização.
+6. O KernelSU executa `post-mount.sh` depois de concluir a montagem dos módulos.
+7. O KernelSU executa `emulated-soft-reboot.sh` antes de interromper os serviços
+   do espaço do usuário durante uma [reinicialização
+   suave](/kernelsu/module#soft-reboot).
+8. O KernelSU oferece suporte à [injeção de
+   initrc](/kernelsu/module#initrc-injection). Os módulos podem registrar
+   serviços Android, definir gatilhos de propriedades e executar outras ações de
+   init do Android sem modificar a partição do sistema.
+9. O KernelSU adiciona um [estágio preinit](/kernelsu/module#preinit) que é
+   executado **antes de o Android carregar a política do SELinux e de o `init`
+   analisar o `init.rc`**. Nesse estágio, os módulos podem carregar módulos do
+   kernel, executar programas vinculados estaticamente ou gravar em `procfs` e
+   `sysfs`.

@@ -1,6 +1,6 @@
 ---
-description: "Browse community-maintained BakaSU kernel projects for GKI and non-GKI devices and learn how to submit your own project for inclusion."
-sidebar: { "label": "Unofficial Supported Devices", "order": 20, "group": "Get started" }
+description: "Перегляньте проєкти ядер BakaSU, які підтримує спільнота, для пристроїв GKI та non-GKI і дізнайтеся, як подати власний проєкт для включення."
+sidebar: { "label": "Неофіційно підтримувані пристрої", "order": 20, "group": "Початок роботи" }
 ---
 
 # Неофіційно підтримувані пристрої та проєкти

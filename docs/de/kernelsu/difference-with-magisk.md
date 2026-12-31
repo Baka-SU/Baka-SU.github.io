@@ -1,52 +1,58 @@
 ---
 sidebar: { group: KernelSU, order: 5 }
-description: Similarities and differences between KernelSU and Magisk modules, covering the shared module format, boot scripts, and KernelSU-specific behavior.
+description: Gemeinsamkeiten und Unterschiede zwischen KernelSU- und Magisk-Modulen, einschließlich des gemeinsamen Modulformats, der Boot-Skripte und des KernelSU-spezifischen Verhaltens.
 ---
 
-# Difference with Magisk {#title}
+# Unterschiede zu Magisk {#title}
 
-KernelSU and Magisk modules share a common format, but the two systems handle
-installation, mounting, and startup differently. If you want your module to work
-with both, account for the differences below.
+KernelSU- und Magisk-Module verwenden ein gemeinsames Format, die beiden Systeme
+behandeln Installieren, Mounten und Starten jedoch unterschiedlich. Wenn dein
+Modul mit beiden funktionieren soll, musst du die folgenden Unterschiede
+berücksichtigen.
 
-## Similarities {#similarities}
+## Gemeinsamkeiten {#similarities}
 
-- **Module format**: Both package modules as ZIP files with nearly identical
-  layouts.
-- **Installation directory**: Both install modules in `/data/adb/modules`.
-- **Systemless modifications**: Both let modules change the files visible under
-  `/system` without modifying the partition itself.
-- `post-fs-data.sh` runs at the same stage and behaves the same way in both
-  systems.
-- `service.sh` also runs at the same stage and behaves the same way in both
-  systems.
-- Both use the same `system.prop` format.
-- Both use the same `sepolicy.rule` format.
-- **BusyBox**: Both run scripts in BusyBox's standalone mode.
+- **Modulformat**: Beide verpacken Module als ZIP-Dateien mit nahezu identischem
+  Aufbau.
+- **Installationsverzeichnis**: Beide installieren Module in
+  `/data/adb/modules`.
+- **Systemlose Änderungen**: Beide ermöglichen es Modulen, die unter `/system`
+  sichtbaren Dateien zu ändern, ohne die Partition selbst zu verändern.
+- `post-fs-data.sh` läuft in beiden Systemen in derselben Phase und verhält sich
+  gleich.
+- `service.sh` läuft ebenfalls in derselben Phase und verhält sich in beiden
+  Systemen gleich.
+- Beide verwenden dasselbe Format für `system.prop`.
+- Beide verwenden dasselbe Format für `sepolicy.rule`.
+- **BusyBox**: Beide führen Skripte im Standalone-Modus von BusyBox aus.
 
-## Differences {#differences}
+## Unterschiede {#differences}
 
-To tell which system is running your module, check the `KSU` environment
-variable. KernelSU sets it to `true` in module scripts, including
-`customize.sh`, `post-fs-data.sh`, and `service.sh`.
+Um zu erkennen, welches System dein Modul ausführt, prüfe die Umgebungsvariable
+`KSU`. KernelSU setzt sie in Modulskripten auf `true`, auch in `customize.sh`,
+`post-fs-data.sh` und `service.sh`.
 
-1. KernelSU does not support installing modules in recovery mode.
-2. KernelSU does not include Zygisk, but you can run Zygisk modules with
-   [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext).
-3. **Module mounting**: Magisk handles mounting internally. KernelSU delegates
-   it to a [metamodule](/kernelsu/metamodule). To mount module files, install a
-   metamodule such as `meta-overlayfs`.
-4. KernelSU provides BusyBox at `/data/adb/ksu/bin/busybox`, while Magisk uses
-   `/data/adb/magisk/busybox`. **KernelSU's BusyBox path is an implementation
-   detail and may change.**
-5. KernelSU runs `boot-completed.sh` after Android finishes booting.
-6. KernelSU runs `post-mount.sh` after it finishes mounting modules.
-7. KernelSU runs `emulated-soft-reboot.sh` before stopping userspace services
-   during a [soft reboot](/kernelsu/module#soft-reboot).
-8. KernelSU supports [initrc injection](/kernelsu/module#initrc-injection).
-   Modules can register Android services, define property triggers, and run
-   other Android init actions without modifying the system partition.
-9. KernelSU adds a [preinit stage](/kernelsu/module#preinit) that runs **before
-   Android loads the SELinux policy and before `init` parses `init.rc`**. At
-   this stage, modules can load kernel modules, run statically linked programs,
-   or write to `procfs` and `sysfs`.
+1. KernelSU unterstützt nicht die Installation von Modulen im Recovery-Modus.
+2. KernelSU enthält kein Zygisk, du kannst Zygisk-Module aber mit
+   [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) ausführen.
+3. **Modul-Mounting**: Magisk übernimmt das Mounten intern. KernelSU delegiert
+   es an ein [Metamodul](/kernelsu/metamodule). Um Moduldateien zu mounten,
+   installiere ein Metamodul wie `meta-overlayfs`.
+4. KernelSU stellt BusyBox unter `/data/adb/ksu/bin/busybox` bereit, während
+   Magisk `/data/adb/magisk/busybox` verwendet. **Der BusyBox-Pfad von KernelSU
+   ist ein Implementierungsdetail und kann sich ändern.**
+5. KernelSU führt `boot-completed.sh` aus, nachdem Android den Startvorgang
+   abgeschlossen hat.
+6. KernelSU führt `post-mount.sh` aus, nachdem das Mounten der Module
+   abgeschlossen ist.
+7. KernelSU führt `emulated-soft-reboot.sh` vor dem Beenden der
+   Userspace-Dienste während eines [Soft-Reboots](/kernelsu/module#soft-reboot)
+   aus.
+8. KernelSU unterstützt [initrc-Injection](/kernelsu/module#initrc-injection).
+   Module können Android-Dienste registrieren, Property-Trigger definieren und
+   weitere Android-Init-Aktionen ausführen, ohne die Systempartition zu
+   verändern.
+9. KernelSU fügt eine [preinit-Phase](/kernelsu/module#preinit) hinzu, die
+   **abläuft, bevor Android die SELinux-Richtlinie lädt und bevor `init` die
+   `init.rc` parst**. In dieser Phase können Module Kernelmodule laden, statisch
+   gelinkte Programme ausführen oder in `procfs` und `sysfs` schreiben.

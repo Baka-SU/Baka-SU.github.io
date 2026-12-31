@@ -1,13 +1,14 @@
 ---
-description: Configuración clave-valor integrada para los módulos de KernelSU, con valores persistentes y temporales gestionados mediante el comando ksud module config.
+sidebar: { parent: /kernelsu/module }
+description: Configuración integrada de clave-valor para módulos de KernelSU, con valores persistentes y temporales gestionados mediante el comando ksud module config.
 ---
 
 # Configuración de módulos
 
-KernelSU proporciona un sistema de configuración integrado que permite a los
-módulos almacenar ajustes clave-valor persistentes o temporales. Las
-configuraciones se almacenan en formato binario en
-`/data/adb/ksu/module_configs/<module_id>/` con las siguientes características:
+KernelSU ofrece un sistema de configuración integrado que permite a los módulos
+almacenar ajustes persistentes o temporales de clave-valor. Las configuraciones
+se almacenan en formato binario en `/data/adb/ksu/module_configs/<module_id>/`
+con las siguientes características:
 
 ## Tipos de configuración
 
@@ -17,50 +18,50 @@ configuraciones se almacenan en formato binario en
   etapa post-fs-data en cada arranque
 
 Al leer las configuraciones, los valores temporales tienen prioridad sobre los
-valores persistentes para una misma clave.
+persistentes para la misma clave.
 
-## Uso de la configuración en los scripts del módulo
+## Usar la configuración en los scripts de módulo
 
-Todos los scripts del módulo (`post-fs-data.sh`, `service.sh`,
+Todos los scripts de módulo (`post-fs-data.sh`, `service.sh`,
 `boot-completed.sh`, etc.) se ejecutan con la variable de entorno `KSU_MODULE`
-establecida con el ID del módulo. Se pueden usar los comandos
-`ksud module config` para gestionar la configuración del módulo:
+establecida en el ID del módulo. Puedes usar los comandos `ksud module config`
+para gestionar la configuración de tu módulo:
 
 ```bash
-# Obtener un valor de configuración
+# Get a configuration value
 value=$(ksud module config get my_setting)
 
-# Establecer un valor de configuración persistente
+# Set a persistent configuration value
 ksud module config set my_setting "some value"
 
-# Establecer un valor de configuración temporal (se borra al reiniciar)
+# Set a temporary configuration value (cleared on reboot)
 ksud module config set --temp runtime_state "active"
 
-# Establecer el valor desde stdin (útil para datos multilínea o complejos)
+# Set value from stdin (useful for multiline or complex data)
 ksud module config set my_key <<EOF
 multiline
 text value
 EOF
 
-# O bien mediante una tubería desde un comando
+# Or pipe from command
 echo "value" | ksud module config set my_key
 
-# Indicador explícito de stdin
+# Explicit stdin flag
 cat file.json | ksud module config set json_data --stdin
 
-# Listar todas las entradas de configuración (persistentes + temporales combinadas)
+# List all configuration entries (merged persist + temp)
 ksud module config list
 
-# Eliminar una entrada de configuración
+# Delete a configuration entry
 ksud module config delete my_setting
 
-# Eliminar una entrada de configuración temporal
+# Delete a temporary configuration entry
 ksud module config delete --temp runtime_state
 
-# Borrar todas las configuraciones persistentes
+# Clear all persistent configurations
 ksud module config clear
 
-# Borrar todas las configuraciones temporales
+# Clear all temporary configurations
 ksud module config clear --temp
 ```
 
@@ -68,112 +69,112 @@ ksud module config clear --temp
 
 El sistema de configuración aplica los siguientes límites:
 
-- **Longitud máxima de la clave**: 256 bytes
-- **Longitud máxima del valor**: 1MB (1048576 bytes)
-- **Número máximo de entradas de configuración**: 32 por módulo
-- **Formato de la clave**: debe coincidir con `^[a-zA-Z][a-zA-Z0-9._-]+$` (igual
+- **Longitud máxima de clave**: 256 bytes
+- **Longitud máxima de valor**: 1 MB (1048576 bytes)
+- **Máximo de entradas de configuración**: 32 por módulo
+- **Formato de clave**: debe coincidir con `^[a-zA-Z][a-zA-Z0-9._-]+$` (igual
   que el ID del módulo)
-  - Debe comenzar con una letra (a-zA-Z)
+  - Debe empezar con una letra (a-zA-Z)
   - Puede contener letras, números, puntos (`.`), guiones bajos (`_`) o guiones
     (`-`)
   - Longitud mínima: 2 caracteres
 - **Formato del valor**: sin restricciones; puede contener cualquier carácter
-  UTF-8, incluidos saltos de línea, caracteres de control, etc.
-  - Se almacena en formato binario con prefijo de longitud, lo que garantiza un
-    tratamiento seguro de todos los datos
+  UTF-8, incluidas nuevas líneas, caracteres de control, etc.
+  - Se almacena en formato binario con prefijo de longitud, lo que garantiza el
+    manejo seguro de todos los datos
 
 ## Ciclo de vida
 
-- **En el arranque**: todas las configuraciones temporales se borran durante la
+- **Al arrancar**: todas las configuraciones temporales se borran durante la
   etapa post-fs-data
 - **Al desinstalar el módulo**: todas las configuraciones (tanto persistentes
   como temporales) se eliminan automáticamente
 - Las configuraciones se almacenan en formato binario con el número mágico
-  `0x4b53554d` ("KSUM") y validación de versión
+  `0x4b53554d` («KSUM») y validación de versión
 
 ## Casos de uso
 
 El sistema de configuración es ideal para:
 
-- **Preferencias del usuario**: almacenar los ajustes del módulo que los
-  usuarios configuran mediante la WebUI o scripts de acción
-- **Indicadores de funciones (feature flags)**: activar o desactivar funciones
-  del módulo sin reinstalarlo
-- **Estado en tiempo de ejecución**: registrar un estado temporal que deba
-  restablecerse al reiniciar (usar la configuración temporal)
+- **Preferencias de usuario**: almacenar ajustes del módulo que los usuarios
+  configuran mediante la WebUI o scripts de acción
+- **Indicadores de funciones**: habilitar o deshabilitar funciones del módulo
+  sin reinstalarlo
+- **Estado de ejecución**: rastrear estado temporal que debe restablecerse al
+  reiniciar (usa la configuración temporal)
 - **Ajustes de instalación**: recordar las opciones elegidas durante la
   instalación del módulo
 - **Datos complejos**: almacenar JSON, texto multilínea, datos codificados en
-  Base64 o cualquier contenido estructurado (hasta 1MB)
+  Base64 o cualquier contenido estructurado (hasta 1 MB)
 
 <!-- tip title -->
 
-BUENAS PRÁCTICAS
+MEJORES PRÁCTICAS
 
-- Usar configuraciones persistentes para las preferencias del usuario que deban
+- Usa configuraciones persistentes para las preferencias de usuario que deban
   sobrevivir a los reinicios
-- Usar configuraciones temporales para el estado en tiempo de ejecución o los
-  interruptores de funciones que deban restablecerse en el arranque
-- Validar los valores de configuración en los scripts antes de usarlos
-- Usar el comando `ksud module config list` para depurar problemas de
+- Usa configuraciones temporales para el estado de ejecución o los indicadores
+  de funciones que deban restablecerse al arrancar
+- Valida los valores de configuración en tus scripts antes de usarlos
+- Usa el comando `ksud module config list` para depurar problemas de
   configuración
 
 <!-- /tip -->
 
 ## Funciones avanzadas
 
-El sistema de configuración de módulos proporciona claves de configuración
-especiales para casos de uso avanzados:
+El sistema de configuración de módulos ofrece claves de configuración especiales
+para casos de uso avanzados:
 
 ### Sobrescribir la descripción del módulo {#overriding-module-description}
 
-Es posible sobrescribir dinámicamente el campo `description` de `module.prop`
+Puedes sobrescribir dinámicamente el campo `description` de `module.prop`
 estableciendo la clave de configuración `override.description`:
 
 ```bash
-# Sobrescribir la descripción del módulo
+# Override module description
 ksud module config set override.description "Custom description shown in the manager"
 ```
 
 Cuando se obtiene la lista de módulos, si existe la configuración
-`override.description`, esta reemplaza la descripción original de `module.prop`.
-Esto resulta útil para:
+`override.description`, sustituirá la descripción original de `module.prop`.
+Esto es útil para:
 - Mostrar información de estado dinámica en la descripción del módulo
-- Mostrar a los usuarios detalles de la configuración en tiempo de ejecución
-- Actualizar la descripción según el estado del módulo sin reinstalarlo
+- Mostrar a los usuarios los detalles de la configuración en tiempo de ejecución
+- Actualizar la descripción según el estado del módulo sin reinstalar
 
 ### Declarar funciones gestionadas
 
 Los módulos pueden declarar qué funciones de KernelSU gestionan mediante el
-patrón de configuración `manage.<feature>`. Las funciones admitidas corresponden
-al enum interno `FeatureId` de KernelSU:
+patrón de configuración `manage.<feature>`. Las funciones compatibles
+corresponden a la enumeración interna `FeatureId` de KernelSU:
 
-**Funciones admitidas:**
-- `su_compat` - Modo de compatibilidad de SU
-- `kernel_umount` - Desmontaje automático por el kernel
+**Funciones compatibles:**
+- `su_compat` - Modo de compatibilidad con SU
+- `kernel_umount` - Desmontaje automático del kernel
 
 ```bash
-# Declarar que este módulo gestiona la compatibilidad de SU y la activa
+# Declare that this module manages SU compatibility and enables it
 ksud module config set manage.su_compat true
 
-# Declarar que este módulo gestiona el desmontaje por el kernel y lo desactiva
+# Declare that this module manages kernel unmount and disables it
 ksud module config set manage.kernel_umount false
 
-# Quitar la gestión de la función (el módulo deja de controlar esta función)
+# Remove feature management (module no longer controls this feature)
 ksud module config delete manage.su_compat
 ```
 
 **Cómo funciona:**
 - La presencia de una clave `manage.<feature>` indica que el módulo gestiona esa
   función
-- El valor indica el estado deseado: `true`/`1` para activada, `false`/`0` (o
-  cualquier otro valor) para desactivada
-- Para dejar de gestionar una función, hay que eliminar por completo la clave de
-  configuración
+- El valor indica el estado deseado: `true`/`1` para habilitada, `false`/`0` (o
+  cualquier otro valor) para deshabilitada
+- Para dejar de gestionar una función, elimina la clave de configuración por
+  completo
 
-Las funciones gestionadas se exponen a través de la API de la lista de módulos
-como un campo `managedFeatures` (cadena separada por comas). Esto permite:
-- Que el gestor de KernelSU detecte qué módulos gestionan qué funciones de
+Las funciones gestionadas se exponen a través de la API de lista de módulos como
+un campo `managedFeatures` (cadena separada por comas). Esto permite:
+- Que el manager de KernelSU detecte qué módulos gestionan qué funciones de
   KernelSU
 - Prevenir conflictos cuando varios módulos intentan gestionar la misma función
 - Una mejor coordinación entre los módulos y la funcionalidad principal de
@@ -181,11 +182,11 @@ como un campo `managedFeatures` (cadena separada por comas). Esto permite:
 
 <!-- warning title -->
 
-SOLO FUNCIONES ADMITIDAS
+SOLO FUNCIONES COMPATIBLES
 
-Solo deben usarse los nombres de funciones predefinidos indicados arriba
-(`su_compat`, `kernel_umount`). Estos corresponden a funciones internas reales
-de KernelSU. Usar otros nombres de funciones no provocará errores, pero no tiene
-ningún efecto funcional.
+Usa únicamente los nombres de función predefinidos que se indican arriba
+(`su_compat`, `kernel_umount`). Corresponden a funciones internas reales de
+KernelSU. Usar otros nombres de función no provocará errores, pero no tiene
+ningún propósito funcional.
 
 <!-- /warning -->

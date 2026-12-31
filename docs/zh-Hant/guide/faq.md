@@ -1,34 +1,27 @@
 ---
-sidebar: { "label": "FAQ", "order": 30, "group": "Get started" }
+description: "Troubleshoot MODULE_DEVICE_TABLE build errors and BakaSU modules that stop working because of incompatible kernel and manager versions."
+sidebar: { "label": "FAQ", "order": 30, "group": "開始使用" }
 ---
 
 # FAQ
 
-## Compilation error when invoking the `MODULE_DEVICE_TABLE` macro {#MODULE-DEVICE-TABLE}
+## 呼叫 `MODULE_DEVICE_TABLE` 巨集時發生編譯錯誤 {#MODULE-DEVICE-TABLE}
 
-The error occurs because the `input handler` **in the kernel source code** is
-corrupted, which prevents the parameter type verification and syntax parsing
-from executing normally during macro invocation.
+此錯誤的發生原因是**核心原始碼中的** `input handler` 已損壞，導致在呼叫巨集時，參數類型驗證與語法解析無法正常執行。
 
-Please add the corresponding calls to the kernel source code according to [the
-document](manual-integrate.md#input-hooks)
+請依照[該文件](manual-integrate.md#input-hooks)將對應的呼叫加入核心原始碼
 
-## Module not working {#MODULE-NOT-WORKING}
+## 模組無法運作 {#MODULE-NOT-WORKING}
 
 <!-- info title -->
 
-Notes
+注意事項
 
-This part is only answered for modules which is require sepolicy
-changes. Like LSPosed/ZygiskNext module will have this problem.
+本部分僅針對需要變更 sepolicy 的模組回答。例如 LSPosed/ZygiskNext 模組就會有這個問題。
 
 <!-- /info -->
 
-Since the BakaSU commit
-[`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) onwards, due to the
-refactoring of the sepolicy part following the upstream KernelSU, modules may
-not work **if either the kernel or the manager is below version 34634 or from a
-version prior to this commit**.
+自 BakaSU 提交 [`436d333`](https://github.com/BakaSU/BakaSU/commit/436d333) 起，由於
+sepolicy 部分跟隨上游 KernelSU 進行重構，**若核心或管理員低於版本 34634，或來自此提交之前的版本**，模組可能無法運作。
 
-Please <mark>upgrade **both** the kernel and the manager to version 34634 or
-later</mark> to resolve the issue.
+請<mark>將核心與管理員**兩者**都升級至版本 34634 或更新版本</mark>，以解決此問題。

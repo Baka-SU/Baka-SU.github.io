@@ -1,32 +1,33 @@
 ---
-description: "Compare LKM installation with custom kernel builds for OPPO devices and learn why OPPO's F2FS changes rule out generic GKI images."
+description: "Compare a instalação via LKM com compilações personalizadas de kernel para dispositivos OPPO e entenda por que as alterações de F2FS da OPPO inviabilizam imagens GKI genéricas."
 sidebar:
-  { "label": "OPPO Devices", "order": 20, "group": "Get started", "parent": "/guide/install" }
+  { "label": "Dispositivos OPPO", "order": 20, "group": "Primeiros passos", "parent": "/guide/install" }
 ---
 
-# OPPO Devices
+# Dispositivos OPPO
 
-This page covers the BakaSU installation process for OPPO devices.
+Esta página aborda o processo de instalação do BakaSU em dispositivos OPPO.
 
 <!-- warning -->
 
-Back up important data and prepare the stock images matching your current system
-version before flashing.
+Faça backup de dados importantes e prepare as imagens originais correspondentes
+à versão atual do seu sistema antes de fazer o flash.
 
 <!-- /warning -->
 
-## LKM Installation
+## Instalação via LKM
 
-LKM installation is identical to that on a standard GKI device. See [LKM
-installation for generic GKI devices](/guide/install/gki/#lkm).
+A instalação via LKM é idêntica à de um dispositivo GKI padrão. Consulte
+[Instalação via LKM para dispositivos GKI genéricos](/guide/install/gki/#lkm).
 
-## GKI Installation
+## Instalação via GKI
 
-Due to OPPO's modifications to `f2fs`, generic GKI images cannot be used. You
-need to compile a kernel yourself from OPPO's open-source code. See the [GKI
-device kernel build guide](/guide/install/gki/#built-in).
+Devido às modificações da OPPO no `f2fs`, imagens GKI genéricas não podem ser
+usadas. Você precisa compilar um kernel por conta própria a partir do código
+aberto da OPPO. Consulte o [guia de compilação de kernel para dispositivos
+GKI](/guide/install/gki/#built-in).
 
-The following projects also use `GitHub Actions` to quickly build kernel images
-with `BakaSU`.
+Os projetos a seguir também usam `GitHub Actions` para compilar rapidamente
+imagens de kernel com o `BakaSU`.
 
 <!-- devices: oppo_kernel_action_build.json -->

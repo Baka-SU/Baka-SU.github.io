@@ -1,16 +1,17 @@
 ---
-description: "Learn how BakaSU manages Android root permissions at the kernel level and why the project aims to simplify builds for both older and newer kernels."
-sidebar: { "label": "About BakaSU", "order": -1, "group": false }
+description: "Descubre cómo BakaSU gestiona los permisos root de Android a nivel del kernel y por qué el proyecto pretende simplificar las compilaciones para kernels antiguos y nuevos."
+sidebar: { "label": "Acerca de BakaSU", "order": -1, "group": false }
 ---
 
-# About BakaSU
+# Acerca de BakaSU
 
-## What is BakaSU? {#what-is-BakaSU}
+## ¿Qué es BakaSU? {#what-is-BakaSU}
 
-BakaSU is an Android root permission management tool based on the Linux kernel,
-using KernelSU's kernel-level permission management mechanism.
+BakaSU es una herramienta de gestión de permisos root de Android basada en el
+kernel de Linux, que utiliza el mecanismo de gestión de permisos a nivel de
+kernel de KernelSU.
 
-## Project Aim {#the-aim}
+## Objetivo del proyecto {#the-aim}
 
-Simplify the kernel build process while maintaining compatibility with both
-newer and older kernels.
+Simplificar el proceso de compilación del kernel manteniendo la compatibilidad
+tanto con kernels nuevos como antiguos.

@@ -1,30 +1,31 @@
 ---
 sidebar: { parent: /kernelsu/module }
-description: Built-in key-value configuration for KernelSU modules, with persistent and temporary values managed through the ksud module config command.
+description: Вбудована конфігурація «ключ — значення» для модулів KernelSU з постійними й тимчасовими значеннями, якими керують через команду ksud module config.
 ---
 
-# Module Configuration
+# Конфігурація модуля
 
-KernelSU provides a built-in configuration system that allows modules to store
-persistent or temporary key-value settings. Configurations are stored in a
-binary format at `/data/adb/ksu/module_configs/<module_id>/` with the following
-characteristics:
+KernelSU надає вбудовану систему конфігурації, яка дає змогу модулям зберігати
+постійні або тимчасові налаштування «ключ — значення». Конфігурації зберігаються
+у двійковому форматі в `/data/adb/ksu/module_configs/<module_id>/` і мають такі
+характеристики:
 
-## Configuration Types
+## Типи конфігурації
 
-- **Persist Config** (`persist.config`): Survives reboots and persists until
-  explicitly deleted or the module is uninstalled
-- **Temp Config** (`tmp.config`): Automatically cleared during the post-fs-data
-  stage on every boot
+- **Постійна конфігурація** (`persist.config`): зберігається після
+  перезавантажень і залишається, доки її явно не видалено або модуль не видалено
+- **Тимчасова конфігурація** (`tmp.config`): автоматично очищається на етапі
+  post-fs-data під час кожного завантаження
 
-When reading configurations, temporary values take priority over persistent
-values for the same key.
+Під час читання конфігурацій тимчасові значення мають пріоритет над постійними
+для одного й того самого ключа.
 
-## Using Configuration in Module Scripts
+## Використання конфігурації в скриптах модулів
 
-All module scripts (`post-fs-data.sh`, `service.sh`, `boot-completed.sh`, etc.)
-run with the `KSU_MODULE` environment variable set to the module ID. You can use
-the `ksud module config` commands to manage your module's configuration:
+Усі скрипти модулів (`post-fs-data.sh`, `service.sh`, `boot-completed.sh` тощо)
+запускаються зі змінною середовища `KSU_MODULE`, установленою в ідентифікатор
+модуля. Ви можете використовувати команди `ksud module config` для керування
+конфігурацією вашого модуля:
 
 ```bash
 # Get a configuration value
@@ -64,87 +65,92 @@ ksud module config clear
 ksud module config clear --temp
 ```
 
-## Validation Limits
+## Обмеження перевірки
 
-The configuration system enforces the following limits:
+Система конфігурації застосовує такі обмеження:
 
-- **Maximum key length**: 256 bytes
-- **Maximum value length**: 1MB (1048576 bytes)
-- **Maximum config entries**: 32 per module
-- **Key format**: Must match `^[a-zA-Z][a-zA-Z0-9._-]+$` (same as module ID)
-  - Must start with a letter (a-zA-Z)
-  - Can contain letters, numbers, dots (`.`), underscores (`_`), or hyphens
-    (`-`)
-  - Minimum length: 2 characters
-- **Value format**: No restrictions - can contain any UTF-8 characters including
-  newlines, control characters, etc.
-  - Stored in binary format with length prefix, ensuring safe handling of all
-    data
+- **Максимальна довжина ключа**: 256 байтів
+- **Максимальна довжина значення**: 1 МБ (1048576 байтів)
+- **Максимальна кількість записів конфігурації**: 32 на модуль
+- **Формат ключа**: має відповідати `^[a-zA-Z][a-zA-Z0-9._-]+$` (як і
+  ідентифікатор модуля)
+  - Має починатися з літери (a-zA-Z)
+  - Може містити літери, цифри, крапки (`.`), символи підкреслення (`_`) або
+    дефіси (`-`)
+  - Мінімальна довжина: 2 символи
+- **Формат значення**: без обмежень — може містити будь-які символи UTF-8,
+  зокрема нові рядки, керівні символи тощо.
+  - Зберігається у двійковому форматі з префіксом довжини, що забезпечує
+    безпечну обробку всіх даних
 
-## Lifecycle
+## Життєвий цикл
 
-- **On boot**: All temporary configurations are cleared during the post-fs-data
-  stage
-- **On module uninstall**: All configurations (both persist and temp) are
-  removed automatically
-- Configurations are stored in a binary format with magic number `0x4b53554d`
-  ("KSUM") and version validation
+- **Під час завантаження**: усі тимчасові конфігурації очищаються на етапі
+  post-fs-data
+- **Під час видалення модуля**: усі конфігурації (і постійні, і тимчасові)
+  видаляються автоматично
+- Конфігурації зберігаються у двійковому форматі з магічним числом `0x4b53554d`
+  («KSUM») і перевіркою версії
 
-## Use Cases
+## Варіанти використання
 
-The configuration system is ideal for:
+Система конфігурації ідеально підходить для:
 
-- **User preferences**: Store module settings that users configure through WebUI
-  or action scripts
-- **Feature flags**: Enable/disable module features without reinstalling
-- **Runtime state**: Track temporary state that should reset on reboot (use temp
-  config)
-- **Installation settings**: Remember choices made during module installation
-- **Complex data**: Store JSON, multiline text, Base64 encoded data, or any
-  structured content (up to 1MB)
+- **Уподобання користувача**: зберігання налаштувань модуля, які користувачі
+  задають через WebUI або скрипти дій
+- **Прапорці функцій**: увімкнення й вимкнення функцій модуля без
+  перевстановлення
+- **Стан під час роботи**: відстеження тимчасового стану, який має скидатися
+  після перезавантаження (використовуйте тимчасову конфігурацію)
+- **Налаштування встановлення**: запам'ятовування вибору, зробленого під час
+  встановлення модуля
+- **Складні дані**: зберігання JSON, багаторядкового тексту, даних у кодуванні
+  Base64 або будь-якого структурованого вмісту (до 1 МБ)
 
 <!-- tip title -->
 
-BEST PRACTICES
+КРАЩІ ПРАКТИКИ
 
-- Use persistent configs for user preferences that should survive reboots
-- Use temporary configs for runtime state or feature toggles that should reset
-  on boot
-- Validate configuration values in your scripts before using them
-- Use the `ksud module config list` command to debug configuration issues
+- Використовуйте постійні конфігурації для вподобань користувача, які мають
+  зберігатися після перезавантажень
+- Використовуйте тимчасові конфігурації для стану під час роботи або перемикачів
+  функцій, які мають скидатися під час завантаження
+- Перевіряйте значення конфігурації у своїх скриптах перед використанням
+- Використовуйте команду `ksud module config list` для налагодження проблем із
+  конфігурацією
 
 <!-- /tip -->
 
-## Advanced Features
+## Розширені можливості
 
-The module configuration system provides special configuration keys for advanced
-use cases:
+Система конфігурації модуля надає спеціальні ключі конфігурації для розширених
+варіантів використання:
 
-### Overriding Module Description {#overriding-module-description}
+### Перевизначення опису модуля {#overriding-module-description}
 
-You can dynamically override the `description` field from `module.prop` by
-setting the `override.description` configuration key:
+Ви можете динамічно перевизначити поле `description` з `module.prop`,
+установивши ключ конфігурації `override.description`:
 
 ```bash
 # Override module description
 ksud module config set override.description "Custom description shown in the manager"
 ```
 
-When the module list is retrieved, if the `override.description` config exists,
-it will replace the original description from `module.prop`. This is useful for:
-- Displaying dynamic status information in the module description
-- Showing runtime configuration details to users
-- Updating description based on module state without reinstalling
+Коли отримується список модулів, якщо конфігурація `override.description` існує,
+вона замінить оригінальний опис із `module.prop`. Це корисно для:
+- Відображення динамічної інформації про стан в описі модуля
+- Показу користувачам подробиць конфігурації під час роботи
+- Оновлення опису залежно від стану модуля без перевстановлення
 
-### Declaring Managed Features
+### Оголошення керованих функцій
 
-Modules can declare which KernelSU features they manage using the
-`manage.<feature>` configuration pattern. The supported features correspond to
-KernelSU's internal `FeatureId` enum:
+Модулі можуть оголошувати, якими функціями KernelSU вони керують, використовуючи
+шаблон конфігурації `manage.<feature>`. Підтримувані функції відповідають
+внутрішньому переліку `FeatureId` у KernelSU:
 
-**Supported Features:**
-- `su_compat` - SU compatibility mode
-- `kernel_umount` - Kernel automatic unmount
+**Підтримувані функції:**
+- `su_compat` — режим сумісності SU
+- `kernel_umount` — автоматичне розмонтування ядром
 
 ```bash
 # Declare that this module manages SU compatibility and enables it
@@ -157,25 +163,26 @@ ksud module config set manage.kernel_umount false
 ksud module config delete manage.su_compat
 ```
 
-**How it works:**
-- The presence of a `manage.<feature>` key indicates the module is managing that
-  feature
-- The value indicates the desired state: `true`/`1` for enabled, `false`/`0` (or
-  any other value) for disabled
-- To stop managing a feature, delete the configuration key entirely
+**Як це працює:**
+- Наявність ключа `manage.<feature>` вказує, що модуль керує цією функцією
+- Значення вказує бажаний стан: `true`/`1` для ввімкнення, `false`/`0` (або
+  будь-яке інше значення) для вимкнення
+- Щоб припинити керувати функцією, повністю видаліть ключ конфігурації
 
-Managed features are exposed through the module list API as a `managedFeatures`
-field (comma-separated string). This allows:
-- KernelSU manager to detect which modules manage which KernelSU features
-- Prevention of conflicts when multiple modules try to manage the same feature
-- Better coordination between modules and core KernelSU functionality
+Керовані функції доступні через API списку модулів у полі `managedFeatures`
+(рядок, розділений комами). Це дає змогу:
+- Менеджеру KernelSU визначати, які модулі керують якими функціями KernelSU
+- Запобігати конфліктам, коли кілька модулів намагаються керувати однією
+  функцією
+- Краще координувати модулі з основними функціями KernelSU
 
 <!-- warning title -->
 
-SUPPORTED FEATURES ONLY
+ЛИШЕ ПІДТРИМУВАНІ ФУНКЦІЇ
 
-Only use the predefined feature names listed above (`su_compat`,
-`kernel_umount`). These correspond to actual KernelSU internal features. Using
-other feature names will not cause errors but serves no functional purpose.
+Використовуйте лише попередньо визначені назви функцій, наведені вище
+(`su_compat`, `kernel_umount`). Вони відповідають реальним внутрішнім функціям
+KernelSU. Використання інших назв функцій не спричинить помилок, але не матиме
+функціонального сенсу.
 
 <!-- /warning -->

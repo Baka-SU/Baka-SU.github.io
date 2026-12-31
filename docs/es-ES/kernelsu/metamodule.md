@@ -374,7 +374,7 @@ post-fs-data stage:
   4. Regular modules' post-fs-data.sh execute
   5. Load system.prop
   6. Metamodule's metamount.sh executes
-     └─> Mounts all modules systemlessly
+     └─&gt; Mounts all modules systemlessly
   7. post-mount.d stage runs
      - Common post-mount.d scripts
      - Metamodule's post-mount.sh (if exists)
@@ -401,9 +401,9 @@ boot-completed stage:
 - Los scripts comunes de los directorios `.d` se ejecutan antes que los scripts
   del metamódulo
 - La etapa `post-mount` se ejecuta una vez completado el montaje
-- During a [soft reboot](/kernelsu/module#soft-reboot), the
-  `emulated-soft-reboot` stage runs before userspace services are stopped and
-  before `post-fs-data` and `metamount.sh` run again
+- Durante un [reinicio suave](/kernelsu/module#soft-reboot), la etapa
+  `emulated-soft-reboot` se ejecuta antes de detener los servicios del espacio
+  de usuario y antes de que `post-fs-data` y `metamount.sh` se ejecuten de nuevo
 
 ### Mecanismo de enlace simbólico
 
